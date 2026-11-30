@@ -128,7 +128,7 @@ function khung(){
   // đúng thứ bác sĩ và điều dưỡng cần hằng ngày.
   // Tra cứu từ điển dữ liệu y tế (tc.js, bảng tu_dien_*) vẫn còn nguyên nhưng KHÔNG gắn vào menu:
   // nội dung đó thuộc mảng y tế - CNTT. Muốn mở lại thì trỏ 'tc' sang window.TRACUU.ve.
-  app.innerHTML=`<header><img class="lg" src="logo.png" alt="" width="36" height="36"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v107</small></header>
+  app.innerHTML=`<header><img class="lg" src="logo.png" alt="" width="36" height="36"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v108</small></header>
   <main id="nd"></main>
   <nav><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button>${lanh?`<button data-t="giao"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span>Giao</span></button>`:''}<button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin<span id="dem" class="tag red" style="display:none;margin-left:3px;padding:0 6px"></span></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
@@ -736,7 +736,7 @@ async function bangVB(v,laGiao){
     <button class="sec" data-vt="${d.id}" data-vn="${esc(d.ten_file)}">⬇ Tải</button> ${d.drive_url?'':`<button class="sec" data-vl="${d.id}">💾 Lưu Drive</button>`}</div>`).join('')||'<p class="mut">Chưa soạn văn bản nào.</p>';
   c.innerHTML=`<h3>📁 Văn bản đã soạn &amp; hoàn tất việc</h3>
   <label style="display:none">Loại công việc</label><select id="vlcv" style="display:none" ${laGiao?'':'disabled'}>${(lcv||[]).map(l=>`<option value="${l.ma}" ${l.ma===(v.loai_cv||'khac')?'selected':''}>${esc(l.ten)}</option>`).join('')}</select>
-  <p class="mut">Muốn soạn báo cáo, tờ trình, quyết định: bấm "✨ Làm việc này cùng AI" ở trên.</p>
+  <p class="mut">Muốn soạn báo cáo, tờ trình, quyết định: bấm "✨ Soạn văn bản cùng AI" ở thẻ việc phía trên.</p>
   <div id="vds">${ve_ds(ds)}</div>
   ${laGiao&&v.nguoi_giao===me.id&&!dong?'<button class="full" id="vket" style="margin-top:10px;background:#15803d">✔ Kết thúc việc (hồ sơ đã hoàn chỉnh)</button>':''}`;
   const tl=nd.querySelector('.timeline');tl?nd.insertBefore(c,tl):nd.appendChild(c);
@@ -781,7 +781,6 @@ async function chiTiet(id){
   <div class="card" style="margin-top:10px"><h3>${esc(v.tieu_de)}</h3>${tag(v.trang_thai)}<p>${esc(v.mo_ta||'')}</p>
   <div class="mut">Giao: ${esc(ten(v.nguoi_giao))} → ${esc(ten(v.nguoi_nhan))}${v.han?'<br>Hạn '+fmt(v.han):'<br><b style="color:#b45309">⚠ Chưa có hạn nên app không nhắc được</b>'}${(laNhan||v.nguoi_giao===me.id)&&v.trang_thai!=='da_dong'?` · <a href="#" id="dhan">⏰ ${v.han?'Đổi':'Đặt'} hạn</a><div id="hanbox" style="display:none;margin-top:6px"><input id="han2" type="datetime-local"> <button class="sec" id="luuhan">Lưu hạn</button></div>`:''}</div>${v.file_path?`<p><a href="${vurl||'#'}" download>${bieuTuongTep(v.file_ten)} ${esc(v.file_ten||'Tệp đính kèm')}</a> · <a href="#" data-xp="${esc(v.file_path)}" data-xt="${esc(v.file_ten||'')}">👁 Xem</a></p>`:''}</div>
   ${thanhBuoc}${cardBuoc}
-  ${!B&&duocLam?`<div class="card" id="apq"><b>Chạy việc này theo quy trình?</b><div class="mut">Chọn loại việc để app bày sẵn các bước phải làm, làm tới đâu tích tới đó.</div><select id="apl"><option value="">Đang tải…</option></select><button class="sec" id="apb" style="width:auto;margin-top:6px">⚙ Áp quy trình</button></div>`:''}
   ${(laNhan||opts.length)&&!B?`<div class="card"><label>Cập nhật hiện trạng</label><select id="st"><option value="">Giữ nguyên trạng thái</option>${opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
   <label>Ghi chú</label><textarea id="gc"></textarea><label>📎 Ảnh hoặc file Word / Excel / PDF (chụp ảnh tại chỗ hoặc chọn file, tối đa 10 MB)</label><input id="dk" type="file" accept="image/*,.doc,.docx,.xls,.xlsx,.pdf">
   <button class="full" id="gui">📷 Gửi cập nhật</button><p class="mut">Vị trí GPS chỉ lấy tại lúc bấm Gửi.</p></div>`:''}
@@ -793,7 +792,7 @@ async function chiTiet(id){
     $('#xoa').onclick=()=>xoaMuc('viec',id,'Xóa vĩnh viễn việc này cùng lịch sử cập nhật?'+(nk?'\n\n⚠ Việc này đã có '+nk+' cập nhật của người khác, xóa là mất luôn.':''),ve)}
   $('#lui').onclick=ve;
   if(v.trang_thai!=='da_dong'&&(laNhan||v.nguoi_giao===me.id)&&!B){
-    $('#nd').querySelector('.card').insertAdjacentHTML('afterend','<button class="full" id="tlmo" style="margin:0 0 10px;padding:14px;font-size:1.05em">✨ Làm việc này cùng AI<br><span style="font-weight:400;font-size:.8em">đọc văn bản · gợi ý loại việc · soạn báo cáo từ mẫu năm trước</span></button>');
+    $('#nd').querySelector('.card').insertAdjacentHTML('beforeend','<button class="sec" id="tlmo" style="width:auto;margin-top:8px">✨ Soạn văn bản cùng AI</button>');
     $('#tlmo').onclick=()=>troLy(id)}
   if(v.trang_thai==='cho_xac_nhan'&&v.nguoi_giao===me.id){
     $('#nd').querySelector('.card').insertAdjacentHTML('afterend',`<div class="card" style="border:2px solid #2e7d4f"><b>${esc(ten(v.nguoi_nhan))} đã báo hoàn thành, đang chờ bồ xác nhận.</b><p class="mut">Xem báo cáo/tệp bên dưới xong thì bấm một trong hai nút. Việc chưa đóng thì app còn nhắc bồ.</p>
@@ -805,14 +804,6 @@ async function chiTiet(id){
     $('#xnd').onclick=()=>chot('da_dong','Đã xem và xác nhận hoàn thành');
     $('#xnl').onclick=()=>{const g=prompt('Cần làm lại điểm nào? (ghi ngắn để người nhận biết)');if(g===null)return;chot('dang_lam',g.trim()||'Chưa đạt, làm lại')};
   }
-  if($('#apq'))sb.from('loai_viec').select('id,nhom,ten,buoc,can_cu').eq('hoat_dong',true).order('thu_tu').then(({data})=>{
-    const L=(data||[]).filter(l=>Array.isArray(l.buoc)&&l.buoc.length);if(!$('#apl'))return;
-    if(!L.length){$('#apq').innerHTML='<div class="mut">Chưa loại việc nào khai báo các bước. Vào Tôi → Danh mục loại việc để khai báo.</div>';return}
-    $('#apl').innerHTML=L.map(l=>`<option value="${l.id}" ${l.id===v.loai_viec_id?'selected':''}>${esc(l.nhom)} · ${esc(l.ten)} (${l.buoc.length} bước)</option>`).join('');
-    $('#apb').onclick=async()=>{const l=L.find(x=>x.id==$('#apl').value);if(!l)return;
-      const {error}=await sb.from('viec').update({loai_viec_id:l.id,thu_muc_dc:v.thu_muc_dc||l.can_cu||null,
-        cac_buoc:l.buoc.map(x=>({ten:x.ten,goi_y:x.goi_y||'',nut:x.nut||null,xong:false}))}).eq('id',id);
-      if(error)return toast('Không áp được: '+error.message);toast('Đã áp quy trình '+l.ten);chiTiet(id)}});
   if($('#bai'))$('#bai').onclick=()=>troLy(id);
   if($('#bdc'))$('#bdc').onclick=()=>{const t=(cn||[]).find(c=>c.file_path&&/\.docx$/i.test(c.file_ten||''))||(v.file_path&&/\.docx$/i.test(v.file_ten||'')?v:null);
     if(!t)return toast('Chưa có báo cáo Word nào trong việc này để đối chiếu');doiChieuUI(id,t.file_path)};
