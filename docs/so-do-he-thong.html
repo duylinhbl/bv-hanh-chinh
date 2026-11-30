@@ -1,202 +1,278 @@
 <meta name="claude:viewport-fit-sides" content="cover">
-<title>Bản đồ dữ liệu BV Hành chính</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<title>Sơ đồ app BV Hành chính</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
-/* Lớp xếp chồng từ thiết bị xuống kho dữ liệu rồi ra ngoài — đọc từ trên xuống, mỗi lớp một băng */
+/* Bố cục: băng ngang xếp chồng theo đường đi của dữ liệu, xen giữa là "tấm lưới" các tầng chặn sai */
 :root{
-  --bg:#f3f6f3; --mat:#ffffff; --chu:#17241c; --mo:#5d6f63; --vien:#dbe5dd;
-  --xanh:#055c2b; --xanh2:#00843a; --dong:#b8892b; --do:#b4231f; --cam:#b45309;
-  --font-d:"Be Vietnam Pro",system-ui,sans-serif; --font-b:Inter,system-ui,sans-serif;
+  --bg:#f2f7f3; --mat:#fff; --chu:#12261f; --mo:#5a6f64; --vien:#bfd8cb; --nen2:#e4efe8;
+  --xanh:#0b4a36; --xanh2:#0b6b4b; --vang:#f2b544; --do:#b3261e; --cam:#8a5a12;
+  /* băng hero giữ nền xanh đậm ở CẢ HAI chế độ: --xanh sáng lên khi nền tối,
+     để chữ trắng ở đó sẽ mất tương phản */
+  --hero:#0b4a36; --hero-chu:#ffffff; --hero-mo:#cfe6da; --hero-o:rgba(255,255,255,.11);
+  --fd:"Be Vietnam Pro",system-ui,sans-serif; --fb:Inter,system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#0d1511; --mat:#15201a; --chu:#e6efe8; --mo:#9ab0a2; --vien:#27362d;
-  --xanh:#4ea86f; --xanh2:#6cc98c; --dong:#e0b45c; --do:#f08a84; --cam:#e2a44a;
-  color-scheme:dark}}
+  --bg:#0c1713; --mat:#132019; --chu:#e6f0ea; --mo:#9bb3a6; --vien:#27372f; --nen2:#13291f;
+  --xanh:#3fa87b; --xanh2:#6fd3a4; --vang:#e0b45c; --do:#f2938c; --cam:#e0b055;
+  --hero:#0a2c21; --hero-chu:#ffffff; --hero-mo:#bdd9c9; --hero-o:rgba(255,255,255,.08); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#0d1511; --mat:#15201a; --chu:#e6efe8; --mo:#9ab0a2; --vien:#27362d;
-  --xanh:#4ea86f; --xanh2:#6cc98c; --dong:#e0b45c; --do:#f08a84; --cam:#e2a44a;
-  color-scheme:dark}
-body{background:var(--bg);color:var(--chu);font:16px/1.6 var(--font-b);margin:0}
-.w{max-width:960px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
-h1,h2,h3{font-family:var(--font-d);text-wrap:balance;margin:0}
-h1{font-size:clamp(26px,5vw,38px);font-weight:700;letter-spacing:-.02em}
-h2{font-size:clamp(20px,3.4vw,26px);font-weight:700;margin-top:48px}
-h3{font-size:17px;font-weight:600;margin-top:26px}
+  --bg:#0c1713; --mat:#132019; --chu:#e6f0ea; --mo:#9bb3a6; --vien:#27372f; --nen2:#13291f;
+  --xanh:#3fa87b; --xanh2:#6fd3a4; --vang:#e0b45c; --do:#f2938c; --cam:#e0b055;
+  --hero:#0a2c21; --hero-chu:#ffffff; --hero-mo:#bdd9c9; --hero-o:rgba(255,255,255,.08); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--chu);font:16px/1.6 var(--fb);margin:0}
+.w{max-width:940px;margin:0 auto;
+   padding-left:max(16px,env(safe-area-inset-left,0px));
+   padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+h1,h2,h3{font-family:var(--fd);text-wrap:balance;margin:0}
+h1{font-size:clamp(25px,5vw,37px);font-weight:800;letter-spacing:-.02em;color:var(--hero-chu)}
+h2{font-size:clamp(19px,3.3vw,25px);font-weight:700;margin-top:52px}
+h3{font-size:17px;font-weight:600}
 p{margin:10px 0}
-.hero{background:linear-gradient(135deg,var(--xanh),var(--xanh2));color:#fff;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 34px);padding-bottom:30px}
-.hero h1{color:#fff}
-.hero .w>p{color:#e8f5ec;max-width:62ch}
-.eyebrow{font-family:var(--font-d);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#bfe3cb;margin:0 0 6px}
-.so{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.so div{background:rgba(255,255,255,.14);border-radius:10px;padding:9px 13px;min-width:0}
-.so b{display:block;font-family:var(--font-d);font-size:20px;font-variant-numeric:tabular-nums}
-.so span{font-size:12px;color:#d6edde}
-.lop{background:var(--mat);border:1px solid var(--vien);border-radius:12px;padding:14px;margin:10px 0}
-.lop>h3{margin:0 0 4px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mo)}
-.hop{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.hop span{border:1px solid var(--vien);border-radius:8px;padding:6px 10px;font-size:13.5px;background:var(--bg);min-width:0}
-.hop span b{font-weight:600}
-.mui{text-align:center;color:var(--mo);font-size:18px;line-height:1;margin:-2px 0}
-.buoc{counter-reset:b;list-style:none;padding:0;margin:14px 0}
-.buoc li{counter-increment:b;position:relative;padding:10px 0 10px 42px;border-top:1px solid var(--vien)}
-.buoc li:first-child{border-top:0}
-.buoc li::before{content:counter(b);position:absolute;left:0;top:11px;width:26px;height:26px;border-radius:50%;background:var(--xanh);color:#fff;font-family:var(--font-d);font-size:13px;display:grid;place-items:center}
-.buoc b{font-weight:600}
-.buoc .ghi{display:block;color:var(--mo);font-size:14px}
-.cuon{overflow-x:auto;margin:14px 0;border:1px solid var(--vien);border-radius:12px}
-table{border-collapse:collapse;width:100%;font-size:14px;background:var(--mat)}
+b{font-weight:600}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--nen2);
+     border:1px solid var(--vien);border-radius:5px;padding:1px 5px}
+
+.hero{background:var(--hero);margin-top:calc(-1 * env(safe-area-inset-top,0px));
+      padding-top:calc(env(safe-area-inset-top,0px) + 36px);padding-bottom:32px}
+.hero p{color:var(--hero-mo);max-width:62ch}
+.eyebrow{font-family:var(--fd);font-size:12px;letter-spacing:.12em;color:var(--vang);margin:0 0 8px}
+.so{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:9px;margin-top:22px}
+.so div{background:var(--hero-o);border-radius:10px;padding:10px 12px;min-width:0}
+.so b{display:block;font-family:var(--fd);font-size:21px;color:var(--hero-chu);font-variant-numeric:tabular-nums}
+.so span{font-size:12px;color:var(--hero-mo);line-height:1.35;display:block}
+
+.lop{background:var(--mat);border:1px solid var(--vien);border-radius:14px;padding:14px}
+.lop h3{font-size:13px;letter-spacing:.07em;text-transform:none;color:var(--mo);margin:0 0 9px;font-weight:600}
+.hop{display:flex;flex-wrap:wrap;gap:7px}
+.hop span{border:1px solid var(--vien);border-radius:8px;padding:6px 10px;font-size:13.5px;
+          background:var(--nen2);min-width:0}
+.ngan{display:grid;gap:9px;margin:12px 0}
+.mui{justify-self:center;color:var(--mo);font-size:17px;line-height:1}
+
+/* tấm lưới validate */
+.luoi{display:grid;gap:10px;margin:16px 0}
+.tang{background:var(--mat);border:1px solid var(--vien);border-left:5px solid var(--xanh2);
+      border-radius:12px;padding:13px 15px;display:grid;gap:4px}
+.tang .n{font-family:var(--fd);font-size:12px;letter-spacing:.06em;color:var(--mo)}
+.tang h3{font-size:16px}
+.tang .vd{font-size:14.5px;color:var(--mo)}
+.tang.yeu{border-left-color:var(--vang)}
+.tang.ngoai{border-left-color:var(--mo)}
+
+.cuon{overflow-x:auto;border:1px solid var(--vien);border-radius:12px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--mat)}
 th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--vien);vertical-align:top}
-th{font-family:var(--font-d);font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mo);white-space:nowrap}
+th{font-family:var(--fd);font-size:12px;letter-spacing:.05em;color:var(--mo);white-space:nowrap}
 tr:last-child td{border-bottom:0}
-.loi{background:var(--mat);border:1px solid var(--vien);border-left:4px solid var(--vien);border-radius:10px;padding:14px;margin:12px 0}
+td b{font-variant-numeric:tabular-nums}
+
+.buoc{counter-reset:b;list-style:none;padding:0;margin:14px 0}
+.buoc li{counter-increment:b;position:relative;padding:10px 0 10px 40px;border-top:1px solid var(--vien)}
+.buoc li:first-child{border-top:0}
+.buoc li::before{content:counter(b);position:absolute;left:0;top:11px;width:25px;height:25px;
+  border-radius:50%;background:var(--xanh2);color:#fff;font-family:var(--fd);font-size:13px;
+  display:grid;place-items:center}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .buoc li::before{color:#06241a}}
+:root[data-theme="dark"] .buoc li::before{color:#06241a}
+.buoc .ghi{display:block;color:var(--mo);font-size:14.5px}
+
+.loi{background:var(--mat);border:1px solid var(--vien);border-left:5px solid var(--vien);
+     border-radius:12px;padding:14px;margin:11px 0}
 .loi.n{border-left-color:var(--do)} .loi.v{border-left-color:var(--cam)} .loi.t{border-left-color:var(--xanh2)}
-.loi h3{margin:0 0 6px;font-size:16.5px}
+.loi h3{margin:0 0 5px}
 .loi p{margin:6px 0;font-size:15px}
-.loi .nhan{font-family:var(--font-d);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;color:#fff;background:var(--mo);margin-right:8px;white-space:nowrap}
+.nhan{font-family:var(--fd);font-size:11px;letter-spacing:.07em;padding:2px 8px;border-radius:999px;
+      background:var(--mo);color:var(--mat);margin-right:8px;white-space:nowrap;display:inline-block}
 .loi.n .nhan{background:var(--do)} .loi.v .nhan{background:var(--cam)} .loi.t .nhan{background:var(--xanh2)}
-.sua{color:var(--xanh);font-weight:600}
-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:var(--bg);border:1px solid var(--vien);border-radius:5px;padding:1px 5px}
-.ct{color:var(--mo);font-size:14px}
-footer{margin:56px 0 40px;padding-top:18px;border-top:1px solid var(--vien);color:var(--mo);font-size:13.5px}
+.sua{color:var(--xanh2);font-weight:600}
+.ct{color:var(--mo);font-size:14.5px}
+footer{margin:54px 0 40px;padding-top:18px;border-top:1px solid var(--vien);color:var(--mo);font-size:13.5px}
 </style>
 
 <div class="hero"><div class="w">
-  <p class="eyebrow">App BV Hành chính · rà soát ngày 25/11/2026</p>
-  <h1>Dữ liệu đi đâu, ghi ở đâu, kết thúc chỗ nào</h1>
-  <p>Bản đồ dựng từ chính cơ sở dữ liệu đang chạy, không vẽ theo trí nhớ: 38 bảng, 8 edge function, 9 lịch chạy tự động và các cầu nối ra Google.</p>
+  <p class="eyebrow">App BV Hành chính · dựng lại ngày 30/11/2026</p>
+  <h1>Dữ liệu đi đâu, và chặn sai ở chỗ nào</h1>
+  <p>Đọc thẳng từ cơ sở dữ liệu đang chạy, không vẽ theo trí nhớ. Phần giữa là thứ đáng xem nhất:
+     tám tầng chặn dữ liệu sai, từ bàn phím xuống tới ổ đĩa.</p>
   <div class="so">
-    <div><b>38</b><span>bảng, bật RLS toàn bộ</span></div>
-    <div><b>8</b><span>edge function</span></div>
-    <div><b>9</b><span>lịch chạy tự động</span></div>
-    <div><b>97</b><span>người đang hoạt động</span></div>
-    <div><b>3</b><span>người đã bật thông báo</span></div>
+    <div><b>47</b><span>bảng · bật RLS toàn bộ</span></div>
+    <div><b>92</b><span>quy tắc quyền</span></div>
+    <div><b>73</b><span>ràng buộc trong bảng</span></div>
+    <div><b>11</b><span>trigger</span></div>
+    <div><b>36</b><span>mục kiểm thử đêm</span></div>
+    <div><b>3/97</b><span>người nhận được thông báo</span></div>
   </div>
 </div></div>
 
 <div class="w">
 
-<h2>1. Hệ thống xếp thành 5 lớp</h2>
-<p>Mỗi lớp chỉ nói chuyện với lớp ngay dưới nó. Không lớp nào nhảy cóc — đó là lý do hệ thống còn dễ sửa.</p>
+<h2>1. Năm lớp, mỗi lớp chỉ nói chuyện với lớp dưới</h2>
+<div class="ngan">
+  <div class="lop"><h3>Lớp 1 · Người dùng</h3>
+    <div class="hop"><span>Điện thoại (PWA)</span><span>Máy tính 2 cột</span>
+      <span>Mất mạng → <b>hàng đợi IndexedDB</b></span></div></div>
+  <div class="mui">↓</div>
+  <div class="lop"><h3>Lớp 2 · App — chỉ là màn hình, không giữ chân lý</h3>
+    <div class="hop"><span><b>app.js</b> việc · thông báo · tài khoản</span><span><b>lich.js</b> lịch công tác</span>
+      <span><b>ct.js</b> lịch trực</span><span><b>kh.js</b> chi phí</span>
+      <span><b>tracuu.js</b> đầu mối tra cứu + ICD‑10</span><span><b>thuoc.js</b> thuốc &amp; BHYT</span>
+      <span><b>sw.js</b> cache + nhận thông báo đẩy</span></div></div>
+  <div class="mui">↓</div>
+  <div class="lop"><h3>Lớp 3 · Supabase — nơi giữ chân lý</h3>
+    <div class="hop"><span>Auth <code>sđt@bv.local</code></span><span>Postgres + <b>RLS</b></span>
+      <span>55 hàm</span><span>11 trigger</span><span>Storage <code>anh</code> · <code>sao-luu</code></span>
+      <span>pg_cron 11 việc</span><span>8 edge function</span></div></div>
+  <div class="mui">↓</div>
+  <div class="lop"><h3>Lớp 4 · Cầu nối Apps Script (tài khoản tchcbvdkcsdt)</h3>
+    <div class="hop"><span><b>VanBan.gs</b> lưu Drive</span><span><b>DoiChieu.gs</b> đọc thư mục Drive</span>
+      <span><b>CauNoi_BangThuChi.gs</b> cộng tiền vào Sheet</span>
+      <span><b>ThuocKho.gs</b>, <b>ChepKho.gs</b>, <b>SaoLuu.gs</b> <span class="ct">(chưa dán)</span></span></div></div>
+  <div class="mui">↓</div>
+  <div class="lop"><h3>Lớp 5 · Ngoài hệ thống</h3>
+    <div class="hop"><span>Google Drive</span><span>Google Sheet (gốc số chi phí)</span>
+      <span>Gmail → VP Công ty</span><span>Gemini (AI)</span><span>Web Push Apple/Google</span></div></div>
+</div>
 
-<div class="lop"><h3>Lớp 1 · Người dùng</h3>
-  <div class="hop"><span>Điện thoại (PWA, thêm vào màn hình chính)</span><span>Máy tính (bố cục 2 cột)</span><span>Không mạng → <b>hàng đợi IndexedDB</b></span></div></div>
-<p class="mui">↓</p>
-<div class="lop"><h3>Lớp 2 · App — chỉ là màn hình, không giữ chân lý</h3>
-  <div class="hop"><span><b>app.js</b> việc, thông báo, tài khoản</span><span><b>lich.js</b> lịch công tác</span><span><b>ct.js</b> lịch trực</span><span><b>kh.js</b> chi phí</span><span><b>tc.js</b> tra cứu (đang tắt)</span><span><b>sw.js</b> cache + thông báo đẩy</span></div></div>
-<p class="mui">↓</p>
-<div class="lop"><h3>Lớp 3 · Supabase — nơi giữ chân lý</h3>
-  <div class="hop"><span>Auth (<code>sđt@bv.local</code>)</span><span>Postgres + <b>RLS</b> chặn ở máy chủ</span><span>44 hàm (<code>nd_hien_tai</code>, <code>phat_thong_bao</code>…)</span><span>8 trigger (nhật ký, đẩy tin, chặn sai trạng thái)</span><span>Storage <code>anh</code> · <code>sao-luu</code></span><span>pg_cron 9 việc định kỳ</span></div></div>
-<p class="mui">↓</p>
-<div class="lop"><h3>Lớp 4 · Cầu nối Apps Script (tài khoản tchcbvdkcsdt)</h3>
-  <div class="hop"><span><b>VanBan.gs</b> lưu Drive</span><span><b>BaoCaoTuan.gs</b> lấy mẫu, gửi thư</span><span><b>Sheet script</b> cộng tiền, khóa chống ghi đè</span><span><b>DoiChieu.gs</b> đọc hồ sơ Drive</span></div></div>
-<p class="mui">↓</p>
-<div class="lop"><h3>Lớp 5 · Ngoài hệ thống</h3>
-  <div class="hop"><span>Google Drive (văn bản, hồ sơ)</span><span>Google Sheet (gốc số liệu chi phí)</span><span>Gmail → VP Công ty</span><span>Gemini (AI đọc tệp, soạn thảo)</span><span>Web Push (Apple/Google)</span></div></div>
+<h2>2. Tám tầng chặn dữ liệu sai</h2>
+<p>Một con số sai phải vượt qua tám tầng mới nằm được vào ổ đĩa. Tầng càng sâu càng khó vượt —
+   và nguyên tắc xuyên suốt: <b>tầng trên chỉ để người dùng đỡ bực, tầng dưới mới là tầng giữ kỷ luật</b>.
+   Ẩn cái nút không phải là chặn.</p>
 
-<h2>2. Dữ liệu được GHI thế nào</h2>
-<p>Có bốn luồng ghi. Ba luồng đầu người dùng bấm, luồng cuối máy tự chạy.</p>
+<div class="luoi">
+  <div class="tang ngoai"><span class="n">TẦNG 1 · trình duyệt</span>
+    <h3>Kiểu ô nhập</h3>
+    <p class="vd"><code>type=tel</code>, <code>inputmode</code>, <code>required</code>, ô ngày là lịch chứ không phải ô chữ.
+       Chặn gõ nhầm, không chặn được người cố tình.</p></div>
 
-<h3>A. Giao việc và cập nhật hiện trạng — luồng xương sống</h3>
+  <div class="tang ngoai"><span class="n">TẦNG 2 · JavaScript trong app</span>
+    <h3>Kiểm trước khi gửi</h3>
+    <p class="vd">87 chỗ báo lỗi tại chỗ trong app.js, kh.js, lich.js, ct.js, thuoc.js.
+       Mục đích là nói cho người dùng biết ngay, <b>không phải để bảo vệ dữ liệu</b> — ai mở F12 cũng bỏ qua được.</p></div>
+
+  <div class="tang"><span class="n">TẦNG 3 · hàng đợi ngoại tuyến</span>
+    <h3>Mã khách chống gửi trùng</h3>
+    <p class="vd">Mỗi lần cập nhật hiện trạng mang một <code>ma_khach</code> duy nhất. Gửi lại mười lần vẫn chỉ vào một dòng:
+       lỗi trùng <code>23505</code> được <b>bỏ qua có chủ ý</b> rồi chạy tiếp bước đổi trạng thái.
+       Đây là chỗ app ngoại tuyến hay sai nhất.</p></div>
+
+  <div class="tang"><span class="n">TẦNG 4 · RLS — 92 quy tắc</span>
+    <h3>Ai được đọc, ai được ghi</h3>
+    <p class="vd"><b>47/47 bảng</b> đều bật. Quyền tính bằng <code>nd_hien_tai()</code> ngay trong câu lệnh,
+       nên sửa app không lách được. Bảng nhạy cảm (<code>bi_mat</code>, <code>push_dang_ky</code>, <code>nhac_da_gui</code>)
+       bật RLS và <b>cố ý không có quy tắc nào</b> — chỉ hàm máy chủ chạm tới.</p></div>
+
+  <div class="tang"><span class="n">TẦNG 5 · ràng buộc trong bảng — 73 cái</span>
+    <h3>Dữ liệu vô lý không ghi được</h3>
+    <p class="vd"><b>44 khoá ngoại</b> (mã ICD gắn cho thuốc phải là mã có thật),
+       <b>15 khoá duy nhất</b>, <b>14 phép kiểm</b>: số điện thoại <code>^0[0-9]{9}$</code>,
+       ưu tiên việc 0–2, <code>den_ngay &gt;= tu_ngay</code>, trạng thái chỉ nằm trong danh sách cho phép.</p></div>
+
+  <div class="tang"><span class="n">TẦNG 6 · trigger — 11 cái</span>
+    <h3>Chuẩn hoá và chặn chuyển trạng thái sai</h3>
+    <p class="vd"><code>viec_chuyen_tt</code> chặn nhân viên tự đóng việc người khác ·
+       <code>tr_thuoc_icd_chuan</code> tự viết hoa mã ICD trước khi đối chiếu ·
+       <code>tr_thuoc_tu_tach</code> tách tên thuốc một chỗ duy nhất ·
+       <code>tr_push_mot_may</code> một máy chỉ một đăng ký ·
+       4 trigger ghi nhật ký không ai tắt được.</p></div>
+
+  <div class="tang"><span class="n">TẦNG 7 · hàm máy chủ — 14 hàm biết từ chối</span>
+    <h3>Luật nghiệp vụ</h3>
+    <p class="vd">Những thứ ràng buộc không diễn tả nổi: <code>luu_lich_cong_tac</code> (“Chỉ người tạo được sửa”),
+       <code>cong_bo_lich_truc</code>, <code>duyet_doi_truc</code>, <code>phat_thong_bao</code>, <code>xoa_muc</code>.
+       Hàm ném lỗi thì cả giao dịch quay đầu, không ghi nửa vời.</p></div>
+
+  <div class="tang"><span class="n">TẦNG 8 · kiểm thử</span>
+    <h3>Canh cho bảy tầng trên khỏi mục ruỗng</h3>
+    <p class="vd"><b>13 bộ kiểm thử app</b> chạy trước mỗi lần đẩy mã ·
+       <b>36 mục kiểm thử đêm</b> lúc 03:30 tự soi lại chính hệ thống: bảng nào quên bật RLS,
+       khoá ngoại nào thiếu index, sao lưu có phủ hết bảng không, bộ tách tên thuốc có còn đúng không.</p></div>
+</div>
+<p class="ct">Bộ kiểm thử đêm đã bắt được lỗi thật nhiều lần, gần nhất là bảng tạm quên bật RLS và
+   hai khoá ngoại thiếu index — cả hai do chính tôi tạo ra lúc nạp dữ liệu.</p>
+
+<h2>3. Dữ liệu được ghi thế nào</h2>
+
+<h3>Giao việc — luồng xương sống</h3>
 <ol class="buoc">
-  <li><b>Người giao bấm Giao việc</b><span class="ghi">app ghi thẳng 1 dòng vào <code>viec</code>. Tệp đính kèm lên Storage trước, hỏng thì gỡ lại tên tệp khỏi dòng việc chứ không để dòng trỏ vào tệp không tồn tại.</span></li>
-  <li><b>Trigger <code>push_viec</code> bắn thông báo</b><span class="ghi">giao cho chính mình thì không bắn — cố ý.</span></li>
-  <li><b>Người nhận cập nhật hiện trạng</b><span class="ghi">ảnh chụp tại chỗ + GPS chỉ lấy lúc bấm Gửi. Mọi thứ vào <b>hàng đợi IndexedDB trước</b>, chưa đụng máy chủ.</span></li>
-  <li><b>Hàng đợi đẩy lên, từng món một</b><span class="ghi">ảnh → Storage, tệp → Storage, rồi <code>insert cap_nhat_hien_trang</code>, rồi <code>update viec.trang_thai</code>. Món nào hỏng 3 lần thì đánh dấu và <b>nhảy qua</b>, không chặn món sau.</span></li>
-  <li><b>Người giao xác nhận đóng việc</b><span class="ghi">cũng ghi một dòng <code>cap_nhat_hien_trang</code> (trạng thái <code>da_dong</code>) + cập nhật <code>viec</code>. Trigger <code>viec_chuyen_tt</code> chặn nhân viên tự đóng việc của người khác.</span></li>
-</ol>
-<p class="ct">Điểm đáng giá: <code>ma_khach</code> là khóa duy nhất, và mã lỗi trùng <code>23505</code> được bỏ qua thay vì ném lỗi. Nghĩa là gửi lại không bao giờ nhân đôi cập nhật, mà vẫn chạy tiếp bước đổi trạng thái việc. Đây là chỗ hay bị sai nhất trong app offline, chỗ này làm đúng.</p>
-
-<h3>B. Thông báo</h3>
-<p>Người phát gọi hàm <code>phat_thong_bao</code> → máy chủ ghi 1 dòng <code>thong_bao</code> và <b>bung ra</b> nhiều dòng <code>thong_bao_nguoi_nhan</code> theo phạm vi (toàn viện hoặc theo khoa) → trigger <code>push_thong_bao</code> đẩy tin. Người nhận bấm "Đã đọc, đã hiểu" thì ghi <code>da_doc_luc</code> vào chính dòng của mình. Người phát xem được ai đã đọc qua hàm <code>tinh_hinh_doc</code>.</p>
-
-<h3>C. Chi phí — nguồn chân lý nằm NGOÀI hệ thống</h3>
-<p>Đây là luồng ngược đời nhất và cũng là luồng làm đúng nhất: Google Sheet của kế toán mới là bản gốc, cơ sở dữ liệu chỉ là bản chép để xem nhanh.</p>
-<ol class="buoc">
-  <li><b>Thảo thả phiếu đề nghị thanh toán</b><span class="ghi">app đọc chữ trang 1 ngay trên máy (hoặc nhờ OCR nếu là bản scan), AI gợi ý hạng mục và số tiền — chỉ là gợi ý, người nhập tự gõ lại.</span></li>
-  <li><b>Bấm Cộng</b><span class="ghi">edge <code>kh-ghi</code> → Apps Script → <b>cộng thêm "+số" vào công thức</b> của ô tháng, không bao giờ ghi đè. Có khóa chống hai người ghi cùng lúc và mã phiếu chống bấm hai lần.</span></li>
-  <li><b>Hồ sơ vào thư mục khoản chi</b><span class="ghi">chuyển từ <code>_tam</code> sang thư mục đúng hạng mục, ghi chú ô Sheet lưu ngày, số tiền, tên tệp, link.</span></li>
-  <li><b>15 phút một lần, <code>kh-dong-bo</code> đọc ngược Sheet về <code>kh_dong</code></b><span class="ghi">chạy 6h–20h giờ Việt Nam. Sếp xem số trên app là xem bản chép, không phải bản gốc.</span></li>
+  <li><b>Người giao bấm Giao việc</b><span class="ghi">ghi 1 dòng <code>viec</code>; tệp lên Storage trước, hỏng thì gỡ tên tệp khỏi dòng việc chứ không để trỏ vào tệp không có.</span></li>
+  <li><b>Trigger <code>push_viec</code> báo cho người nhận</b><span class="ghi">giao cho chính mình thì không báo.</span></li>
+  <li><b>Người nhận cập nhật hiện trạng</b><span class="ghi">ảnh chụp tại chỗ + GPS lấy đúng lúc bấm Gửi; vào hàng đợi IndexedDB trước, chưa đụng máy chủ.</span></li>
+  <li><b>Hàng đợi đẩy lên từng món</b><span class="ghi">ảnh → Storage → <code>cap_nhat_hien_trang</code> → <code>update viec</code>. Món hỏng 3 lần thì đánh dấu và nhảy qua, không chặn món sau.</span></li>
+  <li><b>Người giao xác nhận đóng việc</b><span class="ghi">ghi thêm một dòng hiện trạng, không sửa dòng cũ.</span></li>
 </ol>
 
-<h3>D. Máy tự ghi — 9 lịch chạy</h3>
+<h3>Nhắc việc — sửa ngày 30/11</h3>
+<p>Mỗi việc nay đẩy <b>tối đa 4 lần cho cả vòng đời</b>: trước hạn 1 ngày, rồi 3 buổi sáng quá hạn
+   (lần thứ 3 báo thêm người giao và ghi rõ “nhắc lần cuối”), sau đó im hẳn. Trước đây nhắc mỗi sáng
+   vô hạn — một việc tồn đọng đã đẩy 21 lần trong 7 ngày. Nhắc hoài không làm người ta làm nhanh hơn,
+   chỉ dạy người ta tắt thông báo.</p>
+
+<h3>Chi phí — bản gốc nằm NGOÀI hệ thống</h3>
+<p>Google Sheet của kế toán mới là bản gốc; cơ sở dữ liệu chỉ là bản chép để xem nhanh.
+   Edge <code>kh-ghi</code> <b>cộng thêm “+số” vào công thức ô</b>, không bao giờ ghi đè, có khoá chống hai
+   người ghi cùng lúc. Mỗi 15 phút <code>kh-dong-bo</code> đọc ngược Sheet về.</p>
+
+<h3>Tra cứu — chỉ đọc, dữ liệu do người ngoài ký</h3>
 <div class="cuon"><table>
-<tr><th>Giờ Việt Nam</th><th>Việc</th><th>Ghi vào đâu</th></tr>
-<tr><td>mỗi 5 phút</td><td><code>nhac_lich_ct</code> nhắc lịch công tác</td><td><code>nhac_da_gui</code> + đẩy tin</td></tr>
-<tr><td>mỗi 10 phút</td><td><code>nhac_viec</code> nhắc hạn việc</td><td><code>nhac_da_gui</code> + đẩy tin</td></tr>
-<tr><td>mỗi 15 phút, 6h–20h</td><td><code>kh-dong-bo</code> đọc lại Sheet</td><td><code>kh_dong</code>, <code>kh_bo_log</code></td></tr>
-<tr><td>06:30 và 17:00</td><td><code>nhac_truc</code></td><td><code>nhac_da_gui</code> + đẩy tin</td></tr>
-<tr><td>03:00</td><td><code>sao-luu</code></td><td>bucket <code>sao-luu</code></td></tr>
-<tr><td>03:30</td><td><code>kiem_thu_va_bao</code> tự kiểm tra</td><td><code>kiem_thu_log</code></td></tr>
-<tr><td>15:00 thứ 5 (+15:30 thử lại)</td><td><code>bao-cao-tuan</code></td><td><code>bc_tuan_log</code> + gửi thư</td></tr>
+<tr><th>Danh mục</th><th>Số mục</th><th>Căn cứ</th></tr>
+<tr><td>ICD‑10</td><td><b>15.844</b></td><td>TT 06/2026/TT‑BYT, hiệu lực 01/7/2026</td></tr>
+<tr><td>Mã ICD đã huỷ (để cảnh báo)</td><td><b>223</b></td><td>so với bộ 2021</td></tr>
+<tr><td>Thuốc bệnh viện</td><td><b>307</b></td><td>Báo cáo DUC034 khoa Dược</td></tr>
+<tr><td>Mã ICD gắn cho thuốc</td><td><b>2</b></td><td>người của bệnh viện gắn và ký — <b>AI không sinh</b></td></tr>
+<tr><td>Phác đồ điều trị</td><td>—</td><td>chờ phòng KHTH</td></tr>
+<tr><td>Quy trình &amp; danh mục kỹ thuật</td><td>—</td><td>chờ phòng KHTH</td></tr>
 </table></div>
-<p class="ct">Đã đối chiếu: cả 9 lịch viết theo giờ UTC nhưng quy ra giờ Việt Nam đều đúng ý. Không có cái nào lệch múi giờ.</p>
+<p class="ct">Bảng <code>tra_cuu_nguon</code> buộc mỗi danh mục phải khai căn cứ, tệp nguồn và ngày cập nhật.
+   Danh mục chuyên môn không ghi nguồn thì không ai dám dùng.</p>
 
-<h2>3. Dữ liệu KẾT THÚC ở đâu</h2>
-<p>Câu hỏi quan trọng hơn câu hỏi ghi vào đâu. Có bốn kiểu kết thúc, và một kiểu <b>không bao giờ kết thúc</b>.</p>
-
+<h2>4. Dữ liệu kết thúc ở đâu</h2>
 <div class="cuon"><table>
-<tr><th>Dữ liệu</th><th>Kết thúc bằng</th><th>Sau đó</th><th>Có trong sao lưu?</th></tr>
-<tr><td>Việc</td><td><code>trang_thai = da_dong</code> + <code>dong_luc</code></td><td>Biến khỏi màn hình, vẫn nằm trong bảng việc cả năm. Chỉ người tạo mới xóa được.</td><td>Có</td></tr>
-<tr><td>Cập nhật hiện trạng</td><td>Không kết thúc — chỉ thêm, không sửa, không xóa</td><td>Xóa theo việc (cascade)</td><td>Có</td></tr>
-<tr><td>Ảnh, tệp đính kèm</td><td>Không có điểm kết thúc</td><td><b>Xóa việc không xóa tệp</b> — tệp nằm lại trong Storage</td><td><b>Không</b></td></tr>
-<tr><td>Thông báo</td><td>Người nhận bấm đã đọc</td><td>Dòng ở lại vĩnh viễn, không dọn</td><td>Có</td></tr>
-<tr><td>Báo cáo tuần</td><td><b>Rời hệ thống</b>: Gmail → VP Công ty</td><td>Chỉ còn một dòng ghi trong <code>bc_tuan_log</code></td><td><b>Không</b></td></tr>
-<tr><td>Văn bản soạn từ AI</td><td><b>Rời hệ thống</b>: Google Drive của tài khoản phụ</td><td>App chỉ giữ link <code>drive_url</code></td><td><b>Không</b> (bảng <code>van_ban_viec</code> không nằm trong sao lưu)</td></tr>
-<tr><td>Số tiền đã cộng</td><td><b>Rời hệ thống</b>: vào công thức ô Sheet</td><td>Hoàn tác được nếu ô chưa bị sửa tay sau đó</td><td>Có (bản chép)</td></tr>
-<tr><td>Nội dung gửi AI</td><td><b>Rời hệ thống</b>: sang Google Gemini</td><td>Gói miễn phí — Google có thể dùng để cải thiện sản phẩm</td><td>Lịch sử chat <b>không</b> trong sao lưu</td></tr>
-<tr><td>Nhật ký (6 bảng)</td><td>Không có hạn lưu</td><td>Tăng mãi</td><td>Một phần</td></tr>
+<tr><th>Dữ liệu</th><th>Kết thúc bằng</th><th>Trong sao lưu?</th></tr>
+<tr><td>Việc</td><td><code>da_dong</code> — vẫn nằm lại trong bảng</td><td>Có</td></tr>
+<tr><td>Cập nhật hiện trạng</td><td>Không kết thúc: chỉ thêm, không sửa, không xoá</td><td>Có</td></tr>
+<tr><td>Ảnh, tệp đính kèm (49 tệp)</td><td>Theo việc</td><td>Có — nhúng vào bản sao từ v94</td></tr>
+<tr><td>Báo cáo tuần</td><td><b>Rời hệ thống</b>: Gmail → VP Công ty</td><td>Chỉ còn dòng nhật ký</td></tr>
+<tr><td>Văn bản soạn từ AI</td><td><b>Rời hệ thống</b>: Drive của tài khoản phụ</td><td>App chỉ giữ link</td></tr>
+<tr><td>Số tiền đã cộng</td><td><b>Rời hệ thống</b>: vào công thức ô Sheet</td><td>Có (bản chép)</td></tr>
+<tr><td>Nội dung gửi AI</td><td><b>Rời hệ thống</b>: sang Google Gemini</td><td>Không</td></tr>
+<tr><td>Bản sao lưu đêm</td><td>19 bản trong bucket <code>sao-luu</code></td><td>— <b>vẫn nằm chung nhà với bản gốc</b></td></tr>
 </table></div>
 
-<h2>4. Chỗ đang sai</h2>
+<h2>5. Chỗ đang hở</h2>
 
-<div class="loi n"><h3><span class="nhan">Nặng</span>Sao lưu đêm bỏ sót 9 trong 38 bảng</h3>
-<p>Danh sách bảng viết cứng trong <code>sao-luu/index.ts</code> từ hồi có 23 bảng. Mỗi lần thêm bảng mới là quên cập nhật, và không có gì cảnh báo.</p>
-<p>Trong 9 bảng bị bỏ, <b>5 bảng do người nhập tay và không tái tạo được</b>: <code>loai_viec</code> (16 loại việc kèm quy trình từng bước), <code>van_ban_viec</code> (sổ văn bản đã soạn của từng việc), <code>mau_van_ban</code>, <code>loai_cong_viec</code>, <code>tu_dien_chon</code>. Mất là nhập lại từ đầu.</p>
-<p class="sua">Sửa: cho hàm sao lưu tự liệt kê bảng từ hệ thống thay vì viết tay, chỉ loại trừ <code>bi_mat</code>. Thêm một bài kiểm thử đêm: "sao lưu có phủ hết bảng không".</p></div>
+<div class="loi n"><h3><span class="nhan">Nặng</span>94 trên 97 người không nhận được gì</h3>
+<p>Bảy ngày qua hệ thống gửi <b>497 lượt</b>: chỉ <b>215 lượt tới nơi, cho đúng 3 người</b>.
+   <b>282 lượt rơi vào khoảng không</b> vì 57 người chưa đăng ký thiết bị nào.</p>
+<p>Nhắc hạn việc, nhắc ca trực, thông báo khẩn — tất cả đang chạy cho 3 người. Đây không phải lỗi code
+   mà là lỗ hổng lớn nhất của cả thiết kế: toàn bộ hệ thống dựng trên giả định “giao việc xong thì
+   người ta biết ngay”.</p>
+<p class="sua">Sửa: một buổi hướng dẫn từng khoa cài vào màn hình chính và bật thông báo.
+   Màn “Ai chưa bật thông báo” đã có sẵn để theo dõi.</p></div>
 
-<div class="loi n"><h3><span class="nhan">Nặng</span>Ảnh và tệp đính kèm không được sao lưu</h3>
-<p>48 tệp trong bucket <code>anh</code>. Bản sao lưu JSON chỉ chứa <i>đường dẫn</i> tới tệp, không chứa nội dung. Phục hồi xong thì việc còn nguyên nhưng ảnh hiện trường, file Word, file Excel đính kèm đều mất.</p>
-<p class="sua">Sửa: sao lưu tệp theo tuần (nén theo tháng), hoặc ít nhất tệp của việc chưa đóng.</p></div>
+<div class="loi v"><h3><span class="nhan">Vừa</span>Bản sao lưu vẫn nằm chung nhà với bản gốc</h3>
+<p>Sao lưu đêm chạy tốt — 45 bảng, 34.124 dòng, 49 tệp, 18,9 MB mỗi đêm — nhưng 19 bản đều nằm
+   trong <b>chính dự án Supabase</b> chứa dữ liệu gốc. Bước đẩy ra Drive đang lỗi
+   (<code>SaoLuu.gs</code> chưa dán vào Apps Script).</p>
+<p class="sua">Sửa: dán <code>apps-script/SaoLuu.gs</code> rồi Triển khai bản mới. Đây là mục duy nhất
+   còn đỏ trong 36 mục kiểm thử đêm.</p></div>
 
-<div class="loi n"><h3><span class="nhan">Nặng</span>Bản sao lưu nằm chung nhà với bản gốc</h3>
-<p>Bucket <code>sao-luu</code> (14 bản) nằm trong <b>chính dự án Supabase</b> chứa dữ liệu gốc. Mất dự án, khóa tài khoản, hay xóa nhầm là mất cả hai cùng lúc. Sao lưu chỉ có giá trị khi nó ở chỗ khác.</p>
-<p class="sua">Sửa: mỗi tuần đẩy một bản ra Google Drive qua cầu nối Apps Script đã có sẵn.</p></div>
-
-<div class="loi n"><h3><span class="nhan">Nặng</span>3 trên 97 người đã bật thông báo</h3>
-<p>Đây không phải lỗi kỹ thuật mà là lỗ hổng lớn nhất của cả thiết kế. Toàn bộ hệ thống dựa trên giả định "giao việc xong thì người ta biết ngay". 94 người chỉ biết khi tự mở app. Nhắc hạn việc, nhắc trực, thông báo khẩn — tất cả đang chạy vào khoảng không.</p>
-<p class="sua">Sửa: đây là việc triển khai, không phải việc code. Cần một buổi hướng dẫn từng khoa cài vào màn hình chính và bật thông báo, rồi dùng màn "Ai chưa bật thông báo" có sẵn để theo dõi.</p></div>
-
-<div class="loi v"><h3><span class="nhan">Vừa</span>Xóa việc không dọn tệp</h3>
-<p>Các bảng con xóa theo việc, nhưng tệp trên Storage ở lại. Đã có 1 tệp mồ côi. Số nhỏ, nhưng không ai dọn thì chỉ tăng.</p>
-<p class="sua">Sửa: xóa việc thì xóa luôn thư mục tệp của nó; thêm một lượt dọn tệp mồ côi hằng tuần.</p></div>
-
-<div class="loi v"><h3><span class="nhan">Vừa</span>Nhật ký không có hạn lưu</h3>
-<p><code>kh_bo_log</code> 687 dòng, <code>push_log</code> 415, <code>nhat_ky</code> 397, <code>kiem_thu_log</code> 291, <code>nhac_da_gui</code> 117, cộng <code>loi_app</code>. Chỉ thêm, không bao giờ bớt.</p>
-<p class="sua">Sửa: một lệnh dọn hằng tháng, giữ nhật ký thao tác 12 tháng, nhật ký kỹ thuật 90 ngày.</p></div>
-
-<div class="loi v"><h3><span class="nhan">Vừa</span>Văn bản bệnh viện đang đứng tên một tài khoản Gmail cá nhân</h3>
-<p>Mọi văn bản soạn từ app lưu vào Drive của <code>tchcbvdkcsdt@gmail.com</code>, chia sẻ lại cho bồ. Nghĩa là <b>chủ sở hữu thật</b> của hồ sơ bệnh viện là một tài khoản Gmail. Mất tài khoản đó, hoặc người giữ nó nghỉ việc, là mất quyền sở hữu toàn bộ.</p>
-<p class="sua">Sửa: đặt tài khoản khôi phục và người quản trị dự phòng ngay; về lâu dài chuyển sang Drive của tổ chức.</p></div>
-
-<div class="loi v"><h3><span class="nhan">Vừa</span>Quản trị không xem được tình trạng hệ thống trong app</h3>
-<p><code>bc_tuan_log</code> và <code>kiem_thu_log</code> bật RLS nhưng không có quy tắc xem nào, nên app không đọc được. Muốn biết báo cáo tuần đã gửi chưa, bài kiểm thử đêm có đỏ không, phải mở Supabase.</p>
-<p class="sua">Sửa: mở quyền xem cho quản trị và thêm một màn "Sức khỏe hệ thống" trong tab Tôi.</p></div>
+<div class="loi v"><h3><span class="nhan">Vừa</span>Văn bản bệnh viện đứng tên một Gmail cá nhân</h3>
+<p>Mọi văn bản soạn từ app thuộc sở hữu của <code>tchcbvdkcsdt@gmail.com</code>.
+   Mất tài khoản đó là mất quyền sở hữu hồ sơ.</p>
+<p class="sua">Sửa: đặt tài khoản khôi phục và quản trị dự phòng ngay; lâu dài chuyển sang Drive tổ chức.</p></div>
 
 <div class="loi t"><h3><span class="nhan">Làm đúng</span>Bốn chỗ đừng sửa</h3>
-<p><b>Hàng đợi chống ghi trùng.</b> Khóa duy nhất <code>ma_khach</code> cộng với việc bỏ qua lỗi trùng khiến gửi lại an toàn tuyệt đối.</p>
-<p><b>Nhật ký hiện trạng chỉ thêm.</b> Bảng <code>cap_nhat_hien_trang</code> chỉ có quy tắc thêm và xem, không có sửa và xóa. Đã ghi là không ai sửa được.</p>
-<p><b>Bảng nhạy cảm không có cửa.</b> <code>bi_mat</code>, <code>push_dang_ky</code>, <code>nhac_da_gui</code>, <code>dc_ho_so</code> bật RLS và cố ý không có quy tắc nào, chỉ hàm máy chủ chạm được.</p>
-<p><b>Chặn ở máy chủ chứ không ẩn nút.</b> Quyền xóa, quyền đóng việc, phạm vi xem đều cưỡng chế bằng RLS và trigger. Ẩn nút chỉ là trang trí.</p></div>
+<p><b>Hàng đợi chống trùng.</b> Khoá <code>ma_khach</code> cộng với việc bỏ qua lỗi trùng khiến gửi lại an toàn tuyệt đối.</p>
+<p><b>Nhật ký hiện trạng chỉ thêm.</b> Không có quy tắc sửa và xoá — đã ghi là không ai sửa được.</p>
+<p><b>Một bộ tách, một nguồn chân lý.</b> Tách tên thuốc chỉ nằm trong CSDL; bản TypeScript đã xoá hẳn.
+   Hai bộ tách lệch nhau nghĩa là bác sĩ tra ra sai thuốc.</p>
+<p><b>Chặn ở máy chủ chứ không ẩn nút.</b> Quyền xoá, quyền đóng việc, phạm vi xem đều cưỡng chế bằng
+   RLS và trigger.</p></div>
 
-<h2>5. Nên làm theo thứ tự này</h2>
-<ol class="buoc">
-  <li><b>Vá sao lưu</b><span class="ghi">tự liệt kê bảng + kiểm thử phủ bảng. Nửa buổi, chặn được rủi ro lớn nhất.</span></li>
-  <li><b>Đẩy một bản sao ra Drive mỗi tuần</b><span class="ghi">dùng cầu nối Apps Script đã có.</span></li>
-  <li><b>Bật thông báo cho 94 người còn lại</b><span class="ghi">không code, nhưng đây mới là thứ quyết định app sống hay chết.</span></li>
-  <li><b>Dọn tệp mồ côi và đặt hạn lưu nhật ký</b></li>
-  <li><b>Màn Sức khỏe hệ thống trong tab Tôi</b><span class="ghi">để bồ tự thấy đêm qua có gì đỏ, không phải hỏi.</span></li>
-</ol>
-
-<footer>Dựng từ dữ liệu thật của dự án Supabase <code>fndqxqwgnvrkuzogashv</code> lúc 25/11/2026: danh sách bảng, quy tắc RLS, trigger, hàm, lịch pg_cron, edge function, Storage và mã nguồn trong repo <code>duylinhbl/bv-hanh-chinh</code> bản v93.</footer>
+<footer>Dựng từ dự án Supabase <code>fndqxqwgnvrkuzogashv</code> lúc 30/11/2026: danh sách bảng, quy tắc RLS,
+ràng buộc, trigger, hàm, lịch pg_cron, Storage, nhật ký đẩy tin, cùng mã nguồn
+<code>duylinhbl/bv-hanh-chinh</code> bản v106.</footer>
 
 </div>
