@@ -825,3 +825,26 @@ Tách làm hai trang, vì chúng trả lời hai câu hỏi khác nhau:
 - `docs/luong-du-lieu.html` — **luồng xử lý dữ liệu**: 5 luồng đi từ lúc chạm màn hình tới lúc dữ
   liệu nằm yên, có nhánh rẽ và đánh dấu từng chốt chặn ngay tại mắt xích. Gồm cả Luồng 5 là luồng
   ghi nhận lỗi vừa dựng.
+
+### v107 bổ sung — Luồng 1 vẽ lại cho đúng bản chất (anh Linh đính chính 30/11)
+
+Sơ đồ đầu tiên vẽ sai điểm xuất phát và **thiếu hẳn vòng trả lại**. Bản chất đúng:
+
+**Việc mở ra là phải đóng lại** — nguyên tắc duy nhất của luồng này.
+
+1. **Ba nơi sinh ra việc**: ban lãnh đạo · trưởng khoa/phòng · tự cá nhân. Cùng ghi vào bảng
+   `viec`, khác nhau ở `nguoi_giao`. Việc tự giao thì người giao cũng là người nhận nên tự đóng
+   được, và không hiện trên màn quản lý của trưởng phòng.
+2. **Không cần file mới làm được — có chỉ đạo là làm.** Tệp đính kèm không bắt buộc.
+   Ví dụ anh Linh đưa: *"Tìm đối tác quan trắc môi trường, lấy báo giá 3 công ty, làm tờ trình đối
+   chiếu giá trình ban lãnh đạo"* — chỉ đạo bằng lời, không kèm tệp nào.
+3. **Vòng trả lại.** Người nhận nộp sản phẩm → `cho_xac_nhan` → người giao chấm:
+   - **chưa đạt** → nút *"↩ Chưa đạt, yêu cầu làm lại"*, **bắt buộc ghi lý do**, việc quay về
+     `dang_lam`, lý do thành một dòng hiện trạng mới. Lặp bao nhiêu lần cũng được, và **không ai
+     xoá được dấu vết các lần trả lại** vì bảng hiện trạng chỉ cho thêm.
+   - **đạt** → `da_dong`.
+4. **In và trình ký nằm ngoài hệ thống.** App không theo tới đó.
+
+Đã kiểm tra: app **đã làm đúng** cả ba điểm trên, chỉ sơ đồ vẽ thiếu. Trạng thái việc:
+`moi | dang_lam | cho_xac_nhan | da_dong | huy`; trigger `viec_chuyen_tt` chặn người không phải
+người giao đóng việc.

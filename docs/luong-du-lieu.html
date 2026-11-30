@@ -86,10 +86,22 @@ footer{margin:52px 0 40px;padding-top:18px;border-top:1px solid var(--vien);colo
 
 <div class="w">
 
-<h2>Luồng 1 · Giao việc và cập nhật hiện trạng<span class="so">luồng xương sống · 30 việc</span></h2>
+<h2>Luồng 1 · Vòng đời một việc<span class="so">luồng xương sống · 30 việc</span></h2>
+<p><b>Việc mở ra là phải đóng lại.</b> Đó là nguyên tắc duy nhất của luồng này. Việc xuất phát từ đâu
+   không quan trọng, và <b>không cần có file mới làm được</b> — có chỉ đạo là làm.</p>
+
 <div class="luong">
+  <div class="o"><span class="ai">Ba nơi việc sinh ra</span>
+    <span class="viec">Ban lãnh đạo · Trưởng khoa/phòng · Tự cá nhân</span>
+    <div class="gc">Cả ba đều ghi vào cùng một bảng <code>viec</code>, khác nhau ở <code>nguoi_giao</code>.
+      Việc tự giao thì người giao cũng là người nhận, nên tự đóng được — và không hiện trên màn
+      quản lý của trưởng phòng.</div></div>
+  <div class="mt">chỉ đạo bằng lời là đủ · tệp đính kèm <b>không bắt buộc</b></div>
+
   <div class="o"><span class="ai">Người giao · điện thoại</span>
-    <span class="viec">Điền tên việc, người nhận, hạn, tệp</span>
+    <span class="viec">Mở việc: tên việc, người nhận, hạn</span>
+    <div class="gc">Ví dụ thật: <i>“Tìm đối tác quan trắc môi trường, lấy báo giá 3 công ty,
+      làm tờ trình đối chiếu giá trình ban lãnh đạo.”</i> Không kèm tệp nào.</div>
     <div class="chan"><b>Chặn 1 — trong trình duyệt</b>Ô ngày là lịch, ô số là bàn phím số.</div>
     <div class="chan"><b>Chặn 2 — JavaScript</b>Thiếu tên việc / người nhận / hạn thì không cho bấm.
       Tệp sai định dạng hoặc quá nặng bị chặn tại chỗ.</div></div>
@@ -108,8 +120,9 @@ footer{margin:52px 0 40px;padding-top:18px;border-top:1px solid var(--vien);colo
   <div class="mt">trigger <code>push_viec</code></div>
 
   <div class="o"><span class="ai">Người nhận</span>
-    <span class="viec">Nhận thông báo, mở việc, cập nhật hiện trạng</span>
-    <div class="gc">Ảnh chụp tại chỗ + toạ độ GPS lấy đúng lúc bấm Gửi.</div></div>
+    <span class="viec">Làm việc, cập nhật hiện trạng — <b>nhiều lần, không giới hạn</b></span>
+    <div class="gc">Ảnh chụp tại chỗ + toạ độ GPS lấy đúng lúc bấm Gửi. Với việc văn bản thì sản phẩm
+      là bản soạn (có thể nhờ AI soạn từ mẫu năm trước), nộp kèm vào chính việc đó.</div></div>
   <div class="mt">chưa đụng máy chủ</div>
 
   <div class="o kho"><span class="ai">IndexedDB trên máy</span>
@@ -123,12 +136,29 @@ footer{margin:52px 0 40px;padding-top:18px;border-top:1px solid var(--vien);colo
     <div class="chan"><b>Chặn 5 — trigger <code>viec_chuyen_tt</code></b>Nhân viên không tự đóng được việc
       của người khác. Bảng hiện trạng <b>chỉ cho thêm</b>, không có quy tắc sửa hay xoá.</div>
     <div class="gc">Món nào hỏng 3 lần thì đánh dấu và nhảy qua, không chặn món sau.</div></div>
-  <div class="mt">người giao xác nhận</div>
+  <div class="mt">người nhận bấm <b>Báo hoàn thành</b> → <code>cho_xac_nhan</code></div>
 
-  <div class="o kho"><span class="ai">Kết thúc</span>
-    <span class="viec"><code>trang_thai = da_dong</code></span>
-    <div class="gc">Biến khỏi màn hình, vẫn nằm trong bảng. Nằm trong bản sao lưu đêm.</div></div>
+  <div class="o"><span class="ai">Người giao chấm</span>
+    <span class="viec">Xem sản phẩm, chọn một trong hai</span>
+    <div class="chan"><b>Chặn 5 — chỉ người giao được đóng</b>Trigger <code>viec_chuyen_tt</code>:
+      nhân viên không tự đóng được việc của người khác. Việc tự giao thì tự đóng được.</div></div>
+  <div class="re">
+    <p class="dk">chưa đạt →</p>
+    <div class="o"><span class="viec">↩ Trả lại, <b>bắt buộc ghi lý do</b></span>
+      <div class="gc">Việc quay về <code>dang_lam</code>, lý do ghi thành một dòng hiện trạng mới.
+        <b>Vòng này lặp bao nhiêu lần cũng được</b> — không ai xoá được dấu vết các lần trả lại,
+        vì bảng hiện trạng chỉ cho thêm.</div></div>
+    <p class="dk">đạt →</p>
+    <div class="o kho"><span class="viec">✔ Đóng việc — <code>da_dong</code> + <code>dong_luc</code></span></div>
+  </div>
+  <div class="mt">vòng lặp: chưa đạt thì quay lại bước “làm và cập nhật” ở trên ↑</div>
+
+  <div class="o ngoai"><span class="ai">Ngoài hệ thống</span>
+    <span class="viec">In ra, trình ký</span>
+    <div class="gc">App không theo tới đây. Việc đã đóng là xong phần việc của app.</div></div>
 </div>
+<p class="ct"><b>Việc chưa đóng thì app còn nhắc</b> — nhưng tối đa 4 lần rồi im (Luồng 2). Im không
+   có nghĩa là xong: việc vẫn nằm trong danh sách việc chưa đóng cho tới khi có người chấm.</p>
 
 <h2>Luồng 2 · Nhắc việc tự động<span class="so">chạy 10 phút một lần · sửa 30/11</span></h2>
 <div class="luong">
