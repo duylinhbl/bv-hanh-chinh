@@ -128,16 +128,38 @@ function khung(){
   // đúng thứ bác sĩ và điều dưỡng cần hằng ngày.
   // Tra cứu từ điển dữ liệu y tế (tc.js, bảng tu_dien_*) vẫn còn nguyên nhưng KHÔNG gắn vào menu:
   // nội dung đó thuộc mảng y tế - CNTT. Muốn mở lại thì trỏ 'tc' sang window.TRACUU.ve.
-  app.innerHTML=`<header><img class="lg" src="logo.png" alt="" width="36" height="36"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v106</small></header>
+  app.innerHTML=`<header><img class="lg" src="logo.png" alt="" width="36" height="36"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v107</small></header>
   <main id="nd"></main>
   <nav><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button>${lanh?`<button data-t="giao"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span>Giao</span></button>`:''}<button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin<span id="dem" class="tag red" style="display:none;margin-left:3px;padding:0 6px"></span></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
   const h=(location.hash||'').slice(1); if(h&&h!==tab&&['toi','giao','ct','lt','tc','tb','moi','tk'].includes(h))tab=h;
   ve();day();demTB();sb.channel('tb').on('postgres_changes',{event:'*',schema:'public',table:'thong_bao_nguoi_nhan',filter:'nguoi_id=eq.'+me.id},()=>{demTB();if(tab==='tb')dsTB();else toast('Có thông báo mới')}).subscribe();
 }
-const ghiLoi=(m,ct)=>{try{if(!me||!me.id)return;const k=String(m).slice(0,200);if(ghiLoi.last===k)return;ghiLoi.last=k;sb.from('loi_app').insert({nguoi_id:me.id,ver:((document.querySelector('script[src*="app.js"]')||{}).src||'').split('v=')[1]||null,thong_diep:k,chi_tiet:String(ct||'').slice(0,1200)}).then(()=>{},()=>{})}catch(e){}};
+// Ghi nhận lỗi: thiếu MÀN HÌNH và THAO TÁC thì nhìn log cũng không sửa được.
+// Nhớ nút/ô vừa chạm gần nhất để biết người dùng đang làm gì lúc nổ.
+let thaoTacCuoi='';
+document.addEventListener('pointerdown',e=>{
+  const el=e.target&&e.target.closest&&e.target.closest('button,a,[data-id],[data-tb],input,select,textarea');
+  if(!el)return;
+  thaoTacCuoi=(el.id?'#'+el.id+' ':'')+(el.tagName||'').toLowerCase()+' '
+    +String(el.textContent||el.getAttribute('placeholder')||'').trim().slice(0,40);
+},true);
+
+const chuKy=(m,stack)=>{
+  const dong=String(stack||'').split('\n').find(x=>/app\.js|kh\.js|lich\.js|ct\.js|thuoc\.js|tracuu\.js/.test(x))||'';
+  const noi=(dong.match(/(\w+\.js)[^:]*:(\d+)/)||[]).slice(1,3).join(':');
+  return (String(m).replace(/^(promise|js): /,'').slice(0,90)+(noi?' @'+noi:'')).slice(0,120);
+};
+const PHIEN_BAN=(((document.querySelector('script[src*="app.js"]')||{}).src||'').split('v=')[1])||null;
+const ghiLoi=(m,ct)=>{try{
+  const k=chuKy(m,ct);
+  if(ghiLoi.last===k)return; ghiLoi.last=k;            // khỏi dội trong cùng một phiên
+  sb.rpc('ghi_loi',{p_chu_ky:k,p_thong_diep:String(m).slice(0,300),p_chi_tiet:String(ct||'').slice(0,1500),
+    p_ver:PHIEN_BAN,p_man_hinh:(typeof tab!=='undefined'?tab:'')||'',p_thao_tac:thaoTacCuoi,
+    p_ua:navigator.userAgent}).then(()=>{},()=>{});
+}catch(e){}};
 window.addEventListener('unhandledrejection',e=>{const n=$('#nd');const m=e.reason&&e.reason.message||e.reason;if(n)n.innerHTML='<p class="mut">Lỗi: '+esc(m)+'</p>';ghiLoi('promise: '+m,e.reason&&e.reason.stack)});
-window.addEventListener('error',e=>ghiLoi('js: '+e.message,(e.filename||'')+':'+e.lineno));
+window.addEventListener('error',e=>ghiLoi('js: '+e.message,(e.error&&e.error.stack)||((e.filename||'')+':'+e.lineno)));
 // Đổi tab thì ghi vào lịch sử trình duyệt. Trước đây bấm Back trên Android là THOÁT HẲN app.
 function doiTab(t,tuLichSu){
   tab=t;
@@ -263,15 +285,19 @@ async function formViec(){
   $('#g').onclick=async()=>{
     if(!$('#tt').value.trim())return $('#loi').textContent='Nhập tên việc';if(!$('#nn').value)return $('#loi').textContent='Chọn người nhận';if(!$('#han').value)return $('#loi').textContent='Chọn hạn hoàn thành để app nhắc đúng hẹn';
     const tep=$('#tepg').files[0]||null,lt=kiemTep(tep);if(lt)return $('#loi').textContent=lt;
+    // Chụp toàn bộ giá trị form TRƯỚC mọi await. Tải tệp mất vài giây trên mạng yếu; người dùng
+    // bấm sang tab khác là các ô này biến mất, đọc .value sau đó sẽ nổ "reading 'value' of null".
+    const F={tt:$('#tt').value.trim(),ms:$('#ms').value||null,nn:$('#nn').value,
+             han:$('#han').value,ut:+$('#ut').value,lcv:$('#lcv').value};
     const vid=uid(),fp=tep?`${vid}/giao-${uid()}.${duoiTep(tep.name)}`:null;
-    const {error}=await sb.from('viec').insert({id:vid,file_path:fp,file_ten:tep?tep.name:null,tieu_de:$('#tt').value.trim(),mo_ta:$('#ms').value||null,nguoi_giao:me.id,nguoi_nhan:$('#nn').value,han:$('#han').value?new Date($('#han').value).toISOString():null,uu_tien:+$('#ut').value,...(()=>{const l=LV.find(x=>x.id==$('#lcv').value);if(!l)return{};
+    const {error}=await sb.from('viec').insert({id:vid,file_path:fp,file_ten:tep?tep.name:null,tieu_de:F.tt,mo_ta:F.ms,nguoi_giao:me.id,nguoi_nhan:F.nn,han:F.han?new Date(F.han).toISOString():null,uu_tien:F.ut,...(()=>{const l=LV.find(x=>x.id==F.lcv);if(!l)return{};
       const B=(Array.isArray(l.buoc)?l.buoc:[]).map(b=>({ten:b.ten,goi_y:b.goi_y||'',nut:b.nut||null,xong:false}));
       return{loai_viec_id:l.id,thu_muc_dc:l.can_cu||null,cac_buoc:B.length?B:null}})()});
-    if(error)return $('#loi').textContent='Không giao được: '+error.message;
+    if(error){const l=$('#loi');if(l)l.textContent='Không giao được: '+error.message;return}
     let canhTep='';
     if(tep){const {error:e3}=await sb.storage.from('anh').upload(fp,tep,{contentType:TEP_MIME[duoiTep(tep.name)],upsert:true});
       if(e3){canhTep=' Nhưng file đính kèm chưa tải lên được, hãy gửi lại file ở phần cập nhật.';await sb.from('viec').update({file_path:null,file_ten:null}).eq('id',vid)}}
-    const nn=$('#nn').value;let canh='';
+    const nn=F.nn;let canh='';
     if(nn!==me.id){const {data:sm}=await sb.rpc('so_may_push',{p_nguoi:nn});if(!sm)canh=' Lưu ý: người nhận chưa bật thông báo trên máy, hãy nhắc họ.'}
     toast('Đã giao việc.'+canh+canhTep);tab='toi';ve();
   };

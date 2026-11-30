@@ -1,0 +1,241 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Luồng dữ liệu BV Hành chính</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Mỗi luồng là một đường đi dọc: ô → mũi tên → ô. Nhánh rẽ nằm thụt vào, có nhãn điều kiện. */
+:root{
+  --bg:#f2f7f3; --mat:#fff; --chu:#12261f; --mo:#5a6f64; --vien:#bfd8cb; --nen2:#e4efe8;
+  --xanh:#0b4a36; --xanh2:#0b6b4b; --vang:#f2b544; --do:#b3261e; --cam:#8a5a12;
+  --hero:#0b4a36; --hero-chu:#fff; --hero-mo:#cfe6da; --hero-o:rgba(255,255,255,.11);
+  --v-chan:#b3261e; --v-nen:#fdeceb;
+  --fd:"Be Vietnam Pro",system-ui,sans-serif; --fb:Inter,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0c1713; --mat:#132019; --chu:#e6f0ea; --mo:#9bb3a6; --vien:#27372f; --nen2:#13291f;
+  --xanh:#3fa87b; --xanh2:#6fd3a4; --vang:#e0b45c; --do:#f2938c; --cam:#e0b055;
+  --hero:#0a2c21; --hero-o:rgba(255,255,255,.08); --hero-mo:#bdd9c9;
+  --v-chan:#f2938c; --v-nen:#2a1a19; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c1713; --mat:#132019; --chu:#e6f0ea; --mo:#9bb3a6; --vien:#27372f; --nen2:#13291f;
+  --xanh:#3fa87b; --xanh2:#6fd3a4; --vang:#e0b45c; --do:#f2938c; --cam:#e0b055;
+  --hero:#0a2c21; --hero-o:rgba(255,255,255,.08); --hero-mo:#bdd9c9;
+  --v-chan:#f2938c; --v-nen:#2a1a19; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--chu);font:16px/1.6 var(--fb);margin:0}
+.w{max-width:860px;margin:0 auto;
+   padding-left:max(16px,env(safe-area-inset-left,0px));
+   padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+h1,h2,h3{font-family:var(--fd);text-wrap:balance;margin:0}
+h1{font-size:clamp(25px,5vw,36px);font-weight:800;letter-spacing:-.02em;color:var(--hero-chu)}
+h2{font-size:clamp(19px,3.3vw,24px);font-weight:700;margin-top:50px}
+h2 .so{font-family:var(--fb);font-size:14px;font-weight:400;color:var(--mo);display:block;margin-top:3px}
+p{margin:10px 0} b{font-weight:600}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.87em;background:var(--nen2);
+     border:1px solid var(--vien);border-radius:5px;padding:1px 5px}
+
+.hero{background:var(--hero);margin-top:calc(-1 * env(safe-area-inset-top,0px));
+      padding-top:calc(env(safe-area-inset-top,0px) + 34px);padding-bottom:30px}
+.hero p{color:var(--hero-mo);max-width:60ch}
+.eyebrow{font-family:var(--fd);font-size:12px;letter-spacing:.12em;color:var(--vang);margin:0 0 8px}
+.chugiai{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chugiai span{background:var(--hero-o);border-radius:8px;padding:6px 11px;font-size:13px;color:#fff}
+
+/* một mắt xích trong luồng */
+.luong{display:grid;gap:0;margin:16px 0}
+.o{background:var(--mat);border:1px solid var(--vien);border-radius:12px;padding:12px 14px}
+.o .ai{font-family:var(--fd);font-size:11.5px;letter-spacing:.07em;color:var(--mo);display:block;margin-bottom:2px}
+.o .viec{font-weight:600;font-size:15.5px}
+.o .gc{color:var(--mo);font-size:14px;margin-top:3px}
+.o.kho{background:var(--nen2);border-style:dashed}
+.o.ngoai{background:var(--nen2);border-color:var(--mo)}
+.mt{justify-self:center;color:var(--mo);font-size:13px;line-height:1.3;text-align:center;
+    padding:5px 0;max-width:46ch}
+.mt b{color:var(--chu)}
+.mt::before{content:"↓";display:block;font-size:16px;color:var(--vien)}
+
+/* chốt chặn gắn vào mắt xích */
+.chan{border-left:4px solid var(--v-chan);background:var(--v-nen);border-radius:0 8px 8px 0;
+      padding:7px 11px;margin-top:9px;font-size:14px}
+.chan b{font-family:var(--fd);font-size:11.5px;letter-spacing:.06em;color:var(--v-chan);
+        display:block;text-transform:none}
+
+.re{margin-left:18px;padding-left:16px;border-left:2px dashed var(--vien)}
+.dk{font-size:13px;color:var(--mo);font-style:italic;margin:6px 0 4px}
+
+.cuon{overflow-x:auto;border:1px solid var(--vien);border-radius:12px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--mat)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--vien);vertical-align:top}
+th{font-family:var(--fd);font-size:12px;letter-spacing:.05em;color:var(--mo);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td b{font-variant-numeric:tabular-nums}
+.ct{color:var(--mo);font-size:14.5px}
+footer{margin:52px 0 40px;padding-top:18px;border-top:1px solid var(--vien);color:var(--mo);font-size:13.5px}
+</style>
+
+<div class="hero"><div class="w">
+  <p class="eyebrow">App BV Hành chính · 30/11/2026 · bản v107</p>
+  <h1>Luồng xử lý dữ liệu</h1>
+  <p>Năm luồng chính, đi từ lúc người dùng chạm vào màn hình tới lúc dữ liệu nằm yên.
+     Mỗi chỗ có thể chặn dữ liệu sai đều được đánh dấu đỏ ngay tại mắt xích đó.</p>
+  <div class="chugiai">
+    <span>▢ bước xử lý</span><span>▨ nơi cất dữ liệu</span><span>▨ ngoài hệ thống</span>
+    <span style="background:#b3261e">▌ chốt chặn</span>
+  </div>
+</div></div>
+
+<div class="w">
+
+<h2>Luồng 1 · Giao việc và cập nhật hiện trạng<span class="so">luồng xương sống · 30 việc</span></h2>
+<div class="luong">
+  <div class="o"><span class="ai">Người giao · điện thoại</span>
+    <span class="viec">Điền tên việc, người nhận, hạn, tệp</span>
+    <div class="chan"><b>Chặn 1 — trong trình duyệt</b>Ô ngày là lịch, ô số là bàn phím số.</div>
+    <div class="chan"><b>Chặn 2 — JavaScript</b>Thiếu tên việc / người nhận / hạn thì không cho bấm.
+      Tệp sai định dạng hoặc quá nặng bị chặn tại chỗ.</div></div>
+  <div class="mt"><b>chụp toàn bộ ô nhập</b> trước khi gửi đi
+    <br><span class="ct">(sửa v107 — xem Luồng 5)</span></div>
+
+  <div class="o"><span class="ai">Máy chủ · Postgres</span>
+    <span class="viec">Ghi 1 dòng vào <code>viec</code></span>
+    <div class="chan"><b>Chặn 3 — RLS + ràng buộc</b>Người nhận phải có thật (khoá ngoại),
+      ưu tiên 0–2, chỉ người có quyền mới ghi được.</div></div>
+  <div class="mt">tệp đính kèm đi riêng</div>
+
+  <div class="o kho"><span class="ai">Storage <code>anh</code></span>
+    <span class="viec">Tải tệp lên</span>
+    <div class="gc">Hỏng thì <b>gỡ tên tệp khỏi dòng việc</b> chứ không để dòng trỏ vào tệp không có.</div></div>
+  <div class="mt">trigger <code>push_viec</code></div>
+
+  <div class="o"><span class="ai">Người nhận</span>
+    <span class="viec">Nhận thông báo, mở việc, cập nhật hiện trạng</span>
+    <div class="gc">Ảnh chụp tại chỗ + toạ độ GPS lấy đúng lúc bấm Gửi.</div></div>
+  <div class="mt">chưa đụng máy chủ</div>
+
+  <div class="o kho"><span class="ai">IndexedDB trên máy</span>
+    <span class="viec">Vào hàng đợi, kèm <code>ma_khach</code> duy nhất</span>
+    <div class="chan"><b>Chặn 4 — chống gửi trùng</b>Mất mạng, bấm lại mười lần, pin sập giữa chừng —
+      vẫn chỉ một dòng. Lỗi trùng <code>23505</code> được bỏ qua có chủ ý rồi chạy tiếp.</div></div>
+  <div class="mt">có mạng thì đẩy lên, <b>từng món một</b></div>
+
+  <div class="o"><span class="ai">Máy chủ</span>
+    <span class="viec">Ghi <code>cap_nhat_hien_trang</code> → đổi <code>viec.trang_thai</code></span>
+    <div class="chan"><b>Chặn 5 — trigger <code>viec_chuyen_tt</code></b>Nhân viên không tự đóng được việc
+      của người khác. Bảng hiện trạng <b>chỉ cho thêm</b>, không có quy tắc sửa hay xoá.</div>
+    <div class="gc">Món nào hỏng 3 lần thì đánh dấu và nhảy qua, không chặn món sau.</div></div>
+  <div class="mt">người giao xác nhận</div>
+
+  <div class="o kho"><span class="ai">Kết thúc</span>
+    <span class="viec"><code>trang_thai = da_dong</code></span>
+    <div class="gc">Biến khỏi màn hình, vẫn nằm trong bảng. Nằm trong bản sao lưu đêm.</div></div>
+</div>
+
+<h2>Luồng 2 · Nhắc việc tự động<span class="so">chạy 10 phút một lần · sửa 30/11</span></h2>
+<div class="luong">
+  <div class="o"><span class="ai">pg_cron · mỗi 10 phút</span><span class="viec"><code>nhac_viec()</code> quét việc tới hạn</span></div>
+  <div class="mt">lọc: việc chưa đóng, hạn trong khoảng <b>−4 ngày → +24 giờ</b></div>
+  <div class="o"><span class="ai">Quyết định nhắc hay không</span>
+    <span class="viec">Tra <code>nhac_da_gui</code> theo chữ ký lần nhắc</span>
+    <div class="chan"><b>Chặn — trần 4 lần cho cả vòng đời</b>Trước hạn 1 ngày → 3 buổi sáng quá hạn → <b>im hẳn</b>.
+      Trước đây nhắc mỗi sáng vô hạn: một việc đã đẩy 21 lần trong 7 ngày.</div></div>
+  <div class="re">
+    <p class="dk">quá hạn ngày 1–2 →</p>
+    <div class="o"><span class="viec">Chỉ báo người nhận</span></div>
+    <p class="dk">quá hạn ngày 3 →</p>
+    <div class="o"><span class="viec">Báo người nhận + người giao, ghi rõ “nhắc lần cuối”</span></div>
+  </div>
+  <div class="mt"><code>gui_push()</code> → edge function → Apple/Google</div>
+  <div class="o ngoai"><span class="ai">Ngoài hệ thống</span><span class="viec">Web Push</span>
+    <div class="gc"><b>Chỉ 3/97 người có thiết bị đăng ký.</b> 282 lượt trong 7 ngày rơi vào khoảng không.</div></div>
+</div>
+
+<h2>Luồng 3 · Chi phí<span class="so">bản gốc nằm NGOÀI hệ thống</span></h2>
+<div class="luong">
+  <div class="o"><span class="ai">Người nhập</span><span class="viec">Thả phiếu đề nghị thanh toán vào app</span></div>
+  <div class="mt">đọc chữ trang 1 ngay trên máy</div>
+  <div class="o ngoai"><span class="ai">Gemini</span><span class="viec">Gợi ý hạng mục và số tiền</span>
+    <div class="chan"><b>Chặn — người tự gõ lại</b>AI chỉ gợi ý. Số tiền vào sổ là số người nhập gõ,
+      không phải số AI đoán.</div></div>
+  <div class="mt">bấm Cộng</div>
+  <div class="o"><span class="ai">Edge <code>kh-ghi</code> → Apps Script</span>
+    <span class="viec">Cộng <b>“+số”</b> vào công thức ô tháng</span>
+    <div class="chan"><b>Chặn — không ghi đè, có khoá</b>Luôn cộng thêm, không bao giờ đè số cũ.
+      Có khoá chống hai người ghi cùng lúc và mã phiếu chống bấm hai lần.</div></div>
+  <div class="mt">ô Sheet là <b>bản gốc</b></div>
+  <div class="o ngoai"><span class="ai">Google Sheet của kế toán</span><span class="viec">Nơi giữ chân lý về tiền</span></div>
+  <div class="mt">15 phút một lần, đọc <b>ngược</b> về</div>
+  <div class="o kho"><span class="ai">Bảng <code>kh_dong</code></span><span class="viec">Bản chép để xem nhanh trên app</span>
+    <div class="gc">Sếp xem số trên app là xem bản chép, không phải bản gốc.</div></div>
+</div>
+
+<h2>Luồng 4 · Tra cứu<span class="so">chỉ đọc · dữ liệu do người ngoài ký</span></h2>
+<div class="luong">
+  <div class="o ngoai"><span class="ai">Nguồn pháp lý</span>
+    <span class="viec">TT 06/2026 (PDF 1.271 trang) · Báo cáo DUC034 khoa Dược</span></div>
+  <div class="mt">bóc bảng, đối chiếu số lượng, nạp một lần</div>
+  <div class="o kho"><span class="ai">Bảng tra cứu</span>
+    <span class="viec">ICD‑10 <b>15.844</b> mã · thuốc BV <b>307</b> · mã đã huỷ <b>223</b></span>
+    <div class="chan"><b>Chặn — phải khai nguồn</b>Bảng <code>tra_cuu_nguon</code> buộc mỗi danh mục ghi rõ
+      căn cứ, tệp nguồn, ngày cập nhật. Không ghi nguồn thì không ai dám dùng.</div></div>
+  <div class="mt">bác sĩ tra</div>
+  <div class="re">
+    <p class="dk">mã còn hiệu lực →</p>
+    <div class="o"><span class="viec">Hiện kèm 6 cờ quy tắc dùng mã</span>
+      <div class="gc">Không được làm bệnh chính · đã có mã cụ thể hơn · chỉ ở nữ/nam…</div></div>
+    <p class="dk">mã đã huỷ →</p>
+    <div class="o"><span class="viec">Thẻ đỏ: “đã huỷ theo TT 06/2026, dùng tiếp là bị xuất toán”</span></div>
+  </div>
+  <div class="mt">gắn mã ICD cho thuốc</div>
+  <div class="o"><span class="ai">Khoa Dược / KHTH</span><span class="viec">Người gắn và ký, ghi tên + ngày</span>
+    <div class="chan"><b>Chặn — khoá ngoại sang danh mục ICD</b>Mã bịa bị CSDL chặn thẳng, không chỉ dựa
+      vào giao diện. Trigger tự viết hoa, bỏ khoảng trắng trước khi đối chiếu.</div>
+    <div class="gc"><b>AI không sinh cặp thuốc–ICD.</b> Gắn sai thì bác sĩ kê sai chỉ định hoặc BHXH xuất toán.</div></div>
+</div>
+
+<h2>Luồng 5 · Lỗi app<span class="so">luồng mới · dựng 30/11</span></h2>
+<p>Trước hôm nay luồng này <b>đứt ở đoạn cuối</b>: app có ghi lỗi, nhưng không ai nhìn.
+   Cùng một lỗi nằm im từ v93 tới v106 — <b>ba tuần</b>.</p>
+<div class="luong">
+  <div class="o"><span class="ai">Trình duyệt người dùng</span>
+    <span class="viec">Lỗi JS hoặc promise bị bỏ rơi</span>
+    <div class="gc">Bắt bằng <code>window.onerror</code> và <code>unhandledrejection</code>.</div></div>
+  <div class="mt">kèm <b>màn hình đang mở</b> + <b>nút vừa bấm</b> + phiên bản app
+    <br><span class="ct">(trước đây thiếu hai thứ đầu nên nhìn log cũng không sửa được)</span></div>
+
+  <div class="o"><span class="ai">Hàm <code>ghi_loi()</code></span>
+    <span class="viec">Gom theo <b>chữ ký</b> = thông điệp + vị trí trong mã</span>
+    <div class="chan"><b>Chặn — gom thay vì chất đống</b>Lỗi lặp 500 lần vẫn một dòng, chỉ tăng <code>so_lan</code>.
+      Nhìn bảng là biết còn mấy lỗi chưa xử lý.</div></div>
+  <div class="mt">03:30 mỗi đêm</div>
+
+  <div class="o"><span class="ai">Kiểm thử đêm · mục L1</span>
+    <span class="viec">“Không có lỗi app chưa xử lý trong 30 ngày”</span>
+    <div class="gc">Có lỗi mới → mục này đỏ.</div></div>
+  <div class="re">
+    <p class="dk">danh sách lỗi đổi so với đêm trước →</p>
+    <div class="o"><span class="viec">Đẩy 1 thông báo cho quản trị</span></div>
+    <p class="dk">vẫn lỗi cũ →</p>
+    <div class="o"><span class="viec">Im lặng</span>
+      <div class="gc">Bắn lại mỗi đêm là dạy người ta bỏ qua cảnh báo.</div></div>
+  </div>
+  <div class="mt">anh Linh báo, hoặc tôi mở bảng lên xem</div>
+  <div class="o"><span class="ai">Sửa</span><span class="viec">Vá, chạy 13 bộ kiểm thử, đẩy bản mới</span>
+    <div class="gc">Đánh dấu <code>da_xu_ly</code> kèm ghi chú đã sửa ở đâu → mục L1 xanh lại.</div></div>
+</div>
+
+<h2>Lỗi vừa bắt được bằng chính luồng này</h2>
+<div class="cuon"><table>
+<tr><th>Chữ ký</th><th>Nguyên nhân</th><th>Xử lý</th></tr>
+<tr><td><code>Cannot read properties of null (reading 'value')</code><br><span class="ct">lặp ở v93, v105, v106</span></td>
+    <td>Màn Giao việc đọc <code>$('#nn').value</code> <b>sau hai lần await</b> (ghi việc + tải tệp).
+        Tải ảnh trên mạng yếu mất vài giây; người dùng bấm sang tab khác là ô đó biến mất.</td>
+    <td>v107: chụp toàn bộ giá trị form <b>trước mọi await</b>.</td></tr>
+</table></div>
+<p class="ct">Đây đúng là loại lỗi chỉ xảy ra với người dùng thật, trên mạng thật — chạy thử trên máy
+   nhanh thì không bao giờ gặp.</p>
+
+<footer>Dựng từ dự án Supabase <code>fndqxqwgnvrkuzogashv</code> và mã nguồn
+<code>duylinhbl/bv-hanh-chinh</code> bản v107, ngày 30/11/2026.
+Sơ đồ kiến trúc và bảng kiểm kê các tầng chặn nằm ở trang “Sơ đồ app BV Hành chính”.</footer>
+
+</div>

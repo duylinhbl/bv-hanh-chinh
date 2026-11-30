@@ -785,3 +785,43 @@ Kết quả: bộ kiểm thử **36 mục, còn đúng 1 lỗi thật** — S4 �
 **Nhắc ca trực** (tối hôm trước + sáng hôm sau) giữ nguyên. Số liệu cho thấy người trực chỉ nhận
 2 thông báo/ngày — không phải nguồn ồn, mà bỏ bớt thì rủi ro quên ca trực. Giảm thông báo không
 đáng để đánh đổi chuyện đó.
+
+---
+
+## v107 — Luồng ghi nhận lỗi, và con lỗi nằm im 3 tuần (30/11/2026)
+
+### Luồng cũ đứt ở đoạn cuối
+App **đã** bắt lỗi (`window.onerror` + `unhandledrejection` → bảng `loi_app`) từ lâu. Vấn đề không
+phải thu thập mà là **không ai nhìn**: cùng một lỗi `Cannot read properties of null (reading 'value')`
+xuất hiện ở v93, v105 rồi v106 — nằm đó **ba tuần**.
+
+Và bản ghi cũ thiếu hai thứ khiến nhìn vào cũng không sửa được: **màn hình nào** và **vừa bấm cái gì**.
+
+### Ba chỗ sửa
+1. **Ghi kèm bối cảnh.** Thêm `man_hinh`, `thao_tac` (nút/ô chạm gần nhất, bắt bằng `pointerdown`
+   ở pha capture), `ua`, và lấy cả `error.stack` thay vì chỉ `filename:lineno`.
+2. **Gom theo chữ ký.** `chu_ky` = thông điệp + vị trí trong mã (`app.js:296`). Hàm `ghi_loi()`
+   upsert theo `(chu_ky, ver)`: lỗi lặp 500 lần vẫn một dòng, chỉ tăng `so_lan`. Nhìn bảng là biết
+   còn mấy lỗi chưa xử lý thay vì lội qua hàng nghìn dòng giống nhau.
+3. **Nối vào bộ kiểm thử đêm.** Mục mới **L1 "Không có lỗi app chưa xử lý (30 ngày)"**. Có lỗi mới
+   → L1 đỏ → đẩy đúng **một** thông báo cho quản trị, và chỉ khi danh sách lỗi **đổi** so với đêm
+   trước (cơ chế đã làm sáng nay). Lỗi cũ chưa sửa thì im, vì bắn lại mỗi đêm là dạy người ta bỏ qua
+   cảnh báo. Thêm quy tắc RLS cho quản trị đọc `loi_app`.
+
+### Con lỗi đã nằm im 3 tuần — đã sửa
+Màn Giao việc đọc `$('#nn').value` **sau hai lần `await`** (ghi `viec`, rồi tải tệp lên Storage).
+Tải ảnh trên mạng yếu mất vài giây; người dùng bấm sang tab khác trong lúc đó là ô biến mất →
+đọc `.value` của `null`.
+
+Sửa: **chụp toàn bộ giá trị form vào một đối tượng trước mọi `await`**, sau đó chỉ dùng bản chụp.
+Cùng lúc làm an toàn chỗ ghi `$('#loi').textContent` sau `await`.
+
+Đây là loại lỗi chỉ xảy ra với người dùng thật trên mạng thật — chạy thử trên máy nhanh không bao
+giờ gặp. Chính vì vậy luồng ghi nhận lỗi mới đáng làm.
+
+### Sơ đồ
+Tách làm hai trang, vì chúng trả lời hai câu hỏi khác nhau:
+- `docs/so-do-he-thong.html` — kiến trúc 5 lớp và 8 tầng chặn (bảng kiểm kê).
+- `docs/luong-du-lieu.html` — **luồng xử lý dữ liệu**: 5 luồng đi từ lúc chạm màn hình tới lúc dữ
+  liệu nằm yên, có nhánh rẽ và đánh dấu từng chốt chặn ngay tại mắt xích. Gồm cả Luồng 5 là luồng
+  ghi nhận lỗi vừa dựng.
