@@ -719,3 +719,69 @@ Tổng **253 mục**, tất cả đạt.
 - Bảng tạm `nap_tam` (4 dòng) chưa xoá được vì xác nhận bị huỷ — cần xoá khi tiện. Đã bật RLS và
   chặn `anon` nên không hở bảo mật.
 - Phác đồ điều trị và Quy trình + danh mục kỹ thuật: vẫn chờ phòng KHTH.
+
+---
+
+## v106 — Cắt thông báo: từ "la quá" về đúng mức cần thiết (30/11/2026)
+
+Anh em kêu thông báo quá nhiều. Đo trước khi sửa (`push_log`, 7 ngày) thì **không phải ai cũng bị**:
+
+| Người | Nhiều nhất 1 ngày | 7 ngày |
+|---|---|---|
+| Lê Thanh Thảo | **33** | 111 |
+| Bùi Lê Duy Linh | 24 | 90 |
+| 50 người còn lại | ≤ 2 | ≤ 14 |
+
+Ba nguyên nhân, sửa cả ba:
+
+### 1. Một máy đăng ký nhiều lần → một thông báo hiện 2–3 lần trên cùng cái điện thoại
+Chị Thảo có **4 đăng ký** (2 bản Safari/iOS cùng sống: một từ 12/11, một từ 29/11), anh Linh 3.
+Cài lại app hoặc xoá dữ liệu trình duyệt là sinh bản ghi mới mà bản cũ vẫn nhận được.
+Người chỉ có 1 máy thì không thấy ồn — khớp đúng với việc chỉ 2 người kêu.
+
+- Thêm trigger `tr_push_mot_may`: đăng ký mới thì xoá đăng ký cũ cùng người + cùng `ua`.
+- Dọn các đăng ký không dùng quá 14 ngày. Thảo 4→2, Linh 3→2, Huy 2→2 (đúng số máy thật).
+
+### 2. Việc quá hạn nhắc MỖI SÁNG VÔ HẠN — thủ phạm chính
+Một việc tồn đọng đẩy **21 lần trong 7 ngày**. Thang nhắc cũ: trước 3 ngày → trước 1 ngày →
+trước 1 giờ → quá hạn → **rồi mỗi sáng mãi mãi**.
+
+Thang mới — **tối đa 4 lần cho cả vòng đời một việc**:
+
+| Lần | Khi nào | Báo cho ai |
+|---|---|---|
+| 1 | Trước hạn 1 ngày | Người nhận |
+| 2–3 | Sáng ngày quá hạn thứ 1 và 2 | Người nhận |
+| 4 | Sáng ngày quá hạn thứ 3, ghi rõ *"nhắc lần cuối"* | Người nhận **+ người giao** |
+
+Sau đó **im hẳn**, việc vẫn nằm trong app. Bỏ hai bậc "trước 3 ngày" và "còn dưới 1 giờ" —
+với việc hành chính thì hai mốc đó không giúp gì.
+
+> Lý do thiết kế: nhắc hoài không làm người ta làm nhanh hơn, chỉ dạy người ta tắt thông báo —
+> rồi việc gấp thật cũng không ai thấy.
+
+6 việc đang quá hạn: 3 việc quá 4 ngày **im ngay từ hôm nay**, 3 việc còn trong hạn nhắc.
+
+### 3. Sửa câu chữ của lịch họp cũng rung chuông cả nhóm
+Một cuộc họp ngày 23/11 đẩy **30 lượt cho 14 người**. `luu_lich_cong_tac` coi mọi thay đổi
+(kể cả sửa chính tả) là "đổi nội dung" rồi đẩy lại.
+
+Tách làm hai: `doi_nd` (mọi thay đổi → cập nhật nội dung thông báo, âm thầm) và **`doi_qt`**
+(đổi **ngày / giờ / địa điểm / huỷ** → mới rung chuông). Sửa chữ nghĩa không làm phiền ai nữa.
+
+### 4. Báo động giả của chính bộ kiểm thử
+- `kiem_thu_sl` lấy **dòng mới nhất** của `sao_luu_log` bất kể loại. Hôm nào bước *đẩy ra Drive*
+  lỗi là cả S1/S2/S3 cùng đỏ, báo "sao lưu 0/45 bảng" trong khi sao lưu đêm vẫn chạy ngon
+  (45 bảng, 34.124 dòng, 49 tệp, 18,9 MB). Nay S1–S3 chỉ xét dòng bản sao `.json`; tách **S4**
+  riêng cho việc đẩy ra Drive.
+- `kiem_thu_va_bao` đẩy cảnh báo **mỗi đêm cùng một lỗi** (18 lượt/7 ngày). Nay chỉ đẩy khi
+  **danh sách lỗi đổi**.
+- Thêm index cho 2 khoá ngoại `thuoc_icd` còn thiếu.
+
+Kết quả: bộ kiểm thử **36 mục, còn đúng 1 lỗi thật** — S4 đẩy bản sao ra Drive, cần dán
+`apps-script/SaoLuu.gs` rồi Triển khai bản mới.
+
+### Không đụng tới
+**Nhắc ca trực** (tối hôm trước + sáng hôm sau) giữ nguyên. Số liệu cho thấy người trực chỉ nhận
+2 thông báo/ngày — không phải nguồn ồn, mà bỏ bớt thì rủi ro quên ca trực. Giảm thông báo không
+đáng để đánh đổi chuyện đó.
