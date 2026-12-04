@@ -890,3 +890,32 @@ Phần đọc trang 1 để gợi ý số tiền vẫn chạy trên máy ngườ
 **Kiểm thử:** `tests/tai_ho_so.test.js` (20 bài) — Apps Script tải tệp 20 MB từ liên kết trọn vẹn, liên kết hết hạn báo đúng mã và không tạo tệp rác, đường base64 cũ vẫn chạy, Edge chỉ xóa kho **sau** khi Apps Script báo xong, app không còn gửi `b64` trong lời gọi `doc`, không còn chữ "10 MB" sót lại. `tests/giao_dien.test.js` thêm 6 bài (tải đúng kho, tệp 26 MB bị chặn tại máy và không tốn lượt tải lên). Tổng **303 bài**.
 
 **CÒN PHẢI LÀM:** dán lại `apps-script/CauNoi_BangThuChi.gs` và Triển khai bản MỚI — lần dán này gồm cả hàm `dat()` của v109 (nhập mục A) lẫn `docHoSo()` nhận `url_tep`. Chưa dán thì thả hồ sơ sẽ báo "Không đọc được hồ sơ".
+
+## Cách dựng bảng 2.4.10 của báo cáo Tổng hợp (chốt 04/12/2026)
+
+Trước đây mỗi tháng phải chờ anh Linh cập nhật tệp `kế hoạch .xlsx` rồi mới dựng được. Nay đã truy ra đủ nguồn, **không cần tệp đó nữa**.
+
+**Nguồn từng dòng** (bảng 2.4.10 trong "1. Tổng hợp - Bao cao thuc hien ke hoach den thang N nam 2026 (QLĐT&XD).docx", là bảng thứ 15 — `tables[14]` của python-docx):
+
+| Dòng | Khối lượng lấy ở đâu | Giá trị |
+|---|---|---|
+| Khám bệnh | `kh_dong` mục A dòng 1 (`thang` + `thang_dv`) | KL × **253.555** đ/lần |
+| Điều trị | `kh_dong` mục A dòng 2 | KL × **1.818.186** đ/lượt |
+| Điện năng | Sheet Bảng thu chi, tab **"KH 2026 2"**, dòng "Điện (178.150 kwh)", cột F..Q = tháng 1..12 | KL × **2.238** đ/kWh |
+| Nước sinh hoạt | cùng tab, dòng "Nước (4761 m³)" | KL × **24.150** đ/m³ |
+| Mua thuốc, VTYT, hoá chất | — | cộng `kh_dong` 6.1 + 6.2 + 6.3 |
+| Sửa chữa kiến trúc | giữ nguyên tới khi có công trình mới | nt |
+
+**Bốn đơn giá trên đều đã kiểm ngược bằng số của bản tháng 10 và khớp tuyệt đối** (vd 229.751 kWh × 2.238 = 514.182.738 đúng từng đồng). Đây là cách kiểm bắt buộc mỗi khi nghi ngờ: lấy bản tháng trước nhân lại, khớp mới dùng.
+
+**QUY TẮC của anh Linh (04/12): tháng nào thiếu số thì ƯỚC BẰNG TRUNG BÌNH các tháng đã có, và tô CHỮ ĐỎ.** Thảo cập nhật số thực sau. Không bỏ trống, không để số tháng trước.
+
+**Bẫy đã gặp:**
+- Tab "KH 2026 2" cập nhật không đều: tháng 11/2026 nước có số (496 m³) mà điện chưa có.
+- `kh_dong` 6.2 (DC-VTYT-hoá chất XN) mới có tới tháng 9, 6.3 (vắc xin) tới tháng 10 — phải đếm số tháng có dữ liệu của TỪNG dòng con, đừng lấy trung bình của dòng tổng.
+- **Lệch cần anh Linh rà:** tiền nước trong Bảng thu chi (152.338.200 đ) chia cho 24.150 ra 6.308 m³, trong khi tab "KH 2026 2" cộng 11 tháng chỉ 5.812 m³ — chênh đúng 496 m³, bằng một tháng. Hoặc tab thiếu một tháng khối lượng, hoặc ô tiền tháng 11 gộp hai tháng.
+- Tiêu đề cột hay bị bỏ sót: bản tháng 10 vẫn ghi "Thực hiện đến tháng 9/2026". Đổi cùng lúc với số.
+
+**Mục công tác và kế hoạch của báo cáo tháng**: lấy từ `lich_cong_tac`, đúng quy tắc của báo cáo tuần (không thêm việc ngoài lịch). Riêng **việc trong kế hoạch tháng trước mà chưa thấy báo cáo là xong thì chuyển tiếp sang tháng sau** (anh Linh chốt 04/12, vd giấy phép 100→60 giường và KSK DN tư nhân).
+
+**Việc tiếp theo anh Linh muốn**: đưa hẳn việc dựng hai báo cáo tháng này vào app, thay cho scheduled task. Đã đủ nguồn để làm.
