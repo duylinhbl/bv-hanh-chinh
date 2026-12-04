@@ -1,4 +1,11 @@
 // Cầu nối App Bệnh viện -> Bảng thu chi (tab "KH 2026") + lưu hồ sơ vào Google Drive
+//
+// ĐÂY LÀ TỆP CHÍNH của dự án Apps Script: nó giữ doPost, TOKEN và TAB.
+// Mọi tệp .gs trong một dự án Apps Script dùng CHUNG một phạm vi biến, nên TOKEN và TAB
+// chỉ được khai báo ở ĐÚNG MỘT tệp. Thêm tệp thứ hai cũng khai báo TOKEN là cả dự án
+// chết với lỗi "Identifier 'TOKEN' has already been declared".
+// => Dán tệp này ĐÈ LÊN tệp đang giữ doPost (thường là Code.gs), đừng tạo tệp mới.
+// Các tệp còn lại (VanBan, DoiChieu, ThuocKho, SaoLuu, BaoCaoTuan) chỉ chứa hàm, doPost ở đây gọi tới.
 // - Mỗi phiếu được CỘNG THÊM vào ô tháng bằng công thức (=a+b+c), không bao giờ ghi đè.
 // - Hồ sơ lưu vào thư mục "Hồ sơ chi phí 2026" / "IV.2.4 - Bảo trì xe máy" (tự tạo nếu chưa có).
 // - Đọc số tiền từ hồ sơ bằng OCR của Google Drive: cần bật dịch vụ "Drive API" (Services > + > Drive API).
@@ -18,6 +25,13 @@ function doPost(e) {
     if (b.action === 'gan_ma') return out(voKhoa(function () { return ganMa(b); }));
     if (b.action === 'hoan') return out(voKhoa(function () { return hoan(b); }));
     if (b.action === 'dat') return out(voKhoa(function () { return dat(b); }));
+    // Các việc do tệp khác trong cùng dự án lo. Bọc typeof để dán tệp này vào một dự án
+    // chưa có đủ các tệp kia thì cũng không văng lỗi, chỉ là việc đó chưa chạy được.
+    if (b.action === 'vb_mau_lay' && typeof vbMauLay === 'function') return out(vbMauLay(b));
+    if (b.action === 'luu_van_ban' && typeof luuVanBan === 'function') return out(luuVanBan(b));
+    if (/^dc_/.test(b.action) && typeof dcRoute === 'function') return out(dcRoute(b));
+    if (/^thuoc_/.test(b.action) && typeof thuocRoute === 'function') return out(thuocRoute(b));
+    if (/^sl_/.test(b.action) && typeof slRoute === 'function') return out(slRoute(b));
     return out(voKhoa(function () { return ghi(b); }));
   } catch (err) {
     return out({ ok: false, loi: String(err) });

@@ -64,4 +64,20 @@ kiem(!/9e6/.test(kh), 'bỏ hết mức 9 MB cũ trong kh.js');
 kiem(!/10 MB/.test(ap) && !/tối đa ~?10\s?MB/.test(kh), 'không còn chữ 10 MB sót lại cho người dùng đọc');
 kiem(/kieuTep=/.test(kh) && /application\/vnd\.openxmlformats/.test(kh), 'suy kiểu tệp từ đuôi tên (Android hay trả file.type rỗng)');
 
+// ---- doPost phải giữ đủ route, vì tệp này dán đè lên tệp chính của dự án ----
+// (Đã một lần gửi anh Linh bản thiếu 5 route: dán đè là mất soạn văn bản, đối chiếu,
+//  đồng bộ thuốc và sao lưu Drive. Bài này chặn chuyện đó tái diễn.)
+console.log('doPost giữ đủ route của cả dự án');
+const gs = docGs();
+[['doc','đọc hồ sơ'],['bang','đọc bảng'],['gan_ma','gắn mã dòng'],['hoan','hoàn tác'],['dat','đặt số mục A']]
+  .forEach(([a, t]) => kiem(new RegExp("b\\.action === '" + a + "'").test(gs), 'còn route ' + a + ' (' + t + ')'));
+kiem(/vb_mau_lay[\s\S]{0,80}vbMauLay/.test(gs) && /luu_van_ban[\s\S]{0,80}luuVanBan/.test(gs), 'còn route soạn và lưu văn bản');
+kiem(/\^dc_[\s\S]{0,80}dcRoute/.test(gs), 'còn route đối chiếu (dc_)');
+kiem(/\^thuoc_[\s\S]{0,80}thuocRoute/.test(gs), 'còn route đồng bộ thuốc (thuoc_)');
+kiem(/\^sl_[\s\S]{0,80}slRoute/.test(gs), 'còn route sao lưu Drive (sl_)');
+kiem((gs.match(/typeof \w+Route === 'function'|typeof vbMauLay === 'function'|typeof luuVanBan === 'function'/g) || []).length === 5,
+  'mọi route sang tệp khác đều bọc typeof, thiếu tệp cũng không văng lỗi');
+kiem((gs.match(/^const TOKEN/gm) || []).length === 1 && (gs.match(/^const TAB/gm) || []).length === 1,
+  'TOKEN và TAB chỉ khai báo một lần (mọi tệp .gs dùng chung phạm vi biến)');
+
 ket('tai_ho_so');
