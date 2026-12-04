@@ -32,6 +32,15 @@ function doPost(e) {
     if (/^dc_/.test(b.action) && typeof dcRoute === 'function') return out(dcRoute(b));
     if (/^thuoc_/.test(b.action) && typeof thuocRoute === 'function') return out(thuocRoute(b));
     if (/^sl_/.test(b.action) && typeof slRoute === 'function') return out(slRoute(b));
+    if (/^bc_/.test(b.action)) { // báo cáo tuần gửi VP Công ty, 15h thứ Năm
+      if (typeof bcRoute === 'function') return out(bcRoute(b));
+      if (b.action === 'bc_mau' && typeof bcMau === 'function') return out(bcMau(b));
+      if (b.action === 'bc_gui' && typeof bcGui === 'function') return out(bcGui(b));
+    }
+    // Có action mà không khớp route nào thì nói thẳng. Trước đây rơi xuống ghi() và báo
+    // "Dữ liệu sai" — sai chỗ, sai lý do, mất cả buổi mới tìm ra.
+    if (b.action && b.action !== 'ghi')
+      return out({ ok: false, loi: 'Không rõ việc "' + b.action + '". Dự án Apps Script có thể thiếu tệp .gs lo việc này.' });
     return out(voKhoa(function () { return ghi(b); }));
   } catch (err) {
     return out({ ok: false, loi: String(err) });

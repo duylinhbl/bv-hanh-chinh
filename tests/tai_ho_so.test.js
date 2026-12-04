@@ -75,8 +75,11 @@ kiem(/vb_mau_lay[\s\S]{0,80}vbMauLay/.test(gs) && /luu_van_ban[\s\S]{0,80}luuVan
 kiem(/\^dc_[\s\S]{0,80}dcRoute/.test(gs), 'còn route đối chiếu (dc_)');
 kiem(/\^thuoc_[\s\S]{0,80}thuocRoute/.test(gs), 'còn route đồng bộ thuốc (thuoc_)');
 kiem(/\^sl_[\s\S]{0,80}slRoute/.test(gs), 'còn route sao lưu Drive (sl_)');
-kiem((gs.match(/typeof \w+Route === 'function'|typeof vbMauLay === 'function'|typeof luuVanBan === 'function'/g) || []).length === 5,
+kiem(/\^bc_[\s\S]{0,200}bcRoute/.test(gs), 'còn route báo cáo tuần (bc_) — gửi VP Công ty 15h thứ Năm');
+kiem(/typeof \w+ === 'function'/.test(gs) && !/\^\w+_\/\.test\(b\.action\)\) return out\(\w+\(b\)\);/.test(gs),
   'mọi route sang tệp khác đều bọc typeof, thiếu tệp cũng không văng lỗi');
+kiem(/b\.action && b\.action !== 'ghi'[\s\S]{0,160}Không rõ việc/.test(gs),
+  'action lạ báo thẳng là không rõ việc, không rơi xuống ghi() rồi kêu "Dữ liệu sai"');
 kiem((gs.match(/^const TOKEN/gm) || []).length === 1 && (gs.match(/^const TAB/gm) || []).length === 1,
   'TOKEN và TAB chỉ khai báo một lần (mọi tệp .gs dùng chung phạm vi biến)');
 
