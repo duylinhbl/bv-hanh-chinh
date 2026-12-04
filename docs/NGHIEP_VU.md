@@ -919,3 +919,26 @@ Trước đây mỗi tháng phải chờ anh Linh cập nhật tệp `kế hoạ
 **Mục công tác và kế hoạch của báo cáo tháng**: lấy từ `lich_cong_tac`, đúng quy tắc của báo cáo tuần (không thêm việc ngoài lịch). Riêng **việc trong kế hoạch tháng trước mà chưa thấy báo cáo là xong thì chuyển tiếp sang tháng sau** (anh Linh chốt 04/12, vd giấy phép 100→60 giường và KSK DN tư nhân).
 
 **Việc tiếp theo anh Linh muốn**: đưa hẳn việc dựng hai báo cáo tháng này vào app, thay cho scheduled task. Đã đủ nguồn để làm.
+
+### Bổ sung 04/12: `kế hoạch .xlsx` CHÍNH LÀ bộ tính của bảng 2.4.10
+
+Anh Linh chỉ ra cách đúng: không tính tay, mà điền vào **tab "26"** của `kế hoạch .xlsx` (Drive id `1x0fyIAkP7sa3rnyVihKfo6nrxkU7uWKB`, nằm trong thư mục lưu báo cáo `1VhAksV8C_GfX6EHC6n5tr4OG1WAQQVkZ`) rồi chép bảng sang Word. Tab "25" là sổ tính nội bộ của anh (kế hoạch doanh thu theo QĐ 130/4210), không dùng cho báo cáo Công ty.
+
+**Chỉ có 6 ô phải điền, phần còn lại là công thức:**
+
+| Ô | Nội dung |
+|---|---|
+| `F14` | tiêu đề cột "Thực hiện đến tháng N/2026" |
+| `F27` | điện, kWh |
+| `F28` | nước, m³ |
+| `G29` | thuốc + VTYT + hoá chất, đồng (ô này là SỐ, không phải công thức) |
+| `F30` | khám bệnh, lần |
+| `F31` | điều trị, lượt |
+
+Công thức tự chạy: `G27=F27*2238`, `G28=F28*24150`, `G30=F30*D9` (D9=253.555), `G31=F31*D10` (D10=1.818.186), tỷ lệ `=F/D%` và `=G/E%`, tổng thực hiện `G32=SUM(G17:G31)`.
+
+**Hai điều dễ sai nếu tự tính:**
+- `E32` (tổng kế hoạch) = `E31+E30+E29+E28+E26+E24+E21+E17` — **cố ý KHÔNG cộng dòng Điện**, trong khi `G32` lại cộng cả điện. Sheet viết vậy từ đầu; giữ nguyên, đừng "sửa cho đúng".
+- `H29` = `F29/D29%` mà `F29` để trống nên tỷ lệ khối lượng dòng thuốc luôn ra **0,0**. Không phải lỗi.
+
+Quy trình gọn cho tháng sau: lấy khối lượng (tab "KH 2026 2" của Bảng thu chi + mục A trong app + `kh_dong` 6.1/6.2/6.3) → điền 6 ô → sheet tự tính → chép sang bảng 2.4.10 trong Word. Số nào ước thì tô đỏ ở cả hai nơi.
