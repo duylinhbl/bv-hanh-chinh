@@ -205,6 +205,57 @@ async function nhap(){
 }
 const f=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
 const capNhat=()=>{const t=rows.reduce((m,r)=>r.cap_nhat&&r.cap_nhat>m?r.cap_nhat:m,'');return t?new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'—'};
+// ---- Mục A: Khám và điều trị bệnh ----
+// Khác hẳn nhập chi: đây là SỐ ĐẾM chốt một lần cuối tháng (lần khám, lượt điều trị),
+// không phải tiền gom từ nhiều phiếu. Nên app ĐẶT ĐÈ số của tháng chứ không cộng dồn;
+// gõ sai thì gõ lại là xong. Mỗi tháng có 2 cột trong Sheet: BHYT và Dịch vụ.
+const dsMucA=()=>rows.filter(r=>['Lần','Lượt'].includes(r.dvt||''));
+function nhapA(){
+  const {sb,$,esc,toast,ban}=A();
+  const nay=new Date();
+  let th=nay.getMonth()===0?12:nay.getMonth(); // mặc định tháng trước, vì báo cáo làm đầu tháng sau
+  const ve3=()=>{
+    const mA=dsMucA();
+    $('#nd').innerHTML=`<button class="sec" id="alui">← Kế hoạch – sử dụng</button>
+    <div class="card"><h3>Mục A — Khám và điều trị bệnh</h3>
+      <p class="mut">Số của từng tháng, ghi thẳng vào tab KH 2026 của Bảng thu chi. Gõ sai thì gõ lại, app đặt đè số cũ và ghi vết vào Nhật ký app.</p>
+      <label for="ath">Tháng</label>
+      <select id="ath">${Array.from({length:12},(_,i)=>`<option value="${i+1}"${i+1===th?' selected':''}>Tháng ${i+1}</option>`).join('')}</select>
+    </div>
+    ${mA.map(r=>{
+      const b=(r.thang||[])[th-1],d=(r.thang_dv||[])[th-1];
+      const t=(b==null&&d==null)?null:(b||0)+(d||0);
+      const ca=(r.thang||[]).reduce((a,x)=>a+(x||0),0)+(r.thang_dv||[]).reduce((a,x)=>a+(x||0),0);
+      return `<div class="card"><b>${esc((r.stt||'')+'. '+r.hang_muc)}</b> <span class="mut">(${esc(r.dvt||'')})</span>
+      <div style="display:flex;gap:10px;margin-top:6px">
+        <div style="flex:1"><label for="ab${r.id}">BHYT</label><input id="ab${r.id}" type="number" inputmode="numeric" min="0" step="1" value="${b==null?'':b}" placeholder="chưa có"></div>
+        <div style="flex:1"><label for="ad${r.id}">Dịch vụ</label><input id="ad${r.id}" type="number" inputmode="numeric" min="0" step="1" value="${d==null?'':d}" placeholder="chưa có"></div>
+      </div>
+      <div class="mut" style="margin-top:4px">Tháng ${th}: <b>${t==null?'chưa có':n(t)}</b> · cả năm tới nay ${n(ca)} / KH ${n(r.kh_nam)}</div></div>`}).join('')}
+    <button class="full" id="alu">💾 Lưu vào Sheet</button>
+    <div class="mut" id="aloi" role="alert" style="margin-top:6px"></div>`;
+    $('#alui').onclick=()=>ve2();
+    $('#ath').onchange=e=>{th=+e.target.value;ve3()};
+    $('#alu').onclick=async e=>{
+      const a=ban(e.target);$('#aloi').textContent='';
+      const gui=dsMucA().map(r=>({r,bhyt:$('#ab'+r.id).value.trim(),dv:$('#ad'+r.id).value.trim()}))
+        .filter(x=>x.bhyt!==''||x.dv!=='');
+      if(!gui.length){ban(a,false);$('#aloi').textContent='Chưa nhập số nào. Gõ ít nhất một ô rồi bấm Lưu.';return}
+      const loi=[];
+      for(const x of gui){
+        const {data,error}=await sb.functions.invoke('kh-ghi',{body:{action:'dat',id:x.r.id,thang:th,
+          bhyt:x.bhyt===''?null:Number(x.bhyt),dv:x.dv===''?null:Number(x.dv)}});
+        if(error||!data||data.loi)loi.push(x.r.hang_muc+': '+((data&&data.loi)||(error&&error.message)||'không ghi được'));
+      }
+      const {data:moi}=await sb.from('kh_dong').select('id,thu_tu,stt,hang_muc,dvt,cap,kh_nam,sd_nam,thang,thang_dv,ghi_chu,cap_nhat').order('thu_tu');
+      if(moi)rows=moi;
+      ban(a,false);ve3();
+      if(loi.length)$('#aloi').textContent=loi.join(' · ');
+      else toast('Đã ghi mục A tháng '+th+' vào Sheet');
+    };
+  };
+  ve3();
+}
 function ve2(){
   const {$,esc}=A();
   const L=rows.filter(r=>r.cap<=(ds?9:2)||false);
@@ -218,9 +269,10 @@ function ve2(){
     ${r.ghi_chu?`<div class="mut" style="font-size:12px">${esc(r.ghi_chu)}</div>`:''}</div>`};
   $('#nd').innerHTML=`<h3>Kế hoạch – sử dụng 2026</h3><div class="mut">Nguồn: Bảng thu chi (tab KH 2026). Số đã dùng đến tháng gần nhất có dữ liệu.</div>
   <div class="kpi" style="display:flex;gap:8px;margin:8px 0">${[thu,chi].filter(Boolean).map(r=>`<div class="card" style="flex:1"><div class="mut">${esc(r.hang_muc)}</div><b>${n(r.kh_nam)}</b></div>`).join('')}</div>
-  ${bieuDo()}${NT?'<button class="full" id="nhn">✍️ Nhập số chi tháng</button>':''}<div class="mut" style="font-size:12px;margin:4px 0">Số liệu cập nhật lúc ${esc(capNhat())} · <a href="#" id="khlm">🔄 Làm mới từ Sheet</a></div><label><input type="checkbox" id="khct" ${ds?'checked':''}> Hiện chi tiết</label><div class="khl">${L.map(hien).join('')}</div>`;
+  ${bieuDo()}${NT?'<button class="full" id="nhn">✍️ Nhập số chi tháng</button><button class="sec" id="nha" style="width:100%;margin-top:6px">🩺 Nhập mục A — khám và điều trị</button>':''}<div class="mut" style="font-size:12px;margin:4px 0">Số liệu cập nhật lúc ${esc(capNhat())} · <a href="#" id="khlm">🔄 Làm mới từ Sheet</a></div><label><input type="checkbox" id="khct" ${ds?'checked':''}> Hiện chi tiết</label><div class="khl">${L.map(hien).join('')}</div>`;
   document.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{const r=rows.find(x=>x.id==e.dataset.k);if(r.thang){mo=r.id;ve2();scrollTo(0,0)}});
   if($('#nhn'))$('#nhn').onclick=nhap;
+  if($('#nha'))$('#nha').onclick=nhapA;
   $('#khlm').onclick=async e=>{e.preventDefault();const a=A().ban(e.target);
     const {data,error}=await A().sb.functions.invoke('kh-dong-bo',{body:{}});
     if(error||!data||data.loi){A().toast((data&&data.loi)||'Chưa làm mới được, thử lại sau');A().ban(a,false);return}

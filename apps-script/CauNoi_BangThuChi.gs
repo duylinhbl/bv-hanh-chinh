@@ -17,6 +17,7 @@ function doPost(e) {
     if (b.action === 'bang') return out(docBang());
     if (b.action === 'gan_ma') return out(voKhoa(function () { return ganMa(b); }));
     if (b.action === 'hoan') return out(voKhoa(function () { return hoan(b); }));
+    if (b.action === 'dat') return out(voKhoa(function () { return dat(b); }));
     return out(voKhoa(function () { return ghi(b); }));
   } catch (err) {
     return out({ ok: false, loi: String(err) });
@@ -334,6 +335,56 @@ function ghi(b) {
   nk.getRange(r0, 8, lich.length, 1).setNumberFormat('@');
   nk.getRange(r0, 1, lich.length, 12).setValues(lich);
   return { ok: true, dong: row, cach: f.cach, moi: moi, tong: tong, links: links, kiem: kiem };
+}
+
+// ---------- Đặt số cho ô tháng (mục A: số lần khám, số lượt điều trị) ----------
+// Khác hẳn ghi(): KHÔNG cộng dồn mà ĐẶT ĐÈ số của tháng, vì đây là số đếm chốt một lần
+// cuối tháng, gõ sai thì gõ lại. Chỉ nhận ô trống hoặc ô là số; ô đang là công thức thì
+// từ chối, vì đó là ô kế toán cộng tay. Mỗi tháng có 2 cột: BHYT (chẵn) và Dịch vụ (+1).
+// Trạng thái nhật ký ghi 'ĐẶT' (không bắt đầu bằng 'OK') để hoan() không đụng tới.
+function dat(b) {
+  const m = Number(b.thang);
+  if (!(m >= 1 && m <= 12)) return { ok: false, loi: 'Tháng không hợp lệ' };
+  const cot = { bhyt: 8 + 2 * (m - 1), dv: 9 + 2 * (m - 1) };
+  const nhan = { bhyt: 'BHYT', dv: 'Dịch vụ' };
+  const ks = [], xin = {};
+  for (var k in cot) {
+    const v = b[k];
+    if (v === null || v === undefined || v === '') continue;
+    const x = Number(v);
+    if (!isFinite(x) || x < 0 || x > 1e9 || Math.round(x) !== x) return { ok: false, loi: 'Số ' + nhan[k] + ' không hợp lệ' };
+    xin[k] = x; ks.push(k);
+  }
+  if (!ks.length) return { ok: false, loi: 'Không có số nào để ghi' };
+  const sh = SpreadsheetApp.openById(FILE_ID).getSheetByName(TAB);
+  const f = timDong(sh, b), row = f.row;
+  if (!row) return { ok: false, loi: 'Không tìm thấy dòng "' + String(b.ten).trim() + '" trong Sheet' };
+  // Kiểm cả hai ô trước, ghi sau: một ô vướng công thức thì không ghi ô nào.
+  for (var i = 0; i < ks.length; i++) {
+    const c = sh.getRange(row, cot[ks[i]]);
+    if (c.getFormula()) return { ok: false, loi: 'Ô ' + nhan[ks[i]] + ' tháng ' + m + ' đang là công thức, phải sửa tay trên Sheet' };
+    const cu = c.getValue();
+    if (cu !== '' && cu !== null && typeof cu !== 'number') return { ok: false, loi: 'Ô ' + nhan[ks[i]] + ' tháng ' + m + ' đang chứa chữ, không đặt số được' };
+  }
+  const ngay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy');
+  const nk = nhatKy(), lich = [], kq = { bhyt: null, dv: null };
+  ks.forEach(function (k) {
+    const c = sh.getRange(row, cot[k]);
+    const v0 = c.getValue(), cu = typeof v0 === 'number' ? v0 : null;
+    c.setValue(xin[k]);
+    kq[k] = xin[k];
+    const nc = c.getNote();
+    const dau = ngay + ' đặt ' + (cu === null ? 'trống' : cu) + ' → ' + xin[k] + (b.nguoi ? ' (' + b.nguoi + ')' : '');
+    c.setNote((nc ? nc + '\n' : '') + dau);
+    lich.push([new Date(), String(b.rq || ''), row, b.ma || '', String(b.ten).trim(), m, xin[k],
+      'đặt ' + nhan[k] + ': ' + (cu === null ? 'trống' : cu) + ' → ' + xin[k], '', '', b.nguoi || '', 'ĐẶT']);
+  });
+  SpreadsheetApp.flush();
+  const r0 = nk.getLastRow() + 1;
+  nk.getRange(r0, 2, lich.length, 1).setNumberFormat('@');
+  nk.getRange(r0, 8, lich.length, 1).setNumberFormat('@');
+  nk.getRange(r0, 1, lich.length, 12).setValues(lich);
+  return { ok: true, dong: row, cach: f.cach, bhyt: kq.bhyt, dv: kq.dv };
 }
 
 // ---------- Hoàn tác một phiếu (chỉ khi ô tháng chưa bị sửa tay sau phiếu đó) ----------
