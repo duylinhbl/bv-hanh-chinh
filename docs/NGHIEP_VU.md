@@ -942,3 +942,20 @@ Công thức tự chạy: `G27=F27*2238`, `G28=F28*24150`, `G30=F30*D9` (D9=253.
 - `H29` = `F29/D29%` mà `F29` để trống nên tỷ lệ khối lượng dòng thuốc luôn ra **0,0**. Không phải lỗi.
 
 Quy trình gọn cho tháng sau: lấy khối lượng (tab "KH 2026 2" của Bảng thu chi + mục A trong app + `kh_dong` 6.1/6.2/6.3) → điền 6 ô → sheet tự tính → chép sang bảng 2.4.10 trong Word. Số nào ước thì tô đỏ ở cả hai nơi.
+
+### Hướng làm báo cáo Tổng hợp từ 2027 (anh Linh chốt 04/12/2026)
+
+**Bỏ cách bám vào văn bản gốc của KHĐT.** Trước đây KHĐT gửi anh Linh cả cuốn Tổng hợp (~118 KB, 2.753 đoạn, có đủ phần của mọi đơn vị), anh điền bảng 2.4.10 rồi gửi lại. Anh Linh xác nhận **KHĐT không cần gì ngoài cái bảng của Bệnh viện**, và anh sẽ thống nhất với họ chuyện chỉ gửi bảng.
+
+Cách làm mới:
+1. Mỗi năm anh Linh thả **một tệp mẫu bảng** vào thư mục báo cáo của năm đó. Bảng mỗi năm mỗi khác (hạng mục, kế hoạch, đơn giá), nên mẫu đi theo năm.
+2. Hằng tháng app đọc mẫu của năm hiện tại, điền số, tạo thư và gửi.
+3. Không còn phải chờ KHĐT gửi văn bản gốc, không còn phải vá một tài liệu 2.753 đoạn.
+
+**Quy ước cần giữ** (app tìm mẫu theo tên, không theo vị trí thư mục, cho khỏi gãy khi đổi cách sắp xếp): tên tệp mẫu phải chứa chữ `MAU` và **năm 4 chữ số**, ví dụ `MAU BANG TONG HOP 2027.xlsx`. App tìm trong thư mục báo cáo `1VhAksV8C_GfX6EHC6n5tr4OG1WAQQVkZ` và các thư mục con của nó.
+
+**Mốc thời gian**: báo cáo tháng 12/2026 (gửi đầu tháng 1/2027) vẫn dùng bảng 2026 như hiện nay. Mẫu 2027 chỉ cần có trước kỳ gửi tháng 1/2027, tức đầu tháng 2/2027.
+
+**Còn phụ thuộc**: anh Linh xác nhận lại với Phòng KHĐT là họ nhận riêng cái bảng. Chưa có cái gật đó thì vẫn gửi theo kiểu cũ.
+
+**Hiện trạng thư mục báo cáo (04/12/2026)**: đang phẳng, mọi tệp của 2026 nằm chung một chỗ, chưa có thư mục con theo năm. Trong đó có cả tệp do scheduled task sinh ra, đuôi `(tự động)`.
