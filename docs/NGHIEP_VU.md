@@ -903,17 +903,17 @@ Trước đây mỗi tháng phải chờ anh Linh cập nhật tệp `kế hoạ
 | Điều trị | `kh_dong` mục A dòng 2 | KL × **1.818.186** đ/lượt |
 | Điện năng | Sheet Bảng thu chi, tab **"KH 2026 2"**, dòng "Điện (178.150 kwh)", cột F..Q = tháng 1..12 | KL × **2.238** đ/kWh |
 | Nước sinh hoạt | cùng tab, dòng "Nước (4761 m³)" | KL × **24.150** đ/m³ |
-| Mua thuốc, VTYT, hoá chất | — | cộng `kh_dong` 6.1 + 6.2 + 6.3 |
+| Mua thuốc, VTYT, hoá chất | — | cộng `kh_dong` 6.1 + 6.2 + 6.3 — **dòng duy nhất phải ước thẳng vào tiền**, vì không có khối lượng |
 | Sửa chữa kiến trúc | giữ nguyên tới khi có công trình mới | nt |
 
 **Bốn đơn giá trên đều đã kiểm ngược bằng số của bản tháng 10 và khớp tuyệt đối** (vd 229.751 kWh × 2.238 = 514.182.738 đúng từng đồng). Đây là cách kiểm bắt buộc mỗi khi nghi ngờ: lấy bản tháng trước nhân lại, khớp mới dùng.
 
-**QUY TẮC của anh Linh (04/12): tháng nào thiếu số thì ƯỚC BẰNG TRUNG BÌNH các tháng đã có, và tô CHỮ ĐỎ.** Thảo cập nhật số thực sau. Không bỏ trống, không để số tháng trước.
+**QUY TẮC của anh Linh (04/12): tháng nào thiếu số thì ƯỚC BẰNG TRUNG BÌNH các tháng đã có, và tô CHỮ ĐỎ. Chỉ ước ở KHỐI LƯỢNG — điện và nước đã có công thức khối lượng × đơn giá nên tiền tự ra, không bao giờ ước tiền.** Thảo cập nhật số thực sau. Không bỏ trống, không để số tháng trước.
 
 **Bẫy đã gặp:**
 - Tab "KH 2026 2" cập nhật không đều: tháng 11/2026 nước có số (496 m³) mà điện chưa có.
 - `kh_dong` 6.2 (DC-VTYT-hoá chất XN) mới có tới tháng 9, 6.3 (vắc xin) tới tháng 10 — phải đếm số tháng có dữ liệu của TỪNG dòng con, đừng lấy trung bình của dòng tổng.
-- **Lệch cần anh Linh rà:** tiền nước trong Bảng thu chi (152.338.200 đ) chia cho 24.150 ra 6.308 m³, trong khi tab "KH 2026 2" cộng 11 tháng chỉ 5.812 m³ — chênh đúng 496 m³, bằng một tháng. Hoặc tab thiếu một tháng khối lượng, hoặc ô tiền tháng 11 gộp hai tháng.
+- **ĐỪNG đối chiếu tiền báo cáo với tiền trong Bảng thu chi** (anh Linh đính chính 04/12). Hai thứ khác bản chất: Bảng thu chi ghi **tiền đã thanh toán**, trồi sụt theo kỳ hoá đơn; báo cáo ghi **khối lượng × đơn giá**, do sheet tự tính. Chúng không bao giờ khớp và không cần khớp. Tui đã một lần báo "lệch 496 m³ nước cần rà" — đó là so nhầm, không phải lỗi dữ liệu.
 - Tiêu đề cột hay bị bỏ sót: bản tháng 10 vẫn ghi "Thực hiện đến tháng 9/2026". Đổi cùng lúc với số.
 
 **Mục công tác và kế hoạch của báo cáo tháng**: lấy từ `lich_cong_tac`, đúng quy tắc của báo cáo tuần (không thêm việc ngoài lịch). Riêng **việc trong kế hoạch tháng trước mà chưa thấy báo cáo là xong thì chuyển tiếp sang tháng sau** (anh Linh chốt 04/12, vd giấy phép 100→60 giường và KSK DN tư nhân).
