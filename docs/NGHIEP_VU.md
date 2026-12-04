@@ -848,3 +848,22 @@ Sơ đồ đầu tiên vẽ sai điểm xuất phát và **thiếu hẳn vòng t
 Đã kiểm tra: app **đã làm đúng** cả ba điểm trên, chỉ sơ đồ vẽ thiếu. Trạng thái việc:
 `moi | dang_lam | cho_xac_nhan | da_dong | huy`; trigger `viec_chuyen_tt` chặn người không phải
 người giao đóng việc.
+
+## v108 – Màn chi tiết việc gọn lại (30/11/2026)
+
+Anh Linh khoanh đỏ màn chi tiết việc và chốt giữ đúng thẻ việc (tiêu đề, trạng thái, giao ai → ai, hạn + Đổi hạn, tệp + Xem). Gỡ hai khối:
+- Băng xanh toàn chiều ngang "✨ Làm việc này cùng AI" → thu thành nút phụ "✨ Soạn văn bản cùng AI" nằm trong thẻ việc, để đường soạn tờ trình/quyết định vẫn còn như cũ.
+- Cả khối "Chạy việc này theo quy trình?" + nút Áp quy trình (thẻ `#apq` và phần nạp `loai_viec`) — bỏ hẳn.
+
+Việc đã áp quy trình từ trước vẫn hiện đủ các bước, `cac_buoc` không đụng tới; chỉ là không áp quy trình mới từ màn này nữa. Lý do anh Linh đưa ra: phải đọc cả ba khối mới biết việc đang ở đâu, mà thứ cần nhất — đang kẹt ở bước nào — thì không khối nào nói.
+
+## v109 – Nhập mục A: khám và điều trị bệnh (04/12/2026)
+- **Vì sao thiếu:** form "Nhập số chi tháng" chỉ liệt kê các dòng nằm giữa mục II và mục D, và lọc bỏ thẳng mọi dòng có đơn vị `Lần`/`Lượt`. Đúng với chốt v32 ("chỉ nhập ở các khoản chi cụ thể") nhưng khoá luôn mục A, trong khi mục A là số anh Linh cần cho báo cáo tổng hợp gửi QLĐT&XD.
+- **Mục A có 2 dòng** (tab KH 2026): dòng 4 `Tổng số lần khám bệnh` (Lần, KH 82.000), dòng 5 `Tổng số bệnh nhân điều trị bệnh` (Lượt, KH 6.000). Mỗi tháng **2 cột**: BHYT = `8+2*(tháng-1)`, Dịch vụ = cột kế bên. Trong `kh_dong` là `thang` và `thang_dv`.
+- **QUYẾT ĐỊNH của anh Linh (04/12):** mục A **ĐẶT ĐÈ** số của tháng, KHÔNG cộng dồn như chi phí — vì đây là số đếm chốt một lần cuối tháng, gõ sai thì gõ lại. Và **chỉ làm mục A**, chưa mở mục B (phần thu).
+- Apps Script `CauNoi_BangThuChi.gs`: thêm `dat()` + route `'dat'`. Kiểm **cả hai ô trước rồi mới ghi**: ô nào đang là công thức hoặc chứa chữ thì từ chối cả lượt, không ghi ô nào (giữ nguyên bài học v31 — không bao giờ đè công thức cộng tay của kế toán). Ghi chú ô và nhật ký lưu `số cũ → số mới`; trạng thái nhật ký là `ĐẶT`, không bắt đầu bằng `OK`, nên `hoan()` bỏ qua — hoàn tác kiểu trừ công thức sẽ phá số đếm.
+- Edge `kh-ghi` v12: nhánh `action:'dat'`, chỉ nhận dòng có `dvt` là Lần/Lượt (chặn ở backend, không chỉ ở giao diện), số nguyên 0..1e9; cập nhật cả `thang` và `thang_dv`.
+- `kh.js`: nút "🩺 Nhập mục A — khám và điều trị" cạnh nút nhập chi. Chọn tháng (mặc định **tháng trước**, vì báo cáo làm đầu tháng sau), mỗi dòng 2 ô BHYT/Dịch vụ điền sẵn số đang có để sửa, dưới mỗi dòng hiện cộng tháng và cộng cả năm / KH năm.
+- `tests/dat_muc_a.test.js` (24 bài, Sheet giả lập): đặt đè không cộng dồn, bỏ trống một cột thì cột đó giữ nguyên, chặn công thức (và không ghi ô còn lại), chặn số âm/lẻ/quá lớn/tháng 13/dòng không có thật, `hoan()` không đụng dòng ĐẶT, đường ghi chi phí cũ vẫn cộng bằng công thức.
+- **CÒN PHẢI LÀM:** dán lại `apps-script/CauNoi_BangThuChi.gs` vào Apps Script của Bảng thu chi rồi Deploy bản mới. Chưa dán thì bấm Lưu sẽ rơi vào `ghi()` cũ và báo "Số tiền không hợp lệ" — an toàn, không ghi gì vào Sheet.
+- Bài học quy trình: hai phiên Claude cùng đánh số v109 rồi đụng nhau khi push. Gộp xong phải `bump.sh` thêm một lần (thành v110) cho khỏi hai bản trùng số.
