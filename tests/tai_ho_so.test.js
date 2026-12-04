@@ -83,4 +83,16 @@ kiem(/b\.action && b\.action !== 'ghi'[\s\S]{0,160}Không rõ việc/.test(gs),
 kiem((gs.match(/^const TOKEN/gm) || []).length === 1 && (gs.match(/^const TAB/gm) || []).length === 1,
   'TOKEN và TAB chỉ khai báo một lần (mọi tệp .gs dùng chung phạm vi biến)');
 
+// ---- Mọi hàm doPost gọi tới đều phải có một tệp .gs trong repo định nghĩa nó ----
+// (04/12: baocaotuan.gs chỉ tồn tại trên Apps Script, repo không có bản nào.)
+console.log('Repo giữ đủ các tệp .gs mà doPost gọi tới');
+const tepGs = fs.readdirSync(path.join(goc, 'apps-script')).filter(f => f.endsWith('.gs'));
+const moiGs = tepGs.map(f => fs.readFileSync(path.join(goc, 'apps-script', f), 'utf8')).join('\n');
+[['bcMau', 'báo cáo tuần — lấy mẫu'], ['bcGui', 'báo cáo tuần — gửi thư'],
+ ['vbMauLay', 'soạn văn bản'], ['luuVanBan', 'lưu văn bản vào Drive'],
+ ['dcRoute', 'đối chiếu hồ sơ'], ['thuocRoute', 'đồng bộ thuốc'], ['slRoute', 'sao lưu Drive']]
+  .forEach(([h, t]) => kiem(new RegExp('function ' + h + '\\b').test(moiGs), 'repo có hàm ' + h + ' (' + t + ')'));
+kiem((moiGs.match(/^function doPost/gm) || []).length === 1, 'chỉ một tệp khai doPost');
+kiem((moiGs.match(/^const TOKEN/gm) || []).length === 1, 'chỉ một tệp khai TOKEN trong cả bộ .gs');
+
 ket('tai_ho_so');
