@@ -1,0 +1,67 @@
+// Kiểm thử đường tải hồ sơ chi phí mới – chạy: node tests/tai_ho_so.test.js
+// Hồ sơ KHÔNG còn đi xuyên Edge Function dưới dạng base64 (phình 1,33 lần, mà Edge chỉ có
+// 2 giây CPU / 256 MB). App tải thẳng lên Storage, Edge đưa liên kết ký 1 giờ, Apps Script tự tải về.
+const fs = require('fs'), path = require('path');
+const { kiem, ket, docGs } = require('./lib');
+const goc = path.join(__dirname, '..');
+const doc = f => fs.readFileSync(path.join(goc, f), 'utf8');
+
+// ---- Apps Script: docHoSo nhận url_tep ----
+const daTao = [];
+let fetchGoi = null, maTraVe = 200, byteTraVe = Buffer.alloc(20 * 1024 * 1024);
+const thuMuc = { getFoldersByName: () => ({ hasNext: () => true, next: () => thuMuc }), createFolder: () => thuMuc,
+  createFile: blob => { daTao.push(blob); return { getId: () => 'drive-' + daTao.length }; }, addEditor() {} };
+const ctx = {
+  UrlFetchApp: { fetch: (u, o) => { fetchGoi = { u, o }; return {
+    getResponseCode: () => maTraVe,
+    getBlob: () => { const b = { ten: '', mime: '', byte: byteTraVe.length,
+      setName(x) { b.ten = x; return b; }, setContentType(x) { b.mime = x; return b; } }; return b; } }; } },
+  DriveApp: { getFoldersByName: () => ({ hasNext: () => true, next: () => thuMuc }), createFolder: () => thuMuc },
+  Utilities: { base64Decode: s => Buffer.from(String(s), 'base64'),
+    newBlob: (d, m, n) => ({ ten: n, mime: m, byte: d.length, setName(x) { this.ten = x; return this }, setContentType(x) { this.mime = x; return this } }),
+    formatDate: () => '04/12/2026' },
+  SpreadsheetApp: {}, LockService: {}, ContentService: {}, Drive: {},
+};
+const G = new Function(...Object.keys(ctx), docGs() + ';return {docHoSo}')(...Object.values(ctx));
+
+console.log('Apps Script tự tải hồ sơ từ liên kết');
+let r = G.docHoSo({ url_tep: 'https://kho.example/sign?token=abc', ten_file: 'DCHC thang 11.pdf', mime: 'application/pdf', text_doc: 'Tổng cộng 2.500.000' });
+kiem(r.ok && r.tam === 'drive-1', 'tạo được tệp trong _tam từ liên kết');
+kiem(fetchGoi && fetchGoi.u === 'https://kho.example/sign?token=abc', 'gọi đúng liên kết ký');
+kiem(fetchGoi.o && fetchGoi.o.muteHttpExceptions === true, 'không để lỗi HTTP làm văng cả script');
+kiem(daTao[0].ten === 'DCHC thang 11.pdf' && daTao[0].mime === 'application/pdf', 'giữ đúng tên và kiểu tệp');
+kiem(daTao[0].byte === 20 * 1024 * 1024, 'tệp 20 MB đi qua trọn vẹn, không qua base64');
+
+console.log('Liên kết hỏng thì báo rõ, không tạo tệp rác');
+maTraVe = 403;
+r = G.docHoSo({ url_tep: 'https://kho.example/hethan', ten_file: 'x.pdf', text_doc: 'a' });
+kiem(!r.ok && /403/.test(r.loi || ''), 'liên kết hết hạn báo đúng mã lỗi');
+kiem(daTao.length === 1, 'không tạo tệp nào khi tải hỏng');
+maTraVe = 200;
+
+console.log('Đường base64 cũ vẫn chạy');
+r = G.docHoSo({ b64: Buffer.from('xin chao').toString('base64'), ten_file: 'cu.pdf', mime: 'application/pdf', text_doc: 'a' });
+kiem(r.ok && daTao[1].ten === 'cu.pdf', 'hồ sơ gửi kiểu cũ vẫn tạo được tệp');
+r = G.docHoSo({ ten_file: 'trong.pdf', text_doc: 'a' });
+kiem(!r.ok && /không có hồ sơ/i.test(r.loi || ''), 'không có hồ sơ nào thì báo lỗi, không ném exception');
+
+// ---- Edge function: chỉ chuyển liên kết, và dọn kho sau khi xong ----
+console.log('Edge kh-ghi');
+const edge = doc('supabase/functions/kh-ghi/index.ts');
+kiem(/createSignedUrl\('?ho-so-chi'?|from\('ho-so-chi'\)\.createSignedUrl/.test(edge), 'tạo liên kết ký từ kho ho-so-chi');
+kiem(/createSignedUrl\(dd,\s*3600\)/.test(edge), 'liên kết sống 1 giờ');
+kiem(/dd\.includes\('\.\.'\)/.test(edge), 'chặn đường dẫn có ".." (không cho với sang tệp khác)');
+kiem(/storage\.from\('ho-so-chi'\)\.remove\(\[dd\]\)/.test(edge), 'xong thì xóa bản trên kho, không để phình');
+kiem(edge.indexOf('remove([dd])') > edge.indexOf('if(!j.ok)return out({loi:j.loi||'), 'chỉ xóa SAU khi Apps Script báo thành công');
+
+// ---- App: không còn gửi base64 cả tệp, và các mức dung lượng đã đồng bộ ----
+console.log('App');
+const kh = doc('kh.js'), ap = doc('app.js');
+kiem(/from\('ho-so-chi'\)\.upload\(duong_dan,file/.test(kh), 'kh.js tải thẳng tệp lên kho');
+kiem(!/action:'doc'[^}]*\bb64\b\s*[,}]/.test(kh), "lời gọi 'doc' không còn trường b64");
+kiem(/TEP_MAX=25\*1024\*1024/.test(kh) && /TEP_MAX=25\*1024\*1024/.test(ap), 'cả hai đường đều đặt mức 25 MB');
+kiem(!/9e6/.test(kh), 'bỏ hết mức 9 MB cũ trong kh.js');
+kiem(!/10 MB/.test(ap) && !/tối đa ~?10\s?MB/.test(kh), 'không còn chữ 10 MB sót lại cho người dùng đọc');
+kiem(/kieuTep=/.test(kh) && /application\/vnd\.openxmlformats/.test(kh), 'suy kiểu tệp từ đuôi tên (Android hay trả file.type rỗng)');
+
+ket('tai_ho_so');

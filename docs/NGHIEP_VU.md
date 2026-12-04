@@ -867,3 +867,26 @@ Việc đã áp quy trình từ trước vẫn hiện đủ các bước, `cac_b
 - `tests/dat_muc_a.test.js` (24 bài, Sheet giả lập): đặt đè không cộng dồn, bỏ trống một cột thì cột đó giữ nguyên, chặn công thức (và không ghi ô còn lại), chặn số âm/lẻ/quá lớn/tháng 13/dòng không có thật, `hoan()` không đụng dòng ĐẶT, đường ghi chi phí cũ vẫn cộng bằng công thức.
 - **CÒN PHẢI LÀM:** dán lại `apps-script/CauNoi_BangThuChi.gs` vào Apps Script của Bảng thu chi rồi Deploy bản mới. Chưa dán thì bấm Lưu sẽ rơi vào `ghi()` cũ và báo "Số tiền không hợp lệ" — an toàn, không ghi gì vào Sheet.
 - Bài học quy trình: hai phiên Claude cùng đánh số v109 rồi đụng nhau khi push. Gộp xong phải `bump.sh` thêm một lần (thành v110) cho khỏi hai bản trùng số.
+
+## v111 – Hồ sơ chi phí lên tới 25 MB: bỏ base64 ra khỏi Edge Function (04/12/2026)
+
+Anh Linh: bộ hồ sơ **dụng cụ hành chính và văn phòng phẩm lên tới 20 MB**, app chặn ở 9 MB.
+
+**Nâng con số thôi là sai.** Chuỗi chặn cũ: `kh.js` 9 MB → Edge `kh-ghi` 14 MB chuỗi base64 (≈10 MB tệp) → Apps Script 50 MB (không phải chỗ nghẽn). Bức tường thật nằm ở Edge Function: hồ sơ đi qua đó dưới dạng **base64, phình 1,33 lần** (20 MB → 26,7 MB), mà Supabase cho mỗi lượt gọi **2 giây CPU và 256 MB bộ nhớ**. Nâng lên 20 MB thì tệp nhỏ chạy ngon, tệp lớn rớt 546 sau cả phút chờ — đúng loại lỗi đã gặp ở v80 và v88.
+
+**Luồng mới — bytes không bao giờ đi xuyên Edge Function:**
+1. App tải tệp **thẳng lên Storage** ở dạng nhị phân (kho mới `ho-so-chi`, riêng cho hồ sơ chi phí, 25 MB/tệp, chỉ người có `nhap_tai_chinh()` đụng được — policy `hsc_them/hsc_xem/hsc_xoa`).
+2. App gọi `kh-ghi` action `doc` chỉ với **đường dẫn**, không có `b64`.
+3. Edge tạo **liên kết ký 1 giờ** rồi đưa Apps Script.
+4. Apps Script `UrlFetchApp.fetch(url).getBlob()` → `_tam.createFile(blob)`. Quota Apps Script là 50 MB/lượt fetch nên dư sức.
+5. Apps Script báo thành công thì Edge **xóa ngay bản trên kho** — không để kho phình, không cần cron dọn.
+
+Phần đọc trang 1 để gợi ý số tiền vẫn chạy trên máy người dùng như cũ (pdf.js lấy chữ, hoặc dựng ảnh trang 1), nên `b64_doc` vẫn nhỏ.
+
+**Đính kèm khi giao việc** (đường này vốn đã tải thẳng lên Storage, không qua Edge): nâng `TEP_MAX` và bucket `anh` từ 10 MB → **25 MB**. Chỉ đổi số là chạy.
+
+**Bẫy đã chặn:** điện thoại Android hay trả `file.type` rỗng cho `.doc`/`.xlsx`, mà kho chặn theo mime → hàm `kieuTep()` suy kiểu từ đuôi tên tệp, không nhận ra thì từ chối ngay tại máy thay vì để kho trả lỗi khó hiểu.
+
+**Kiểm thử:** `tests/tai_ho_so.test.js` (20 bài) — Apps Script tải tệp 20 MB từ liên kết trọn vẹn, liên kết hết hạn báo đúng mã và không tạo tệp rác, đường base64 cũ vẫn chạy, Edge chỉ xóa kho **sau** khi Apps Script báo xong, app không còn gửi `b64` trong lời gọi `doc`, không còn chữ "10 MB" sót lại. `tests/giao_dien.test.js` thêm 6 bài (tải đúng kho, tệp 26 MB bị chặn tại máy và không tốn lượt tải lên). Tổng **303 bài**.
+
+**CÒN PHẢI LÀM:** dán lại `apps-script/CauNoi_BangThuChi.gs` và Triển khai bản MỚI — lần dán này gồm cả hàm `dat()` của v109 (nhập mục A) lẫn `docHoSo()` nhận `url_tep`. Chưa dán thì thả hồ sơ sẽ báo "Không đọc được hồ sơ".

@@ -82,7 +82,7 @@ async function nhap(){
   $('#nd').innerHTML=`<div class="nh-wrap"><div class="nh-l"><div class="nh-a"><h3>Nhập phiếu đề nghị thanh toán</h3>${bn}<div class="mut">Số tiền được <b>cộng thêm</b> vào tháng đã chọn, ghi thẳng vào Google Sheet.</div>
   <div class="nh-t">${[...Array(12)].map((_,i)=>`<button data-m="${i+1}" class="${i+1===t0?'on':''}">Tháng ${i+1}</button>`).join('')}</div>
   <input id="nq" placeholder="🔍 Tìm khoản chi (vd: điện, thuốc, văn phòng phẩm)"></div><div id="nl">${dsHtml()}</div></div>
-  <div class="nh-p"><div class="nh-dz" id="dz">📎 <b>Thả phiếu / hồ sơ vào đây</b> hoặc bấm để chọn file<br><span style="font-size:12px">PDF và ảnh hiện ngay để bồ nhìn rồi gõ số tiền · file lưu vào Drive khi bấm Cộng</span><input type="file" id="fi" multiple accept=".pdf,.jpg,.jpeg,.png,.docx,.doc,.xlsx,.xls,image/*" style="display:none"></div><div id="fl"></div>
+  <div class="nh-p"><div class="nh-dz" id="dz">📎 <b>Thả phiếu / hồ sơ vào đây</b> hoặc bấm để chọn file<br><span style="font-size:12px">PDF và ảnh hiện ngay để bồ nhìn rồi gõ số tiền · tối đa 25 MB · file lưu vào Drive khi bấm Cộng</span><input type="file" id="fi" multiple accept=".pdf,.jpg,.jpeg,.png,.docx,.doc,.xlsx,.xls,image/*" style="display:none"></div><div id="fl"></div>
   <div class="nh-bar"><div class="sel" id="nsel">Chọn một khoản chi ở trên</div><input id="ns" inputmode="numeric" autocomplete="off" placeholder="Số tiền nhập tay (nếu không có hồ sơ)"><div id="nsp" style="font-size:20px;font-weight:700;color:var(--pri2);min-height:26px;margin:0 0 6px"></div><input id="ng2" placeholder="Nội dung / số phiếu (không bắt buộc)"><button class="full" id="ng">Cộng vào tháng</button><button class="sec full" id="nv">← Quay lại</button></div></div></div>`;
   const bind=()=>document.querySelectorAll('.nh-r').forEach(e=>e.onclick=()=>{chon=+e.dataset.k;const r=rows.find(x=>x.id===chon);$('#nsel').innerHTML='Đã chọn: <b>'+esc((r.stt||'')+' '+r.hang_muc)+'</b>';$('#nl').innerHTML=dsHtml();bind();$('#ns').focus()});
   const ve3=()=>{$('#nl').innerHTML=dsHtml();bind()};bind();
@@ -126,23 +126,40 @@ async function nhap(){
     d.querySelector('[data-rm]').onclick=e=>{e.preventDefault();const i=F.indexOf(x);if(i>=0)F.splice(i,1);if(x.url)URL.revokeObjectURL(x.url);d.remove()};
     d.querySelector('[data-so]').oninput=e=>{const inp=e.target,dg=inp.value.replace(/\D/g,'').replace(/^0+/,'');x.so=dg?+dg:0;inp.value=dg?dg.replace(/\B(?=(\d{3})+(?!\d))/g,'.'):''};
     xemTruoc(x,file)};
+  // Điện thoại Android hay trả file.type rỗng cho .doc/.xlsx, mà kho chặn theo mime,
+  // nên suy ra từ đuôi tên tệp. Không nhận ra kiểu nào thì từ chối ngay tại máy.
+  const MIME={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',
+    doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'};
+  const kieuTep=f=>{const t=MIME[(f.name.split('.').pop()||'').toLowerCase()];
+    return t||(MIME[Object.keys(MIME).find(k=>MIME[k]===f.type)]?f.type:'')};
+  const TEP_MAX=25*1024*1024;
   const docB64=file=>new Promise((ok,no)=>{
     const rd=new FileReader();rd.onerror=no;
     if(/^image\//.test(file.type)&&file.size>2e6){const im=new Image();rd.onload=()=>{im.onload=()=>{const k=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok({b64:c.toDataURL('image/jpeg',.85).split(',')[1],mime:'image/jpeg'})};im.onerror=no;im.src=rd.result};rd.readAsDataURL(file)}
     else{rd.onload=()=>ok({b64:String(rd.result).split(',')[1],mime:file.type||'application/octet-stream'});rd.readAsDataURL(file)}});
   const themF=async list=>{for(const file of list){
-    if(file.size>9e6){toast(file.name+' quá lớn (tối đa ~9MB)');continue}
+    if(file.size>TEP_MAX){toast(file.name+' quá lớn (tối đa 25 MB)');continue}
+    const mime=kieuTep(file);
+    if(!mime){toast(file.name+': chỉ nhận PDF, ảnh, Word hoặc Excel');continue}
     const x={id:++fid,name:file.name,up:'dang',so:0,cands:[],ia:'dang',muc:null,thang:null};F.push(x);veThe(x,file);trangThai(x);
-    (async()=>{try{const {b64,mime}=await docB64(file);
-      let b64_doc,text_doc;
-      if(mime==='application/pdf'||/\.pdf$/i.test(file.name)){
+    (async()=>{try{
+      // Tải thẳng lên kho Storage ở dạng nhị phân. KHÔNG đưa bytes xuyên qua Edge Function:
+      // base64 phình 1,33 lần (20 MB -> 26,7 MB) mà mỗi lượt gọi chỉ có 2 giây CPU và 256 MB
+      // bộ nhớ — đúng cái tường đã làm rớt 546 ở v80 và v88.
+      const duong_dan=uid()+'/'+(file.name.replace(/[^\w.\-() ]+/g,'_').slice(-120)||'hoso');
+      const {error:eUp}=await sb.storage.from('ho-so-chi').upload(duong_dan,file,{contentType:mime,upsert:false});
+      if(eUp)throw new Error(/exceeded|too large/i.test(eUp.message||'')?'Tệp vượt mức 25 MB của kho':eUp.message);
+      let b64_doc,text_doc,mime_doc;
+      if(mime==='application/pdf'){
         try{const t=await chuTrang1(file);if(t.replace(/\s/g,'').length>120&&/\d{1,3}[.,]\d{3}/.test(t))text_doc=t}catch(e){console.warn('pdf text',e)}
-        if(!text_doc){try{b64_doc=await trang1(file)}catch(e){console.warn('pdf.js',e)}}}
-      const laAnhF=/^image\//.test(mime),coDoc=!!(text_doc||b64_doc||laAnhF);
-      if(coDoc)(async()=>{try{const {data:pl}=await sb.functions.invoke('kh-ghi',{body:{action:'phan_loai',muc:ds.map(r=>({id:r.id,t:((r.stt||'')+' '+r.hang_muc+' ('+cha(r)+')').slice(0,110)})),text_doc,b64_doc:b64_doc||(laAnhF?b64:undefined),mime_doc:b64_doc?'image/jpeg':mime}});
+        if(!text_doc){try{b64_doc=await trang1(file);mime_doc='image/jpeg'}catch(e){console.warn('pdf.js',e)}}}
+      else if(/^image\//.test(mime)){try{const r=await docB64(file);b64_doc=r.b64;mime_doc=r.mime}catch(e){console.warn('anh',e)}}
+      const coDoc=!!(text_doc||b64_doc);
+      if(coDoc)(async()=>{try{const {data:pl}=await sb.functions.invoke('kh-ghi',{body:{action:'phan_loai',muc:ds.map(r=>({id:r.id,t:((r.stt||'')+' '+r.hang_muc+' ('+cha(r)+')').slice(0,110)})),text_doc,b64_doc,mime_doc}});
         if(pl&&pl.id&&ds.some(r=>r.id===pl.id)){x.muc=pl.id;x.ia='ok';x.tin=pl.tin_cay;x.tomtat=pl.tom_tat||'';if(pl.thang>=1&&pl.thang<=12)x.thang=pl.thang;if(pl.so>0&&!x.so){x.so=pl.so;tomSo(x)}}else{x.ia='khong';x.tomtat=pl&&pl.tom_tat||'';if(pl&&pl.so>0&&!x.so){x.so=pl.so;tomSo(x)}}
       }catch(e){x.ia='khong'}veAI(x)})();else{x.ia='khong';veAI(x)}
-      const {data,error}=await sb.functions.invoke('kh-ghi',{body:{action:'doc',ten_file:file.name,mime,b64,b64_doc,text_doc,mime_doc:b64_doc?'image/jpeg':undefined}});
+      const {data,error}=await sb.functions.invoke('kh-ghi',{body:{action:'doc',ten_file:file.name,mime,duong_dan,b64_doc,text_doc,mime_doc}});
       let loi=error?(data&&data.loi)||error.message:data&&data.loi;
       if(error&&error.context&&error.context.json){try{loi=(await error.context.json()).loi||loi}catch(e){}}
       if(loi)throw new Error(loi);

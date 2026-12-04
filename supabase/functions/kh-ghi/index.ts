@@ -65,10 +65,26 @@ Deno.serve(async(req)=>{
     const {data:nd}=await sv.from('nguoi_dung').select('ho_ten').eq('auth_id',(await uc.auth.getUser()).data.user?.id||'').maybeSingle();
     who=nd?.ho_ten||'';
     if(b.action==='doc'){
-      if(!b.b64||b.b64.length>14_000_000)return out({loi:'File quá lớn (tối đa ~10MB)'},400);
       if(b.b64_doc&&b.b64_doc.length>4_000_000)return out({loi:'Ảnh trang đầu quá lớn'},400);
-      const j=await goi({action:'doc',ten_file:String(b.ten_file||'hoso').slice(0,150),mime:b.mime,b64:b.b64,b64_doc:b.b64_doc,mime_doc:b.mime_doc,text_doc:b.text_doc?String(b.text_doc).slice(0,100000):undefined},0);
+      const goiDoc:any={action:'doc',ten_file:String(b.ten_file||'hoso').slice(0,150),mime:b.mime,
+        b64_doc:b.b64_doc,mime_doc:b.mime_doc,text_doc:b.text_doc?String(b.text_doc).slice(0,100000):undefined};
+      // Đường mới: hồ sơ đã nằm trên Storage, ta chỉ đưa Apps Script một liên kết ký 1 giờ để nó
+      // tự tải về. Bytes không bao giờ đi xuyên hàm này — base64 phình 1,33 lần, mà mỗi lượt gọi
+      // chỉ có 2 giây CPU và 256 MB bộ nhớ (nguyên nhân lỗi 546 ở v80 và v88).
+      const dd=String(b.duong_dan||'');
+      if(dd){
+        if(dd.includes('..')||!/^[A-Za-z0-9][\w.\-() /]{0,200}$/.test(dd))return out({loi:'Đường dẫn hồ sơ không hợp lệ'},400);
+        const {data:sg,error:esg}=await sv.storage.from('ho-so-chi').createSignedUrl(dd,3600);
+        if(esg||!sg?.signedUrl)return out({loi:'Không tạo được liên kết hồ sơ: '+(esg?.message||'')},500);
+        goiDoc.url_tep=sg.signedUrl;
+      }else{
+        if(!b.b64||b.b64.length>14_000_000)return out({loi:'File quá lớn (tối đa ~10MB)'},400);
+        goiDoc.b64=b.b64;
+      }
+      const j=await goi(goiDoc,0);
       if(!j.ok)return out({loi:j.loi||'Không đọc được hồ sơ'},502);
+      // Apps Script đã chép sang Drive _tam rồi, bản trên Storage hết việc: xóa ngay cho khỏi phình kho.
+      if(dd){try{await sv.storage.from('ho-so-chi').remove([dd])}catch(_){}}
       return out(j);
     }
     if(b.action==='hoan'){

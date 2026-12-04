@@ -42,7 +42,21 @@ function con(cha, ten) {
 
 // ---------- Bước 1: đọc hồ sơ, gợi ý số tiền (chưa lưu chính thức) ----------
 function docHoSo(b) {
-  const blob = Utilities.newBlob(Utilities.base64Decode(b.b64), b.mime || 'application/octet-stream', b.ten_file);
+  // Hồ sơ tới theo một trong hai đường:
+  //  - url_tep: app đã tải thẳng lên kho Storage, đây là liên kết ký 1 giờ. Script tự tải về nên
+  //    không qua base64 (phình 1,33 lần) và không nghẽn ở Edge Function. Trần 50 MB mỗi lượt fetch.
+  //  - b64: đường cũ, giữ lại cho tương thích, trần khoảng 10 MB.
+  let blob;
+  if (b.url_tep) {
+    const res = UrlFetchApp.fetch(b.url_tep, { muteHttpExceptions: true, followRedirects: true });
+    const ma = res.getResponseCode();
+    if (ma !== 200) return { ok: false, loi: 'Không tải được hồ sơ từ kho (mã ' + ma + ')' };
+    blob = res.getBlob().setName(b.ten_file || 'hoso');
+    if (b.mime) blob.setContentType(b.mime);
+  } else {
+    if (!b.b64) return { ok: false, loi: 'Không có hồ sơ để đọc' };
+    blob = Utilities.newBlob(Utilities.base64Decode(b.b64), b.mime || 'application/octet-stream', b.ten_file);
+  }
   const tam = con(goc(), '_tam');
   const f = tam.createFile(blob);
   let text = '', loi = '';
