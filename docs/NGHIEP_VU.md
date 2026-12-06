@@ -1226,3 +1226,27 @@ Người ký: **chỉ PTCHC in sẵn tên** (lấy từ CSDL). **Ba ô còn lạ
 **Giữ nguyên các dòng kẻ chấm vô nghĩa?** Mẫu giấy gốc có "Căn cứ vào số… / Xuất kho… / Mang giấy CMT số… / Nhận xuất tại kho…" — di sản của mẫu phiếu xuất kho, trên bản scan đều để trống. Bản in của app **bỏ hẳn mấy dòng này** vì bệnh viện không có kho. Nếu kế toán cần giữ cho đúng mẫu cũ thì báo, thêm lại dễ.
 
 Dựng thử bản in thật (playwright → PDF → ảnh) cho cả hai mẫu, xem bằng mắt rồi mới chốt. Kiểm thử `tests/vpp.test.js` lên **96 mục**; toàn bộ **443 mục, tất cả đạt**.
+
+### v120 – Đổi tên "Vật tư", đưa ra thanh điều hướng, phân quyền, danh mục cho Thảo (06/12/2026)
+
+Anh Linh: *"điều dưỡng trưởng khoa sẽ thấy menu này, nên sửa lại tên… để ghi vầy họ tưởng là vpp không đó, bỏ các chú thích mang tính máy móc luôn… menu này chỉ đặt trong phần tôi? có thể mang ra ngoài không? riêng danh mục tui với Thảo thấy."*
+
+**Đổi tên**: "Đặt văn phòng phẩm" → **Vật tư**. Tiêu đề màn ghi rõ *Vật tư tháng N/YYYY*. Tên cũ làm người ta tưởng chỉ có văn phòng phẩm, trong khi gồm cả dụng cụ hành chính và biểu mẫu.
+
+**Ra thanh điều hướng**: thêm tab **Vật tư** (biểu tượng thùng hàng) giữa Trực và Tin, thay cho nút chôn trong tab Tôi. Thanh điều hướng giờ 8 nút ở trường hợp nhiều nhất (trưởng khoa) — đã dựng thử ở bề ngang 380px, chữ vẫn đọc được, không bị cắt.
+
+**Phân quyền**:
+| Màn | Ai thấy |
+|---|---|
+| Vật tư (đăng ký) | trưởng khoa **gồm điều dưỡng trưởng** (`vai_tro='truong_khoa'`), TCHC, BGĐ, quản trị, người nhập TC |
+| Quản lý kỳ · Bảng giá · **Danh mục** | TCHC, quản trị, **người nhập TC** |
+
+`la_tchc()` nay **gồm cả `nhap_tc`** — Thảo là `vai_tro='nhan_vien'`, `nhap_tc=true`, trước đó không vào được. Vào thẳng bằng `#vt` mà không đủ quyền thì bị đẩy về màn Việc, không chỉ ẩn nút.
+
+**Màn Danh mục vật tư** (`window.VPP.dm`) cho Linh và Thảo: tìm, bật/tắt món, và **thêm món** qua RPC `vpp_them_mon` — **mã do máy sinh theo đúng quy ước cũ** `XX##_<nhóm>` (Bút… VPP → `BU17_V`, Bọc rác tím → `BO17_D`, Phiếu siêu âm tim → `PH18_B`, tiền tố mới → `OC01_D`), ĐVT và nhóm **chọn từ danh sách**, không ô nào gõ mã. Trùng tên trong cùng nhóm thì chặn và hỏi lại ("Vẫn thêm"). Món mới tự có mặt trong bảng giá của mọi kỳ đang mở.
+
+**Bỏ chú thích máy móc** trên toàn bộ màn vật tư — "Tìm và bấm món ở khung bên", "Nhập xong rồi báo trưởng khoa", "gõ không dấu cũng ra", "Bấm một dòng để xem chi tiết", "gõ rõ hơn để thu hẹp"… Bài kiểm thử quét để chúng không quay lại.
+
+**Lỗi bắt được**: lần chèn đầu, dòng `const vt=…` rơi **vào trong template literal** nên thành chữ HTML, `${vt?…}` không có biến → `vt is not defined`, ba bài kiểm thử giao diện đỏ ngay. Đã chuyển lên cạnh `const lanh=`. Bài kiểm thử playwright bắt được là nhờ nó mở trang thật chứ không chỉ đọc mã.
+
+`tests/vpp.test.js` lên **118 mục**; toàn bộ **465 mục, tất cả đạt**.

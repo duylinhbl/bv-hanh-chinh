@@ -17,10 +17,12 @@ console.log('Đặt văn phòng phẩm');
 // ---------- nghiệp vụ anh Linh đã chốt ----------
 kiem(!/data-them/.test(js.split('veQT()')[0].split('function veChon')[1] || '') === false,
   'màn chọn hàng của khoa có nút Thêm');
-kiem(!/them[Mm]on|nut.?them.?moi|Thêm món mới|Tạo món/.test(js),
-  'màn của khoa KHÔNG có đường thêm món mới vào danh mục');
-kiem(/Nhắn phòng Tổ chức Hành chính/.test(js),
-  'thiếu món thì chỉ dẫn nhắn phòng, không cho tự nhập');
+{ // màn chọn hàng của khoa không được có đường thêm món vào danh mục
+  const a = js.indexOf('function veChon'), b = js.indexOf('async function timHang');
+  const than = a > 0 && b > a ? js.slice(a, b) : js;
+  kiem(!/vpp_them_mon|themMon|dthem|Thêm món/.test(than),
+    'màn của khoa KHÔNG có đường thêm món mới vào danh mục');
+}
 kiem(/laTruongKhoa\(\)/.test(js) && /vgui/.test(js),
   'chỉ trưởng khoa mới thấy nút gửi đơn');
 
@@ -86,8 +88,8 @@ kiem(/src="vpp\.js/.test(idx), 'index.html nạp vpp.js');
 kiem(/window\.VPP\.ve\(\)/.test(app), 'app.js mở được màn đăng ký');
 kiem(/window\.VPP\.qt\(\)/.test(app), 'app.js mở được màn quản lý kỳ');
 kiem(/window\.VPP\.gia\(\)/.test(app), 'app.js mở được bảng giá');
-kiem(/vai_tro==='tchc'\|\|me\.la_quan_tri\)\?'<button class="sec full" id="vppq"/.test(app),
-  'nút quản lý kỳ chỉ hiện cho TCHC và quản trị');
+kiem(/vai_tro==='tchc'\|\|me\.la_quan_tri\|\|me\.nhap_tc\)\?'<button class="sec full" id="vppq"/.test(app),
+  'nút quản lý kỳ chỉ hiện cho TCHC, quản trị và người nhập tài chính');
 
 // ---------- không sót chữ NBSP (lỗi đã gặp khi chép qua Word) ----------
 kiem(!/ /.test(js), 'vpp.js không có ký tự NBSP');
@@ -168,5 +170,33 @@ kiem(/in-logo/.test(js) && /\.in-logo\{float:right/.test(css), 'có logo bệnh 
 kiem(/<b>Trưởng khoa\/phòng<\/b><div class="in-ten">&nbsp;<\/div>/.test(js),
   'chỗ Trưởng khoa\/phòng để trống — ai ký thay hoặc điều dưỡng trưởng đều được');
 kiem(/raGiay/.test(js), 'hai mẫu in dùng chung một hàm mở hộp in');
+
+
+// ---------- phân quyền và chỗ đặt menu (anh Linh chốt 06/12) ----------
+kiem(/data-t="vt"/.test(app), 'menu Vật tư nằm trên thanh điều hướng, không chôn trong tab Tôi');
+kiem(/const vt=me\.la_quan_tri\|\|me\.nhap_tc\|\|\['truong_khoa','tchc','bgd'\]\.includes\(me\.vai_tro\)/.test(app),
+  'chỉ trưởng khoa (gồm điều dưỡng trưởng), TCHC, BGĐ, quản trị thấy menu');
+kiem(/if\(tab==='vt'&&!\(me\.la_quan_tri\|\|me\.nhap_tc/.test(app),
+  'vào thẳng bằng #vt mà không đủ quyền thì bị đẩy về màn Việc');
+kiem(/<span>Vật tư<\/span>/.test(app), 'tên menu là Vật tư, không phải "đặt văn phòng phẩm"');
+kiem(!/Đặt văn phòng phẩm<\/button>/.test(app), 'bỏ nút cũ trong tab Tôi');
+kiem(/Vật tư \$\{esc\(thangVN\(ky\.thang\)\)\}/.test(js), 'tiêu đề màn ghi rõ tháng');
+kiem(/id="vppd"/.test(app) && /window\.VPP\.dm\(\)/.test(app), 'có menu Danh mục vật tư');
+kiem(/me\.nhap_tc\)\?'<button class="sec full" id="vppq"/.test(app),
+  'Thảo (nhap_tc) thấy quản lý kỳ, bảng giá và danh mục');
+
+// ---------- danh mục: thêm món ----------
+kiem(/vpp_them_mon/.test(js), 'thêm món qua RPC, mã do máy sinh');
+kiem(/<select id="dd2">/.test(js), 'ĐVT chọn từ danh sách, không gõ tự do');
+kiem(/<select id="dn2">/.test(js), 'nhóm chọn từ danh sách');
+kiem(!/id="dma"|nhập mã|Mã hàng<\/label>/.test(js), 'không có ô gõ mã hàng');
+kiem(/trùng tên/.test(js) && /Vẫn thêm/.test(js), 'nghi trùng tên thì hỏi lại trước khi tạo');
+
+// ---------- bỏ chú thích máy móc ----------
+for (const c of ['Tìm và bấm món ở khung bên','Nhập xong rồi báo trưởng khoa',
+                 'Nhắn phòng Tổ chức Hành chính để thêm vào danh mục',
+                 'Bấm một dòng để xem chi tiết đơn','gõ không dấu cũng ra',
+                 'gõ rõ hơn để thu hẹp','Số lượng vẫn được ghi nhận'])
+  kiem(!js.includes(c), 'đã bỏ chú thích: "' + c + '"');
 
 ket('Đặt văn phòng phẩm');
