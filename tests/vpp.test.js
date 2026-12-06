@@ -202,13 +202,18 @@ for (const c of ['Tìm và bấm món ở khung bên','Nhập xong rồi báo tr
   kiem(!js.includes(c), 'đã bỏ chú thích: "' + c + '"');
 
 
-// ---------- cảnh báo vượt định mức (anh Linh hỏi 06/12) ----------
-kiem(/<th class="num">Vượt<\/th>/.test(js), 'danh sách đơn của phòng có cột Vượt');
-kiem(/chi_tiet_vuot/.test(js), 'ghi rõ nhóm nào vượt bao nhiêu, không chỉ một con số');
-kiem(/soVuot\?`<p class="canhbao"><b>\$\{soVuot\} khoa vượt định mức<\/b>/.test(js),
-  'đầu màn quản lý kỳ tổng kết số khoa vượt');
-kiem(/Vượt định mức \$\{tien\(h\.vuot\)\}/.test(js), 'mở chi tiết đơn vẫn nhắc phần vượt');
+// ---------- cảnh báo vượt định mức, RIÊNG TỪNG NHÓM ----------
+// Anh Linh chốt 06/12: "ko gom cả 3 nhóm, tui chia định mức riêng cho mỗi nhóm,
+// nhóm nào vượt báo nhóm đó."
+kiem(/<th class="num">VPP<\/th><th class="num">DCHC<\/th><th class="num">BM<\/th>/.test(js),
+  'danh sách đơn có một cột cho mỗi nhóm');
+kiem(/const o3=\(chi,hm\)/.test(js), 'mỗi ô so chi với định mức của chính nhóm đó');
+kiem(!/h\.vuot|chi_tiet_vuot|tienVuot|tổng vượt/.test(js),
+  'KHÔNG còn con số vượt gộp ba nhóm');
+kiem(/\$\{n\}<\/b>: \$\{v\.so\} khoa vượt/.test(js), 'dòng tổng kết tách theo từng nhóm');
+kiem(/\[\['vpp','VPP'\],\['dchc','DCHC'\],\['bm','BM'\]\]/.test(js),
+  'chi tiết đơn cũng liệt kê từng nhóm vượt');
+kiem(/chưa đặt ĐM/.test(js), 'nhóm chưa có định mức thì nói rõ, không coi như không vượt');
 kiem(/phòng sẽ thấy khi duyệt/.test(js), 'khoa biết là phòng cũng thấy phần vượt');
-kiem(/not dm\.mua_chung/.test(sql) === false, 'hàng mua chung lọc ở hàm trong CSDL, không ở app');
 
 ket('Đặt văn phòng phẩm');

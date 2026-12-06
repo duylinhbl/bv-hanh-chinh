@@ -1266,7 +1266,25 @@ Anh Linh: *"nút in thì 1 chữ In thôi… nút gửi thì chỉ ghi chữ G�
 **Trigger `vpp_bao_vuot`**: khoa bấm Gửi mà có vượt thì **đẩy thông báo ngay cho trưởng phòng TCHC, Thảo và quản trị**, tiêu đề *"📦 KHOA X đăng ký vượt định mức"*. Chỉ bắn khi đơn **chuyển sang** `da_gui` nên mỗi đơn nhiều nhất một lần; không vượt thì im. Ước 2–5 lần/tháng, gửi đúng 2–3 người — hợp với quy tắc cắt thông báo của v106.
 
 **Hai điểm thiết kế đáng giữ:**
-1. **So theo TỪNG NHÓM rồi mới cộng.** Cộng gộp cả ba nhóm rồi so tổng sẽ giấu mất khoa vượt 2 triệu biểu mẫu nhưng dư 2 triệu văn phòng phẩm — đúng chỗ cần hỏi nhất.
+1. **Mỗi nhóm một định mức riêng, báo riêng** (sửa ở v122 — xem dưới).
 2. **Hàng `mua_chung` không tính vào định mức khoa.** Sổ khám bệnh và các món mua hộ toàn viện đi qua TCKT/TCHC; tính vào thì hai nơi đó tháng nào cũng đỏ và cảnh báo thành vô nghĩa.
 
 `tests/vpp.test.js` **126 mục**; toàn bộ **473 mục, tất cả đạt**.
+
+
+### v122 – Vượt định mức báo RIÊNG TỪNG NHÓM (06/12/2026)
+
+Anh Linh bác bản v121: *"sai nhé, ko gom cả 3 nhóm, tui chia định mức riêng cho mỗi nhóm, nhóm nào vượt báo nhóm đó."*
+
+Bản v121 **so đúng** theo từng nhóm nhưng **hiện sai**: cộng phần vượt của ba nhóm thành một con số "Vượt" duy nhất. Nhìn vào chỉ biết khoa đó vượt 1,4 triệu, không biết vượt ở đâu — mà định mức thì chia riêng từng nhóm nên con số gộp đó chẳng đối chiếu được với cái gì.
+
+Sửa:
+- `vpp_tinh_hinh()` trả **`chi_vpp/hm_vpp`, `chi_dchc/hm_dchc`, `chi_bm/hm_bm`** — không còn cột vượt gộp.
+- Danh sách 11 khoa: **ba cột VPP · DCHC · BM**, mỗi ô ghi *chi / định mức*, nhóm nào vượt thì **riêng ô đó đỏ** kèm `+ phần vượt`. Nhóm chưa đặt định mức ghi *"chưa đặt ĐM"* chứ không lặng lẽ coi như không vượt.
+- Dòng tổng kết đầu màn tách theo nhóm: *"VPP: 2 khoa vượt 640.000 · DCHC: 1 khoa vượt 180.000"*.
+- Chi tiết đơn liệt kê từng nhóm vượt.
+- Thông báo đẩy cũng ghi riêng từng nhóm, **dấu chấm ngăn nghìn** đúng quy ước văn bản của phòng (v121 còn dùng dấu phẩy do `to_char` mặc định).
+
+Bài kiểm thử có mục **"KHÔNG còn con số vượt gộp ba nhóm"** quét toàn bộ `vpp.js`, để cách làm cũ không bò lại.
+
+`tests/vpp.test.js` **127 mục**; toàn bộ **474 mục, tất cả đạt**.

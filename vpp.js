@@ -256,6 +256,16 @@ const TT={chua_lap:'<span class="tag">Chưa lập</span>',
 
 let qt={ky:null, hang:[], moDon:null};
 
+// Một ô cho một nhóm: chi trên định mức. Mỗi nhóm một định mức riêng — vượt nhóm nào đỏ nhóm đó,
+// không bao giờ cộng ba nhóm thành một con số (anh Linh chốt 06/12).
+const o3=(chi,hm)=>{
+  chi=Number(chi||0); hm=Number(hm||0);
+  if(!chi&&!hm)return '<td class="num"></td>';
+  const vuot=hm>0&&chi>hm;
+  return `<td class="num ${vuot?'do':''}">${chi?tien(chi):'—'}`
+       + `<div class="mut">${hm?'/ '+tien(hm):'chưa đặt ĐM'}${vuot?' · +'+tien(chi-hm):''}</div></td>`;
+};
+
 async function veQT(){
   const n=$('#nd'); n.innerHTML='<p class="mut">Đang tải…</p>';
   const sb=A().sb;
@@ -271,8 +281,12 @@ async function veQT(){
   const duyet=qt.hang.filter(h=>h.trang_thai==='da_duyet').length;
   const chua=qt.hang.filter(h=>['chua_lap','nhap'].includes(h.trang_thai)).length;
   const tong=qt.hang.reduce((s,h)=>s+Number(h.thanh_tien||0),0);
-  const soVuot=qt.hang.filter(h=>Number(h.vuot)>0).length;
-  const tienVuot=qt.hang.reduce((s,h)=>s+Number(h.vuot||0),0);
+  const vuotN={}; let coVuot=false;
+  for(const [k,ten] of [['vpp','VPP'],['dchc','DCHC'],['bm','BM']]){
+    const ds=qt.hang.filter(h=>Number(h['hm_'+k])>0&&Number(h['chi_'+k])>Number(h['hm_'+k]));
+    if(ds.length){coVuot=true;
+      vuotN[ten]={so:ds.length, tien:ds.reduce((a,h)=>a+(Number(h['chi_'+k])-Number(h['hm_'+k])),0)};}
+  }
 
   n.innerHTML=luiQT()+khung(`
     <div class="row" style="justify-content:space-between;align-items:baseline">
@@ -283,7 +297,8 @@ async function veQT(){
     <label for="qky">Chọn kỳ</label>
     <select id="qky">${ks.map(k=>`<option value="${k.id}"${k.id===qt.ky.id?' selected':''}>${thangVN(k.thang)}</option>`).join('')}</select>
     <p class="mut">${duyet} khoa đã duyệt · ${cho} chờ duyệt · ${chua} chưa gửi · tạm tính <b>${tien(tong)}</b></p>
-    ${soVuot?`<p class="canhbao"><b>${soVuot} khoa vượt định mức</b>, tổng vượt ${tien(tienVuot)}</p>`:''}
+    ${coVuot?`<p class="canhbao">${Object.entries(vuotN).map(([n,v])=>
+        `<b>${n}</b>: ${v.so} khoa vượt ${tien(v.tien)}`).join('<br>')}</p>`:''}
     ${qt.ky.trang_thai==='mo'
       ? (cho?`<p class="canhbao">Còn ${cho} đơn chờ duyệt, khoá kỳ thì mấy đơn đó không vào bảng tổng hợp.</p>`:'')
         +'<button class="full" id="qkhoa">Khoá kỳ và gom bảng tổng hợp</button>'
@@ -304,12 +319,11 @@ const formKy=()=>'';
 function veDS(){
   const o=$('#qds'); if(!o)return;
   o.innerHTML=khung(`<h3>Đơn từng khoa</h3>
-    <table class="tb tb-vpp"><thead><tr><th>Tổ</th><th>Khoa / phòng</th><th class="num">Món</th><th class="num">Tạm tính</th><th class="num">Vượt</th><th>Tình trạng</th></tr></thead><tbody>
+    <table class="tb tb-vpp"><thead><tr><th>Tổ</th><th>Khoa / phòng</th>
+      <th class="num">VPP</th><th class="num">DCHC</th><th class="num">BM</th><th>Tình trạng</th></tr></thead><tbody>
     ${qt.hang.map(h=>`<tr${h.dang_ky_id?` data-don="${h.dang_ky_id}" data-khoa="${esc(h.ten)}" style="cursor:pointer"`:''}>
       <td class="num">${h.to_so}</td><td>${esc(h.ten)}<div class="mut">${h.khoi==='VP'?'Khối văn phòng':'Khối khoa'}</div></td>
-      <td class="num">${h.so_mon||''}</td><td class="num">${Number(h.thanh_tien)?tien(h.thanh_tien):''}</td>
-      <td class="num ${Number(h.vuot)?'do':''}">${Number(h.vuot)?tien(h.vuot):''}
-        ${h.chi_tiet_vuot?`<div class="mut">${esc(h.chi_tiet_vuot)}</div>`:''}</td>
+      ${['vpp','dchc','bm'].map(n=>o3(h['chi_'+n],h['hm_'+n])).join('')}
       <td>${TT[h.trang_thai]||esc(h.trang_thai)}</td></tr>`).join('')}
     </tbody></table>
 `);
@@ -334,8 +348,11 @@ async function xemDon(id,tenKhoa){
   o.innerHTML=khung(`<div class="row" style="justify-content:space-between;align-items:baseline">
       <h3 style="margin:0">${esc(tenKhoa)}</h3>${TT[d.trang_thai]||''}</div>
     ${d.gui_luc?`<p class="mut">Gửi lúc ${esc(ngay(d.gui_luc))}</p>`:''}
-    ${(()=>{const h=qt.hang.find(x=>x.dang_ky_id===id);
-      return h&&Number(h.vuot)?`<p class="canhbao">Vượt định mức ${tien(h.vuot)}${h.chi_tiet_vuot?' — '+esc(h.chi_tiet_vuot):''}</p>`:''})()}
+    ${(()=>{const h=qt.hang.find(x=>x.dang_ky_id===id); if(!h)return '';
+      const v=[['vpp','VPP'],['dchc','DCHC'],['bm','BM']]
+        .filter(([k])=>Number(h['hm_'+k])>0&&Number(h['chi_'+k])>Number(h['hm_'+k]))
+        .map(([k,n])=>`${n} vượt ${tien(Number(h['chi_'+k])-Number(h['hm_'+k]))}`);
+      return v.length?`<p class="canhbao">${v.join(' · ')}</p>`:''})()}
     <table class="tb tb-vpp"><thead><tr><th>Tên hàng</th><th>Nhóm</th><th>ĐVT</th><th class="num">SL</th><th class="num">Thành tiền</th></tr></thead><tbody>
     ${ds.map(x=>`<tr><td>${esc(x.ten)}</td><td>${x.nhom}</td><td>${esc(x.dvt)}</td>
       <td class="num">${x.sl}</td><td class="num">${x.gia?tien(x.sl*x.gia):'<span class="mut">—</span>'}</td></tr>`).join('')}

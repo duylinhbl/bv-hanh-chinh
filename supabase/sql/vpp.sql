@@ -231,8 +231,10 @@ revoke all on vpp_cap_phat from anon;
 
 -- =====================================================================
 -- Cảnh báo vượt định mức (v121). Xem docs/NGHIEP_VU.md.
--- vpp_tinh_hinh() trả thêm cột vuot + chi_tiet_vuot, so theo TỪNG NHÓM
--- rồi mới cộng — gộp cả ba nhóm sẽ giấu mất nhóm vượt.
+-- MỖI NHÓM MỘT ĐỊNH MỨC RIÊNG, BÁO RIÊNG (anh Linh chốt 06/12:
+-- "ko gom cả 3 nhóm, tui chia định mức riêng cho mỗi nhóm, nhóm nào vượt báo nhóm đó").
+-- vpp_tinh_hinh() trả chi_vpp/hm_vpp, chi_dchc/hm_dchc, chi_bm/hm_bm —
+-- không có con số vượt gộp, vì gộp lại thì nhóm vượt bị nhóm dư che mất.
 -- Trigger vpp_bao_vuot: khoa bấm Gửi mà vượt thì đẩy thông báo cho
 -- trưởng phòng TCHC, Thảo (nhap_tc) và quản trị. Mỗi đơn nhiều nhất một lần.
 -- Bản đầy đủ của hai hàm này nằm trong migration vpp_canh_bao_vuot_dinh_muc.
