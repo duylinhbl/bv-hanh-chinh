@@ -126,13 +126,16 @@ function khung(){
   const lanh=me.vai_tro!=='nhan_vien';
   // Ai thấy menu Vật tư: trưởng khoa (gồm điều dưỡng trưởng), TCHC, BGĐ, quản trị, người nhập TC.
   const vt=me.la_quan_tri||me.nhap_tc||['truong_khoa','tchc','bgd'].includes(me.vai_tro);
+  // Quá 6 nút thì nhãn chữ chen nhau không đọc nổi — bỏ chữ, chỉ còn biểu tượng.
+  const soNut=6+(lanh?1:0)+(TRA_CUU?1:0)+(vt?1:0);
+  const navCls=soNut>7?' class="gon"':'';
   // Menu Tra cứu nay là TRA CỨU THUỐC (thuoc.js) — tờ hướng dẫn sử dụng do khoa Dược quản lý,
   // đúng thứ bác sĩ và điều dưỡng cần hằng ngày.
   // Tra cứu từ điển dữ liệu y tế (tc.js, bảng tu_dien_*) vẫn còn nguyên nhưng KHÔNG gắn vào menu:
   // nội dung đó thuộc mảng y tế - CNTT. Muốn mở lại thì trỏ 'tc' sang window.TRACUU.ve.
-  app.innerHTML=`<header><img class="lg" src="logo.png" alt="" width="36" height="36"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v125</small></header>
+  app.innerHTML=`<header><img class="lg" src="logo.png" alt="" width="36" height="36"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v126</small></header>
   <main id="nd"></main>
-  <nav><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button>${lanh?`<button data-t="giao"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span>Giao</span></button>`:''}<button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin<span id="dem" class="tag red" style="display:none;margin-left:3px;padding:0 6px"></span></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
+  <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button>${lanh?`<button data-t="giao"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span>Giao</span></button>`:''}<button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
   const h=(location.hash||'').slice(1); if(h&&h!==tab&&['toi','giao','ct','lt','tc','vt','tb','moi','tk'].includes(h))tab=h;
   ve();day();demTB();sb.channel('tb').on('postgres_changes',{event:'*',schema:'public',table:'thong_bao_nguoi_nhan',filter:'nguoi_id=eq.'+me.id},()=>{demTB();if(tab==='tb')dsTB();else toast('Có thông báo mới')}).subscribe();
@@ -185,14 +188,15 @@ const dsBuoc=v=>Array.isArray(v&&v.cac_buoc)&&v.cac_buoc.length?v.cac_buoc:null;
 const buocDang=B=>{const i=B.findIndex(b=>!b.xong);return i<0?B.length:i};
 const nhanBuoc=v=>{const B=dsBuoc(v);if(!B)return '';const i=buocDang(B);
   return i>=B.length?'<span class="tag grn">Xong các bước</span>':`<span class="tag bq">Bước ${i+1}/${B.length}: ${esc(B[i].ten)}</span>`};
-const the=v=>`<div class="card v ${qua(v)?'qua':v.trang_thai}" data-id="${v.id}"><h3>${esc(v.tieu_de)}</h3><div class="row">${nhanBuoc(v)||tag(v.trang_thai)}${v.uu_tien==2?'<span class="tag red">Gấp</span>':''}${qua(v)?'<span class="tag red">Quá hạn</span>':''}${v.han?`<span class="mut">Hạn ${fmt(v.han)}</span>`:''}</div>${v.ben?`<div class="mut">${esc(v.ben)}</div>`:''}</div>`;
+const the=v=>`<div class="card v ${qua(v)?'qua':v.trang_thai}" data-id="${v.id}"><h3>${esc(v.tieu_de)}</h3><div class="row">${qua(v)?'':(nhanBuoc(v)||tag(v.trang_thai))}${v.uu_tien==2?'<span class="tag red">Gấp</span>':''}${qua(v)?'<span class="tag red">Quá hạn</span>':''}${v.han?`<span class="mut">Hạn ${fmt(v.han)}</span>`:''}</div>${v.ben?`<div class="mut">${esc(v.ben)}</div>`:''}</div>`;
 async function dsToi(){
   $('#nd').innerHTML='Đang tải…';try{await dsToi2()}catch(e){$('#nd').innerHTML='<p class="mut">Lỗi: '+esc(e.message||e)+'</p>'}}
 async function dsToi2(){
   const {data,error}=await sb.from('viec').select('*').eq('nguoi_nhan',me.id).not('trang_thai','in','(da_dong,huy)').order('han',{nullsFirst:false});
   if(error)return $('#nd').textContent=error.message;
   const nay=new Date().toDateString(),kq=data.filter(qua).length,kh=data.filter(v=>v.han&&new Date(v.han).toDateString()===nay).length,gio=new Date().getHours(),ch=gio<11?'Chào buổi sáng':gio<14?'Chào buổi trưa':gio<18?'Chào buổi chiều':'Chào buổi tối';
-  const kpi=`<div class="hero"><div class="hi"><b>${ch}, ${esc((me.ho_ten||'').split(' ').slice(-1)[0])}</b><span class="mut">${data.length?'Bạn có '+data.length+' việc đang mở':'Hôm nay chưa có việc nào cho bạn'}</span></div><div class="kpi"><div class="r"><b>${kq}</b><span>Quá hạn</span></div><div class="a"><b>${kh}</b><span>Hạn hôm nay</span></div><div><b>${data.length}</b><span>Đang mở</span></div></div></div>`;
+  const dong=[kq?`<b class="r">${kq}</b> quá hạn`:'',kh?`<b class="a">${kh}</b> hạn hôm nay`:'',`<b>${data.length}</b> đang mở`].filter(Boolean).join(' · ');
+  const kpi=`<div class="hero"><b>${ch}, ${esc((me.ho_ten||'').split(' ').slice(-1)[0])}</b><div class="so">${data.length?dong:'Hôm nay chưa có việc nào cho bạn'}</div></div>`;
   const {sap,xa}=locGan(data,3);
   $('#nd').innerHTML=`<div class="hai"><div>${await theBatPush()}${kpi}`
     +(sap.length?sap.map(v=>the({...v,ben:v.tu_giao?'Tự giao':'Giao bởi '+ten(v.nguoi_giao)})).join(''):'<p class="mut">Không có việc nào tới hạn trong 3 ngày.</p>')
@@ -223,7 +227,7 @@ const locGan=(data,ngay)=>{
     .sort((a,b)=>(a.han?new Date(a.han):Infinity)-(b.han?new Date(b.han):Infinity));
   return {sap:g.slice(0,TOI_DA_THE),xa:data.length-Math.min(g.length,TOI_DA_THE)};
 };
-const ghiLoc=(ky,xa)=>`<p class="mut" style="margin-top:12px">Đang hiện tối đa ${TOI_DA_THE} việc tới hạn sớm nhất trong <b>${ky}</b>.${xa?' Còn <b>'+xa+'</b> việc nữa, xem ở bảng bên cạnh.':''}</p>`;
+const ghiLoc=(ky,xa)=>xa?`<p class="mut" style="margin-top:10px">+${xa} việc nữa ở bảng dưới</p>`:'';
 
 // Danh sách việc cả năm, hiện ngay bên cạnh (máy tính) hoặc bên dưới (điện thoại) để nhớ đủ số việc trong năm
 async function bangNam(pv,nam){

@@ -123,4 +123,13 @@ kiem(/table\.tb-icd\{table-layout:fixed\}/.test(css),
 kiem(/\.chi-doc\{position:absolute/.test(css),
   'có lớp nhãn chỉ dành cho trình đọc màn hình');
 
+
+// ---- Thoáng hơn (v126) ----
+kiem(/nav\.gon button>span:not\(\.l\)/.test(css), 'quá 7 nút thì thanh điều hướng bỏ nhãn chữ');
+kiem(/const navCls=soNut>7/.test(app), 'đếm số nút để quyết định bỏ chữ');
+kiem(!/\.hero \.kpi/.test(css), 'bỏ khối 3 con số to ở đầu màn Việc');
+kiem(/\.hero \.so\{/.test(css), 'thay bằng một dòng gọn');
+kiem(!/Đang hiện tối đa/.test(app), 'bỏ câu chú thích dài về số việc đang hiện');
+kiem(/qua\(v\)\?''/.test(app), 'việc quá hạn không hiện thêm nhãn trạng thái thừa');
+
 ket('giao_dien_chuan');

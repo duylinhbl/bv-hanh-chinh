@@ -38,7 +38,9 @@ const xa = n => new Date(Math.min(Date.now() + n * 864e5, cuoiNam)).toISOString(
   let trai = await p.textContent('.hai>div'), phai = await p.textContent('#bnam');
   kiem(/Quá hạn rồi/.test(trai) && /Hạn ngày mai/.test(trai) && /Việc chưa có hạn/.test(trai), 'màn Việc: hiện việc quá hạn, tới hạn trong 3 ngày và việc chưa có hạn');
   kiem(!/Hạn 10 ngày nữa/.test(trai) && !/Hạn 40 ngày nữa/.test(trai), 'màn Việc: giấu việc có hạn xa hơn 3 ngày');
-  kiem(/Còn .?2.? việc nữa/.test(trai.replace(/\s+/g, ' ')), 'màn Việc: báo rõ còn bao nhiêu việc chưa hiện');
+  // Chỉ còn một dòng ngắn "+N việc nữa ở bảng dưới"; anh Linh yêu cầu bỏ chú thích dài (v126).
+  kiem(/\+2 việc nữa/.test(trai.replace(/\s+/g, ' ')), 'màn Việc: báo ngắn gọn còn bao nhiêu việc chưa hiện');
+  kiem(!/Đang hiện tối đa/.test(trai), 'màn Việc: không còn câu chú thích dài');
   const cot = await p.$$eval('.tb thead th', ts => ts.map(x => x.textContent));
   kiem(cot.join('|') === 'STT|Nội dung|Đến hạn|Tình trạng', 'bảng năm đủ 4 cột STT, Nội dung, Đến hạn, Tình trạng');
   let hang = await p.$$eval('.tb tbody tr', rs => rs.map(r => [...r.children].map(c => c.textContent)));

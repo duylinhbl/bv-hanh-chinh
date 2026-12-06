@@ -1356,3 +1356,21 @@ Nút **"Sửa lại"** chỉ hiện khi đơn ở `da_gui` và người xem là 
 Lưu ý: thu hồi rồi gửi lại thì **trigger cảnh báo vượt bắn lại một lần nữa** — đúng, vì nội dung đơn đã khác.
 
 Kiểm thử: 5 mục ở `tests/vpp.test.js` (**143 mục**) + **V9** trong bộ chạy đêm canh `vpp_thu_hoi` còn sống và còn chặn khi đã duyệt. Toàn bộ **490 mục, tất cả đạt**.
+
+### v126 – Màn Việc thoáng ra: thanh điều hướng, thẻ chào, bỏ chú thích (07/12/2026)
+
+Anh Linh gửi ảnh màn Việc: *"giao diện này tù túng! bồ nên xem xét và suy nghĩ cách nào đó làm thoáng giao diện đồng thời bỏ bớt các chú thích ko cần thiết."*
+
+**Ba chỗ ăn hết màn hình:**
+
+1. **Thanh điều hướng 9 nút với nhãn chữ.** Mỗi nút cần ~52px cho biểu tượng, 9 nút = 468px trên màn 390px → chữ "Tra cứu" dính "Vật tư", nút + chồng lên "Tin" và "Tôi". Nay **quá 7 nút thì bỏ hẳn nhãn chữ, chỉ còn biểu tượng** (`nav.gon`): 8 nút × 48px = 384px, vừa khít. Nhãn vẫn còn trong DOM cho trình đọc màn hình. Số thông báo chưa đọc tách ra khỏi nhãn để không bị ẩn theo.
+
+2. **Thẻ chào chiếm gần nửa màn đầu** cho ba con số 28px, nhãn "Hạn hôm nay" còn bị xuống hai dòng. Nay gộp thành **một dòng**: *"Chào buổi tối, Linh" / "1 quá hạn · 2 đang mở"*. Số nào bằng 0 thì không hiện. Cao từ ~190px xuống ~70px.
+
+3. **Câu chú thích dài** *"Đang hiện tối đa 6 việc tới hạn sớm nhất trong 3 ngày tới. Còn 1 việc nữa, xem ở bảng bên cạnh."* — hai dòng chữ để nói một điều, lại còn sai trên điện thoại (bảng nằm **dưới**, không phải bên cạnh). Nay chỉ còn **"+1 việc nữa ở bảng dưới"**, và không có việc nào bị giấu thì không hiện gì.
+
+Thêm: việc quá hạn **bỏ nhãn trạng thái "Mới"** — đã có nhãn đỏ "Quá hạn" thì nhãn kia chỉ là nhiễu.
+
+Cách rà vẫn như v124: dựng trang thử nạp `app.js` + `style.css` thật, chụp ở 390px, **đo bề ngang từng nút** rồi nhìn ảnh.
+
+Kiểm thử: 6 mục mới ở `giao_dien_chuan` (**59 mục**) + sửa `ds_viec` cho câu ngắn. Toàn bộ **497 mục, tất cả đạt**.
