@@ -107,8 +107,8 @@ function veDon(){
   let h='';
   for(const nh of ['VPP','DCHC','BM']){
     const ds=dong.filter(d=>d.nhom===nh); if(!ds.length)continue;
-    const t=tongNhom(nh), hm=hanMuc[nh]||0;
-    const vuot=hm>0&&t>hm;
+    const t=tongNhom(nh), hm=(nh in hanMuc)?hanMuc[nh]:null;
+    const vuot=hm!==null&&t>hm;
     h+=`<h4 style="margin:14px 0 6px">${NHOM[nh]}</h4>
       <table class="tb tb-vpp"><thead><tr><th>Tên hàng</th><th>ĐVT</th><th class="num">SL</th><th class="num">Thành tiền</th><th></th></tr></thead><tbody>`;
     for(const d of ds){
@@ -121,7 +121,7 @@ function veDon(){
     }
     h+=`</tbody><tfoot><tr><td colspan="3">Cộng ${NHOM[nh].toLowerCase()}</td>
       <td class="num ${vuot?'do':''}"><b>${tien(t)}</b></td><td></td></tr>`;
-    if(hm>0)h+=`<tr><td colspan="3" class="mut">Hạn mức tháng</td><td class="num mut">${tien(hm)}</td><td></td></tr>`;
+    h+=`<tr><td colspan="3" class="mut">Định mức tháng</td><td class="num mut">${hm!==null?tien(hm):'chưa đặt'}</td><td></td></tr>`;
     h+=`</tfoot></table>`;
     if(vuot)h+=`<p class="canhbao">Vượt định mức ${tien(t-hm)} — phòng sẽ thấy khi duyệt</p>`;
   }
@@ -129,8 +129,9 @@ function veDon(){
   o.innerHTML=khung(`<h3>Hàng đã chọn <span class="mut">(${dong.length} món)</span></h3>${h}
     <p style="margin-top:12px"><b>Tổng cộng: ${tien(tongDon())}</b></p>
     ${cg?`<p class="mut">${cg} món chưa có giá</p>`:''}
-    <button class="sec full" id="vin">🖨 In</button>
-    ${suaDuoc()&&laTruongKhoa()?'<button class="full" id="vgui">Gửi</button>':''}
+    ${suaDuoc()
+      ? (laTruongKhoa()?'<button class="full" id="vgui">Gửi</button>':'')
+      : '<button class="sec full" id="vin">🖨 In</button>'}
   `);
   o.querySelectorAll('[data-sl]').forEach(i=>i.onchange=()=>doiSL(i.dataset.sl,i.value));
   o.querySelectorAll('[data-bo]').forEach(b=>b.onclick=()=>boDong(b.dataset.bo));
@@ -259,12 +260,17 @@ let qt={ky:null, hang:[], moDon:null};
 // Một ô cho một nhóm: chi trên định mức. Mỗi nhóm một định mức riêng — vượt nhóm nào đỏ nhóm đó,
 // không bao giờ cộng ba nhóm thành một con số (anh Linh chốt 06/12).
 const o3=(chi,hm)=>{
-  chi=Number(chi||0); hm=Number(hm||0);
-  if(!chi&&!hm)return '<td class="num"></td>';
-  const vuot=hm>0&&chi>hm;
+  chi=Number(chi||0);
+  const chuaDat=(hm===null||hm===undefined);
+  hm=chuaDat?null:Number(hm);
+  if(!chi&&chuaDat)return '<td class="num"></td>';
+  // định mức 0 nghĩa là khoa KHÔNG được đăng ký nhóm này, nên chi một đồng cũng là vượt
+  const vuot=!chuaDat&&chi>hm;
   return `<td class="num ${vuot?'do':''}">${chi?tien(chi):'—'}`
-       + `<div class="mut">${hm?'/ '+tien(hm):'chưa đặt ĐM'}${vuot?' · +'+tien(chi-hm):''}</div></td>`;
+       + `<div class="mut">${chuaDat?'chưa đặt ĐM':'/ '+tien(hm)}${vuot?' · +'+tien(chi-hm):''}</div></td>`;
 };
+const coVuotNhom=(h,k)=>{const hm=h['hm_'+k];
+  return hm!==null&&hm!==undefined&&Number(h['chi_'+k])>Number(hm)};
 
 async function veQT(){
   const n=$('#nd'); n.innerHTML='<p class="mut">Đang tải…</p>';
@@ -283,7 +289,7 @@ async function veQT(){
   const tong=qt.hang.reduce((s,h)=>s+Number(h.thanh_tien||0),0);
   const vuotN={}; let coVuot=false;
   for(const [k,ten] of [['vpp','VPP'],['dchc','DCHC'],['bm','BM']]){
-    const ds=qt.hang.filter(h=>Number(h['hm_'+k])>0&&Number(h['chi_'+k])>Number(h['hm_'+k]));
+    const ds=qt.hang.filter(h=>coVuotNhom(h,k));
     if(ds.length){coVuot=true;
       vuotN[ten]={so:ds.length, tien:ds.reduce((a,h)=>a+(Number(h['chi_'+k])-Number(h['hm_'+k])),0)};}
   }
@@ -350,7 +356,7 @@ async function xemDon(id,tenKhoa){
     ${d.gui_luc?`<p class="mut">Gửi lúc ${esc(ngay(d.gui_luc))}</p>`:''}
     ${(()=>{const h=qt.hang.find(x=>x.dang_ky_id===id); if(!h)return '';
       const v=[['vpp','VPP'],['dchc','DCHC'],['bm','BM']]
-        .filter(([k])=>Number(h['hm_'+k])>0&&Number(h['chi_'+k])>Number(h['hm_'+k]))
+        .filter(([k])=>coVuotNhom(h,k))
         .map(([k,n])=>`${n} vượt ${tien(Number(h['chi_'+k])-Number(h['hm_'+k]))}`);
       return v.length?`<p class="canhbao">${v.join(' · ')}</p>`:''})()}
     <table class="tb tb-vpp"><thead><tr><th>Tên hàng</th><th>Nhóm</th><th>ĐVT</th><th class="num">SL</th><th class="num">Thành tiền</th></tr></thead><tbody>

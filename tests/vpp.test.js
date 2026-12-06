@@ -216,4 +216,21 @@ kiem(/\[\['vpp','VPP'\],\['dchc','DCHC'\],\['bm','BM'\]\]/.test(js),
 kiem(/chưa đặt ĐM/.test(js), 'nhóm chưa có định mức thì nói rõ, không coi như không vượt');
 kiem(/phòng sẽ thấy khi duyệt/.test(js), 'khoa biết là phòng cũng thấy phần vượt');
 
+
+// ---------- hai lỗ hổng anh Linh bắt được khi test 06/12 ----------
+// 1) Định mức lưu theo NĂM; kỳ đầu là 01/2027 mà chỉ nạp định mức 2026 → cảnh báo im lặng.
+// 2) Định mức bằng 0 bị coi là "chưa đặt" → đơn 3,63 tỷ tiền biểu mẫu không báo gì.
+kiem(/định mức 0 nghĩa là khoa KHÔNG được đăng ký nhóm này/.test(js),
+  'ghi rõ quy ước: định mức 0 là không được đăng ký, không phải không giới hạn');
+kiem(/const chuaDat=\(hm===null\|\|hm===undefined\)/.test(js),
+  'phân biệt chưa đặt định mức (null) với đặt bằng 0');
+kiem(!/hm>0&&chi>hm|Number\(h\['hm_'\+k\]\)>0&&/.test(js),
+  'không còn chỗ nào coi định mức 0 là không giới hạn');
+kiem(/const vuot=hm!==null&&t>hm/.test(js), 'bên khoa cũng tính vượt theo cùng quy ước');
+kiem(/coVuotNhom/.test(js), 'dùng chung một hàm xét vượt cho mọi chỗ');
+
+// nút In chỉ hiện sau khi gửi, không nằm kế nút Gửi
+kiem(/\$\{suaDuoc\(\)\s*\?\s*\(laTruongKhoa\(\)\?'<button class="full" id="vgui">Gửi<\/button>':''\)\s*:\s*'<button class="sec full" id="vin">🖨 In<\/button>'\}/.test(js),
+  'đang nhập thì chỉ có nút Gửi, gửi xong mới có nút In');
+
 ket('Đặt văn phòng phẩm');

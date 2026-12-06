@@ -239,3 +239,17 @@ revoke all on vpp_cap_phat from anon;
 -- trưởng phòng TCHC, Thảo (nhap_tc) và quản trị. Mỗi đơn nhiều nhất một lần.
 -- Bản đầy đủ của hai hàm này nằm trong migration vpp_canh_bao_vuot_dinh_muc.
 -- =====================================================================
+
+
+-- =====================================================================
+-- v123 — hai lỗ hổng anh Linh bắt được khi test 06/12
+-- 1) Định mức lưu theo NĂM. Kỳ đầu là 01/2027 mà chỉ nạp định mức 2026
+--    nên không có dòng nào khớp → cảnh báo vượt IM LẶNG không chạy.
+--    Vá: chép định mức sang 2027; vpp_mo_ky() từ nay tự chép khi sang năm mới;
+--    kiểm thử V5 đổi sang "mọi kỳ đang chạy đều có đủ định mức".
+-- 2) Định mức bằng 0 bị coi là "chưa đặt" nên đơn 3,63 tỷ tiền biểu mẫu
+--    của PHÒNG TCHC (định mức BM = 0) không báo gì.
+--    Quy ước đúng: NULL = chưa đặt; 0 = KHÔNG được đăng ký nhóm này, chi một
+--    đồng cũng là vượt. vpp_tinh_hinh() bỏ coalesce ở cột hm_*; kiểm thử V8 canh.
+-- Thêm V7 canh trigger vpp_bao_vuot còn bật.
+-- =====================================================================

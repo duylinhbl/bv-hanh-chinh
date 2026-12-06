@@ -1288,3 +1288,29 @@ Sửa:
 Bài kiểm thử có mục **"KHÔNG còn con số vượt gộp ba nhóm"** quét toàn bộ `vpp.js`, để cách làm cũ không bò lại.
 
 `tests/vpp.test.js` **127 mục**; toàn bộ **474 mục, tất cả đạt**.
+
+### v123 – Anh Linh test và bắt được hai lỗ hổng (06/12/2026)
+
+Anh Linh tự thử: lập đơn cho PHÒNG TCHC kỳ 01/2027 với 10.000.000 tờ phiếu bàn giao (3,63 **tỷ**), 100 cây lau nhà (8 triệu), 100 ram giấy photo (7,5 triệu) — **không có cảnh báo nào**. Hai nguyên nhân độc lập, cả hai đều là lỗi im lặng.
+
+**Lỗ 1 — định mức lưu theo NĂM, kỳ đầu lại là 01/2027.** Tui nạp định mức năm 2026 rồi mở kỳ tháng 01/2027. Hàm so khớp `h.nam = 2027` không có dòng nào → không có gì để so → im. Vá: chép định mức 2026 sang 2027; `vpp_mo_ky()` từ nay **tự chép định mức khi mở kỳ sang năm mới**; bài kiểm thử **V5 đổi từ "năm hiện tại" sang "năm của mọi kỳ đang chạy"** — bản cũ xanh trong khi hệ thống hỏng.
+
+**Lỗ 2 — định mức 0 bị coi là "chưa đặt".** PHÒNG TCHC có định mức BM = 0 (phòng không đăng ký biểu mẫu). Điều kiện `hm>0 && chi>hm` bỏ qua luôn, nên khoản 3,63 tỷ — khoản lớn nhất — không báo. Quy ước đúng đã chốt:
+
+| Giá trị | Nghĩa | Khi chi > 0 |
+|---|---|---|
+| `NULL` (không có dòng) | chưa đặt định mức | hiện "chưa đặt ĐM", không báo vượt |
+| `0` | **không được đăng ký nhóm này** | **vượt toàn bộ** |
+| `> 0` | định mức tháng | vượt phần dư |
+
+`vpp_tinh_hinh()` bỏ `coalesce` ở các cột `hm_*` để NULL khác 0. App dùng chung một hàm `coVuotNhom()` cho mọi chỗ, không còn điều kiện rải rác.
+
+**Hai bài kiểm thử CSDL mới**: **V7** canh trigger `vpp_bao_vuot` còn bật; **V8** canh `vpp_tinh_hinh` không coalesce định mức về 0. Cộng V5 sửa lại — ba bài này đều sẽ bắt đúng hai lỗi trên nếu chúng tái diễn.
+
+**Đã chạy lại trigger trên chính đơn thử của anh Linh**: 4 thông báo "📦 PHÒNG TCHC vượt định mức" gửi đi, `push_log` ghi `ok`.
+
+**Nút In và Gửi**: anh Linh — *"gửi xong hiện nút in, vậy mắc gì để nút in và gửi nằm kế nhau?"* Đúng, hai nút cạnh nhau dễ bấm nhầm mà in trước khi gửi cũng vô nghĩa. Nay **đang nhập chỉ có nút Gửi; gửi xong mới hiện nút In**.
+
+**Bài học**: tính năng cảnh báo mà không có dữ liệu nền thì hỏng theo kiểu tệ nhất — không báo lỗi, chỉ im lặng. Mọi điều kiện kiểu "có ngưỡng thì mới so" phải tự hỏi: ngưỡng không có thì sao, ngưỡng bằng 0 thì sao.
+
+`tests/vpp.test.js` **133 mục**; toàn bộ **480 mục, tất cả đạt**.
