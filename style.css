@@ -353,6 +353,8 @@ a,.tb tbody tr{touch-action:manipulation}
   #vinra{width:auto;max-width:none;margin:0;padding:0;box-sizing:border-box;font-family:"Times New Roman",Times,serif;color:#000;font-size:13pt;line-height:1.35}
   .to-in{page-break-after:always;break-after:page}
   .to-in:last-child{page-break-after:auto;break-after:auto}
+  .in-logo{float:right;width:16mm;height:16mm;margin:0 0 4pt 6pt}
+  .to-in::after{content:"";display:block;clear:both}
   .in-dau{font-weight:700;font-size:12pt}
   .in-khoa,.in-to{font-weight:700;font-size:12pt}
   .in-tieu{text-align:center;font-size:13pt;font-weight:700;margin:14pt 0 10pt}
@@ -364,6 +366,11 @@ a,.tb tbody tr{touch-action:manipulation}
   .in-bang td.gi{text-align:center}
   .in-bang thead{display:table-header-group}
   .in-bang tr{break-inside:avoid}
+  .in-giua{text-align:center;margin:0 0 8pt}
+  .in-cp td.ph{text-align:right;font-variant-numeric:tabular-nums}
+  .in-chu{margin-top:6pt;font-size:12pt}
+  .in-ky4>div{width:24%}
+  .in-ky4 b{font-size:10.5pt}
   .in-ngay{text-align:right;font-style:italic;margin-top:10pt}
   .in-ky{display:flex;justify-content:space-between;margin-top:4pt;text-align:center}
   .in-ky>div{width:45%}

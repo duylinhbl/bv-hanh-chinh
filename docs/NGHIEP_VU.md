@@ -1208,3 +1208,21 @@ Kỹ thuật: dựng HTML vào `#vinra`, gắn `body.dang-in` rồi `window.prin
 **Không dùng `text-transform:uppercase`**: chữ hoa viết thẳng trong chuỗi, vì bài kiểm thử `giao_dien_chuan` cấm thuộc tính đó trên toàn bộ style.css (dấu hiệu thiết kế rập khuôn). Cấm đúng — văn bản hành chính vốn đã viết hoa sẵn ở nguồn, không cần CSS ép.
 
 Kiểm thử `tests/vpp.test.js` lên **66 mục**; toàn bộ bộ app **413 mục, tất cả đạt**.
+
+### v118 – Logo, bỏ tên bên khoa, thêm mẫu phiếu cấp phát (06/12/2026)
+
+Anh Linh: *"bên chỗ trưởng khoa phòng bỏ đi, chỗ đó họ sẽ có người ký thay hoặc điều dưỡng trưởng… thêm logo vào, sẵn làm luôn mẫu in còn lại, hình như là mẫu phiếu xuất kho."*
+
+**Giấy đề nghị**: thêm **logo DRC** góc phải trên; **bỏ tên in sẵn bên "Trưởng khoa/phòng"**, để trống cho người ký thay hoặc điều dưỡng trưởng. Bên "Phòng TCHC" giữ tên lấy từ CSDL.
+
+**Phiếu cấp phát** (mẫu phiếu xuất kho) — nút **🖨 In phiếu cấp phát (từng tổ, từng nhóm)** trên màn quản lý kỳ, hiện khi kỳ đã khoá. **Mỗi tổ mỗi nhóm một tờ** đúng như hồ sơ tháng 11 (Tổ 1 có phiếu VPP riêng, phiếu DCHC riêng, số tiền khác nhau). Tờ gồm: CÔNG TY CAO SU DẦU TIẾNG · BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG · TỔ n · **PHIẾU CẤP PHÁT** · *Đối tượng xuất: \<khoa\> — \<nhóm\>* · bảng 6 cột **STT · Tên hàng và quy cách phẩm chất · Đơn vị tính · Số lượng · Giá đơn vị · Thành tiền** · dòng **Cộng** · *- Cộng thành tiền (viết bằng chữ)* · ngày tháng · **bốn chỗ ký: PTCHC · NGƯỜI NHẬN CẤP PHÁT · NGƯỜI CẤP PHÁT · NGƯỜI LẬP PHIẾU**.
+
+Người ký: PTCHC lấy từ CSDL; **Người nhận cấp phát để trống** (khoa ký khi lên nhận); Người cấp phát và Người lập phiếu là **người đang đăng nhập in phiếu**. RPC `vpp_phieu_cap_phat(p_ky)` chỉ lấy đơn đã duyệt — không có kho nên số cấp phát = số duyệt.
+
+**Hàm `docSo()` đọc số thành chữ** cho dòng tiền bằng chữ. Quy tắc: 1 sau "mươi" → **mốt**, 4 sau "mươi" → **tư**, 5 sau "mười/mươi" → **lăm**, nhóm sau có số mà trăm bằng 0 → **"không trăm lẻ"**, kết thúc bằng **"đồng chẵn"**. Kiểm chứng bằng **đúng số trên phiếu giấy tháng 11**: 1.941.000 → *Một triệu chín trăm bốn mươi mốt nghìn đồng chẵn*. **17 ca kiểm thử** chạy thẳng hàm trong `vpp.js`, không chép lại sang bài test.
+
+> Lưu ý: 24 đọc là "hai mươi **tư**" (cách viết chuẩn của kế toán), không phải "hai mươi bốn". Nếu phòng muốn đổi thì sửa một dòng trong `baSo()`.
+
+**Giữ nguyên các dòng kẻ chấm vô nghĩa?** Mẫu giấy gốc có "Căn cứ vào số… / Xuất kho… / Mang giấy CMT số… / Nhận xuất tại kho…" — di sản của mẫu phiếu xuất kho, trên bản scan đều để trống. Bản in của app **bỏ hẳn mấy dòng này** vì bệnh viện không có kho. Nếu kế toán cần giữ cho đúng mẫu cũ thì báo, thêm lại dễ.
+
+Dựng thử bản in thật (playwright → PDF → ảnh) cho cả hai mẫu, xem bằng mắt rồi mới chốt. Kiểm thử `tests/vpp.test.js` lên **96 mục**; toàn bộ **443 mục, tất cả đạt**.

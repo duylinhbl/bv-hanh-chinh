@@ -113,4 +113,54 @@ kiem(/background:#fff!important/.test(css), 'nền trắng khi in, không in mà
 kiem(/Times New Roman/.test(css), 'phông Times New Roman như văn bản hành chính');
 kiem(/\.in-bang thead\{display:table-header-group\}/.test(css), 'bảng dài sang trang vẫn lặp dòng tiêu đề');
 
+
+// ---------- số thành chữ trên phiếu cấp phát ----------
+// Chạy thẳng hàm docSo trong vpp.js, không chép lại sang đây.
+{
+  const i = js.indexOf("const DV=['không'");
+  const j = js.indexOf('// ---------------------------------------------------------------- in phiếu cấp phát');
+  kiem(i > 0 && j > i, 'tìm được hàm docSo trong vpp.js');
+  let fn;
+  try { fn = eval('(function(){' + js.slice(i, j) + '; return docSo})()'); } catch (e) { fn = String(e.message); }
+  kiem(typeof fn === 'function', 'docSo chạy được' + (typeof fn === 'string' ? ' — ' + fn : ''));
+  const ca = [
+    [1941000, 'Một triệu chín trăm bốn mươi mốt nghìn đồng chẵn'],  // đúng số trên phiếu Tổ 4 tháng 11
+    [311500,  'Ba trăm mười một nghìn năm trăm đồng chẵn'],         // Tổ 10
+    [496500,  'Bốn trăm chín mươi sáu nghìn năm trăm đồng chẵn'],   // Tổ 1
+    [2256000, 'Hai triệu hai trăm năm mươi sáu nghìn đồng chẵn'],   // Tổ 3
+    [11437000,'Mười một triệu bốn trăm ba mươi bảy nghìn đồng chẵn'],
+    [8120726, 'Tám triệu một trăm hai mươi nghìn bảy trăm hai mươi sáu đồng chẵn'],
+    [158000,  'Một trăm năm mươi tám nghìn đồng chẵn'],
+    [0,       'Không đồng'],
+    [1000,    'Một nghìn đồng chẵn'],
+    [101,     'Một trăm lẻ một đồng chẵn'],
+    [15,      'Mười lăm đồng chẵn'],      // 5 sau "mười" đọc là lăm
+    [21,      'Hai mươi mốt đồng chẵn'],  // 1 sau "mươi" đọc là mốt
+    [24,      'Hai mươi tư đồng chẵn'],   // 4 sau "mươi" đọc là tư
+    [1005,    'Một nghìn không trăm lẻ năm đồng chẵn'],
+    [1000005, 'Một triệu không trăm lẻ năm đồng chẵn'],
+    [2000000000,'Hai tỷ đồng chẵn'],
+    [848,     'Tám trăm bốn mươi tám đồng chẵn'],
+  ];
+  if (typeof fn === 'function') for (const [n, mong] of ca)
+    kiem(fn(n) === mong, n.toLocaleString('vi-VN') + ' → ' + mong);
+}
+
+// ---------- phiếu cấp phát ----------
+kiem(/inCapPhat/.test(js), 'có hàm in phiếu cấp phát');
+kiem(/vpp_phieu_cap_phat/.test(js), 'lấy dữ liệu qua RPC, chỉ đơn đã duyệt');
+kiem(/PHIẾU CẤP PHÁT/.test(js), 'đúng tên mẫu');
+kiem(/Đối tượng xuất/.test(js), 'có dòng đối tượng xuất');
+kiem(/Tên hàng và quy cách phẩm chất/.test(js), 'đúng tên cột của mẫu phiếu xuất kho');
+kiem(/Cộng thành tiền \(viết bằng chữ\)/.test(js), 'có dòng số tiền bằng chữ');
+kiem(/PTCHC[\s\S]{0,400}NGƯỜI NHẬN CẤP PHÁT[\s\S]{0,400}NGƯỜI CẤP PHÁT[\s\S]{0,400}NGƯỜI LẬP PHIẾU/.test(js),
+  'đủ bốn chỗ ký đúng thứ tự');
+kiem(/in-ky4/.test(css), 'khối bốn chữ ký có kiểu riêng khi in');
+
+// ---------- logo và chỗ ký của khoa ----------
+kiem(/in-logo/.test(js) && /\.in-logo\{float:right/.test(css), 'có logo bệnh viện trên tờ in');
+kiem(/<b>Trưởng khoa\/phòng<\/b><div class="in-ten">&nbsp;<\/div>/.test(js),
+  'chỗ Trưởng khoa\/phòng để trống — ai ký thay hoặc điều dưỡng trưởng đều được');
+kiem(/raGiay/.test(js), 'hai mẫu in dùng chung một hàm mở hộp in');
+
 ket('Đặt văn phòng phẩm');

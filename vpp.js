@@ -288,13 +288,15 @@ async function veQT(){
     ${qt.ky.trang_thai==='mo'
       ? (cho?`<p class="canhbao">Còn ${cho} đơn chờ duyệt. Khoá kỳ bây giờ thì mấy đơn đó không vào bảng tổng hợp.</p>`:'')
         +'<button class="full" id="qkhoa">Khoá kỳ và gom bảng tổng hợp</button>'
-      : '<button class="sec full" id="qmo">Mở lại kỳ</button>'}
+      : '<button class="sec full" id="qmo">Mở lại kỳ</button>'
+        +'<button class="sec full" id="qcp">🖨 In phiếu cấp phát (từng tổ, từng nhóm)</button>'}
   `)+`<div class="hai"><div id="qds"></div><div id="qth"></div></div>`;
 
   $('#qky').onchange=e=>{qt.ky=ks.find(k=>k.id===e.target.value);qt.moDon=null;veQT()};
   $('#vluiq').onclick=()=>A().veTab('tk');
   if($('#qkhoa'))$('#qkhoa').onclick=()=>doiKy('khoa');
   if($('#qmo'))$('#qmo').onclick=()=>doiKy('mo');
+  if($('#qcp'))$('#qcp').onclick=inCapPhat;
   veDS(); if(qt.ky.trang_thai!=='mo')veTongHop();
 }
 const luiQT=()=>'<button class="sec" id="vluiq" style="margin-bottom:10px">← Tôi</button>';
@@ -517,6 +519,7 @@ async function inGiay(){
   for(const nh of ['VPP','DCHC','BM']){
     const ds=dong.filter(x=>x.nhom===nh); if(!ds.length)continue;
     h+=`<section class="to-in">
+      <img class="in-logo" src="logo.png" alt="" width="64" height="64">
       <div class="in-dau">BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG</div>
       <div class="in-khoa">KHOA/ PHÒNG: ${esc(tenKhoa)}</div>
       ${soTo?`<div class="in-to">TỔ ${soTo}</div>`:''}
@@ -530,9 +533,99 @@ async function inGiay(){
       </tbody></table>
       <div class="in-ngay">${sNgay}</div>
       <div class="in-ky"><div><b>Phòng TCHC</b><div class="in-ten">${esc(ky2.tchc)}</div></div>
-        <div><b>Trưởng khoa/phòng</b><div class="in-ten">${esc(ky2.khoa)}</div></div></div>
+        <div><b>Trưởng khoa/phòng</b><div class="in-ten">&nbsp;</div></div></div>
     </section>`;
   }
+  raGiay(h);
+}
+
+// ---------------------------------------------------------------- số thành chữ
+// Dùng cho dòng "Cộng thành tiền (viết bằng chữ)" trên phiếu cấp phát.
+// Viết theo đúng cách ghi trên phiếu giấy đang dùng: "…bốn mươi mốt nghìn đồng chẵn".
+const DV=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
+function baSo(n,daiHon){            // 0..999, daiHon = có nhóm lớn hơn đứng trước
+  const t=Math.floor(n/100), c=Math.floor(n%100/10), d=n%10;
+  let r=[];
+  if(t||daiHon)r.push(DV[t]+' trăm');
+  if(c>1){ r.push(DV[c]+' mươi'); if(d===1)r.push('mốt'); else if(d===4)r.push('tư');
+           else if(d===5)r.push('lăm'); else if(d)r.push(DV[d]); }
+  else if(c===1){ r.push('mười'); if(d===5)r.push('lăm'); else if(d)r.push(DV[d]); }
+  else if(d){ if(t||daiHon)r.push('lẻ'); r.push(DV[d]); }
+  return r.join(' ');
+}
+function docSo(n){
+  n=Math.round(Number(n)||0);
+  if(n===0)return 'Không đồng';
+  if(n<0)return 'Âm '+docSo(-n).toLowerCase();
+  const DON=['',' nghìn',' triệu',' tỷ'];
+  const nhom=[]; let x=n;
+  while(x>0){ nhom.push(x%1000); x=Math.floor(x/1000) }
+  let r=[];
+  for(let i=nhom.length-1;i>=0;i--){
+    if(nhom[i]===0)continue;
+    r.push(baSo(nhom[i], i<nhom.length-1)+DON[i%4]);
+  }
+  let s=r.join(' ').replace(/\s+/g,' ').trim();
+  s=s.charAt(0).toUpperCase()+s.slice(1);
+  return s+' đồng chẵn';
+}
+
+// ---------------------------------------------------------------- in phiếu cấp phát
+// Mẫu phiếu xuất kho đang dùng: mỗi TỔ một tờ cho mỗi NHÓM, có giá và chữ ký bốn bên.
+async function inCapPhat(){
+  const nut=$('#qcp'), ban=A().ban;
+  ban&&ban(nut,true);
+  const {data,error}=await A().sb.rpc('vpp_phieu_cap_phat',{p_ky:qt.ky.id});
+  const ky2=await tenKy();
+  ban&&ban(nut,false);
+  if(error)return A().toast('Không lấy được dữ liệu: '+error.message);
+  if(!data||!data.length)return A().toast('Chưa có đơn nào được duyệt trong kỳ này');
+
+  const d=new Date();
+  const sNgay=`Ngày ${String(d.getDate()).padStart(2,'0')} tháng ${String(d.getMonth()+1).padStart(2,'0')} năm ${d.getFullYear()}`;
+  const nguoiLap=(A().me&&A().me.ho_ten)||'';
+  const bo=new Map();
+  for(const r of data){
+    const k=r.khoa_phong_id+'|'+r.nhom;
+    if(!bo.has(k))bo.set(k,{khoa:r.khoa_ten,to:r.to_so,nhom:r.nhom,ds:[]});
+    bo.get(k).ds.push(r);
+  }
+  let h='';
+  for(const t of bo.values()){
+    const tong=t.ds.reduce((s,x)=>s+Number(x.thanh_tien),0);
+    h+=`<section class="to-in">
+      <img class="in-logo" src="logo.png" alt="" width="64" height="64">
+      <div class="in-dau">CÔNG TY CAO SU DẦU TIẾNG</div>
+      <div class="in-dau">BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG</div>
+      <div class="in-to">TỔ ${t.to}</div>
+      <h1 class="in-tieu">PHIẾU CẤP PHÁT</h1>
+      <div class="in-giua">Đối tượng xuất: ${esc(t.khoa)} — ${TEN_IN[t.nhom]}</div>
+      <table class="in-bang in-cp"><thead><tr>
+        <th style="width:7%">STT</th><th>Tên hàng và quy cách phẩm chất</th>
+        <th style="width:11%">Đơn vị tính</th><th style="width:10%">Số lượng</th>
+        <th style="width:14%">Giá đơn vị</th><th style="width:16%">Thành tiền</th>
+      </tr></thead><tbody>
+      ${t.ds.map((x,i)=>`<tr><td class="gi">${i+1}</td><td>${esc(x.ten)}</td><td class="gi">${esc(x.dvt)}</td>
+        <td class="gi">${Number(x.so_luong)}</td>
+        <td class="ph">${Number(x.don_gia)?Number(x.don_gia).toLocaleString('vi-VN'):''}</td>
+        <td class="ph">${Number(x.thanh_tien)?Number(x.thanh_tien).toLocaleString('vi-VN'):''}</td></tr>`).join('')}
+      <tr><td class="gi"></td><td><b>Cộng</b></td><td></td><td></td><td></td>
+        <td class="ph"><b>${tong.toLocaleString('vi-VN')}</b></td></tr>
+      </tbody></table>
+      <div class="in-chu">- Cộng thành tiền (viết bằng chữ): <i>${esc(docSo(tong))}</i></div>
+      <div class="in-ngay">${sNgay}</div>
+      <div class="in-ky in-ky4">
+        <div><b>PTCHC</b><div class="in-ten">${esc(ky2.tchc)}</div></div>
+        <div><b>NGƯỜI NHẬN CẤP PHÁT</b><div class="in-ten">&nbsp;</div></div>
+        <div><b>NGƯỜI CẤP PHÁT</b><div class="in-ten">${esc(nguoiLap)}</div></div>
+        <div><b>NGƯỜI LẬP PHIẾU</b><div class="in-ten">${esc(nguoiLap)}</div></div>
+      </div>
+    </section>`;
+  }
+  raGiay(h);
+}
+
+function raGiay(h){
   let o=document.getElementById('vinra');
   if(!o){o=document.createElement('div');o.id='vinra';document.body.appendChild(o)}
   o.innerHTML=h;
@@ -542,5 +635,5 @@ async function inGiay(){
   setTimeout(()=>{ try{window.print()}catch(e){ xong(); A().toast('Trình duyệt không mở được hộp in') } },50);
 }
 
-window.VPP={ve, qt:veQT, gia:veGia, laTCHC};
+window.VPP={ve, qt:veQT, gia:veGia, laTCHC, docSo};
 })();
