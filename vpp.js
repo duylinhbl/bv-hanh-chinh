@@ -583,7 +583,6 @@ async function inCapPhat(){
 
   const d=new Date();
   const sNgay=`Ngày ${String(d.getDate()).padStart(2,'0')} tháng ${String(d.getMonth()+1).padStart(2,'0')} năm ${d.getFullYear()}`;
-  const nguoiLap=(A().me&&A().me.ho_ten)||'';
   const bo=new Map();
   for(const r of data){
     const k=r.khoa_phong_id+'|'+r.nhom;
@@ -617,8 +616,8 @@ async function inCapPhat(){
       <div class="in-ky in-ky4">
         <div><b>PTCHC</b><div class="in-ten">${esc(ky2.tchc)}</div></div>
         <div><b>NGƯỜI NHẬN CẤP PHÁT</b><div class="in-ten">&nbsp;</div></div>
-        <div><b>NGƯỜI CẤP PHÁT</b><div class="in-ten">${esc(nguoiLap)}</div></div>
-        <div><b>NGƯỜI LẬP PHIẾU</b><div class="in-ten">${esc(nguoiLap)}</div></div>
+        <div><b>NGƯỜI CẤP PHÁT</b><div class="in-ten">&nbsp;</div></div>
+        <div><b>NGƯỜI LẬP PHIẾU</b><div class="in-ten">&nbsp;</div></div>
       </div>
     </section>`;
   }

@@ -1217,7 +1217,7 @@ Anh Linh: *"bên chỗ trưởng khoa phòng bỏ đi, chỗ đó họ sẽ có 
 
 **Phiếu cấp phát** (mẫu phiếu xuất kho) — nút **🖨 In phiếu cấp phát (từng tổ, từng nhóm)** trên màn quản lý kỳ, hiện khi kỳ đã khoá. **Mỗi tổ mỗi nhóm một tờ** đúng như hồ sơ tháng 11 (Tổ 1 có phiếu VPP riêng, phiếu DCHC riêng, số tiền khác nhau). Tờ gồm: CÔNG TY CAO SU DẦU TIẾNG · BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG · TỔ n · **PHIẾU CẤP PHÁT** · *Đối tượng xuất: \<khoa\> — \<nhóm\>* · bảng 6 cột **STT · Tên hàng và quy cách phẩm chất · Đơn vị tính · Số lượng · Giá đơn vị · Thành tiền** · dòng **Cộng** · *- Cộng thành tiền (viết bằng chữ)* · ngày tháng · **bốn chỗ ký: PTCHC · NGƯỜI NHẬN CẤP PHÁT · NGƯỜI CẤP PHÁT · NGƯỜI LẬP PHIẾU**.
 
-Người ký: PTCHC lấy từ CSDL; **Người nhận cấp phát để trống** (khoa ký khi lên nhận); Người cấp phát và Người lập phiếu là **người đang đăng nhập in phiếu**. RPC `vpp_phieu_cap_phat(p_ky)` chỉ lấy đơn đã duyệt — không có kho nên số cấp phát = số duyệt.
+Người ký: **chỉ PTCHC in sẵn tên** (lấy từ CSDL). **Ba ô còn lại để trống** — anh Linh chốt 06/12: "ai phát thì người đó đóng dấu, ai in thì tự ký tên đóng dấu". Không in sẵn tên người đang đăng nhập. RPC `vpp_phieu_cap_phat(p_ky)` chỉ lấy đơn đã duyệt — không có kho nên số cấp phát = số duyệt.
 
 **Hàm `docSo()` đọc số thành chữ** cho dòng tiền bằng chữ. Quy tắc: 1 sau "mươi" → **mốt**, 4 sau "mươi" → **tư**, 5 sau "mười/mươi" → **lăm**, nhóm sau có số mà trăm bằng 0 → **"không trăm lẻ"**, kết thúc bằng **"đồng chẵn"**. Kiểm chứng bằng **đúng số trên phiếu giấy tháng 11**: 1.941.000 → *Một triệu chín trăm bốn mươi mốt nghìn đồng chẵn*. **17 ca kiểm thử** chạy thẳng hàm trong `vpp.js`, không chép lại sang bài test.
 

@@ -156,6 +156,12 @@ kiem(/Cộng thành tiền \(viết bằng chữ\)/.test(js), 'có dòng số ti
 kiem(/PTCHC[\s\S]{0,400}NGƯỜI NHẬN CẤP PHÁT[\s\S]{0,400}NGƯỜI CẤP PHÁT[\s\S]{0,400}NGƯỜI LẬP PHIẾU/.test(js),
   'đủ bốn chỗ ký đúng thứ tự');
 kiem(/in-ky4/.test(css), 'khối bốn chữ ký có kiểu riêng khi in');
+kiem(!/nguoiLap/.test(js), 'không in sẵn tên người cấp phát và người lập phiếu');
+kiem(/<b>NGƯỜI CẤP PHÁT<\/b><div class="in-ten">&nbsp;<\/div>/.test(js)
+  && /<b>NGƯỜI LẬP PHIẾU<\/b><div class="in-ten">&nbsp;<\/div>/.test(js),
+  'ba chỗ ký bên phải để trống, ai phát ai in thì tự ký đóng dấu');
+kiem(/<b>PTCHC<\/b><div class="in-ten">\$\{esc\(ky2\.tchc\)\}/.test(js),
+  'chỉ PTCHC in sẵn tên');
 
 // ---------- logo và chỗ ký của khoa ----------
 kiem(/in-logo/.test(js) && /\.in-logo\{float:right/.test(css), 'có logo bệnh viện trên tờ in');
