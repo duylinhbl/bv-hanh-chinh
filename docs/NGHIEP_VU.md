@@ -1250,3 +1250,23 @@ Anh Linh: *"điều dưỡng trưởng khoa sẽ thấy menu này, nên sửa l�
 **Lỗi bắt được**: lần chèn đầu, dòng `const vt=…` rơi **vào trong template literal** nên thành chữ HTML, `${vt?…}` không có biến → `vt is not defined`, ba bài kiểm thử giao diện đỏ ngay. Đã chuyển lên cạnh `const lanh=`. Bài kiểm thử playwright bắt được là nhờ nó mở trang thật chứ không chỉ đọc mã.
 
 `tests/vpp.test.js` lên **118 mục**; toàn bộ **465 mục, tất cả đạt**.
+
+### v121 – Nhãn nút gọn lại, và CẢNH BÁO VƯỢT ĐỊNH MỨC cho phòng (06/12/2026)
+
+Anh Linh: *"nút in thì 1 chữ In thôi… nút gửi thì chỉ ghi chữ Gửi… khoa lên lố hơn định mức, bồ có thông báo không?"* → *"theo tui thì cảnh báo cho Thảo luôn đi, chứ vầy cũng khó làm, vượt tăng cao quá sếp mắng đấy."*
+
+**Nhãn nút**: "🖨 In giấy đề nghị (tách 3 nhóm)" → **In**; "Gửi đơn lên phòng" → **Gửi**; "🖨 In phiếu cấp phát (từng tổ, từng nhóm)" → **In phiếu cấp phát**.
+
+**Lỗ hổng đã vá**: trước đó chỉ KHOA thấy mình vượt lúc nhập; PHÒNG mở ra duyệt thì không có gì báo, phải tự nhớ định mức của 11 khoa × 3 nhóm. Nay:
+- `vpp_tinh_hinh()` trả thêm **`vuot`** và **`chi_tiet_vuot`**; danh sách 11 khoa có **cột Vượt** in đỏ, ghi rõ *"VPP +320.000, BM +1.100.000"*.
+- Đầu màn quản lý kỳ: *"N khoa vượt định mức, tổng vượt X đ"*.
+- Mở chi tiết đơn vẫn nhắc lại phần vượt ngay trên đầu.
+- Bên khoa, dòng cảnh báo nói thẳng **"phòng sẽ thấy khi duyệt"** — không để ai tưởng bấm Gửi là xong.
+
+**Trigger `vpp_bao_vuot`**: khoa bấm Gửi mà có vượt thì **đẩy thông báo ngay cho trưởng phòng TCHC, Thảo và quản trị**, tiêu đề *"📦 KHOA X đăng ký vượt định mức"*. Chỉ bắn khi đơn **chuyển sang** `da_gui` nên mỗi đơn nhiều nhất một lần; không vượt thì im. Ước 2–5 lần/tháng, gửi đúng 2–3 người — hợp với quy tắc cắt thông báo của v106.
+
+**Hai điểm thiết kế đáng giữ:**
+1. **So theo TỪNG NHÓM rồi mới cộng.** Cộng gộp cả ba nhóm rồi so tổng sẽ giấu mất khoa vượt 2 triệu biểu mẫu nhưng dư 2 triệu văn phòng phẩm — đúng chỗ cần hỏi nhất.
+2. **Hàng `mua_chung` không tính vào định mức khoa.** Sổ khám bệnh và các món mua hộ toàn viện đi qua TCKT/TCHC; tính vào thì hai nơi đó tháng nào cũng đỏ và cảnh báo thành vô nghĩa.
+
+`tests/vpp.test.js` **126 mục**; toàn bộ **473 mục, tất cả đạt**.

@@ -25,6 +25,8 @@ kiem(!/data-them/.test(js.split('veQT()')[0].split('function veChon')[1] || '') 
 }
 kiem(/laTruongKhoa\(\)/.test(js) && /vgui/.test(js),
   'chỉ trưởng khoa mới thấy nút gửi đơn');
+kiem(/id="vin">🖨 In<\/button>/.test(js), 'nút in chỉ một chữ In');
+kiem(/id="vgui">Gửi<\/button>/.test(js), 'nút gửi chỉ một chữ Gửi');
 
 // Không có kho: không được có chữ tồn kho / nhập kho trong nghiệp vụ mới
 kiem(!/ton_kho|tồn kho|nhap_kho|nhập kho/i.test(js), 'không dựng mô-đun kho trong app');
@@ -198,5 +200,15 @@ for (const c of ['Tìm và bấm món ở khung bên','Nhập xong rồi báo tr
                  'Bấm một dòng để xem chi tiết đơn','gõ không dấu cũng ra',
                  'gõ rõ hơn để thu hẹp','Số lượng vẫn được ghi nhận'])
   kiem(!js.includes(c), 'đã bỏ chú thích: "' + c + '"');
+
+
+// ---------- cảnh báo vượt định mức (anh Linh hỏi 06/12) ----------
+kiem(/<th class="num">Vượt<\/th>/.test(js), 'danh sách đơn của phòng có cột Vượt');
+kiem(/chi_tiet_vuot/.test(js), 'ghi rõ nhóm nào vượt bao nhiêu, không chỉ một con số');
+kiem(/soVuot\?`<p class="canhbao"><b>\$\{soVuot\} khoa vượt định mức<\/b>/.test(js),
+  'đầu màn quản lý kỳ tổng kết số khoa vượt');
+kiem(/Vượt định mức \$\{tien\(h\.vuot\)\}/.test(js), 'mở chi tiết đơn vẫn nhắc phần vượt');
+kiem(/phòng sẽ thấy khi duyệt/.test(js), 'khoa biết là phòng cũng thấy phần vượt');
+kiem(/not dm\.mua_chung/.test(sql) === false, 'hàng mua chung lọc ở hàm trong CSDL, không ở app');
 
 ket('Đặt văn phòng phẩm');

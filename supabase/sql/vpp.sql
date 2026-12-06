@@ -227,3 +227,13 @@ create policy vpp_cp_sua on vpp_cap_phat for update to authenticated using (la_t
 drop policy if exists vpp_cp_xoa on vpp_cap_phat;
 create policy vpp_cp_xoa on vpp_cap_phat for delete to authenticated using (la_tchc());
 revoke all on vpp_cap_phat from anon;
+
+
+-- =====================================================================
+-- Cảnh báo vượt định mức (v121). Xem docs/NGHIEP_VU.md.
+-- vpp_tinh_hinh() trả thêm cột vuot + chi_tiet_vuot, so theo TỪNG NHÓM
+-- rồi mới cộng — gộp cả ba nhóm sẽ giấu mất nhóm vượt.
+-- Trigger vpp_bao_vuot: khoa bấm Gửi mà vượt thì đẩy thông báo cho
+-- trưởng phòng TCHC, Thảo (nhap_tc) và quản trị. Mỗi đơn nhiều nhất một lần.
+-- Bản đầy đủ của hai hàm này nằm trong migration vpp_canh_bao_vuot_dinh_muc.
+-- =====================================================================
