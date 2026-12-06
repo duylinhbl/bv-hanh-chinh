@@ -1335,3 +1335,24 @@ Anh Linh: *"câu từ xem lại, ko cần ghi dài thế đâu, vượt định 
 - Câu cảnh báo rút còn **"Vượt định mức 733.500 đ"**, bỏ vế "— phòng sẽ thấy khi duyệt".
 
 Thêm 6 bài kiểm thử canh bố cục (có ngưỡng 700px, hai kiểu thẻ, khung cuộn, màn quản lý kỳ không chia đôi, câu cảnh báo ngắn). `tests/vpp.test.js` **138 mục**; toàn bộ **485 mục, tất cả đạt**.
+
+### v125 – Lỡ gửi nhầm thì sửa thế nào (06/12/2026)
+
+Anh Linh hỏi: *"lỡ sai, sửa lại kiểu gì? Lỡ gửi làm sao sửa?"* — chỗ hở thật. Trước đó khoa bấm Gửi là **chịu**, muốn sửa phải gọi điện nhờ phòng trả lại, dù phòng chưa hề mở đơn ra xem.
+
+**Đường sửa theo từng trạng thái:**
+
+| Đơn đang ở | Khoa làm gì | Phòng làm gì |
+|---|---|---|
+| Đang nhập · Phòng trả lại | sửa thẳng trên màn | — |
+| **Đã gửi, chờ duyệt** | **bấm "Sửa lại"** → đơn về Đang nhập, sửa rồi gửi lại | hoặc "Trả lại khoa" kèm lý do |
+| Đã duyệt | nhờ phòng trả lại (màn hình nói rõ) | "Bỏ duyệt" rồi "Trả lại khoa" |
+| Kỳ đã khoá | báo phòng | "Mở lại kỳ" rồi làm như trên |
+
+**Cách làm**: RPC `vpp_thu_hoi(p_don)` — **không nới RLS**. Policy `vpp_dk_sua` vẫn chỉ cho khoa sửa ở `nhap`/`tra_lai`; hàm security definer mở đúng một đường chuyển `da_gui → nhap`, và chặn khi: không phải khoa mình · đã duyệt · kỳ đã khoá. Thu hồi thì xoá luôn `nguoi_gui`/`gui_luc` để lần gửi sau ghi đúng người ký trên giấy đề nghị.
+
+Nút **"Sửa lại"** chỉ hiện khi đơn ở `da_gui` và người xem là trưởng khoa. Đơn đã duyệt thì thay bằng một dòng: *"Phòng đã duyệt. Cần sửa thì nhờ phòng trả lại đơn."*
+
+Lưu ý: thu hồi rồi gửi lại thì **trigger cảnh báo vượt bắn lại một lần nữa** — đúng, vì nội dung đơn đã khác.
+
+Kiểm thử: 5 mục ở `tests/vpp.test.js` (**143 mục**) + **V9** trong bộ chạy đêm canh `vpp_thu_hoi` còn sống và còn chặn khi đã duyệt. Toàn bộ **490 mục, tất cả đạt**.

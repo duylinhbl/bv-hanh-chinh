@@ -94,7 +94,7 @@ const khung=h=>`<div class="card">${h}</div>`;
 const nhanTT=()=>{
   if(!don)return '<span class="tag">Chưa lập</span>';
   return ({nhap:'<span class="tag">Đang nhập</span>',
-           da_gui:'<span class="tag bq">Đã gửi, chờ phòng duyệt</span>',
+           da_gui:'<span class="tag bq">Đã gửi, chờ duyệt</span>',
            da_duyet:'<span class="tag grn">Phòng đã duyệt</span>',
            tra_lai:'<span class="tag red">Phòng trả lại</span>'})[don.trang_thai]||'';
 };
@@ -132,11 +132,16 @@ function veDon(){
     ${cg?`<p class="mut">${cg} món chưa có giá</p>`:''}
     ${suaDuoc()
       ? (laTruongKhoa()?'<button class="full" id="vgui">Gửi</button>':'')
-      : '<button class="sec full" id="vin">🖨 In</button>'}
+      : `<button class="sec full" id="vin">🖨 In</button>
+         ${don&&don.trang_thai==='da_gui'&&laTruongKhoa()
+            ? '<button class="sec full" id="vthu">Sửa lại</button>'
+            : (don&&don.trang_thai==='da_duyet'
+               ? '<p class="mut">Phòng đã duyệt. Cần sửa thì nhờ phòng trả lại đơn.</p>' : '')}`}
   `);
   o.querySelectorAll('[data-sl]').forEach(i=>i.onchange=()=>doiSL(i.dataset.sl,i.value));
   o.querySelectorAll('[data-bo]').forEach(b=>b.onclick=()=>boDong(b.dataset.bo));
   if($('#vin'))$('#vin').onclick=inGiay;
+  if($('#vthu'))$('#vthu').onclick=thuHoi;
   if($('#vgui'))$('#vgui').onclick=guiDon;
 }
 
@@ -228,6 +233,17 @@ async function boDong(ma){
   if(error)return A().toast('Không bỏ được: '+error.message);
   dong=dong.filter(x=>x.ma!==ma);
   veDon(); timHang();
+}
+
+async function thuHoi(){
+  const nut=$('#vthu'), ban=A().ban;
+  try{
+    ban&&ban(nut,true);
+    const {error}=await A().sb.rpc('vpp_thu_hoi',{p_don:don.id});
+    if(error)throw error;
+    A().toast('Đã thu hồi, sửa xong nhớ gửi lại');
+    ve();
+  }catch(e){ A().toast(e.message||e); ban&&ban(nut,false) }
 }
 
 async function guiDon(){

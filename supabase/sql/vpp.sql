@@ -253,3 +253,12 @@ revoke all on vpp_cap_phat from anon;
 --    đồng cũng là vượt. vpp_tinh_hinh() bỏ coalesce ở cột hm_*; kiểm thử V8 canh.
 -- Thêm V7 canh trigger vpp_bao_vuot còn bật.
 -- =====================================================================
+
+
+-- =====================================================================
+-- v125 — lỡ gửi nhầm thì sửa thế nào
+-- vpp_thu_hoi(p_don): khoa tự chuyển đơn da_gui -> nhap khi PHÒNG CHƯA DUYỆT
+-- và kỳ còn mở. Không nới RLS (policy vpp_dk_sua vẫn chỉ cho sửa ở nhap/tra_lai),
+-- đi qua hàm này để chỉ mở đúng một đường chuyển. Đã duyệt rồi thì phải nhờ
+-- phòng trả lại; kỳ đã khoá thì báo phòng. Kiểm thử V9 canh.
+-- =====================================================================

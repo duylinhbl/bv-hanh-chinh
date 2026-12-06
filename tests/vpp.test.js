@@ -235,7 +235,18 @@ kiem(/const vuot=hm!==null&&t>hm/.test(js), 'bên khoa cũng tính vượt theo 
 kiem(/coVuotNhom/.test(js), 'dùng chung một hàm xét vượt cho mọi chỗ');
 
 // nút In chỉ hiện sau khi gửi, không nằm kế nút Gửi
-kiem(/\$\{suaDuoc\(\)\s*\?\s*\(laTruongKhoa\(\)\?'<button class="full" id="vgui">Gửi<\/button>':''\)\s*:\s*'<button class="sec full" id="vin">🖨 In<\/button>'\}/.test(js),
+kiem(/suaDuoc\(\)\s*\?\s*\(laTruongKhoa\(\)\?'<button class="full" id="vgui">Gửi<\/button>':''\)/.test(js)
+  && /:\s*`<button class="sec full" id="vin">🖨 In<\/button>/.test(js),
   'đang nhập thì chỉ có nút Gửi, gửi xong mới có nút In');
+
+
+// ---------- lỡ gửi nhầm thì sửa thế nào (anh Linh hỏi 06/12) ----------
+kiem(/vpp_thu_hoi/.test(js), 'khoa tự thu hồi đơn qua RPC, không nới RLS');
+kiem(/id="vthu">Sửa lại<\/button>/.test(js), 'đơn đã gửi thì có nút Sửa lại');
+kiem(/don\.trang_thai==='da_gui'&&laTruongKhoa\(\)/.test(js),
+  'chỉ hiện nút Sửa lại khi đơn ở trạng thái đã gửi, và chỉ cho trưởng khoa');
+kiem(/da_duyet[\s\S]{0,120}nhờ phòng trả lại đơn/.test(js),
+  'phòng đã duyệt thì nói rõ phải nhờ phòng trả lại');
+kiem(/Đã thu hồi, sửa xong nhớ gửi lại/.test(js), 'thu hồi xong nhắc gửi lại');
 
 ket('Đặt văn phòng phẩm');
