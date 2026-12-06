@@ -1166,3 +1166,25 @@ Luồng trong app:
 Việc app làm được mà sổ giấy không: đối chiếu SL đăng ký với SL thực cấp theo tổ; biểu đồ tiêu hao 12 tháng để đặt hạn mức năm sau; cảnh báo đơn giá kỳ này cao hơn kỳ trước; số tiền ba nhóm tự chảy vào báo cáo chi phí tháng gửi công ty mẹ.
 
 Còn chờ anh Linh: file mẫu ba loại phiếu (Word/Excel), danh mục hàng, hạn mức từng tổ, hạn đăng ký hằng tháng, ai được đăng ký thay cho khoa.
+
+## v116 – Đặt văn phòng phẩm: đợt 1 đã chạy (06/12/2026)
+
+**Cơ sở dữ liệu** (`supabase/sql/vpp.sql`, 2 migration): 9 bảng `vpp_*` + RLS đầy đủ.
+- `vpp_danh_muc` **329 món** (VPP 132 · DCHC 120 · BM 77), `dvt` là **khoá ngoại tới `vpp_dvt`** nên không ai gõ được đơn vị lạ; trigger sinh cột `kd` để tra không dấu.
+- `vpp_khoa` 11 tổ kèm khối VP/KHOA; `vpp_han_muc` 33 dòng năm 2026, tổng **19.573.000 đ/tháng** — khớp đúng tổng bảng cân đối.
+- **Hạn mức Khám bệnh = Khám bệnh + YHCT + YTCĐ** (1.280/1.000/700) vì ba khoa đã gộp làm một; giữ nguyên tổng toàn viện.
+- **Kỳ đầu chạy app là 01/2027**, hạn đăng ký 05/01. Tháng 12/2026 để KiotViet chạy nốt, khỏi nhập hai nơi.
+- **Không có bảng kho** — bài kiểm thử chặn luôn việc lỡ tay thêm cột tồn kho.
+
+**RPC**: `vpp_tinh_hinh` (tình hình 11 khoa), `vpp_tong_hop` (gom theo mặt hàng, chỉ đơn đã duyệt), `vpp_phan_bo` (tỉ lệ hai khối cho tờ trình), `vpp_mo_ky` (mở kỳ + chép giá kỳ trước), `vpp_dat_gia` (sửa giá, ghi người sửa, cập nhật giá gần nhất trong danh mục), `vpp_bang_gia` (bảng giá kèm giá kỳ trước).
+
+**Màn hình** (`vpp.js`, nút trong tab Tôi):
+- **📦 Đặt văn phòng phẩm** — ai cũng vào được. Khoa tìm hàng (gõ không dấu), bấm Thêm, sửa SL ngay trên bảng. Mỗi nhóm hiện cộng tiền và hạn mức tháng, vượt thì cảnh báo nhưng **vẫn gửi được** (phòng hỏi lý do sau). **Chỉ trưởng khoa thấy nút "Gửi đơn lên phòng"**; người khác nhập xong thì báo trưởng khoa. Không có đường thêm món mới — thiếu món thì nhắn Zalo cho phòng.
+- **🗂 Quản lý kỳ đặt hàng** (TCHC/quản trị) — chọn kỳ, thấy 11 khoa với trạng thái và tiền tạm tính, bấm một dòng để xem chi tiết đơn rồi Duyệt hoặc Trả lại (**bắt buộc ghi lý do**). Khoá kỳ thì ra **bảng tổng hợp tách ba nhóm**, có nút sao chép dán thẳng vào Excel. Khoá khi còn đơn chờ duyệt thì cảnh báo trước.
+- **🏷 Bảng giá theo kỳ** (TCHC/quản trị) — giá bày sẵn theo kỳ trước, cột "Giá kỳ trước" và cột "Chênh" bên cạnh, lọc "chỉ hiện món đã đổi giá kỳ này".
+
+**Kiểm thử**: `tests/vpp.test.js` **51 mục** (tổng bộ app **398 mục, tất cả đạt**) + `kiem_thu_vpp()` **6 mục** nối vào bộ chạy đêm 03:30 (V1 khoa chỉ xem đơn của mình · V2 đơn đã gửi không sửa được · V3 ĐVT là danh sách đóng · V4 danh mục có hàng · V5 mọi khoa đủ hạn mức · V6 có hàm sửa giá ghi người sửa). Đã mở trang thật trên GitHub Pages: không lỗi console, `window.VPP` đăng ký đủ 4 hàm.
+
+**Chưa làm (đợt 2)**: tờ trình duyệt chi, phiếu cấp phát và giấy đề nghị theo mẫu BV, Giấy đề nghị thanh toán Mẫu 05-TT, ghi số vào bảng cân đối `định mức VPP_DCHC_BM`, biểu đồ tiêu hao 12 tháng.
+
+**Lưu ý**: chạy `kiem_thu_va_bao()` tay lúc 13:4x ngày 06/12 nên quản trị có một thông báo "2 lỗi". Trong đó **S2 "sao lưu phủ hết bảng" (45/54) là đỏ giả** — bản sao lưu đêm 05/12 chạy trước khi có 9 bảng VPP; hàm `sao-luu` liệt kê bảng động nên bản 03:00 đêm nay sẽ đủ 54/54 và S2 tự xanh lại. Còn S4 (SaoLuu.gs) vẫn là lỗi thật.
