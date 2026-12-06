@@ -1314,3 +1314,24 @@ Anh Linh tự thử: lập đơn cho PHÒNG TCHC kỳ 01/2027 với 10.000.000 t
 **Bài học**: tính năng cảnh báo mà không có dữ liệu nền thì hỏng theo kiểu tệ nhất — không báo lỗi, chỉ im lặng. Mọi điều kiện kiểu "có ngưỡng thì mới so" phải tự hỏi: ngưỡng không có thì sao, ngưỡng bằng 0 thì sao.
 
 `tests/vpp.test.js` **133 mục**; toàn bộ **480 mục, tất cả đạt**.
+
+### v124 – Màn vật tư thoáng ra, bớt chật chội (06/12/2026)
+
+Anh Linh: *"câu từ xem lại, ko cần ghi dài thế đâu, vượt định mức quy định là đc rồi… bồ xem lại toàn bộ các form, thiết kế sao cho dễ nhìn hơn 1 chút, tui có cảm giác nó chật chội quá."*
+
+**Cách rà**: dựng một trang thử (playwright) nạp thẳng `vpp.js` + `style.css` thật với dữ liệu giả, gọi `VPP.ve()` và `VPP.qt()`, chụp ảnh ở 390px và 1240px rồi **nhìn bằng mắt**. Đoán thì không ra; nhìn ảnh mới thấy rõ chỗ hỏng.
+
+**Ba lỗi bố cục nhìn ảnh mới thấy:**
+1. **Bảng 6 cột tràn ra ngoài thẻ** trên điện thoại — cột Tình trạng bị cắt mất hẳn, tên khoa bẻ vụn "PHÒNG / KHTH".
+2. **Tên hàng bẻ vụn** 4 dòng: "Giấy / photo / Natural / A4" vì cột tên bị ô số lượng và ba cột khác ép.
+3. **Trên máy tính màn quản lý kỳ chia đôi** (`.hai`) trong khi nửa phải trống, nên bảng chỉ được 587px trên màn 1144px.
+
+**Sửa:**
+- Dưới 700px **bỏ bảng, xếp thành thẻ**. Bảng món của khoa: tên một dòng, dưới là *SL · ĐVT · thành tiền · ✕* trên một dòng. Bảng đơn từng khoa: mỗi khoa một thẻ, ba dòng VPP/DCHC/BM có nhãn.
+- Bảng rộng bọc trong `.cuon{overflow-x:auto}` — cuộn trong khung chứ không tràn ra ngoài thẻ.
+- Màn quản lý kỳ **bỏ chia đôi**, danh sách khoa chiếm hết bề ngang, chi tiết đơn nằm dưới.
+- Bỏ đuôi `(đvt)` trong tên hàng khi đã có cột ĐVT riêng — "Giấy photo Natural A4 (ram)" hiện thành "Giấy photo Natural A4".
+- Tăng padding ô bảng 8→10px, thu ô nhập số lượng 5,5em→4,2em, giãn khoảng cách giữa các nhóm.
+- Câu cảnh báo rút còn **"Vượt định mức 733.500 đ"**, bỏ vế "— phòng sẽ thấy khi duyệt".
+
+Thêm 6 bài kiểm thử canh bố cục (có ngưỡng 700px, hai kiểu thẻ, khung cuộn, màn quản lý kỳ không chia đôi, câu cảnh báo ngắn). `tests/vpp.test.js` **138 mục**; toàn bộ **485 mục, tất cả đạt**.

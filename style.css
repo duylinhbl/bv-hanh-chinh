@@ -342,6 +342,51 @@ a,.tb tbody tr{touch-action:manipulation}
 .oto input{width:auto;margin:0;flex:0 0 auto}
 .luu-xong{outline:2px solid var(--pri);outline-offset:1px}
 
+
+/* ---- Màn vật tư: thoáng hơn, màn hẹp xếp thành thẻ ---- */
+.cuon{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -2px}
+.tb-vpp{min-width:100%}
+.tb-vpp th,.tb-vpp td{padding:10px 8px}
+.tb-vpp td.bo{width:34px;text-align:right}
+.tb-khoa td.khoa{white-space:nowrap}
+.tb-khoa td.khoa .mut{white-space:normal}
+.tb-vpp .sl{width:4.2em;padding:6px;margin:0;text-align:right}
+.tb-vpp h4,.luoi h4{margin:20px 0 8px}
+.tb-vpp tfoot td{padding-top:10px}
+
+/* Dưới 700px: bỏ bảng, mỗi dòng thành một thẻ */
+@media (max-width:700px){
+  .cuon{overflow-x:visible}
+  .tb-vpp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .tb-vpp,.tb-vpp tbody,.tb-vpp tfoot,.tb-vpp tr,.tb-vpp td{display:block;width:auto}
+  .tb-vpp td{border:0}
+
+  /* --- bảng món của khoa: tên một dòng, SL và tiền chung một dòng --- */
+  .tb-don tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;
+    border:1px solid var(--line);border-radius:var(--rad-nho);padding:10px 12px;margin-bottom:8px}
+  .tb-don tbody td{padding:0}
+  .tb-don td[data-nhan="Tên hàng"]{flex:1 0 100%;font-weight:600;margin-bottom:6px}
+  .tb-don td[data-nhan="ĐVT"]{order:2;color:var(--mut);font-size:14px}
+  .tb-don td[data-nhan="SL"]{order:1}
+  .tb-don td[data-nhan="Thành tiền"]{order:3;margin-left:auto;font-variant-numeric:tabular-nums}
+  .tb-don td.bo{order:4}
+  .tb-don tbody td::before{content:none}
+  .tb-don tfoot{display:block;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+  .tb-don tfoot tr{display:flex;justify-content:space-between;gap:12px;padding:4px 12px}
+  .tb-don tfoot td{padding:0;border:0!important}
+
+  /* --- bảng đơn từng khoa: mỗi khoa một thẻ, ba dòng ba nhóm --- */
+  .tb-khoa tbody tr{border:1px solid var(--line);border-radius:var(--rad-nho);
+    padding:12px 14px;margin-bottom:10px;background:var(--nen)}
+  .tb-khoa td{padding:4px 0;display:flex;gap:12px;align-items:baseline;
+    justify-content:space-between;text-align:right}
+  .tb-khoa td[data-nhan]:not(:empty)::before{content:attr(data-nhan);
+    color:var(--mut);font-size:13px;text-align:left;flex:0 0 auto;font-weight:400}
+  .tb-khoa td.khoa{display:block;text-align:left;font-weight:600;margin-bottom:6px}
+  .tb-khoa td.khoa::before{content:none}
+  .tb-khoa td.to{display:none}
+}
+
 /* ---- In giấy đề nghị (vpp.js): mỗi nhóm một tờ A4 ---- */
 #vinra{display:none}
 @media print{

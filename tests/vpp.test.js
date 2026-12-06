@@ -75,6 +75,12 @@ kiem(/qduyet/.test(js) && /qtra/.test(js), 'TCHC duyệt hoặc trả lại đơ
 kiem(/Ghi lý do trả lại/.test(js), 'trả lại bắt buộc ghi lý do');
 
 // ---------- giao diện ----------
+kiem(/\.tb-don tbody tr\{display:flex/.test(css), 'màn hẹp: mỗi món một thẻ gọn, không phải bảng 5 cột');
+kiem(/\.tb-khoa tbody tr\{border:1px solid/.test(css), 'màn hẹp: mỗi khoa một thẻ');
+kiem(/\.cuon\{overflow-x:auto/.test(css), 'bảng rộng cuộn ngang trong khung, không tràn ra ngoài thẻ');
+kiem(/max-width:700px/.test(css), 'có ngưỡng chuyển sang dạng thẻ');
+kiem(!/<div class="hai"><div id="qds">/.test(js), 'màn quản lý kỳ không chia đôi — danh sách khoa chiếm hết bề ngang');
+kiem(/Vượt định mức \$\{tien\(t-hm\)\}<\/p>/.test(js), 'câu cảnh báo ngắn, không kèm giải thích');
 kiem(/\.tb-vpp td:first-child\{width:auto/.test(css),
   'bảng VPP gỡ luật bóp cột đầu còn 30px của .tb (lỗi đã gặp ở bảng ICD)');
 kiem(/aria-label="Số lượng/.test(js), 'ô số lượng có nhãn cho trình đọc màn hình');
@@ -207,14 +213,13 @@ for (const c of ['Tìm và bấm món ở khung bên','Nhập xong rồi báo tr
 // nhóm nào vượt báo nhóm đó."
 kiem(/<th class="num">VPP<\/th><th class="num">DCHC<\/th><th class="num">BM<\/th>/.test(js),
   'danh sách đơn có một cột cho mỗi nhóm');
-kiem(/const o3=\(chi,hm\)/.test(js), 'mỗi ô so chi với định mức của chính nhóm đó');
+kiem(/const o3=\(chi,hm,nhan\)/.test(js), 'mỗi ô so chi với định mức của chính nhóm đó');
 kiem(!/h\.vuot|chi_tiet_vuot|tienVuot|tổng vượt/.test(js),
   'KHÔNG còn con số vượt gộp ba nhóm');
 kiem(/\$\{n\}<\/b>: \$\{v\.so\} khoa vượt/.test(js), 'dòng tổng kết tách theo từng nhóm');
 kiem(/\[\['vpp','VPP'\],\['dchc','DCHC'\],\['bm','BM'\]\]/.test(js),
   'chi tiết đơn cũng liệt kê từng nhóm vượt');
 kiem(/chưa đặt ĐM/.test(js), 'nhóm chưa có định mức thì nói rõ, không coi như không vượt');
-kiem(/phòng sẽ thấy khi duyệt/.test(js), 'khoa biết là phòng cũng thấy phần vượt');
 
 
 // ---------- hai lỗ hổng anh Linh bắt được khi test 06/12 ----------
