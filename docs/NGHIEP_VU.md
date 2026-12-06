@@ -1188,3 +1188,23 @@ Còn chờ anh Linh: file mẫu ba loại phiếu (Word/Excel), danh mục hàng
 **Chưa làm (đợt 2)**: tờ trình duyệt chi, phiếu cấp phát và giấy đề nghị theo mẫu BV, Giấy đề nghị thanh toán Mẫu 05-TT, ghi số vào bảng cân đối `định mức VPP_DCHC_BM`, biểu đồ tiêu hao 12 tháng.
 
 **Lưu ý**: chạy `kiem_thu_va_bao()` tay lúc 13:4x ngày 06/12 nên quản trị có một thông báo "2 lỗi". Trong đó **S2 "sao lưu phủ hết bảng" (45/54) là đỏ giả** — bản sao lưu đêm 05/12 chạy trước khi có 9 bảng VPP; hàm `sao-luu` liệt kê bảng động nên bản 03:00 đêm nay sẽ đủ 54/54 và S2 tự xanh lại. Còn S4 (SaoLuu.gs) vẫn là lỗi thật.
+
+### v117 – In giấy đề nghị cho khoa, tách ba tờ (06/12/2026)
+
+Anh Linh: *"chứng từ ở khoa vẫn phải có, họ lên app chọn, xong nhấn in là ra file in như bình thường, lúc in cũng tách làm 3 nhóm cho họ in."*
+
+Nút **🖨 In giấy đề nghị (tách 3 nhóm)** trong màn đăng ký của khoa. Bấm là ra hộp in của trình duyệt, **mỗi nhóm một tờ A4 dọc** (nhóm nào không có hàng thì không in tờ đó), in giấy hoặc Lưu thành PDF đều được.
+
+Tờ in dựng đúng mẫu đang dùng: dòng **BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG** · **KHOA/ PHÒNG: …** · **TỔ n** · tiêu đề **GIẤY ĐỀ NGHỊ CUNG CẤP \<TÊN NHÓM\> THÁNG m / yyyy** · bảng 6 cột **STT · TÊN HÀNG · NHÓM · ĐVT · SL · GHI CHÚ** · dòng *Dầu Tiếng, ngày … tháng … năm …* · hai chỗ ký **Phòng TCHC** và **Trưởng khoa/phòng**.
+
+**Tên người ký lấy từ CSDL, không viết cứng** (`vpp_nguoi_ky`): bên trái là trưởng phòng TCHC; bên phải là **người đã bấm gửi đơn**, chưa gửi thì để trống. Không đoán theo vai trò vì nhiều khoa có cả bác sĩ trưởng khoa lẫn điều dưỡng trưởng, mà trên hồ sơ tháng 11 phần lớn là **điều dưỡng trưởng ký**.
+
+Kỹ thuật: dựng HTML vào `#vinra`, gắn `body.dang-in` rồi `window.print()`. CSS in nằm cuối `style.css` — `@page A4 portrait`, lề 15mm, Times New Roman 13pt, `page-break-after:always` mỗi tờ, `thead{display:table-header-group}` để bảng dài sang trang vẫn lặp dòng tiêu đề, và ẩn toàn bộ giao diện app khi in.
+
+**Hai lỗi bắt được khi dựng thử bản in thật** (playwright → PDF → ảnh, xem bằng mắt):
+1. Nền xám xanh của app in ra theo — phải ép `background:#fff` và xoá lề/padding của `html,body` khi in.
+2. Bảng tràn quá lề phải — thêm `table-layout:fixed`, `box-sizing:border-box` và `overflow-wrap:anywhere` cho ô.
+
+**Không dùng `text-transform:uppercase`**: chữ hoa viết thẳng trong chuỗi, vì bài kiểm thử `giao_dien_chuan` cấm thuộc tính đó trên toàn bộ style.css (dấu hiệu thiết kế rập khuôn). Cấm đúng — văn bản hành chính vốn đã viết hoa sẵn ở nguồn, không cần CSS ép.
+
+Kiểm thử `tests/vpp.test.js` lên **66 mục**; toàn bộ bộ app **413 mục, tất cả đạt**.

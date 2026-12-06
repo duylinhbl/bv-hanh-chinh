@@ -93,4 +93,24 @@ kiem(/vai_tro==='tchc'\|\|me\.la_quan_tri\)\?'<button class="sec full" id="vppq"
 kiem(!/ /.test(js), 'vpp.js không có ký tự NBSP');
 kiem(!/ /.test(sql), 'vpp.sql không có ký tự NBSP');
 
+
+// ---------- in giấy đề nghị cho khoa ----------
+kiem(/inGiay/.test(js), 'có hàm in giấy đề nghị');
+kiem(/for\(const nh of \['VPP','DCHC','BM'\]\)[\s\S]{0,600}?to-in/.test(js),
+  'in tách mỗi nhóm một tờ');
+kiem(/GIẤY ĐỀ NGHỊ CUNG CẤP/.test(js), 'đúng tiêu đề mẫu đang dùng');
+kiem(/KHOA\/ PHÒNG:/.test(js) && /TỔ /.test(js), 'có dòng khoa/phòng và số tổ');
+kiem(/STT[\s\S]{0,200}TÊN HÀNG[\s\S]{0,200}NHÓM[\s\S]{0,200}ĐVT[\s\S]{0,200}SL[\s\S]{0,200}GHI CHÚ/.test(js),
+  'đủ 6 cột đúng thứ tự như mẫu giấy');
+kiem(/Phòng TCHC[\s\S]{0,200}Trưởng khoa\/phòng/.test(js), 'có hai chỗ ký');
+kiem(/vpp_nguoi_ky/.test(js), 'tên người ký lấy từ CSDL, không viết cứng');
+kiem(!/Bùi Lê Duy Linh/.test(js), 'không viết cứng tên người trong mã nguồn');
+kiem(/Dầu Tiếng, ngày/.test(js), 'có dòng địa danh ngày tháng');
+kiem(/page-break-after:always/.test(css), 'mỗi tờ sang trang mới khi in');
+kiem(/@page\{size:A4 portrait/.test(css), 'khổ giấy A4 dọc');
+kiem(/body\.dang-in>\*\{display:none!important\}/.test(css), 'khi in chỉ còn tờ giấy, ẩn hết giao diện app');
+kiem(/background:#fff!important/.test(css), 'nền trắng khi in, không in màu nền app');
+kiem(/Times New Roman/.test(css), 'phông Times New Roman như văn bản hành chính');
+kiem(/\.in-bang thead\{display:table-header-group\}/.test(css), 'bảng dài sang trang vẫn lặp dòng tiêu đề');
+
 ket('Đặt văn phòng phẩm');

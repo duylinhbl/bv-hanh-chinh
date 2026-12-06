@@ -21,7 +21,8 @@ let ky=null,          // kỳ đang mở
     don=null,         // đơn của khoa mình trong kỳ đó
     dong=[],          // [{ma,ten,nhom,dvt,so_luong,don_gia}]
     hanMuc={},        // {VPP:số, DCHC:số, BM:số}
-    tim={q:'',nhom:''};
+    tim={q:'',nhom:''},
+    toKhoa=null;
 
 const laTruongKhoa=()=>{const m=A().me;return !!m&&(m.la_quan_tri||m.vai_tro==='truong_khoa'||m.vai_tro==='tchc'||m.vai_tro==='bgd')};
 const suaDuoc=()=>don&&['nhap','tra_lai'].includes(don.trang_thai);
@@ -49,6 +50,10 @@ async function nap(){
       don_gia:gia[x.ma]||0}))
       .sort((a,b)=>a.nhom.localeCompare(b.nhom)||a.ten.localeCompare(b.ten,'vi'));
   }
+  const {data:vk}=await sb.from('vpp_khoa').select('to_so,khoi,khoa_phong(ten)')
+                    .eq('khoa_phong_id',me.khoa_phong_id).maybeSingle();
+  toKhoa=vk?{to_so:vk.to_so,khoi:vk.khoi,ten:vk.khoa_phong?.ten||''}:null;
+
   const nam=new Date(ky.thang).getFullYear();
   const {data:hm}=await sb.from('vpp_han_muc').select('nhom,so_tien_thang')
                     .eq('nam',nam).eq('khoa_phong_id',me.khoa_phong_id);
@@ -127,11 +132,13 @@ function veDon(){
   o.innerHTML=khung(`<h3>Hàng đã chọn <span class="mut">(${dong.length} món)</span></h3>${h}
     <p style="margin-top:12px"><b>Tổng cộng: ${tien(tongDon())}</b></p>
     ${cg?`<p class="mut">${cg} món chưa có giá nên chưa tính được thành tiền. Số lượng vẫn được ghi nhận.</p>`:''}
+    <button class="sec full" id="vin">🖨 In giấy đề nghị (tách 3 nhóm)</button>
     ${suaDuoc()&&laTruongKhoa()?'<button class="full" id="vgui">Gửi đơn lên phòng</button>':''}
     ${suaDuoc()&&!laTruongKhoa()?'<p class="mut">Nhập xong rồi báo trưởng khoa vào bấm gửi.</p>':''}
   `);
   o.querySelectorAll('[data-sl]').forEach(i=>i.onchange=()=>doiSL(i.dataset.sl,i.value));
   o.querySelectorAll('[data-bo]').forEach(b=>b.onclick=()=>boDong(b.dataset.bo));
+  if($('#vin'))$('#vin').onclick=inGiay;
   if($('#vgui'))$('#vgui').onclick=guiDon;
 }
 
@@ -475,6 +482,64 @@ async function luuGia(ma,v,o){
   o.classList.add('luu-xong');
   A().toast('Đã lưu giá');
   veBangGia();
+}
+
+
+// ---------------------------------------------------------------- in chứng từ
+// Khoa vẫn phải có giấy đề nghị như trước. In ra TÁCH BA NHÓM, mỗi nhóm một tờ,
+// đúng mẫu đang dùng: BỆNH VIỆN / KHOA-PHÒNG / TỔ n / bảng STT-TÊN HÀNG-NHÓM-ĐVT-SL-GHI CHÚ
+// / dòng ngày tháng / hai chỗ ký Phòng TCHC và Trưởng khoa-phòng.
+const TEN_IN={VPP:'VĂN PHÒNG PHẨM',DCHC:'DỤNG CỤ HÀNH CHÍNH',BM:'BIỂU MẪU'};
+
+async function tenKy(){
+  try{
+    const {data}=await A().sb.rpc('vpp_nguoi_ky',{p_don:don?don.id:null});
+    const r=Array.isArray(data)?data[0]:data;
+    return {tchc:r&&r.tchc_ten||'', khoa:r&&r.khoa_ten||''};
+  }catch(e){ return {tchc:'',khoa:''} }
+}
+
+async function inGiay(){
+  if(!dong.length)return A().toast('Chưa chọn món nào');
+  const nut=$('#vin'), ban=A().ban;
+  ban&&ban(nut,true);
+  const ky2=await tenKy();
+  ban&&ban(nut,false);
+
+  const d=new Date(don&&don.gui_luc?don.gui_luc:Date.now());
+  const sNgay=`Dầu Tiếng, ngày ${String(d.getDate()).padStart(2,'0')} tháng ${String(d.getMonth()+1).padStart(2,'0')} năm ${d.getFullYear()}`;
+  const t=new Date(ky.thang);
+  const sThang=`THÁNG ${t.getMonth()+1} / ${t.getFullYear()}`;
+  const tenKhoa=(toKhoa&&toKhoa.ten)||'';
+  const soTo=toKhoa?toKhoa.to_so:'';
+
+  let h='';
+  for(const nh of ['VPP','DCHC','BM']){
+    const ds=dong.filter(x=>x.nhom===nh); if(!ds.length)continue;
+    h+=`<section class="to-in">
+      <div class="in-dau">BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG</div>
+      <div class="in-khoa">KHOA/ PHÒNG: ${esc(tenKhoa)}</div>
+      ${soTo?`<div class="in-to">TỔ ${soTo}</div>`:''}
+      <h1 class="in-tieu">GIẤY ĐỀ NGHỊ CUNG CẤP ${TEN_IN[nh]} ${sThang}</h1>
+      <table class="in-bang"><thead><tr>
+        <th style="width:8%">STT</th><th>TÊN HÀNG</th><th style="width:12%">NHÓM</th>
+        <th style="width:10%">ĐVT</th><th style="width:10%">SL</th><th style="width:20%">GHI CHÚ</th>
+      </tr></thead><tbody>
+      ${ds.map((x,i)=>`<tr><td class="gi">${i+1}</td><td>${esc(x.ten)}</td><td class="gi">${nh}</td>
+        <td class="gi">${esc(x.dvt)}</td><td class="gi">${x.so_luong}</td><td>${esc(x.ghi_chu||'')}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="in-ngay">${sNgay}</div>
+      <div class="in-ky"><div><b>Phòng TCHC</b><div class="in-ten">${esc(ky2.tchc)}</div></div>
+        <div><b>Trưởng khoa/phòng</b><div class="in-ten">${esc(ky2.khoa)}</div></div></div>
+    </section>`;
+  }
+  let o=document.getElementById('vinra');
+  if(!o){o=document.createElement('div');o.id='vinra';document.body.appendChild(o)}
+  o.innerHTML=h;
+  document.body.classList.add('dang-in');
+  const xong=()=>{document.body.classList.remove('dang-in');o.innerHTML=''};
+  window.addEventListener('afterprint',xong,{once:true});
+  setTimeout(()=>{ try{window.print()}catch(e){ xong(); A().toast('Trình duyệt không mở được hộp in') } },50);
 }
 
 window.VPP={ve, qt:veQT, gia:veGia, laTCHC};

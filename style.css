@@ -341,3 +341,31 @@ a,.tb tbody tr{touch-action:manipulation}
 .oto{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px;cursor:pointer}
 .oto input{width:auto;margin:0;flex:0 0 auto}
 .luu-xong{outline:2px solid var(--pri);outline-offset:1px}
+
+/* ---- In giấy đề nghị (vpp.js): mỗi nhóm một tờ A4 ---- */
+#vinra{display:none}
+@media print{
+  body.dang-in>*{display:none!important}
+  body.dang-in #vinra{display:block!important}
+  @page{size:A4 portrait;margin:15mm 15mm 12mm}
+  html,body.dang-in{background:#fff!important;margin:0!important;padding:0!important;
+    width:auto!important;max-width:none!important}
+  #vinra{width:auto;max-width:none;margin:0;padding:0;box-sizing:border-box;font-family:"Times New Roman",Times,serif;color:#000;font-size:13pt;line-height:1.35}
+  .to-in{page-break-after:always;break-after:page}
+  .to-in:last-child{page-break-after:auto;break-after:auto}
+  .in-dau{font-weight:700;font-size:12pt}
+  .in-khoa,.in-to{font-weight:700;font-size:12pt}
+  .in-tieu{text-align:center;font-size:13pt;font-weight:700;margin:14pt 0 10pt}
+  .in-bang{width:100%;max-width:100%;table-layout:fixed;border-collapse:collapse}
+  #vinra *{box-sizing:border-box}
+  .in-bang th,.in-bang td{border:1px solid #000;padding:3pt 4pt;font-size:12pt;
+    vertical-align:top;word-wrap:break-word;overflow-wrap:anywhere}
+  .in-bang th{text-align:center;font-weight:700}
+  .in-bang td.gi{text-align:center}
+  .in-bang thead{display:table-header-group}
+  .in-bang tr{break-inside:avoid}
+  .in-ngay{text-align:right;font-style:italic;margin-top:10pt}
+  .in-ky{display:flex;justify-content:space-between;margin-top:4pt;text-align:center}
+  .in-ky>div{width:45%}
+  .in-ten{margin-top:52pt;font-weight:700}
+}
