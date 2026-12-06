@@ -1,0 +1,481 @@
+// Đặt văn phòng phẩm / dụng cụ hành chính / biểu mẫu.
+// Thay cho KiotViet. Không có kho: mua về phát luôn, số mua = số khoa đăng ký đã duyệt.
+//
+// Luồng: khoa chọn hàng → trưởng khoa gửi → TCHC duyệt → khoá kỳ → gom bảng tổng hợp
+//        → nhập báo giá (kế thừa giá kỳ trước) → tờ trình → cấp phát → Mẫu 05-TT.
+//
+// Khoa CHỈ CHỌN hàng có sẵn. Không có món thì nhắn Zalo cho phòng, Thảo nhập.
+// (anh Linh chốt 06/12: "chứ không phải họ muốn nhập gì nhập đâu")
+(()=>{
+const A=()=>window.BVAPP, $=s=>document.querySelector(s);
+const esc=s=>A().esc(s);
+const kd=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'')
+            .replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/\s+/g,' ').trim();
+const tien=n=>Number(n||0).toLocaleString('vi-VN')+' đ';
+const ngay=s=>{const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('vi-VN')};
+const thangVN=s=>{const d=new Date(s);return isNaN(d)?'':('tháng '+(d.getMonth()+1)+'/'+d.getFullYear())};
+const NHOM={VPP:'Văn phòng phẩm',DCHC:'Dụng cụ hành chính',BM:'Biểu mẫu'};
+const GH=60;                       // số kết quả tìm tối đa
+
+let ky=null,          // kỳ đang mở
+    don=null,         // đơn của khoa mình trong kỳ đó
+    dong=[],          // [{ma,ten,nhom,dvt,so_luong,don_gia}]
+    hanMuc={},        // {VPP:số, DCHC:số, BM:số}
+    tim={q:'',nhom:''};
+
+const laTruongKhoa=()=>{const m=A().me;return !!m&&(m.la_quan_tri||m.vai_tro==='truong_khoa'||m.vai_tro==='tchc'||m.vai_tro==='bgd')};
+const suaDuoc=()=>don&&['nhap','tra_lai'].includes(don.trang_thai);
+
+// ---------------------------------------------------------------- tải
+async function nap(){
+  const sb=A().sb, me=A().me;
+  const {data:k}=await sb.from('vpp_ky').select('*').eq('trang_thai','mo')
+                    .order('thang',{ascending:false}).limit(1).maybeSingle();
+  ky=k||null;
+  don=null; dong=[]; hanMuc={};
+  if(!ky||!me.khoa_phong_id)return;
+
+  const {data:d}=await sb.from('vpp_dang_ky').select('*')
+                    .eq('ky_id',ky.id).eq('khoa_phong_id',me.khoa_phong_id).maybeSingle();
+  don=d||null;
+
+  if(don){
+    const {data:ct}=await sb.from('vpp_dang_ky_ct')
+      .select('ma,so_luong,ghi_chu,vpp_danh_muc(ten,nhom,dvt)').eq('dang_ky_id',don.id);
+    const {data:bg}=await sb.from('vpp_bao_gia').select('ma,don_gia').eq('ky_id',ky.id);
+    const gia=Object.fromEntries((bg||[]).map(x=>[x.ma,Number(x.don_gia)]));
+    dong=(ct||[]).map(x=>({ma:x.ma,so_luong:Number(x.so_luong),ghi_chu:x.ghi_chu||'',
+      ten:x.vpp_danh_muc?.ten||x.ma,nhom:x.vpp_danh_muc?.nhom||'',dvt:x.vpp_danh_muc?.dvt||'',
+      don_gia:gia[x.ma]||0}))
+      .sort((a,b)=>a.nhom.localeCompare(b.nhom)||a.ten.localeCompare(b.ten,'vi'));
+  }
+  const nam=new Date(ky.thang).getFullYear();
+  const {data:hm}=await sb.from('vpp_han_muc').select('nhom,so_tien_thang')
+                    .eq('nam',nam).eq('khoa_phong_id',me.khoa_phong_id);
+  (hm||[]).forEach(x=>hanMuc[x.nhom]=Number(x.so_tien_thang));
+}
+
+const tongNhom=n=>dong.filter(d=>d.nhom===n).reduce((s,d)=>s+d.so_luong*d.don_gia,0);
+const tongDon=()=>dong.reduce((s,d)=>s+d.so_luong*d.don_gia,0);
+
+// ---------------------------------------------------------------- vẽ
+async function ve(){
+  const n=$('#nd'); n.innerHTML='<p class="mut">Đang tải…</p>';
+  try{ await nap() }catch(e){ return n.innerHTML='<p class="mut">Lỗi: '+esc(e.message||e)+'</p>' }
+  if(!$('#nd'))return;
+
+  const lui='<button class="sec" id="vlui" style="margin-bottom:10px">← Tôi</button>';
+  const dung=h=>{ n.innerHTML=lui+khung(h); $('#vlui').onclick=()=>A().veTab('tk') };
+  if(!A().me.khoa_phong_id)
+    return dung('<h3>Đặt văn phòng phẩm</h3><p class="mut">Tài khoản của bạn chưa gắn khoa/phòng nên chưa đăng ký được. Báo phòng Tổ chức Hành chính để gắn giúp.</p>');
+  if(!ky)
+    return dung('<h3>Đặt văn phòng phẩm</h3><p class="mut">Chưa có kỳ nào đang mở. Phòng Tổ chức Hành chính sẽ mở kỳ đăng ký hằng tháng.</p>');
+
+  n.innerHTML=`<button class="sec" id="vlui" style="margin-bottom:10px">← Tôi</button>`+khung(`
+    <div class="row" style="justify-content:space-between;align-items:baseline">
+      <h3 style="margin:0">Đăng ký ${esc(thangVN(ky.thang))}</h3>
+      ${nhanTT()}
+    </div>
+    ${ky.han_dang_ky?`<p class="mut">Hạn đăng ký: <b>${esc(ngay(ky.han_dang_ky))}</b></p>`:''}
+    ${don&&don.trang_thai==='tra_lai'&&don.ly_do_tra
+       ?`<p class="canhbao">Phòng trả lại: ${esc(don.ly_do_tra)}</p>`:''}
+  `)+`<div class="hai">
+      <div id="vdon"></div>
+      <div id="vchon"></div>
+    </div>`;
+  if($('#vlui'))$('#vlui').onclick=()=>A().veTab('tk');
+  veDon(); veChon();
+}
+
+const khung=h=>`<div class="card">${h}</div>`;
+const nhanTT=()=>{
+  if(!don)return '<span class="tag">Chưa lập</span>';
+  return ({nhap:'<span class="tag">Đang nhập</span>',
+           da_gui:'<span class="tag bq">Đã gửi, chờ phòng duyệt</span>',
+           da_duyet:'<span class="tag grn">Phòng đã duyệt</span>',
+           tra_lai:'<span class="tag red">Phòng trả lại</span>'})[don.trang_thai]||'';
+};
+
+function veDon(){
+  const o=$('#vdon'); if(!o)return;
+  if(!dong.length){
+    o.innerHTML=khung(`<h3>Hàng đã chọn</h3><p class="mut">Chưa chọn món nào. Tìm và bấm món ở khung bên để thêm vào đơn.</p>`);
+    return;
+  }
+  let h='';
+  for(const nh of ['VPP','DCHC','BM']){
+    const ds=dong.filter(d=>d.nhom===nh); if(!ds.length)continue;
+    const t=tongNhom(nh), hm=hanMuc[nh]||0;
+    const vuot=hm>0&&t>hm;
+    h+=`<h4 style="margin:14px 0 6px">${NHOM[nh]}</h4>
+      <table class="tb tb-vpp"><thead><tr><th>Tên hàng</th><th>ĐVT</th><th class="num">SL</th><th class="num">Thành tiền</th><th></th></tr></thead><tbody>`;
+    for(const d of ds){
+      h+=`<tr><td>${esc(d.ten)}</td><td>${esc(d.dvt)}</td>
+        <td class="num">${suaDuoc()
+          ?`<input class="sl" type="number" inputmode="decimal" min="0.01" step="any" value="${d.so_luong}" data-sl="${esc(d.ma)}" aria-label="Số lượng ${esc(d.ten)}">`
+          :d.so_luong}</td>
+        <td class="num">${d.don_gia?tien(d.so_luong*d.don_gia):'<span class="mut">chưa có giá</span>'}</td>
+        <td>${suaDuoc()?`<button class="lnk" data-bo="${esc(d.ma)}" aria-label="Bỏ ${esc(d.ten)}">✕</button>`:''}</td></tr>`;
+    }
+    h+=`</tbody><tfoot><tr><td colspan="3">Cộng ${NHOM[nh].toLowerCase()}</td>
+      <td class="num ${vuot?'do':''}"><b>${tien(t)}</b></td><td></td></tr>`;
+    if(hm>0)h+=`<tr><td colspan="3" class="mut">Hạn mức tháng</td><td class="num mut">${tien(hm)}</td><td></td></tr>`;
+    h+=`</tfoot></table>`;
+    if(vuot)h+=`<p class="canhbao">Vượt hạn mức ${tien(t-hm)}. Vẫn gửi được, nhưng phòng sẽ hỏi lý do.</p>`;
+  }
+  const cg=dong.filter(d=>!d.don_gia).length;
+  o.innerHTML=khung(`<h3>Hàng đã chọn <span class="mut">(${dong.length} món)</span></h3>${h}
+    <p style="margin-top:12px"><b>Tổng cộng: ${tien(tongDon())}</b></p>
+    ${cg?`<p class="mut">${cg} món chưa có giá nên chưa tính được thành tiền. Số lượng vẫn được ghi nhận.</p>`:''}
+    ${suaDuoc()&&laTruongKhoa()?'<button class="full" id="vgui">Gửi đơn lên phòng</button>':''}
+    ${suaDuoc()&&!laTruongKhoa()?'<p class="mut">Nhập xong rồi báo trưởng khoa vào bấm gửi.</p>':''}
+  `);
+  o.querySelectorAll('[data-sl]').forEach(i=>i.onchange=()=>doiSL(i.dataset.sl,i.value));
+  o.querySelectorAll('[data-bo]').forEach(b=>b.onclick=()=>boDong(b.dataset.bo));
+  if($('#vgui'))$('#vgui').onclick=guiDon;
+}
+
+function veChon(){
+  const o=$('#vchon'); if(!o)return;
+  if(!suaDuoc()&&don){
+    o.innerHTML=khung('<h3>Chọn hàng</h3><p class="mut">Đơn đã gửi nên không sửa được nữa. Cần đổi thì nhờ phòng trả lại đơn.</p>');
+    return;
+  }
+  o.innerHTML=khung(`<h3>Chọn hàng</h3>
+    <label for="vq">Tên hàng <small class="mut">(gõ không dấu cũng ra)</small></label>
+    <input id="vq" placeholder="vd: giay photo, but bi, boc rac" autocomplete="off" value="${esc(tim.q)}">
+    <label for="vnhom">Nhóm</label>
+    <select id="vnhom">
+      <option value="">Tất cả</option>
+      ${Object.entries(NHOM).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}
+    </select>
+    <div id="vkq" style="margin-top:10px"><p class="mut">Gõ tên hàng để tìm.</p></div>
+    <p class="mut" style="margin-top:10px">Không có món cần? Nhắn phòng Tổ chức Hành chính để thêm vào danh mục.</p>`);
+  $('#vnhom').value=tim.nhom;
+  let hen=null;
+  const go=()=>{tim.q=$('#vq').value;tim.nhom=$('#vnhom').value;timHang()};
+  $('#vq').oninput=()=>{clearTimeout(hen);hen=setTimeout(go,250)};
+  $('#vq').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(hen);go()}};
+  $('#vnhom').onchange=go;
+  if(tim.q||tim.nhom)timHang();
+}
+
+async function timHang(){
+  const o=$('#vkq'); if(!o)return;
+  const k=kd(tim.q);
+  if(!k&&!tim.nhom)return o.innerHTML='<p class="mut">Gõ tên hàng để tìm.</p>';
+  o.innerHTML='<p class="mut">Đang tìm…</p>';
+  let q=A().sb.from('vpp_danh_muc').select('ma,ten,nhom,dvt').eq('dang_dung',true).order('ten').limit(GH);
+  if(k)q=q.ilike('kd','%'+k+'%');
+  if(tim.nhom)q=q.eq('nhom',tim.nhom);
+  const {data,error}=await q;
+  if(!$('#vkq'))return;
+  if(error)return o.innerHTML='<p class="mut">Lỗi: '+esc(error.message)+'</p>';
+  if(!data.length)return o.innerHTML='<p class="mut">Không tìm thấy món nào. Nhắn phòng Tổ chức Hành chính nếu cần thêm vào danh mục.</p>';
+  const daCo=new Set(dong.map(d=>d.ma));
+  o.innerHTML=`<table class="tb tb-vpp"><tbody>${data.map(d=>`<tr>
+      <td>${esc(d.ten)}<div class="mut">${NHOM[d.nhom]} · ${esc(d.dvt)}</div></td>
+      <td class="num">${daCo.has(d.ma)
+        ?'<span class="mut">đã chọn</span>'
+        :`<button class="sec" data-them="${esc(d.ma)}">Thêm</button>`}</td></tr>`).join('')}</tbody></table>
+    ${data.length>=GH?`<p class="mut">Chỉ hiện ${GH} món đầu, gõ rõ hơn để thu hẹp.</p>`:''}`;
+  o.querySelectorAll('[data-them]').forEach(b=>b.onclick=()=>themDong(b.dataset.them,b));
+}
+
+// ---------------------------------------------------------------- ghi
+async function bacDon(){                 // tạo đơn nếu chưa có
+  if(don)return don;
+  const sb=A().sb;
+  const {data,error}=await sb.from('vpp_dang_ky')
+    .insert({ky_id:ky.id,khoa_phong_id:A().me.khoa_phong_id}).select().single();
+  if(error)throw error;
+  don=data; return don;
+}
+
+async function themDong(ma,nut){
+  const sb=A().sb, ban=A().ban;
+  try{
+    ban&&ban(nut,true);
+    await bacDon();
+    const {error}=await sb.from('vpp_dang_ky_ct').insert({dang_ky_id:don.id,ma,so_luong:1});
+    if(error)throw error;
+    const {data:d}=await sb.from('vpp_danh_muc').select('ten,nhom,dvt').eq('ma',ma).single();
+    const {data:g}=await sb.from('vpp_bao_gia').select('don_gia').eq('ky_id',ky.id).eq('ma',ma).maybeSingle();
+    dong.push({ma,so_luong:1,ghi_chu:'',ten:d?.ten||ma,nhom:d?.nhom||'',dvt:d?.dvt||'',don_gia:Number(g?.don_gia||0)});
+    dong.sort((a,b)=>a.nhom.localeCompare(b.nhom)||a.ten.localeCompare(b.ten,'vi'));
+    veDon(); timHang();
+  }catch(e){ A().toast('Không thêm được: '+(e.message||e)) }
+  finally{ ban&&ban(nut,false) }
+}
+
+async function doiSL(ma,v){
+  const sl=Number(String(v).replace(',','.'));
+  if(!(sl>0))return A().toast('Số lượng phải lớn hơn 0');
+  const {error}=await A().sb.from('vpp_dang_ky_ct').update({so_luong:sl})
+                    .eq('dang_ky_id',don.id).eq('ma',ma);
+  if(error)return A().toast('Không lưu được: '+error.message);
+  const d=dong.find(x=>x.ma===ma); if(d)d.so_luong=sl;
+  veDon();
+}
+
+async function boDong(ma){
+  const {error}=await A().sb.from('vpp_dang_ky_ct').delete().eq('dang_ky_id',don.id).eq('ma',ma);
+  if(error)return A().toast('Không bỏ được: '+error.message);
+  dong=dong.filter(x=>x.ma!==ma);
+  veDon(); timHang();
+}
+
+async function guiDon(){
+  if(!dong.length)return A().toast('Chưa chọn món nào');
+  const nut=$('#vgui'), ban=A().ban;
+  try{
+    ban&&ban(nut,true);
+    const {error}=await A().sb.from('vpp_dang_ky')
+      .update({trang_thai:'da_gui',nguoi_gui:A().me.id,gui_luc:new Date().toISOString(),ly_do_tra:null})
+      .eq('id',don.id);
+    if(error)throw error;
+    A().toast('Đã gửi đơn lên phòng');
+    ve();
+  }catch(e){ A().toast('Không gửi được: '+(e.message||e)); ban&&ban(nut,false) }
+}
+
+
+
+// ================================================================
+// Màn của phòng Tổ chức Hành chính: duyệt đơn, khoá kỳ, gom bảng tổng hợp
+// ================================================================
+const laTCHC=()=>{const m=A().me;return !!m&&(m.la_quan_tri||m.vai_tro==='tchc')};
+const TT={chua_lap:'<span class="tag">Chưa lập</span>',
+          nhap:'<span class="tag">Đang nhập</span>',
+          da_gui:'<span class="tag bq">Chờ duyệt</span>',
+          da_duyet:'<span class="tag grn">Đã duyệt</span>',
+          tra_lai:'<span class="tag red">Đã trả lại</span>'};
+
+let qt={ky:null, hang:[], moDon:null};
+
+async function veQT(){
+  const n=$('#nd'); n.innerHTML='<p class="mut">Đang tải…</p>';
+  const sb=A().sb;
+  const {data:ks}=await sb.from('vpp_ky').select('*').order('thang',{ascending:false}).limit(12);
+  if(!$('#nd'))return;
+  if(!ks||!ks.length)return n.innerHTML=luiQT()+khung('<h3>Quản lý kỳ</h3><p class="mut">Chưa có kỳ nào. Tạo kỳ đầu tiên bên dưới.</p>'+formKy());
+  qt.ky=qt.ky&&ks.find(k=>k.id===qt.ky.id)||ks[0];
+  const {data:th}=await sb.rpc('vpp_tinh_hinh',{p_ky:qt.ky.id});
+  qt.hang=th||[];
+  if(!$('#nd'))return;
+
+  const cho=qt.hang.filter(h=>h.trang_thai==='da_gui').length;
+  const duyet=qt.hang.filter(h=>h.trang_thai==='da_duyet').length;
+  const chua=qt.hang.filter(h=>['chua_lap','nhap'].includes(h.trang_thai)).length;
+  const tong=qt.hang.reduce((s,h)=>s+Number(h.thanh_tien||0),0);
+
+  n.innerHTML=luiQT()+khung(`
+    <div class="row" style="justify-content:space-between;align-items:baseline">
+      <h3 style="margin:0">Kỳ ${esc(thangVN(qt.ky.thang))}</h3>
+      <span class="tag ${qt.ky.trang_thai==='mo'?'grn':'bq'}">${
+        ({mo:'Đang mở',khoa:'Đã khoá',da_duyet:'Đã duyệt chi',da_thanh_toan:'Đã thanh toán'})[qt.ky.trang_thai]}</span>
+    </div>
+    <label for="qky">Chọn kỳ</label>
+    <select id="qky">${ks.map(k=>`<option value="${k.id}"${k.id===qt.ky.id?' selected':''}>${thangVN(k.thang)}</option>`).join('')}</select>
+    <p class="mut">${duyet} khoa đã duyệt · ${cho} chờ duyệt · ${chua} chưa gửi · tạm tính <b>${tien(tong)}</b></p>
+    ${qt.ky.trang_thai==='mo'
+      ? (cho?`<p class="canhbao">Còn ${cho} đơn chờ duyệt. Khoá kỳ bây giờ thì mấy đơn đó không vào bảng tổng hợp.</p>`:'')
+        +'<button class="full" id="qkhoa">Khoá kỳ và gom bảng tổng hợp</button>'
+      : '<button class="sec full" id="qmo">Mở lại kỳ</button>'}
+  `)+`<div class="hai"><div id="qds"></div><div id="qth"></div></div>`;
+
+  $('#qky').onchange=e=>{qt.ky=ks.find(k=>k.id===e.target.value);qt.moDon=null;veQT()};
+  $('#vluiq').onclick=()=>A().veTab('tk');
+  if($('#qkhoa'))$('#qkhoa').onclick=()=>doiKy('khoa');
+  if($('#qmo'))$('#qmo').onclick=()=>doiKy('mo');
+  veDS(); if(qt.ky.trang_thai!=='mo')veTongHop();
+}
+const luiQT=()=>'<button class="sec" id="vluiq" style="margin-bottom:10px">← Tôi</button>';
+const formKy=()=>'';
+
+function veDS(){
+  const o=$('#qds'); if(!o)return;
+  o.innerHTML=khung(`<h3>Đơn từng khoa</h3>
+    <table class="tb tb-vpp"><thead><tr><th>Tổ</th><th>Khoa / phòng</th><th class="num">Món</th><th class="num">Tạm tính</th><th>Tình trạng</th></tr></thead><tbody>
+    ${qt.hang.map(h=>`<tr${h.dang_ky_id?` data-don="${h.dang_ky_id}" data-khoa="${esc(h.ten)}" style="cursor:pointer"`:''}>
+      <td class="num">${h.to_so}</td><td>${esc(h.ten)}<div class="mut">${h.khoi==='VP'?'Khối văn phòng':'Khối khoa'}</div></td>
+      <td class="num">${h.so_mon||''}</td><td class="num">${Number(h.thanh_tien)?tien(h.thanh_tien):''}</td>
+      <td>${TT[h.trang_thai]||esc(h.trang_thai)}</td></tr>`).join('')}
+    </tbody></table>
+    <p class="mut" style="margin-top:8px">Bấm một dòng để xem chi tiết đơn và duyệt.</p>`);
+  o.querySelectorAll('[data-don]').forEach(tr=>tr.onclick=()=>xemDon(tr.dataset.don,tr.dataset.khoa));
+}
+
+async function xemDon(id,tenKhoa){
+  const o=$('#qth'); if(!o)return;
+  o.innerHTML=khung('<p class="mut">Đang tải đơn…</p>');
+  const sb=A().sb;
+  const {data:d}=await sb.from('vpp_dang_ky').select('*').eq('id',id).single();
+  const {data:ct}=await sb.from('vpp_dang_ky_ct')
+    .select('ma,so_luong,vpp_danh_muc(ten,nhom,dvt)').eq('dang_ky_id',id);
+  const {data:bg}=await sb.from('vpp_bao_gia').select('ma,don_gia').eq('ky_id',qt.ky.id);
+  if(!$('#qth'))return;
+  const gia=Object.fromEntries((bg||[]).map(x=>[x.ma,Number(x.don_gia)]));
+  const ds=(ct||[]).map(x=>({ma:x.ma,sl:Number(x.so_luong),ten:x.vpp_danh_muc?.ten||x.ma,
+    nhom:x.vpp_danh_muc?.nhom||'',dvt:x.vpp_danh_muc?.dvt||'',gia:gia[x.ma]||0}))
+    .sort((a,b)=>a.nhom.localeCompare(b.nhom)||a.ten.localeCompare(b.ten,'vi'));
+  const tong=ds.reduce((s,x)=>s+x.sl*x.gia,0);
+  qt.moDon=id;
+  o.innerHTML=khung(`<div class="row" style="justify-content:space-between;align-items:baseline">
+      <h3 style="margin:0">${esc(tenKhoa)}</h3>${TT[d.trang_thai]||''}</div>
+    ${d.gui_luc?`<p class="mut">Gửi lúc ${esc(ngay(d.gui_luc))}</p>`:''}
+    <table class="tb tb-vpp"><thead><tr><th>Tên hàng</th><th>Nhóm</th><th>ĐVT</th><th class="num">SL</th><th class="num">Thành tiền</th></tr></thead><tbody>
+    ${ds.map(x=>`<tr><td>${esc(x.ten)}</td><td>${x.nhom}</td><td>${esc(x.dvt)}</td>
+      <td class="num">${x.sl}</td><td class="num">${x.gia?tien(x.sl*x.gia):'<span class="mut">—</span>'}</td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="4"><b>Cộng</b></td><td class="num"><b>${tien(tong)}</b></td></tr></tfoot></table>
+    ${d.trang_thai==='da_gui'?`
+      <button class="full" id="qduyet">Duyệt đơn này</button>
+      <label for="qlydo" style="margin-top:10px">Lý do trả lại</label>
+      <input id="qlydo" placeholder="vd: giấy A4 vượt định mức, giảm còn 20 ram">
+      <button class="sec full" id="qtra">Trả lại khoa</button>`:''}
+    ${d.trang_thai==='da_duyet'?'<button class="sec full" id="qhoan">Bỏ duyệt</button>':''}`);
+  if($('#qduyet'))$('#qduyet').onclick=()=>chotDon(id,'da_duyet');
+  if($('#qhoan'))$('#qhoan').onclick=()=>chotDon(id,'da_gui');
+  if($('#qtra'))$('#qtra').onclick=()=>{
+    const ly=$('#qlydo').value.trim();
+    if(!ly)return A().toast('Ghi lý do trả lại để khoa biết sửa gì');
+    chotDon(id,'tra_lai',ly);
+  };
+}
+
+async function chotDon(id,tt,ly){
+  const sb=A().sb;
+  const u={trang_thai:tt,nguoi_duyet:A().me.id,duyet_luc:new Date().toISOString(),
+           ly_do_tra:tt==='tra_lai'?ly:null};
+  const {error}=await sb.from('vpp_dang_ky').update(u).eq('id',id);
+  if(error)return A().toast('Không lưu được: '+error.message);
+  A().toast({da_duyet:'Đã duyệt',tra_lai:'Đã trả lại khoa',da_gui:'Đã bỏ duyệt'}[tt]);
+  veQT();
+}
+
+async function doiKy(tt){
+  const sb=A().sb;
+  const u={trang_thai:tt};
+  if(tt==='khoa'){u.nguoi_khoa=A().me.id;u.khoa_luc=new Date().toISOString()}
+  const {error}=await sb.from('vpp_ky').update(u).eq('id',qt.ky.id);
+  if(error)return A().toast('Không đổi được: '+error.message);
+  qt.ky.trang_thai=tt;
+  A().toast(tt==='khoa'?'Đã khoá kỳ':'Đã mở lại kỳ');
+  veQT();
+}
+
+async function veTongHop(){
+  const o=$('#qth'); if(!o||qt.moDon)return;
+  o.innerHTML=khung('<p class="mut">Đang gom…</p>');
+  const {data,error}=await A().sb.rpc('vpp_tong_hop',{p_ky:qt.ky.id});
+  if(!$('#qth'))return;
+  if(error)return o.innerHTML=khung('<p class="mut">Lỗi: '+esc(error.message)+'</p>');
+  if(!data||!data.length)
+    return o.innerHTML=khung('<h3>Bảng tổng hợp</h3><p class="mut">Chưa có đơn nào được duyệt nên chưa gom được gì.</p>');
+  let h='';
+  for(const nh of ['VPP','DCHC','BM']){
+    const ds=data.filter(x=>x.nhom===nh); if(!ds.length)continue;
+    const t=ds.reduce((s,x)=>s+Number(x.thanh_tien),0);
+    h+=`<h4 style="margin:14px 0 6px">${NHOM[nh]} <span class="mut">(${ds.length} mặt hàng)</span></h4>
+      <table class="tb tb-vpp"><thead><tr><th>Mã</th><th>Tên hàng</th><th>ĐVT</th><th class="num">SL</th><th class="num">Đơn giá</th><th class="num">Thành tiền</th></tr></thead><tbody>
+      ${ds.map(x=>`<tr><td>${esc(x.ma)}</td><td>${esc(x.ten)}</td><td>${esc(x.dvt)}</td>
+        <td class="num">${Number(x.so_luong)}</td>
+        <td class="num">${Number(x.don_gia)?tien(x.don_gia):'<span class="mut">—</span>'}</td>
+        <td class="num">${Number(x.thanh_tien)?tien(x.thanh_tien):''}</td></tr>`).join('')}
+      </tbody><tfoot><tr><td colspan="5"><b>Cộng ${NHOM[nh].toLowerCase()}</b></td><td class="num"><b>${tien(t)}</b></td></tr></tfoot></table>`;
+  }
+  const tong=data.reduce((s,x)=>s+Number(x.thanh_tien),0);
+  o.innerHTML=khung(`<h3>Bảng tổng hợp gửi đối tác</h3>
+    <p class="mut">Gom từ các đơn đã duyệt. Mỗi nhóm một bảng vì ba nhà cung cấp khác nhau.</p>
+    ${h}<p style="margin-top:12px"><b>Tổng cả ba nhóm: ${tien(tong)}</b></p>
+    <button class="sec" id="qchep">Sao chép bảng</button>`);
+  $('#qchep').onclick=async()=>{
+    const txt=data.map(x=>[x.nhom,x.ma,x.ten,x.dvt,x.so_luong,x.don_gia,x.thanh_tien].join('\t')).join('\n');
+    try{ await navigator.clipboard.writeText(txt); A().toast('Đã sao chép, dán thẳng vào Excel được') }
+    catch(e){ A().toast('Trình duyệt không cho sao chép, bôi đen bảng rồi Ctrl+C') }
+  };
+}
+
+
+// ================================================================
+// Bảng giá của kỳ: bày sẵn giá kỳ trước, chỉ gõ đè món nào đổi giá
+// (anh Linh 06/12: "giá rất ít khi sửa, nếu có thì chỉ 1-2 món")
+// ================================================================
+let bg={ky:null, ds:[], q:'', nhom:'', chiDoi:false};
+
+async function veGia(kyId){
+  const n=$('#nd'); n.innerHTML='<p class="mut">Đang tải bảng giá…</p>';
+  const sb=A().sb;
+  const {data:ks}=await sb.from('vpp_ky').select('*').order('thang',{ascending:false}).limit(12);
+  if(!$('#nd'))return;
+  if(!ks||!ks.length)return n.innerHTML=luiQT()+khung('<p class="mut">Chưa có kỳ nào.</p>');
+  bg.ky=(kyId&&ks.find(k=>k.id===kyId))||bg.ky&&ks.find(k=>k.id===bg.ky.id)||ks[0];
+  const {data,error}=await sb.rpc('vpp_bang_gia',{p_ky:bg.ky.id});
+  if(!$('#nd'))return;
+  if(error)return n.innerHTML=luiQT()+khung('<p class="mut">Lỗi: '+esc(error.message)+'</p>');
+  bg.ds=data||[];
+
+  const doi=bg.ds.filter(x=>x.nguon==='sua').length;
+  const trong=bg.ds.filter(x=>!Number(x.don_gia)).length;
+  n.innerHTML=luiQT()+khung(`
+    <h3>Bảng giá ${esc(thangVN(bg.ky.thang))}</h3>
+    <p class="mut">Giá đã bày sẵn theo kỳ trước. Chỉ gõ đè món nào đối tác báo đổi giá, còn lại để nguyên.</p>
+    <label for="gky">Kỳ</label>
+    <select id="gky">${ks.map(k=>`<option value="${k.id}"${k.id===bg.ky.id?' selected':''}>${thangVN(k.thang)}</option>`).join('')}</select>
+    <label for="gq">Tìm tên hàng</label>
+    <input id="gq" placeholder="vd: giay photo" autocomplete="off" value="${esc(bg.q)}">
+    <label for="gnhom">Nhóm</label>
+    <select id="gnhom"><option value="">Tất cả</option>
+      ${Object.entries(NHOM).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+    <label class="oto"><input type="checkbox" id="gdoi"${bg.chiDoi?' checked':''}> Chỉ hiện món đã đổi giá kỳ này</label>
+    <p class="mut">Kỳ này đã sửa <b>${doi}</b> món${trong?` · còn <b>${trong}</b> món chưa có giá`:''}.</p>
+  `)+'<div id="gkq"></div>';
+  $('#vluiq').onclick=()=>A().veTab('tk');
+  $('#gky').onchange=e=>veGia(e.target.value);
+  let hen=null;
+  $('#gq').oninput=()=>{clearTimeout(hen);hen=setTimeout(()=>{bg.q=$('#gq').value;veBangGia()},250)};
+  $('#gnhom').value=bg.nhom;
+  $('#gnhom').onchange=e=>{bg.nhom=e.target.value;veBangGia()};
+  $('#gdoi').onchange=e=>{bg.chiDoi=e.target.checked;veBangGia()};
+  veBangGia();
+}
+
+function veBangGia(){
+  const o=$('#gkq'); if(!o)return;
+  const k=kd(bg.q);
+  let ds=bg.ds;
+  if(k)ds=ds.filter(x=>kd(x.ten).includes(k)||kd(x.ma).includes(k));
+  if(bg.nhom)ds=ds.filter(x=>x.nhom===bg.nhom);
+  if(bg.chiDoi)ds=ds.filter(x=>x.nguon==='sua');
+  if(!ds.length)return o.innerHTML=khung('<p class="mut">Không có món nào khớp.</p>');
+  const GHG=150, cat=ds.length>GHG;
+  o.innerHTML=khung(`<table class="tb tb-vpp"><thead><tr>
+      <th>Tên hàng</th><th>ĐVT</th><th class="num">Giá kỳ trước</th><th class="num">Giá kỳ này</th><th class="num">Chênh</th></tr></thead><tbody>
+    ${ds.slice(0,GHG).map(x=>{
+      const g=Number(x.don_gia), t=x.gia_truoc==null?null:Number(x.gia_truoc);
+      const ch=(t!=null&&g&&g!==t)?g-t:null;
+      return `<tr><td>${esc(x.ten)}<div class="mut">${x.nhom} · ${esc(x.ma)}</div></td>
+        <td>${esc(x.dvt)}</td>
+        <td class="num mut">${t?tien(t):'—'}</td>
+        <td class="num"><input class="sl" type="number" inputmode="decimal" min="0" step="any"
+            value="${g||''}" data-gia="${esc(x.ma)}" aria-label="Đơn giá ${esc(x.ten)}"></td>
+        <td class="num ${ch&&ch>0?'do':''}">${ch==null?'':(ch>0?'+':'')+ch.toLocaleString('vi-VN')}</td></tr>`;
+    }).join('')}
+    </tbody></table>${cat?`<p class="mut">Hiện ${GHG}/${ds.length} món. Gõ tên để thu hẹp.</p>`:''}`);
+  o.querySelectorAll('[data-gia]').forEach(i=>i.onchange=()=>luuGia(i.dataset.gia,i.value,i));
+}
+
+async function luuGia(ma,v,o){
+  const g=Number(String(v).replace(/[.\s]/g,'').replace(',','.'));
+  if(!(g>=0))return A().toast('Đơn giá không hợp lệ');
+  const {error}=await A().sb.rpc('vpp_dat_gia',{p_ky:bg.ky.id,p_ma:ma,p_gia:g});
+  if(error)return A().toast('Không lưu được: '+error.message);
+  const d=bg.ds.find(x=>x.ma===ma);
+  if(d){d.don_gia=g;d.nguon='sua'}
+  o.classList.add('luu-xong');
+  A().toast('Đã lưu giá');
+  veBangGia();
+}
+
+window.VPP={ve, qt:veQT, gia:veGia, laTCHC};
+})();

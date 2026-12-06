@@ -1,7 +1,7 @@
 #!/bin/bash
 # Kiểm tra trước khi đẩy: cú pháp JS + 3 chỗ số phiên bản phải trùng nhau
 cd "$(dirname "$0")/.."; ok=1
-for f in app.js lich.js ct.js kh.js sw.js config.js; do node --check $f 2>/dev/null || { echo "LỖI cú pháp: $f"; ok=0; }; done
+for f in app.js lich.js ct.js kh.js tc.js thuoc.js tracuu.js vpp.js sw.js config.js; do node --check $f 2>/dev/null || { echo "LỖI cú pháp: $f"; ok=0; }; done
 a=$(grep -o "bv-v[0-9]*" sw.js | head -1 | tr -dc 0-9)
 b=$(grep -o "?v=[0-9]*" index.html | sort -u | tr -dc '0-9\n' | tr '\n' ' ')
 c=$(grep -o " v[0-9]*<" app.js | head -1 | tr -dc 0-9)

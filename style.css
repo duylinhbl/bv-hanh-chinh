@@ -315,3 +315,29 @@ a,.tb tbody tr{touch-action:manipulation}
 
 /* Bo góc lồng nhau: phần tử con không bo to hơn cha */
 .card .card,.card .the-gia,.card .luu-y{border-radius:var(--rad-nho)}
+
+/* ---- Đặt văn phòng phẩm (vpp.js) ---- */
+/* .tb bóp cột đầu còn 30px cho bảng việc; bảng VPP cột đầu là tên hàng nên phải gỡ. */
+.tb-vpp td:first-child{width:auto;color:inherit}
+.tb-vpp tbody tr{cursor:default}
+.tb-vpp tbody tr:hover{background:none}
+.tb-vpp td.num,.tb-vpp th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tb-vpp tfoot td{border-top:2px solid var(--line);border-bottom:none;padding-top:8px}
+.tb-vpp .sl{width:5.5em;padding:4px 6px;margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.tb-vpp td.do{color:#b91c1c}
+.lnk{background:none;border:0;color:var(--mut);font-size:16px;line-height:1;padding:4px 6px;
+     width:auto;margin:0;cursor:pointer;border-radius:var(--rad-nho)}
+.lnk:hover{color:#b91c1c;background:var(--soft)}
+.canhbao{background:#fef0d4;color:#8a4207;padding:8px 10px;border-radius:var(--rad-nho);
+         margin:8px 0;font-size:14px}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .canhbao{background:#4a3410;color:#ffd978}
+  :root:not([data-theme="light"]) .tb-vpp td.do{color:#ffb4a8}
+  :root:not([data-theme="light"]) .lnk:hover{color:#ffb4a8}
+}
+:root[data-theme="dark"] .canhbao{background:#4a3410;color:#ffd978}
+:root[data-theme="dark"] .tb-vpp td.do{color:#ffb4a8}
+:root[data-theme="dark"] .lnk:hover{color:#ffb4a8}
+.oto{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px;cursor:pointer}
+.oto input{width:auto;margin:0;flex:0 0 auto}
+.luu-xong{outline:2px solid var(--pri);outline-offset:1px}
