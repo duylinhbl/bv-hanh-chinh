@@ -959,3 +959,210 @@ Cách làm mới:
 **Còn phụ thuộc**: anh Linh xác nhận lại với Phòng KHĐT là họ nhận riêng cái bảng. Chưa có cái gật đó thì vẫn gửi theo kiểu cũ.
 
 **Hiện trạng thư mục báo cáo (04/12/2026)**: đang phẳng, mọi tệp của 2026 nằm chung một chỗ, chưa có thư mục con theo năm. Trong đó có cả tệp do scheduled task sinh ra, đuôi `(tự động)`.
+
+---
+
+## Nghiệp vụ đặt hàng VPP / Biểu mẫu / Dụng cụ hành chính (phân tích 06/12/2026)
+
+Nguồn: 3 bộ hồ sơ scan tháng 11/2026 anh Linh gửi — `11.26_VPP.pdf` (56 trang), `11.26_BM.pdf` (42 trang), `11.26_DCHC.pdf` (54 trang). Đọc ngược từ chứng từ thanh toán về đầu nguồn.
+
+### Chuỗi chứng từ thực tế
+
+Thứ tự phát sinh (VPP và DCHC giống nhau):
+
+1. **Giấy đề nghị cung cấp VPP/DCHC/Biểu mẫu** — mỗi khoa/phòng một tờ, ngày 01–05 hằng tháng. Cột: STT, TÊN HÀNG, **NHÓM** (VPP / DCHC / BM), ĐVT, SL, GHI CHÚ. **Không có giá.** Ký: Phòng TCHC + Trưởng khoa/phòng.
+2. **Bảng báo giá** của nhà cung cấp — ngày 05–09. Có mã hàng, ĐVT, SL, đơn giá, thành tiền.
+3. **Tờ trình duyệt chi** gửi Giám đốc + Phòng TCKT — ngày 07–09. Ký KT.Giám đốc (P.GĐ Bùi Minh Quốc), P.Tài chính Kế toán, P.Tổ chức Hành chính. Chia tiền theo **hai khối**: Khối văn phòng và Khối Khoa khám – Điều trị – Dược, kèm tỉ lệ %.
+4. **Hợp đồng mua bán** — chỉ nhóm BM có.
+5. **Hóa đơn** của NCC — ngày 12–19.
+6. **Bảng/Biên bản giao nhận** toàn viện — đối chiếu từng mặt hàng với hóa đơn.
+7. **Phiếu cấp phát** từng tổ — có SL, đơn giá, thành tiền, Cộng. Ký: PTCHC, Người nhận, Người cấp phát, Người lập phiếu.
+8. **Giấy đề nghị thanh toán Mẫu 05-TT** — ngày 20–23, chuyển khoản. Ký: người đề nghị (Nguyễn Thị Kim Ngọc), phụ trách bộ phận (Bùi Lê Duy Linh), kế toán trưởng, người duyệt (P.GĐ).
+
+### Số liệu tháng 11/2026
+
+| Nhóm | Tờ trình | Ngày | Duyệt (đ) | Thanh toán (đ) | Nhà cung cấp | Hợp đồng |
+|---|---|---|---|---|---|---|
+| VPP | 442/TCHC | 07/11 | 11.437.000 | 11.437.000 | FABICO (CTCP Văn hoá & TM Bình Dương) | không |
+| BM | 443/TCHC | 09/11 | 11.072.600 | 10.961.874 | HKD Tin học – VPP – Mực in Nguyễn Tuấn | có |
+| DCHC | 447/TCHC | 09/11 | 8.137.000 | 8.120.726 | Cty TNHH Siêu thị Mini Dầu Tiếng | không |
+
+Tổng ≈ 30,5 triệu/tháng → ≈ 366 triệu/năm. Duyệt theo **báo giá**, thanh toán theo **hóa đơn thực giao** nên hai số lệch nhau chút ít — đó là bình thường, không phải sai sót.
+
+VPP tháng 11 phân bổ: Khối văn phòng 4.771.000 (41,72%), Khối Khoa khám – Điều trị – Dược 6.666.000 (58,28%).
+
+### 11 tổ nhận cấp phát
+
+Khối văn phòng: Tổ 1 Phòng KHTH · Tổ 2 Phòng TCKT · Tổ 3 Phòng TCHC.
+Khối khoa: Tổ 4 Khoa Khám bệnh · Tổ 5 Khoa Chẩn đoán hình ảnh · Tổ 6 Khoa Dược · Tổ 7 Khoa Hồi sức Cấp cứu · Tổ 8 Khoa Ngoại · Tổ 9 Khoa Nội · Tổ 10 Khoa Nhi · Tổ 11 Khoa Sản.
+
+Tỉ lệ % trên tờ trình = tổng tiền phiếu cấp phát của tổ 1–3 chia tổng toàn viện, app tính được.
+
+### Ba nhóm khác nhau ở đâu
+
+| | VPP | DCHC | BM |
+|---|---|---|---|
+| Nguồn cầu | 11 tổ đăng ký | 11 tổ đăng ký | nhu cầu toàn viện (sổ khám bệnh, bìa bệnh án, phiếu) |
+| Phiếu cấp phát theo tổ | có | có | không |
+| Hợp đồng mua bán | không | không | có |
+| NCC tháng 11 | FABICO | Siêu thị Mini Dầu Tiếng | HKD Nguyễn Tuấn |
+
+**Phát hiện quan trọng**: mỗi khoa chỉ nộp **một** Giấy đề nghị, trong đó cột NHÓM tách VPP với DCHC. Văn phòng lọc theo nhóm để ra ba bộ hồ sơ. Vì vậy chỉ cần một danh mục chung có trường `nhom`, không cần ba danh mục.
+
+### KiotViet đã làm sẵn phần nào (kiểm tra trực tiếp 06/12/2026)
+
+Tài khoản `tchc.kiotviet.vn`, anh Linh tự đăng nhập, Claude chỉ đọc.
+
+**Danh mục: 348 món, 4 nhóm** — VPP 133, DCHC 122, BM 92, Nước uống 1 (anh Linh chốt **bỏ nhóm Nước uống**). Trường có sẵn: Mã hàng, Tên, Nhóm hàng, ĐVT, Giá bán, Giá vốn, Giá mua gần nhất, Tồn kho. Nhóm hàng trong KiotViet trùng y hệt cột NHÓM trên Giấy đề nghị giấy.
+
+Mã hàng có hai hệ: phần lớn là mã có nghĩa `XX##_<nhóm>` (SO08_B, GI04_V, BO16_D — hậu tố B/V/D = BM/VPP/DCHC), các món mới thêm thì KiotViet tự cấp `SP000xxx`.
+
+**Khoa/phòng đặt hàng thẳng trong KiotViet.** Mỗi khoa là một *khách hàng* (13 bản ghi cho 11 đơn vị — **KHTH và CĐHA bị trùng hai bản ghi**); đơn đăng ký hằng tháng là một *Đơn đặt hàng*. Tháng 12/2026: 26 phiếu tạm, lập ngày 03/12, của 10 đơn vị.
+
+**Báo cáo → Đặt hàng → kiểu hiển thị "Báo cáo"** cho ra đúng bảng tổng hợp gửi đối tác: *Báo cáo đặt hàng theo hàng hóa* — Mã hàng, Tên hàng, SL đặt, Giá trị hàng đặt, có dòng tổng (kỳ 30/11–06/12: 62 mặt hàng, 5.578 SL, 25.887.200 đ). Có tuỳ chọn **Gộp hàng hóa cùng loại** và **Gộp theo nhóm hàng** (tách VPP/DCHC/BM thành ba bảng), và nút xuất/in.
+
+**Kho hàng → Xuất dùng nội bộ** là chỗ cấp phát.
+
+**Quy trình anh Linh mô tả**: khoa lên đơn → văn phòng chờ đủ rồi gom phiếu ra mẫu tổng hợp → gửi đối tác → đối tác trả bảng báo giá, chỉnh giá nếu cần → in một loạt, khoa lên nhận.
+
+**QUYẾT ĐỊNH của anh Linh (06/12): BỎ KiotViet, app thay thế hoàn toàn.** Anh em sẽ vào app đặt hàng y như đang làm trên KiotViet. Nên app phải làm **đủ cả hai phần**: mọi thứ KiotViet đang làm (danh mục, khoa đặt hàng, bảng tổng hợp gửi đối tác, chỉnh giá theo báo giá, phiếu cấp phát) **cộng** phần KiotViet không có (định mức theo khoa, tờ trình duyệt chi có tỉ lệ hai khối, Giấy đề nghị thanh toán Mẫu 05-TT, ghi vào bảng cân đối `định mức VPP_DCHC_BM`).
+
+**Phải lấy dữ liệu ra TRƯỚC khi ngừng KiotViet**: danh mục 348 món (mã, tên, nhóm, ĐVT, giá), 13 bản ghi khách hàng, và lịch sử đặt hàng. Mất quyền đăng nhập là mất hết.
+
+**Tồn kho: KiotViet đang âm nặng** (tổng −274.821, nhiều món −300, −3.700) — nghĩa là không ai làm nhập kho, chỉ xuất. Thực tế đúng với hồ sơ tháng 11: mua đúng số khoa đăng ký, hàng về phát hết, không trữ. **Anh Linh xác nhận 06/12: "mua về phát luôn, không trữ kho".** Vậy app **KHÔNG làm mô-đun kho** — không nhập kho, không tồn, không kiểm kho. Cột tồn kho trong tệp danh mục xuất ra chỉ là di sản KiotViet, bỏ khi nạp vào app. Hệ quả: số lượng mua = số lượng khoa đăng ký (sau khi duyệt), và số lượng cấp phát = số lượng mua; lệch nhau chỉ khi đối tác giao thiếu, và chỗ lệch đó ghi ngay trên bảng giao nhận.
+
+**Đã lấy danh mục ra khỏi KiotViet (06/12)**: `data/vpp/danh_muc_kiotviet_20261206.csv`, 348 dòng, cột `ma;ten;nhom;dvt;gia_ban;gia_von;gia_mua_gan_nhat;ton_kho;dang_dung;ngay_tao`. Nút "Xuất file" của KiotViet không mở hộp thoại nên lấy thẳng từ dataSource của bảng.
+
+**LỖI GIÁ NẶNG phải sửa trước khi nạp**: `SP000127` *Giấy khám sức khỏe dưới 6 tuổi (tờ)* ghi **848.000 đ/tờ**, trong khi `SP000128` cùng tên ghi 848 đ/tờ — sai gấp 1.000 lần. SP000127 tồn −100, tức đã xuất 100 tờ ở giá đó (≈84,8 triệu ảo).
+
+**10 cặp trùng tên**, 7 cặp lệch giá: Thun lớn 65.000/60.000 · Đèn pin 125.000/115.000 · Kẹp bướm 51mm 42.000/45.000 · Sổ giao ban trực 75.000/0 · Sổ biên bản hội chẩn 75.000/0 · Giấy xác nhận thương tích 550/0 · Giấy khám SK dưới 6 tuổi (ở trên). Phải gộp, giữ một mã.
+
+**Ba chỗ dữ liệu cần dọn**:
+1. **57 món chưa có giá** (BM 26, DCHC 24, VPP 6) — phần lớn là sổ của BM.
+2. **ĐVT viết lộn xộn**: bịch/Bịch, cái/Cái, xấp/Xấp, cây/Cây, ram/Ram, bộ/Bộ; riêng "xấp" có ba cách viết **xấp / sấp / sắp**.
+3. **64 món có giá bán khác giá mua gần nhất** — app phải lấy **giá mua** làm gốc, không lấy giá bán.
+
+### Định mức (bảng `định mức VPP_DCHC_BM`, Drive id `1WGuXfi8yjVONPWWSMT2nQHrl87i9CQIxwN3HlWwndnE`, tab "2026" = gid 621346969)
+
+Định mức tháng 2026, ĐVT nghìn đồng, tổng **VPP 8.000 · DCHC 6.669 · BM 5.000**:
+KHTH 384/67/250 · (dòng không tên) 96/0/0 · TCHC 1.040/967/0 · TCKT 1.600/167/75 · Nội 480/1.367/275 · Ngoại 320/467/200 · Sản 400/500/200 · Nhi 320/467/200 · HSCC 880/1.000/1.300 · Khám bệnh 880/467/650 · YHCT 240/333/50 · YTCĐ 160/200/0 · Dược 640/267/0 · CĐHA 560/400/1.800.
+
+Bảng này là nơi ba tờ trình chảy về: tháng 11 ghi đúng 11.437,0 / 8.137,0 / 11.072,6, và dòng %VP–%KB ra đúng 41,72% – 58,28% của tờ trình VPP. App ghi được vào đây là khép vòng.
+
+**Thực hiện 11 tháng so kế hoạch năm**: VPP 106.731 / KH 96.000 (+11%); DCHC 83.224 / 80.000 (+4%); BM 139.347 / KH thật 130.000 (+7% — xem đính chính về sổ khám bệnh ở dưới). Định mức BM trong tab 2026 chỉ 5.000/tháng là vì nó **không gồm sổ khám bệnh**; phải cộng dòng kế hoạch sổ KB vào trước khi bật cảnh báo vượt định mức.
+
+**Vì sao vượt — tính lại 06/12 từ tab 2026** (`data/vpp/dinh_muc_2026_vs_thuc_te.csv`, so định mức tháng với bình quân thực 11 tháng, nghìn đồng):
+
+| | định mức | bình quân thực | lệch |
+|---|---|---|---|
+| VPP | 7.904 | 9.789 | +24% |
+| DCHC | 6.669 | 7.731 | +16% |
+| BM | 5.000 | 15.715 | xem đính chính dưới |
+
+**ĐÍNH CHÍNH 06/12 — BM KHÔNG vượt 132%, chỉ vượt 7%.** Anh Linh chỉ ra: **sổ khám bệnh có kế hoạch riêng, theo dõi ở tab riêng** (`2024_sổ khám bệnh`, `2025_sổ khám bệnh`): kế hoạch **70.000 nghìn/năm**, thực chi 59.950 (2024) và 56.696 (2025); chân tab 2026 cũng ghi "Tổng số tiền mua sổ KB năm 24: 59.950 · năm 25: 75.000". Vậy kế hoạch BM thật = 60.000 (biểu mẫu) + 70.000 (sổ KB) = **130.000**, thực 11 tháng 139.347 → **+7%**, không phải +132%.
+
+Dòng BM của TCKT (bình quân 4.836/tháng) chính là sổ khám bệnh — 1.200 cuốn × 3.900 = 4,68 triệu/tháng — và nó đã có kế hoạch riêng, nên không phải khoản chi ngoài dự toán.
+
+**SỔ KHÁM BỆNH KHÔNG PHẢI HAO PHÍ — anh Linh chốt 06/12**: "bỏ vốn có 3k nhưng thu về là 5k nên không thể nào tính là hao phí như những cái khác được". Đây là **hàng bán lại cho bệnh nhân**, mua 3.900 bán 5.000, lãi 1.100/cuốn (≈1,3 triệu/tháng ở mức 1.200 cuốn). Vì vậy:
+- Tách thành **danh mục riêng để theo dõi**, không tính vào định mức hao phí của khoa nào.
+- Theo dõi đủ cặp **mua / bán**, không chỉ mua — khác hẳn mọi món còn lại.
+- `vpp_danh_muc` cần cờ `ban_lai` (hàng bán lại) phân biệt với hàng tiêu hao.
+- Lưu ý dữ liệu: trong KiotViet `SO08_B` đang để **giá bán 3.900 = giá vốn**, chưa ghi giá bán thật 5.000.
+
+**Rà toàn bộ các loại sổ (06/12)** — KiotViet không ghi nhận bán hàng gì (doanh thu 0, không hoá đơn), nên phải suy từ khối lượng đã xuất: Sổ khám bệnh 45.800 · Sổ khám sức khỏe 3.580 · Sổ khám sức khoẻ định kỳ 2.487 · Sổ khám sức khỏe ô tô 100; còn lại chỉ 2–27 cuốn (sổ ghi chép của khoa, dù giá 75.000/cuốn).
+
+Anh Linh chốt:
+- **`SP000088` Sổ khám sức khỏe — BỎ khỏi danh mục.**
+- **`SO11_B` Sổ khám sức khoẻ định kỳ — là hàng bán lại**, bán cho doanh nghiệp **5.000/cuốn**. Đánh cờ `ban_lai` như sổ khám bệnh.
+- Các sổ còn lại là hàng tiêu hao bình thường.
+
+**Anh Linh giải thích 06/12 — `SO11_B` là món đã ngừng**: trước đây KSK định kỳ in thành **cuốn sổ** (7.500/cuốn), nay chuyển sang dùng **tờ giấy KSK cho người đủ 18–60 tuổi**, giá mua **≈800 đ/tờ** (KiotViet ghi 848 = 800 + thuế), **bán cho khách 5.000/tờ** → lãi ≈4.150/tờ. Vậy không có chuyện lỗ; con số 7.500 chỉ là di sản của cuốn sổ cũ.
+- `SO11_B` Sổ khám sức khoẻ định kỳ: **đánh dấu ngừng dùng**, giữ lại cho lịch sử, không xoá.
+- Món đang dùng là **giấy KSK 18–60**, cờ `ban_lai`, giá bán 5.000.
+
+**CẢ HỌ GIẤY KHÁM SỨC KHỎE LÀ MỘT DÒNG DOANH THU, KHÔNG PHẢI HAO PHÍ** — 16 mã, hơn 46.000 tờ đã xuất:
+
+| Mã | Tên | Giá mua | Đã xuất |
+|---|---|---|---|
+| GI05_B | Giấy KSK xin việc (tờ) | **0** | 18.120 |
+| GI06_B | Giấy KSK lái xe (tờ) | 848 | 6.750 |
+| SP000116 | Giấy KSK (tờ) | 550 | 4.600 |
+| SP000112 | Giấy KSK bố trí làm việc (tờ) | 848 | 4.300 |
+| SP000122 | Giấy KSK từ 18 đến dưới 60 tuổi (tờ) | 848 | 3.700 |
+| SP000088 | Sổ KSK (cuốn) | 4.560 | 3.580 — **anh Linh chốt BỎ** |
+| SO11_B | Sổ KSK định kỳ (cuốn) | 7.500 | 2.487 — **ngừng dùng** |
+| SP000119 | Giấy KSK nghề nghiệp (tờ) | 848 | 1.100 |
+| SP000123 | Giấy KSK lái xe định kỳ (tờ) | 2.000 | 1.000 |
+| SP000124 | Giấy KSK từ 6–18 tuổi (tờ) | 2.000 | 300 |
+| SP000127 | Giấy KSK dưới 6 tuổi (tờ) | **848.000 (lỗi)** | 100 |
+| SP000125 | Giấy KSK người cao tuổi (tờ) | 2.000 | 100 |
+| SP000106 | Sổ KSK ô tô | 4.700 | 100 |
+| SP000128 / SP000126 / PH04_B | (bản trùng, chưa xuất) | 848 / 2.000 / 750 | 0 |
+
+**Anh Linh chốt 06/12**: "đa số mấy này bán rồi, nên gom giá lại thôi, sau này cần thiết tui update lại giá, còn giờ gom danh mục thôi, đừng lo các khoản đã chi hay doanh thu, mấy này kế toán nó ghi nhận doanh thu hết rồi." → **Không làm phần doanh thu/lãi lỗ trong app**, kế toán đã ghi nhận. App chỉ cần cờ `ban_lai` để tách khỏi rổ hao phí khi tính định mức.
+
+### Danh mục đã gom (06/12) — `data/vpp/danh_muc_app.csv`
+
+348 → **329 món còn dùng** (VPP 132 · DCHC 120 · BM 77), 19 món loại ra. Mỗi dòng có cột `ghi_chu` ghi đúng chỗ đã đụng, không sửa ngầm.
+
+Đã làm:
+- Bỏ nhóm **Nước uống** (1 món) và **`SP000088` Sổ khám sức khỏe** theo chỉ đạo; **`SO11_B`** đánh dấu ngừng dùng.
+- Gộp **11 cặp trùng tên**: giữ mã có khối lượng xuất lớn hơn, mã còn lại cho `dang_dung=0` và ghi rõ gộp vào mã nào. Danh sách: Thun lớn · Giấy KSK dưới 6 tuổi · Giấy KSK người cao tuổi · Sổ đẻ · Đèn pin · Kẹp bướm 51mm · Sổ giao ban trực · Sổ biên bản hội chẩn · Phiếu nhập kho · Giấy xác nhận thương tích · Bao đựng phimXQ(42x32).
+- **Sửa `SP000127` 848.000 → 848** (sai 1.000 lần).
+- **Chuẩn hoá ĐVT**: gộp hoa/thường, `sấp`/`sắp`→`xấp`, `500 tờ`/`gram`→`ram`, suy ĐVT từ ngoặc cuối tên khi ô trống. Còn **25 đơn vị**.
+- Đánh cờ `ban_lai` cho **12 món** họ giấy/sổ khám sức khỏe.
+- `GI05_B` tạm gán giá **848** theo các tờ KSK cùng loại, ghi rõ CẦN XÁC MINH.
+
+- **Bỏ 5 món BM nay tự in bằng máy photo** (anh Linh chốt 06/12): Phiếu Xquang Tân Biên · Phiếu sinh hóa · Sổ KSK ô tô · Xét nghiệm ma túy Tân Biên · Xét nghiệm sinh hóa Tân Biên.
+- **ĐVT anh Linh bổ sung cho 8 món còn lại**: bọc có quai → kg; bìa (4 món) → cái; bút xóa kéo → cây; băng keo đóng hàng → cuộn; khay để dụng cụ → cái. **Không còn món nào thiếu ĐVT; còn 24 đơn vị.**
+
+### Ai được thêm món vào danh mục (anh Linh chốt 06/12)
+
+**Khoa chỉ CHỌN hàng có sẵn, không được thêm gì vào danh mục.** Không có món cần thì **báo lên phòng, Thảo nhập** — "chứ không phải họ muốn nhập gì nhập đâu". Màn đăng ký của khoa không có nút thêm món.
+
+Cách khoa báo: **nhắn Zalo như hiện nay, app không dính vào** (anh Linh chốt 06/12, "tạm thời cách cũ"). Không làm ô nhắn trong đơn.
+
+Màn thêm món là của TCHC (Thảo), và vẫn cần chốt chặn — vì 11 cặp trùng tên, ba kiểu viết "xấp" và lỗi 848.000 trong KiotViet đều do phía văn phòng tạo ra chứ không phải khoa:
+- Gõ tên thì app dò danh mục, nghi trùng thì hiện món cũ để chọn thay vì tạo mới.
+- ĐVT **chọn từ danh sách 24**, không gõ tự do.
+- Bắt buộc chọn nhóm VPP / DCHC / BM.
+- Mã **app tự sinh** theo quy tắc `XX##_<nhóm>` (BU17_V, BO17_D), không ai gõ tay — hết cảnh `SP000131` lẫn `8935276461243`.
+- Giá để trống được, điền khi có báo giá.
+
+Còn chờ anh Linh: **51 món chưa có giá** (BM 22 · DCHC 23 · VPP 6) — điền dần khi có báo giá, không chặn việc dựng app.
+
+**BÀI HỌC (lần thứ hai cùng một kiểu lỗi, sau vụ "lệch 496 m³ nước")**: trước khi tuyên bố một khoản vượt kế hoạch, phải kiểm xem khoản đó có dòng kế hoạch riêng ở chỗ khác không. Sổ sách của anh Linh có nhiều tab phụ; so một con số thực chi với một con số kế hoạch cùng tab là chưa đủ.
+
+TCHC cũng vượt cả ba nhóm vì lý do đó: VPP 1.870 / ĐM 1.040, DCHC 1.896 / ĐM 967.
+
+**Hệ quả thiết kế quan trọng**: định mức theo khoa chỉ đúng với **hàng khoa tự dùng**. Hàng **mua chung toàn viện** (sổ khám bệnh, bìa bệnh án, bao phim, hoá chất vệ sinh dùng chung…) phải tách thành một loại riêng, không tính vào định mức khoa nào. Không tách thì cảnh báo vượt định mức sẽ nổ ở TCHC và TCKT mỗi tháng và thành vô nghĩa, còn các khoa thật sự vượt thì chìm mất.
+
+Các khoa thật sự vượt phần tự dùng: HSCC (VPP 1.195/880, DCHC 1.180/1.000, BM 2.171/1.300), Khám bệnh (VPP 1.283/880, BM 1.166/650), Dược (VPP 795/640, DCHC 512/267), CĐHA (VPP 657/560, BM 2.171/1.800).
+
+Định mức còn 14 đơn vị trong khi phiếu cấp phát chỉ 11 tổ (YHCT + YTCĐ đã gộp vào Khám bệnh) — chờ anh Linh chốt gộp hay giữ riêng.
+
+### Thiết kế đề xuất (chưa làm)
+
+Tham số anh Linh đã chốt: chu kỳ **hằng tháng**, định mức **theo số tiền** cho từng khoa, **mỗi kỳ phải lấy báo giá**.
+
+Bảng dữ liệu:
+
+- `vpp_danh_muc` — ma_hang, ten_hang, nhom (VPP/DCHC/BM), dvt, don_gia_gan_nhat, ncc_gan_nhat, dang_dung
+- `vpp_to` — ma_to 1..11, ten, khoi (VP | KHOA)
+- `vpp_han_muc` — to, nhom, so_tien_thang
+- `vpp_ky` — thang, han_dang_ky, trang_thai (mở → khoá → đã duyệt → đã thanh toán)
+- `vpp_dang_ky` — ky, to, ma_hang, so_luong, ghi_chu (đúng cột Giấy đề nghị)
+- `vpp_bao_gia` — ky, nhom, ncc, ma_hang, don_gia, **nguon** (`ke_thua` = bê từ kỳ trước | `sua` = nhân viên gõ mới), nguoi_sua, sua_luc. Mở kỳ mới là app chép nguyên bảng giá kỳ trước sang với `nguon='ke_thua'`; ô nào nhân viên gõ đè thì chuyển sang `sua`. Nhờ cột này mới trả lời được "tháng nào món này đổi giá, ai sửa".
+- `vpp_cap_phat` — ky, to, ma_hang, so_luong_cap, don_gia, thanh_tien, nguoi_nhan
+
+Luồng trong app:
+
+1. Khoa mở "Đăng ký tháng N", chọn từ danh mục, nhập SL. App nhân với đơn giá kỳ trước để cảnh báo vượt hạn mức. Trưởng khoa duyệt, **rồi Phòng TCHC duyệt** — anh Linh nêu rõ 06/12: "các khoa họ lên rồi sau đó phòng tổ chức duyệt rồi mới đặt". Hai cấp duyệt, TCHC là cấp cuối trước khi gom đơn.
+2. Văn phòng "Khoá kỳ" → app gộp theo nhóm, xuất 3 bảng tổng hợp gửi NCC xin báo giá.
+3. **Báo giá: app bày sẵn giá kỳ trước, nhân viên chỉ sửa món nào đổi giá** (anh Linh chốt 06/12 — giá rất ít khi đổi, mỗi kỳ thường chỉ 1–2 món). Món không sửa thì giữ nguyên giá cũ, không bắt gõ lại cả bảng. Món mới chưa từng mua thì ô giá để trống, bắt buộc nhập. App đánh dấu món vừa đổi giá kèm chênh lệch so với kỳ trước, và ghi lại ai sửa, sửa lúc nào. Xong → tính thành tiền, xuất **tờ trình** đã có số tiền và tỉ lệ phân bổ hai khối.
+4. Hàng về → app in **phiếu cấp phát từng tổ** và **bảng giao nhận**.
+5. Ký nhận xong → app xuất **Giấy đề nghị thanh toán Mẫu 05-TT** theo hóa đơn thực.
+
+Việc app làm được mà sổ giấy không: đối chiếu SL đăng ký với SL thực cấp theo tổ; biểu đồ tiêu hao 12 tháng để đặt hạn mức năm sau; cảnh báo đơn giá kỳ này cao hơn kỳ trước; số tiền ba nhóm tự chảy vào báo cáo chi phí tháng gửi công ty mẹ.
+
+Còn chờ anh Linh: file mẫu ba loại phiếu (Word/Excel), danh mục hàng, hạn mức từng tổ, hạn đăng ký hằng tháng, ai được đăng ký thay cho khoa.

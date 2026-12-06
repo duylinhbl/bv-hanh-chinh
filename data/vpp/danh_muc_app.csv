@@ -1,0 +1,349 @@
+﻿ma;ten;nhom;dvt;gia_mua;ban_lai;dang_dung;da_xuat;ghi_chu
+BA01_B;Bao đựng phimXQ lớn (cái);BM;cái;3418;0;1;20550;
+BA02_B;Bao đựng phimXQ(25x35) (cái);BM;cái;0;0;1;0;
+BA04_B;Bao đựng phimXQ(42x32) (cái);BM;cái;0;0;1;0;giữ lại, gộp 1 mã trùng
+BA03_B;Bao đựng phimXQ(42x32) (cái);BM;cái;0;0;0;0;TRÙNG với BA04_B — gộp, giữ mã kia
+BI03_B;Biểu đồ chuyển dạ (tờ);BM;tờ;0;0;1;0;
+BI01_B;Bìa A3 sổ KSK định kỳ (tờ);BM;tờ;0;0;1;0;
+BI02_B;Bìa hồ sơ bệnh án (bìa);BM;bìa;2966;0;1;15050;
+BE10_B;Bệnh án YHCT nội trú (tờ);BM;tờ;0;0;1;0;
+BE02_B;Bệnh án ngoại khoa (tờ);BM;tờ;750;0;1;1000;
+BE03_B;Bệnh án ngoại trú (tờ);BM;tờ;750;0;1;0;
+BE04_B;Bệnh án ngoại trú YHCT (tờ);BM;tờ;750;0;1;500;
+BE05_B;Bệnh án nhi khoa (cái);BM;cái;848;0;1;750;
+BE01_B;Bệnh án nạo phá thai (cái);BM;cái;0;0;1;0;
+BE06_B;Bệnh án nội khoa (tờ);BM;tờ;848;0;1;3800;
+BE07_B;Bệnh án phụ khoa (tờ);BM;tờ;750;0;1;0;
+BE09_B;Bệnh án sơ sinh (tờ);BM;tờ;0;0;1;0;
+BE08_B;Bệnh án sản khoa (tờ);BM;tờ;750;0;1;0;
+SP000116;Giấy Khám sức khỏe (tờ);BM;tờ;550;1;1;4600;hàng bán lại
+SP000122;Giấy Khám sức khỏe từ 18 đến dưới 60 tuổi (tờ);BM;tờ;848;1;1;3700;hàng bán lại
+GI01_B;Giấy cam kết PT,TT (tờ);BM;tờ;0;0;1;0;
+GI03_B;Giấy chuyển viện (tờ);BM;tờ;550;0;1;500;
+GI04_B;Giấy giới thiệu (cuốn);BM;cuốn;0;0;1;0;
+GI06_B;Giấy khám sức khoẻ lái xe (tờ);BM;tờ;848;1;1;6750;hàng bán lại
+SP000112;Giấy khám sức khỏe bố trí làm việc (tờ);BM;tờ;848;1;1;4300;hàng bán lại
+SP000128;Giấy khám sức khỏe dưới 6 tuổi (tờ);BM;tờ;848;1;0;0;"hàng bán lại; TRÙNG với SP000127 — gộp, giữ mã kia"
+SP000127;Giấy khám sức khỏe dưới 6 tuổi (tờ);BM;tờ;848;1;1;100;"SỬA GIÁ 848.000→848 (sai 1.000 lần, trùng tên SP000128); hàng bán lại; giữ lại, gộp 1 mã trùng"
+SP000123;Giấy khám sức khỏe lái xe định kỳ (tờ);BM;tờ;2000;1;1;1000;hàng bán lại
+SP000119;Giấy khám sức khỏe nghề nghiệp (tờ);BM;tờ;848;1;1;1100;hàng bán lại
+SP000126;Giấy khám sức khỏe người cao tuổi (tờ);BM;tờ;2000;1;0;0;"hàng bán lại; TRÙNG với SP000125 — gộp, giữ mã kia"
+SP000125;Giấy khám sức khỏe người cao tuổi (tờ);BM;tờ;2000;1;1;100;"hàng bán lại; giữ lại, gộp 1 mã trùng"
+SP000124;Giấy khám sức khỏe từ 6 - 18 tuổi (tờ);BM;tờ;2000;1;1;300;hàng bán lại
+GI05_B;Giấy khám sức khỏe xin việc (tờ);BM;tờ;848;1;1;18120;"hàng bán lại; GÁN GIÁ 848 theo các tờ KSK cùng loại — CẦN XÁC MINH"
+GI08_B;Giấy xác nhận thương tích (tờ);BM;tờ;0;0;0;0;TRÙNG với GI07_B — gộp, giữ mã kia
+GI07_B;Giấy xác nhận thương tích (tờ);BM;tờ;550;0;1;350;giữ lại, gộp 1 mã trùng
+SP000130;Kết quả Xquang (tờ);BM;tờ;250;0;1;0;
+PH03_B;Phiếu KB vào viện (tờ);BM;tờ;410;0;1;8500;
+PH09_B;Phiếu TD chức năng sống (tờ);BM;tờ;550;0;1;8900;
+PH10_B;Phiếu TD truyền dịch (tờ);BM;tờ;550;0;1;9350;
+PH11_B;Phiếu Tiệt khuẩn (tờ);BM;tờ;363;0;1;0;
+SP000118;Phiếu X quang (kt) (tờ);BM;tờ;250;0;1;0;
+PH12_B;Phiếu X quang (tờ);BM;tờ;250;0;1;3800;
+PH14_B;Phiếu XN máu ngoại vi-SHM (tờ);BM;tờ;207;0;1;0;
+PH15_B;Phiếu XN sinh hóa máu (tờ);BM;tờ;207;0;1;500;
+SP000104;Phiếu Xquang Tân Biên;BM;;250;0;0;900;BỎ: nay in bằng máy photo
+SP000058;Phiếu bàn giao người bệnh chuyển khoa (Bác sĩ) (tờ);BM;tờ;363;0;1;500;
+SP000059;Phiếu bàn giao người bệnh chuyển khoa (ĐD) (tờ);BM;tờ;363;0;1;500;
+PH01_B;Phiếu chăm sóc người bệnh (tờ);BM;tờ;550;0;1;23800;
+PH02_B;Phiếu công khai thuốc (tờ);BM;tờ;550;0;1;14350;
+PH04_B;Phiếu khám sức khỏe dưới 18 tuổi (tờ);BM;tờ;750;1;1;0;hàng bán lại
+SP000060;Phiếu nhận định phân loại người bệnh tại khoa cấp cứu (tờ);BM;tờ;363;0;1;500;
+PH06_B;Phiếu nhập kho (cuốn);BM;cuốn;0;0;1;0;giữ lại, gộp 1 mã trùng
+PH05_B;Phiếu nhập kho (cuốn);BM;cuốn;0;0;0;0;TRÙNG với PH06_B — gộp, giữ mã kia
+PH07_B;Phiếu phẩu thuật thủ thuật (tờ);BM;tờ;0;0;1;0;
+SP000107;Phiếu sinh hóa;BM;;250;0;0;0;BỎ: nay in bằng máy photo
+PH08_B;Phiếu sơ kết 15 ngày điều trị (tờ);BM;tờ;0;0;1;0;
+Phiếu tiêm chủng;Phiếu tiêm chủng (tờ);BM;tờ;400;0;1;1000;
+SP000074;Phiếu tiêm dại (tờ);BM;tờ;400;0;1;0;
+SP000073;Phiếu tiêm trẻ dưới 1 tháng tuổi (tờ);BM;tờ;400;0;1;0;
+PH16_B;Phiếu xuất kho (cuốn);BM;cuốn;0;0;1;0;
+SP000089;Phiếu xét nghiệm máu (tờ);BM;tờ;250;0;1;3100;
+PH13_B;Phiếu xét nghiệm nước tiểu (tờ);BM;tờ;250;0;1;4500;
+PH17_B;Phiếu điện tim (tờ);BM;tờ;550;0;1;14665;
+SP000090;Siêu âm bụng tổng quát (tờ);BM;tờ;207;0;1;2400;
+SP000091;Siêu âm tuyến giáp (tờ);BM;tờ;207;0;1;2400;
+SP000109;Sổ Kế hoạch hóa gia đình (cuốn);BM;cuốn;75000;0;1;1;
+SO02_B;Sổ biên bản hội chẩn (cuốn);BM;cuốn;0;0;0;0;TRÙNG với SO01_B — gộp, giữ mã kia
+SO01_B;Sổ biên bản hội chẩn (cuốn);BM;cuốn;75000;0;1;2;giữ lại, gộp 1 mã trùng
+SO06_B;Sổ giao ban trực (cuốn);BM;cuốn;0;0;0;2;TRÙNG với SO05_B — gộp, giữ mã kia
+SO05_B;Sổ giao ban trực (cuốn);BM;cuốn;75000;0;1;27;giữ lại, gộp 1 mã trùng
+SO12_B;Sổ kho (cuốn);BM;cuốn;0;0;1;0;
+SO09_B;Sổ khám PK (cuốn);BM;cuốn;0;0;1;7;
+SO08_B;Sổ khám bệnh (cuốn);BM;cuốn;3900;0;1;45800;
+SP000110;Sổ khám bệnh phụ khoa (cuốn);BM;cuốn;75000;0;1;2;
+SO10_B;Sổ khám sau đẻ (cuốn);BM;cuốn;0;0;1;0;
+SO11_B;Sổ khám sức khoẻ định kỳ (cuốn);BM;cuốn;7500;0;0;2487;NGỪNG DÙNG: thay bằng giấy KSK 18-60
+SP000088;Sổ khám sức khỏe (cuốn);BM;cuốn;4560;0;0;3580;BỎ: anh Linh chốt bỏ
+SP000106;Sổ khám sức khỏe ô tô;BM;;4700;0;0;100;BỎ: nay in bằng máy photo
+SP000014;Sổ khám thai (cuốn);BM;cuốn;75000;0;1;7;
+SO07_B;Sổ kế họach thuốc (cuốn);BM;cuốn;0;0;1;22;
+SO13_B;Sổ lãnh thuốc (cuốn);BM;cuốn;0;0;1;0;
+SO14_B;Sổ quản lý thai nghén (cuốn);BM;cuốn;0;0;1;0;
+SO03_B;Sổ đặt vòng (cuốn);BM;cuốn;0;0;1;0;
+SP000111;Sổ đẻ;BM;;0;0;0;0;TRÙNG với SO04_B — gộp, giữ mã kia
+SO04_B;Sổ đẻ (cuốn);BM;cuốn;75000;0;1;2;giữ lại, gộp 1 mã trùng
+TH02_B;Thư mời ĐHNLĐ (thư);BM;thư;0;0;1;0;
+TO03_B;Toa thuốc (tờ);BM;tờ;250;0;1;7950;
+TR01_B;Trích biên bản hội chẩn (tờ);BM;tờ;410;0;1;700;
+TO02_B;Tờ khai y tế (tờ);BM;tờ;0;0;1;0;
+SP000048;Tờ điều trị (YHCT) (tờ);BM;tờ;363;0;1;500;
+TO01_B;Tờ điều trị (tờ);BM;tờ;550;0;1;32470;
+SP000102;Xét nghiệm ma túy Tân Biên;BM;;250;0;0;400;BỎ: nay in bằng máy photo
+SP000103;Xét nghiệm sinh hóa Tân Biên;BM;;250;0;0;1020;BỎ: nay in bằng máy photo
+BA02_D;Bàn chải nhựa trung (cái);DCHC;cái;22000;0;1;8;
+BI01_D;Bình thủy Rạng đông 2 lít (cái);DCHC;cái;0;0;1;0;
+BI02_D;Bình xịt 5 lít (cái);DCHC;cái;0;0;1;0;
+BA01_D;Bạc che (mét);DCHC;mét;0;0;1;0;
+SP000108;Bọc có quai 15x28 (nhỏ) (kg);DCHC;kg;68000;0;1;13;
+SP000115;Bọc có quai 23x23cm;DCHC;kg;68000;0;1;5;ĐVT anh Linh bổ sung: kg
+SP000099;Bọc có quai 24x36cm (kg);DCHC;kg;68000;0;1;25;
+SP000011;Bọc nilon 30x40 (kg);DCHC;kg;60000;0;1;0;
+SP000025;Bọc ny long 7*14 (kg);DCHC;kg;68000;0;1;11;
+BO05_D;Bọc nylong 15x23cm (kg);DCHC;kg;62000;0;1;3;
+BO06_D;Bọc nylong 15x25cm (kg);DCHC;kg;68000;0;1;2;
+BO08_D;Bọc nylong 30x40cm bóng kiến (kg);DCHC;kg;60000;0;1;1;
+BO07_D;Bọc nylong 6x12cm (kg);DCHC;kg;60000;0;1;50;
+SP000020;Bọc rác trắng 10 (kg);DCHC;kg;68000;0;1;86;
+BO14_D;Bọc rác trắng 5 (kg);DCHC;kg;60000;0;1;16;
+BO15_D;Bọc rác vàng (kg);DCHC;kg;45000;0;1;591;
+BO16_D;Bọc rác xanh (kg);DCHC;kg;45000;0;1;1572;
+BO10_D;Bọc rác đen 5 kg (kg);DCHC;kg;40000;0;1;199;
+BO11_D;Bọc rác đen loại 10 kg (kg);DCHC;kg;47000;0;1;35;
+BO12_D;Bọc rác đen loại 3 kg (kg);DCHC;kg;40000;0;1;10;
+BO04_D;Bộ lau nhà (bộ);DCHC;bộ;0;0;1;1;
+BO01_D;Bộ ấm chén trà cao cấp (bộ);DCHC;bộ;0;0;1;0;
+BO02_D;Bộ ấm tách (bộ);DCHC;bộ;0;0;1;0;
+BO03_D;Bộ ấm tách sứ (bộ);DCHC;bộ;0;0;1;0;
+CA01_D;Ca múc nước (cái);DCHC;cái;0;0;1;0;
+CA02_D;Ca nhôm (cái);DCHC;cái;12500;0;1;0;
+CA03_D;Ca nhựa (cái);DCHC;cái;35000;0;1;1;
+CA04_D;Ca nhựa 1,5 lít (cái);DCHC;cái;0;0;1;0;
+CA05_D;Ca nhựa múc nước (cái);DCHC;cái;20000;0;1;0;
+3088543405510;Can nhựa 10L (cái);DCHC;cái;25000;0;1;0;
+CH01_D;Chổi cau lớn (cây);DCHC;cây;45000;0;1;69;
+CH02_D;Chổi cau nhỏ (cây);DCHC;cây;35000;0;1;32;
+CH03_D;Chổi cỏ (cây);DCHC;cây;35000;0;1;111;
+CH04_D;Chổi nhựa (cây);DCHC;cây;0;0;1;0;
+CH05_D;Chổi nhựa quét bàn (cây);DCHC;cây;40000;0;1;1;
+CH06_D;Chổi nhựa quét trần (cây);DCHC;cây;145000;0;1;2;
+CH07_D;Chổi nhựa(quét nước) (cây);DCHC;cây;45000;0;1;27;
+CA06_D;Cây lau kính (cây);DCHC;cây;110000;0;1;1;
+CA07_D;Cây lau nhà (cây);DCHC;cây;80000;0;1;40;
+CA08_D;Cây lau nhà 360 (cây);DCHC;cây;170000;0;1;2;
+BU01_D;Cước nhôm rửa chén (miếng);DCHC;miếng;5000;0;1;156;
+BU02_D;Cước xanh (miếng);DCHC;miếng;8000;0;1;47;
+SP000007;Cần xé (lớn) (cái);DCHC;cái;350000;0;1;5;
+CO01_D;Cọ nhà vệ sinh đầu tròn (cái);DCHC;cái;20000;0;1;13;
+CO03_D;Cờ phướn (lá);DCHC;lá;0;0;1;0;
+DA01_D;Dây nylon đỏ (đôi);DCHC;đôi;0;0;1;0;
+SP000067;Giấy photo Double A A3/70 gsm (500 tờ);DCHC;ram;192000;0;1;0;ĐVT ''→'ram'
+GI01_D;Giấy vệ sinh An An (lốc);DCHC;lốc;8000;0;1;301;
+GI02_D;Giấy vệ sinh SuSu (cặp);DCHC;cặp;4500;0;1;3787;
+SP000075;Giẻ lau nhà 360 (cái);DCHC;cái;25000;0;1;1;
+SP000069;Giẻ lau nhà gắn cây sắt lau buồng bệnh (cái);DCHC;cái;40000;0;1;5;
+CA09_D;Giẻ lau nhà tròn (cái);DCHC;cái;30000;0;1;2;
+GA01_D;Găng tay cao su (đôi);DCHC;đôi;53000;0;1;27;
+Găng tay cắt cỏ;Găng tay cắt cỏ (đôi);DCHC;đôi;30000;0;1;0;
+GA02_D;Gắp rác (cây);DCHC;cây;0;0;1;0;
+GO01_D;Gối 40x60 cm (cái);DCHC;cái;0;0;1;0;
+HO01_D;Hộp nhựa tròn (cái);DCHC;cái;1200;0;1;0;
+SP000094;Khay trà nhỏ (cái);DCHC;cái;25000;0;1;10;
+SP000053;Khăn 6 tấc (cái);DCHC;cái;45000;0;1;9;
+KH01_D;Khăn 7 x1,4 m (cái);DCHC;cái;165000;0;1;3;
+KH05_D;Khăn giấy hộp (hộp);DCHC;hộp;22000;0;1;43;
+KH02_D;Khăn lau tay (cái);DCHC;cái;28000;0;1;65;
+KH03_D;Khăn lau tay vừa (cái);DCHC;cái;28000;0;1;11;
+KH08_D;Khăn trải bàn (cái);DCHC;cái;0;0;1;0;
+KH10_D;Khăn vuông Lyna (bịch);DCHC;bịch;26000;0;1;164;
+KY01_D;Ky nhựa cán dài (cái);DCHC;cái;30000;0;1;16;
+KE02_D;Kẹp gắp rác (cây);DCHC;cây;45000;0;1;5;
+SP000022;Kệ inox (cái);DCHC;cái;160000;0;1;1;
+LO01_D;Long não 1 kg (kg);DCHC;kg;108000;0;1;2;
+SP000095;Ly giấy nhỏ (lốc);DCHC;lốc;52000;0;1;1;
+8936190715078;Ly nhựa không nắp PP 500ml (bịch);DCHC;bịch;37000;0;1;-36998;
+SP000077;Lưỡi cưa cây (cái);DCHC;cái;155000;0;1;0;
+MU01_D;Muối bột (kg);DCHC;kg;13000;0;1;15;
+VI01_D;NLS sunlight 11 (lau nhà) (chai);DCHC;chai;32000;0;1;126;
+NU02_D;Nước lau kính (chai);DCHC;chai;24000;0;1;181;
+NU03_D;Nước rửa chén 750g (chai);DCHC;chai;28000;0;1;20;
+NR01_D;Nước rửa tay Lifebuoy sữa dưỡng ẩm (chai);DCHC;chai;78000;0;1;27;
+NU04_D;Nước thông cống (chai);DCHC;chai;50000;0;1;7;
+SP000056;Phấn rôm bé D-nee Kids Baby Powder 350g (chai);DCHC;chai;55000;0;1;1;
+PI03_D;Pin nhiệt kế CR 2032 (cục);DCHC;cục;13500;0;1;25;
+PI01_D;Pin nhí (cục);DCHC;cục;3000;0;1;823;
+PI04_D;Pin tiểu (cục);DCHC;cục;4000;0;1;1437;
+PI05_D;Pin trung (cục);DCHC;cục;9000;0;1;288;
+QU01_D;Quần áo BN loại lớn (bộ);DCHC;bộ;0;0;1;0;
+SP000100;Sáp thơm phòng (cái);DCHC;cái;39000;0;1;6;
+SO01_D;Sọt nhựa nhỏ (cái);DCHC;cái;0;0;1;0;
+SO02_D;Sọt nhựa trung (cái);DCHC;cái;57000;0;1;3;
+TH02_D;Thau nhựa đk 40 cm (cái);DCHC;cái;0;0;1;1;
+TH03_D;Thun (kg);DCHC;kg;0;0;1;0;
+SP000131;Thun lớn (bịch);DCHC;bịch;65000;0;0;0;TRÙNG với SP000010 — gộp, giữ mã kia
+SP000010;Thun lớn (bịch);DCHC;bịch;60000;0;1;16;giữ lại, gộp 1 mã trùng
+SP000018;Thung trung (Bịch);DCHC;bịch;65000;0;1;109;ĐVT 'Bịch'→'bịch'
+TH09_D;Thuốc diệt cỏ (chai);DCHC;chai;240000;0;1;2;
+TH05_D;Thùng lau nhà (cái);DCHC;cái;145000;0;1;2;
+TH06_D;Thùng nhựa có nắp 120l (cái);DCHC;cái;0;0;1;0;
+TH07_D;Thùng nhựa có nắp 90l (cái);DCHC;cái;0;0;1;0;
+TH08_D;Thùng rác lớn xanh (cái);DCHC;cái;175000;0;1;22;
+SP000026;Thùng rác vàng (cái);DCHC;cái;185000;0;1;2;
+20007027;Thùng rác xanh ( nhỏ) (cái);DCHC;cái;150000;0;1;5;
+TH01_D;Thảm thun (chùi chân) (tấm);DCHC;tấm;14000;0;1;152;
+TR01_D;Trà Hồng Thái (gói);DCHC;gói;15000;0;1;91;
+TR02_D;Trà Thái Nguyên 100g (gói);DCHC;gói;25000;0;1;173;
+VI04_D;Vim tẩy nhà VS (chai);DCHC;chai;36000;0;1;638;
+XA06_D;Xà bông Omo 3 kg (bịch);DCHC;bịch;130000;0;1;180;
+XA01_D;Xà bông bột Surf 400g (gói);DCHC;gói;18000;0;1;1108;
+XA02_D;Xà bông lifebuoy (cục);DCHC;cục;13000;0;1;243;
+XA03_D;Xà bông lifebuoy túi 450g (bịch);DCHC;bịch;54000;0;1;444;
+XA05_D;Xà bông lix (chai);DCHC;chai;123000;0;1;6;
+XA07_D;Xà bông safeguard 420 g (bịch);DCHC;bịch;0;0;1;0;
+SP000070;Xô nhựa 20l (cái);DCHC;cái;70000;0;1;1;
+XI01_D;Xịt kiến Falcon (chai);DCHC;chai;65000;0;1;73;
+SP000015;Áo gối (cái);DCHC;cái;70000;0;1;4;
+AO01_D;Áo gối 40*60 cm (cái);DCHC;cái;90000;0;1;10;
+DI01_D;Điện thoại bàn (cái);DCHC;cái;245000;0;1;2;
+SP000092;Đèn pin (cái);DCHC;cái;125000;0;0;2;TRÙNG với DE01_D — gộp, giữ mã kia
+DE01_D;Đèn pin (cái);DCHC;cái;115000;0;1;6;giữ lại, gộp 1 mã trùng
+AM01_D;Ấm siêu tốc (cái);DCHC;cái;189000;0;1;1;
+OO01_D;Ổ khóa cửa (cái);DCHC;cái;0;0;1;2;
+SP000050;Ổ khóa cửa lùa (cái);DCHC;cái;66000;0;1;1;
+OO02_D;Ổ khóa móc (cái);DCHC;cái;60000;0;1;6;
+Ổ khóa tay cầm;Ổ khóa tay cầm (cái);DCHC;cái;275000;0;1;8;
+Ổ điện;Ổ điện (cái);DCHC;cái;200000;0;1;1;
+SP000001;Nước Uống;Nước uống;;0;0;0;0;BỎ: nhóm Nước uống
+BA05_B;Bao thư (sấp);VPP;xấp;12000;0;1;17;ĐVT 'sấp'→'xấp'
+6740125628393;Bao thư A4 trắng (cái);VPP;cái;4000;0;1;20;
+1963006005631;Bao thư A5 (Xấp);VPP;xấp;12000;0;1;20;ĐVT 'Xấp'→'xấp'
+BI09_V;Bìa 1 nút My Clear Bag A4 (cái);VPP;cái;6000;0;1;357;
+SP000062;Bìa 20 lá A4 FO-DB007/NĐ xanh/T100;VPP;cái;39500;0;1;0;ĐVT anh Linh bổ sung: cái
+SP000063;Bìa 20 lá A4 FO-DB01 xanh;VPP;cái;44000;0;1;0;ĐVT anh Linh bổ sung: cái
+BI01_V;Bìa 3 dây 20f gáy (cuốn);VPP;cuốn;26000;0;1;209;
+SP000065;Bìa 40 lá A4 FO-DB03 xanh đậm (cái);VPP;cái;60000;0;1;3;
+SP000066;Bìa 80 lá FO-DB04 xanh;VPP;cái;110000;0;1;0;ĐVT anh Linh bổ sung: cái
+SP000006;Bìa Màu A3 (tờ);VPP;tờ;2500;0;1;10;
+SP000003;Bìa bao tập 10 tờ (cuộn);VPP;cuộn;1300;0;1;102;
+BI02_V;Bìa còng 50mm F4/F0 (cái);VPP;cái;64000;0;1;6;
+BI05_V;Bìa lá A4 (cái);VPP;cái;3500;0;1;899;
+BI04_V;Bìa lá F4 (cái);VPP;cái;3500;0;1;281;
+BI10_V;Bìa nút F4 có in FO-CBF04 trong có tem (cái);VPP;cái;6000;0;1;157;
+SP000061;Bìa thư 12 x22 (xấp);VPP;xấp;12000;0;1;27;
+BI11_V;Bìa trình kí A4 kẹp Kinary (cái);VPP;cái;37000;0;1;20;
+BI12_V;Bìa trình kí đơn A4/OT (cái);VPP;cái;0;0;1;1;
+SP000076;Bìa trình ký;VPP;cái;35500;0;1;3;ĐVT anh Linh bổ sung: cái
+SP000064;Bìa tài liệu A4 cam 40 lá NR40 (cái);VPP;cái;76000;0;1;14;
+SP000055;Bút TL 025 (Cây);VPP;cây;8000;0;1;10;ĐVT 'Cây'→'cây'
+8935001801337;Bút bi Thiên Long xanh tl-031 (cây);VPP;cây;15000;0;1;27;
+SP000013;Bút bi thiên long xanh 0.8 (cây);VPP;cây;6500;0;1;1002;
+BU02_V;Bút bi xanh TL. (cây);VPP;cây;5500;0;1;4775;
+SP000002;Bút bi đen TL. (cây);VPP;cây;5500;0;1;15;
+BU01_V;Bút bi đỏ TL. (cây);VPP;cây;5500;0;1;132;
+BU04_V;Bút chì 2B (cây);VPP;cây;4000;0;1;45;
+BU06_V;Bút chì bấm PM 0213 (cây);VPP;cây;16000;0;1;6;
+BU03_V;Bút cắm FO(viết cặp) (Bộ);VPP;bộ;19500;0;1;63;ĐVT 'Bộ'→'bộ'
+BU09_V;Bút dạ quang (cây);VPP;cây;9500;0;1;64;
+BU12_V;Bút lông bảng WB-03 (cây);VPP;cây;10500;0;1;145;
+BU14_V;Bút lông dầu M-09 loại to (cây);VPP;cây;10500;0;1;66;
+BU15_V;Bút lông dầu PM-04 (cây);VPP;cây;12500;0;1;322;
+BU16_V;Bút xóa (cây);VPP;cây;28000;0;1;17;
+SP000052;Bút xóa kéo;VPP;cây;15000;0;1;0;ĐVT anh Linh bổ sung: cây
+SP000113;Bút đen dầu (cây);VPP;cây;9000;0;1;1;
+SP000114;Bút đen nước (cây);VPP;cây;11000;0;1;0;
+SP000032;BĂNG KEO 2 MẶT 1F2 (cuộn);VPP;cuộn;4500;0;1;6;
+SP000033;BĂNG KEO 2 MẶT 2F5 (cuộn);VPP;cuộn;7500;0;1;8;
+SP000084;Băng keo 100 yard (cuộn);VPP;cuộn;31000;0;1;6;
+BA03_V;Băng keo 2 mặt xốp (cuộn);VPP;cuộn;21500;0;1;7;
+BA04_V;Băng keo giấy (cuộn);VPP;cuộn;25000;0;1;3;
+BA05_V;Băng keo gáy(simili ) (cuộn);VPP;cuộn;20000;0;1;14;
+SP000086;Băng keo trong 2x100 (cuộn);VPP;cuộn;32500;0;1;10;
+SP000085;Băng keo trong 2x70 (cuộn);VPP;cuộn;23500;0;1;6;
+SP000087;Băng keo trong 48mm (cuộn);VPP;cuộn;59000;0;1;12;
+BA06_V;Băng keo trong lớn (cuộn);VPP;cuộn;32500;0;1;39;
+BA07_V;Băng keo trong nhỏ (cuộn);VPP;cuộn;4000;0;1;12;
+SP000036;Băng keo xốp 1F6 (cuộn);VPP;cuộn;14000;0;1;1;
+SP000081;Băng keo đóng hàng loại to;VPP;cuộn;46465;0;1;0;ĐVT anh Linh bổ sung: cuộn
+SP000083;Băng keo đục cây 5 (cuộn);VPP;cuộn;64000;0;1;18;
+BA08_V;Băng keo(48*85y) (cuộn);VPP;cuộn;27500;0;1;3;
+SP000121;Bảng chức danh 2 mặt 20x6.5 (cái);VPP;cái;42500;0;1;2;
+SP000047;Bảng menu mê ca để bàn (cái);VPP;cái;52000;0;1;3;
+SP000034;Bảng tên dây đeo (cái);VPP;cái;10500;0;1;230;
+BA09_V;Bảng viết cao cấp 60*80 cm (cái);VPP;cái;224000;0;1;0;
+SP000008;Bấm kim (lớn) (cái);VPP;cái;0;0;1;11;
+BA01_V;Bấm kim số 10 (cái);VPP;cái;44000;0;1;55;
+SP000120;Bấm kim đại fo BS02 (cái);VPP;cái;315;0;1;1;
+CH01_V;Chuốt bút chì MSTA (cái);VPP;cái;7500;0;1;13;
+CO02_D;Cờ nước (cái);VPP;cái;34500;0;1;3;
+SP000005;Dao rọc giấy nhỏ (cái);VPP;cái;13000;0;1;15;
+SP000040;GIẤY A3 DOUBLE A 70 (Ram);VPP;ram;199000;0;1;11;ĐVT 'Ram'→'ram'
+SP000030;GIẤY NOTE 3x2/100Sh (xấp);VPP;xấp;8000;0;1;11;
+SP000029;GIẤY NOTE Pronoti 3x4 (xấp);VPP;xấp;15500;0;1;14;
+GH02_V;Ghim giấy màu cao cấp (bịch);VPP;bịch;7000;0;1;6;
+SP000068;Giấy A3 Double A 80 gsm (Ram);VPP;ram;220000;0;1;1;ĐVT 'Ram'→'ram'
+SP000021;Giấy A3 màu (tờ);VPP;tờ;2500;0;1;125;
+SP000012;Giấy A4 Double A (ram);VPP;ram;115000;0;1;26;
+SP000004;Giấy A4 màu (gram);VPP;ram;136000;0;1;16;ĐVT 'gram'→'ram'
+SP000078;Giấy A5 màu xanh (ram);VPP;ram;51000;0;1;16;
+GI03_V;Giấy Excel A5 (ram);VPP;ram;36000;0;1;2608;
+SP000101;Giấy Photo The Sun a4 (ram);VPP;ram;77000;0;1;55;
+SP000079;Giấy bao sổ 1m (tờ);VPP;tờ;13000;0;1;1;
+SP000072;Giấy cứng colour plus a4 (xấp);VPP;xấp;32500;0;1;2;
+Giấy cứng đóng sách;Giấy cứng đóng sách (xấp);VPP;xấp;17000;0;1;2;
+SP000093;Giấy gói quà (tờ);VPP;tờ;4500;0;1;4;
+SP000027;Giấy màu ( 10t/xấp) (xấp);VPP;xấp;85000;0;1;3;
+SP000035;Giấy màu Xanh A4 (xấp);VPP;xấp;99000;0;1;7;
+SP000028;Giấy note Pronoti 3x5 (túi);VPP;túi;18500;0;1;9;
+GI04_V;Giấy photo Natural A4 (ram);VPP;ram;75000;0;1;1701;
+8935276461243;Giấy phân Trang (xấp);VPP;xấp;8000;0;1;10;
+GO02_V;Gôm tẩy trắng (cục);VPP;cục;5500;0;1;58;
+SP000041;Gỡ kim bấm (cái);VPP;cái;20000;0;1;6;
+SP000037;Hộp cấm bút (cái);VPP;cái;59000;0;1;2;
+SP000019;Hộp đựng bút (cái);VPP;cái;55000;0;1;3;
+KE04_V;Keo dán 30ml PG (chai);VPP;chai;7000;0;1;4345;
+SP000098;Khay nhỏ (cái);VPP;cái;32000;0;1;1;
+SP000096;Khay để dụng cụ;VPP;cái;10000;0;1;1;ĐVT anh Linh bổ sung: cái
+KI02_V;Kim bấm 23 ELP (hộp);VPP;hộp;37000;0;1;2;
+SP000071;Kim bấm 23/10 (hộp);VPP;hộp;9500;0;1;1;
+SP000009;Kim bấm 23/8 (hộp);VPP;hộp;17500;0;1;35;
+KI03_V;Kim bấm số 10 Elephant (hộp);VPP;hộp;4500;0;1;1149;
+KI04_V;Kim kẹp C62(nhỏ) (hộp);VPP;hộp;6000;0;1;61;
+KI05_V;Kim kẹp tam giác ELP (hộp);VPP;hộp;7000;0;1;128;
+SP000024;Kéo FO- SC05 (21cm) (cái);VPP;cái;54000;0;1;10;
+KE02_V;Kéo văn phòng (cái);VPP;cái;30500;0;1;11;
+KE06_V;Kẹp bướm 15 mm (hộp);VPP;hộp;6500;0;1;91;
+KE07_V;Kẹp bướm 25 mm FO (hộp);VPP;hộp;15000;0;1;74;
+SP000082;Kẹp bướm 51 mm (hộp);VPP;hộp;42000;0;0;0;TRÙNG với KE08_V — gộp, giữ mã kia
+KE08_V;Kẹp bướm 51 mm (hộp);VPP;hộp;45000;0;1;8;giữ lại, gộp 1 mã trùng
+SP000045;Kẹp gở kim (cái);VPP;cái;22000;0;1;4;
+SP000097;Kẽm quấn cành (cuộn);VPP;cuộn;10000;0;1;4;
+SP000039;Kệ sách 3 ngăn nhựa (cái);VPP;cái;76000;0;1;3;
+SP000017;Lưỡi dao rọc giấy (hộp);VPP;hộp;15000;0;1;7;
+SP000080;Lịch để bàn (cuốn);VPP;cuốn;37000;0;1;0;
+MÁY TÍNH CASIO JF-120Fm;MÁY TÍNH CASIO JF-120Fm (cái);VPP;cái;544000;0;1;3;
+SP000023;Máy tính AX -12B (cái);VPP;cái;369000;0;1;1;
+MA01_V;Máy tính Casio MS (cái);VPP;cái;241000;0;1;3;
+MU05_V;Mực dấu xanh H-30cc (hộp);VPP;hộp;14500;0;1;35;
+MU01_V;Mực dấu đỏ H-30cc (hộp);VPP;hộp;14500;0;1;37;
+SP000051;Note 32*63 (sắp);VPP;xấp;18500;0;1;10;ĐVT 'sắp'→'xấp'
+SP000049;Ruột bút chì 0.7 (hộp);VPP;hộp;8000;0;1;7;
+SP000046;Ruột chì 0.5 (cái);VPP;cái;10000;0;1;9;
+SP000016;STICKO NOTE ELEPHANT (bịch);VPP;bịch;25000;0;1;3;
+SP000057;Sáp đếm tiền (Cái);VPP;cái;8500;0;1;7;ĐVT 'Cái'→'cái'
+SP000031;Sổ caro 16x21 (360t) (cuốn);VPP;cuốn;62000;0;1;0;
+SO01_V;Sổ caro 240 tr 16x21 (cuốn);VPP;cuốn;54000;0;1;8;
+SO02_V;Sổ caro 360 trang 20x26 bìa simili (cuốn);VPP;cuốn;73000;0;1;8;
+SO04_V;Sổ caro 360 trang 21x32cm (cuốn);VPP;cuốn;78000;0;1;9;
+SO03_V;Sổ caro 360 trang 24x32 cm (cuốn);VPP;cuốn;78000;0;1;10;
+SO05_V;Sổ caro 480 trang (cuốn);VPP;cuốn;0;0;1;0;
+SO06_V;Sổ phiếu thu nhỏ 2 liên (cuốn);VPP;cuốn;0;0;1;8;
+TH01_V;Thước thẳng 30cm (cây);VPP;cây;10000;0;1;39;
+TH02_V;Thước thẳng 60cm (cây);VPP;cây;0;0;1;0;
+TH03_V;Thước thẳng RU2050 (cây);VPP;cây;0;0;1;0;
+TH01_B;Thẻ đại biểu (cái);VPP;cái;10000;0;1;0;
+TU01_V;Túi sơ mi Elephant( bìa lỗ) (sấp);VPP;xấp;30000;0;1;92;ĐVT 'sấp'→'xấp'
+TA01_V;Tập 100 trang (cuốn);VPP;cuốn;11000;0;1;355;
+TA02_V;Tập 200 trang (cuốn);VPP;cuốn;14500;0;1;49;
+SP000117;bìa thư mỏng (xấp);VPP;xấp;12000;0;1;1;
+SP000129;Đồ cắt keo (cái);VPP;cái;37000;0;1;1;
+DO01_D;Đồng hồ treo tường (cái);VPP;cái;150000;0;1;6;
