@@ -1811,3 +1811,10 @@ Toàn bộ **568 mục, tất cả đạt**.
 - Màn máy tính: cột điều hướng bên trái bắt đầu ở `top:96px` thay vì `58px`. Trước đó cột trắng này khoét một mảng vuông vào góc dưới bên trái của banner.
 - Vòng cung góc trên bên phải giữ nguyên 3 lớp, logo vẫn trong khung tròn viền trắng.
 - Kiểm thử `giao_dien_chuan` lên 104 mục, thêm 3 mục khoá ba điểm trên.
+
+## v174 — Sóng biển, và tách riêng thiết kế điện thoại / máy tính
+
+- **Sóng biển thay gợn hồ.** Gợn hồ đối xứng và chỉ một tầng. Sóng biển lệch — mặt sóng dốc, lưng sóng thoải — và có nhiều lớp chồng nhau. Chân banner nay gồm: một đường cắt lệch (`--cat-song`) và **hai lớp sóng mờ** (`--lop-a` trắng 13%, `--lop-b` trắng 9%) vẽ phía trên đường cắt, mỗi lớp một dáng khác nhau nên không bị trùng vệt.
+- **Hai thiết kế tách riêng.** Điện thoại: một ngọn sóng, cao 38px, banner 108px. Máy tính (từ 900px): sóng nhiều ngọn, cao 46px, banner 116px — màn rộng mà chỉ một ngọn thì nhìn như đường kẻ lười. Cột điều hướng bên trái dời xuống `top:116px`.
+- Mảng cung góc trên bên phải hạ còn 50% chiều cao banner để không chạm lớp sóng.
+- Kiểm thử `giao_dien_chuan` lên 107 mục; thêm mục khoá: dáng sóng lệch, hai lớp sóng, và hai thiết kế tách riêng.
