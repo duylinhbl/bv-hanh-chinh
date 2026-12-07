@@ -2,7 +2,8 @@
    Một màu nhấn duy nhất: vàng hổ phách --gold, chỉ dùng cho thứ cần chú ý.
    Các màu trạng thái (đỏ/vàng/xanh) là màu NGHĨA, không phải màu trang trí. */
 :root{color-scheme:light dark;--bg:#F2F7F3;--card:#fff;--tx:#12261F;--mut:#5A6F64;--pri:#0B6B4B;--pri2:#0B4A36;--soft:#E4EFE8;--gold:#F2B544;--line:#BFD8CB;--red:#B3261E;--amb:#8A5A12;--grn:#0B6B4B;--pri-tx:#fff;--sh:0 1px 2px rgba(11,74,54,.07);--hd:#0B4A36;--rad:14px;--rad-nho:8px}
-@media (prefers-color-scheme:dark){:root{--bg:#0C1713;--card:#132019;--tx:#E6F0EA;--mut:#9BB3A6;--line:#27372F;--pri:#3FA87B;--pri2:#6FD3A4;--pri-tx:#06241A;--soft:#13291F;--red:#F2938C;--amb:#E0B055;--grn:#4FBE8C;--sh:none;--hd:#0A2C21}}
+/* Nền tối: vẫn là xanh của logo, không phải đen pha xanh — anh Linh yêu cầu xanh logo chủ đạo. */
+@media (prefers-color-scheme:dark){:root{--bg:#06241A;--card:#0B3326;--tx:#EAF3ED;--mut:#9CC2AF;--line:#154935;--pri:#4FC08A;--pri2:#7EDCB0;--pri-tx:#06241A;--soft:#0F3D2C;--red:#FF9D92;--amb:#E8BA66;--grn:#5FD39B;--sh:none;--hd:#082B1F}}
 /* ===== Giao diện v62: gọn, rõ thứ bậc, ưu tiên nội dung; giữ nguyên bảng màu xanh lá ===== */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -19,17 +20,53 @@ header .ten small{display:block;font-weight:400;opacity:.8;font-size:12px;overfl
 header>small{font-size:11px;opacity:.7;font-weight:400}
 main{padding:16px;max-width:680px;margin:0 auto}
 
-/* Tổng quan đầu trang: một khối trắng, 3 chỉ số chia cột */
-.hero{margin:0 0 14px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);color:var(--tx);box-shadow:var(--sh)}
-.hero>b{display:block;font-size:18px;line-height:1.3}
+/* Đầu màn Việc: lời chào để trần cho thoáng, rồi dải 3 con số mảnh.
+   Dải này nằm trong MỘT khối, ngăn nhau bằng đường kẻ — không phải 3 thẻ rời. */
+.hero{margin:0 0 2px;padding:0;background:none;border:0;box-shadow:none;color:var(--tx)}
+.hero>b{display:block;font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
 .hero .so{margin-top:4px;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
-.hero .so b{font-weight:700;color:var(--pri2)}
+.hero .so b{font-weight:700;color:var(--pri)}
 .hero .so b.r{color:var(--red)}.hero .so b.a{color:var(--amb)}
-.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
-.kpi div{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:10px 12px;box-shadow:var(--sh)}
-.kpi b{display:block;font-size:22px;line-height:1.1;color:var(--pri2)}.kpi span{font-size:12px;color:var(--mut);font-weight:600}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;box-shadow:var(--sh)}
+.kpi div{padding:12px 14px;border-left:1px solid var(--line)}
+.kpi div:first-child{border-left:0}
+.kpi b{display:block;font-size:21px;font-weight:650;line-height:1;color:var(--tx);font-variant-numeric:tabular-nums}
+.kpi span{display:block;margin-top:5px;font-size:11px;letter-spacing:.04em;color:var(--mut);font-weight:600}
 .kpi .r b{color:var(--red)}.kpi .a b{color:var(--amb)}
 .hi{margin:0 0 10px}.hi b{font-size:18px}.hi .mut{display:block}
+
+/* Tiêu đề mục: tên bên trái, số việc bên phải — thay cho các câu chú thích */
+.muc{display:flex;align-items:baseline;gap:10px;margin:26px 0 10px}
+.muc>b{font-size:14px;font-weight:650;margin-right:auto}
+.muc>span,.muc .mut{font-size:13px;color:var(--mut)}
+.muc select{width:auto;min-height:34px;padding:4px 8px;font-size:13px;border-radius:var(--rad-nho)}
+
+/* Danh sách việc: một khối, các hàng ngăn bằng đường kẻ, rãnh màu chỉ trạng thái */
+.ds{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;box-shadow:var(--sh)}
+.ds .vr{display:grid;grid-template-columns:3px 1fr auto;gap:14px;align-items:center;padding:13px 15px 13px 12px;border-top:1px solid var(--line);cursor:pointer;touch-action:manipulation;transition:background .12s}
+.ds .vr:first-child{border-top:0}
+.ds .vr:hover{background:var(--soft)}
+.ds .vr>i{display:block;height:30px;border-radius:2px;background:var(--line)}
+/* Rãnh màu chỉ nói một điều: việc này có cần mình không.
+   Vàng hổ phách là màu nhấn duy nhất nên để dành cho việc đang chờ mình xác nhận. */
+.ds .vr.moi>i{background:var(--line)}.ds .vr.dang_lam>i{background:var(--pri)}
+.ds .vr.cho_xac_nhan>i{background:var(--gold)}.ds .vr.da_dong>i,.ds .vr.huy>i{background:var(--line);opacity:.6}
+.ds .vr.qua>i{background:var(--red)}
+.ds .vr .n{min-width:0}
+.ds .vr .n h3{margin:0;font-size:15px;font-weight:550;line-height:1.35;color:var(--tx)}
+.ds .vr .n .mut{display:block;margin-top:3px;font-size:13px;line-height:1.35}
+.ds .vr .p{text-align:right;white-space:nowrap}
+.ds .vr .p b{display:block;font-size:13.5px;font-weight:650;font-variant-numeric:tabular-nums}
+.ds .vr.qua .p b{color:var(--red)}
+.ds .vr .p span{font-size:11.5px;color:var(--mut)}
+.ds .vr.da_dong .n h3,.ds .vr.huy .n h3{color:var(--mut);font-weight:450}
+.ds+.ds{margin-top:10px}
+.ds-trong{padding:18px 15px;color:var(--mut);font-size:14px}
+/* Bảng cả năm nằm gọn trong khối .ds: bỏ viền ngoài, hàng cuối không kẻ đáy */
+.ds>table.tb{margin:0}
+.tb-nam th{padding-top:12px;background:var(--card)}
+.tb-nam tbody tr:last-child td{border-bottom:0}
+.tb-nam td:last-child{font-size:13px}
 
 /* Thẻ việc */
 .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:14px 16px;margin:0 0 10px;box-shadow:var(--sh)}
@@ -188,7 +225,7 @@ nav button #dem{position:absolute;top:2px;left:50%;margin-left:4px;min-width:16p
 .hai{display:flex;gap:12px;align-items:flex-start}.hai>div{flex:1;min-width:0}
 @media(max-width:860px){.hai{flex-direction:column}.hai>div{width:100%}}
 table.tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
-.tb th,.tb td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tb th,.tb td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .tb th{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
 .tb td:first-child{width:30px;color:var(--mut)}
 .tb tbody tr{cursor:pointer}.tb tbody tr:hover{background:rgba(0,122,54,.05)}
@@ -207,11 +244,10 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
  .luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:14px;align-items:start}
  .luoi>.card{margin:0}.luoi.l2{grid-template-columns:repeat(auto-fit,minmax(460px,1fr))}
  .tkn button.full{max-width:none;margin-top:8px}
- /* Việc / Giao: thẻ việc xếp lưới bên trái, bảng cả năm bên phải */
- .hai{gap:24px}.hai>div:first-child{flex:1.25;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 14px;align-content:start}
- .hai>div:first-child>:not(.card.v){grid-column:1/-1}
+ /* Việc / Giao: danh sách việc bên trái, danh sách cả năm bên phải */
+ .hai{gap:28px}.hai>div:first-child{flex:1}
  .hai>#bnam{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
- .tb{font-size:15px}.tb th,.tb td{padding:9px 8px}
+ .tb{font-size:15px}.tb th,.tb td{padding:12px 10px}
  /* Chi tiết việc: thông tin + cập nhật bên trái, dòng thời gian bên phải */
  main:has(>.timeline){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 28px;align-content:start;align-items:start}
  main:has(>.timeline)>*{grid-column:1}

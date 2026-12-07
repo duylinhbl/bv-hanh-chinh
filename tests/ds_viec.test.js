@@ -49,7 +49,7 @@ const xa = n => new Date(Math.min(Date.now() + n * 864e5, cuoiNam)).toISOString(
   kiem(hang.some(r => /chưa có/.test(r[2])), 'việc không có hạn ghi rõ "chưa có" ở cột Đến hạn');
   kiem(!/chưa có việc nào/.test(phai), 'không liệt kê các tháng trống');
   kiem(await p.$('#dshan') === null, 'bỏ nút phải bấm mới xem được danh sách');
-  const tieu = await p.$$eval('.hai>div:first-child .card.v h3', es => es.map(e => e.textContent));
+  const tieu = await p.$$eval('.hai>div:first-child .vr h3', es => es.map(e => e.textContent));
   kiem(tieu.indexOf('Quá hạn rồi') < tieu.indexOf('Hạn ngày mai') && tieu.indexOf('Hạn ngày mai') < tieu.indexOf('Việc chưa có hạn'), 'thẻ việc xếp theo hạn gần nhất lên trước, việc chưa có hạn xuống cuối');
   kiem(tieu.length <= 6, 'không đổ quá 6 thẻ việc ra màn hình');
 
@@ -71,7 +71,7 @@ const xa = n => new Date(Math.min(Date.now() + n * 864e5, cuoiNam)).toISOString(
     await chup('pc-moi', 1920, 950, () => tab('moi'));
     await chup('pc-tk', 1920, 950, () => tab('tk'));
     await chup('pc-tin', 1920, 950, () => tab('tb'));
-    await chup('pc-ct', 1920, 950, async () => { await tab('toi'); await p.waitForSelector('.card.v'); await p.click('.card.v'); });
+    await chup('pc-ct', 1920, 950, async () => { await tab('toi'); await p.waitForSelector('.vr'); await p.click('.vr'); });
   }
   await b.close(); ket('ds_viec');
 })();

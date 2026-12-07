@@ -127,9 +127,20 @@ kiem(/\.chi-doc\{position:absolute/.test(css),
 // ---- Thoáng hơn (v126) ----
 kiem(/nav\.gon button>span:not\(\.l\)/.test(css), 'quá 7 nút thì thanh điều hướng bỏ nhãn chữ');
 kiem(/const navCls=soNut>7/.test(app), 'đếm số nút để quyết định bỏ chữ');
-kiem(!/\.hero \.kpi/.test(css), 'bỏ khối 3 con số to ở đầu màn Việc');
-kiem(/\.hero \.so\{/.test(css), 'thay bằng một dòng gọn');
 kiem(!/Đang hiện tối đa/.test(app), 'bỏ câu chú thích dài về số việc đang hiện');
-kiem(/qua\(v\)\?''/.test(app), 'việc quá hạn không hiện thêm nhãn trạng thái thừa');
+
+// ---- Trộn hướng A và C (v127): nền xanh logo, danh sách hàng, dải 3 số mảnh ----
+kiem(/--bg:#06241A/.test(css), 'nền tối vẫn là xanh logo, không phải đen pha xanh');
+kiem(/\.kpi\{[^}]*grid-template-columns:repeat\(3,1fr\)/.test(css), 'dải 3 con số chia đều 3 cột');
+kiem(/\.kpi b\{[^}]*font-size:2[0-2]px/.test(css), 'con số ở dải giữ cỡ nhỏ, không thành khối to');
+kiem(/\.kpi\{[^}]*border-radius/.test(css) && /\.kpi div\{[^}]*border-left:1px solid/.test(css),
+  'dải 3 số là MỘT khối ngăn bằng đường kẻ, không phải 3 thẻ rời');
+kiem(/\.hero\{[^}]*background:none/.test(css), 'lời chào để trần cho thoáng, không bọc thẻ');
+kiem(/\.ds \.vr\{[^}]*grid-template-columns:3px 1fr auto/.test(css),
+  'một việc là một hàng: rãnh trạng thái · nội dung · hạn');
+kiem(/\.ds \.vr\.qua>i\{background:var\(--red\)\}/.test(css), 'việc quá hạn có rãnh đỏ');
+kiem(/\.muc\{display:flex/.test(css), 'mỗi mục có tiêu đề riêng, số việc nằm bên phải');
+kiem(!/class="tag red">Gấp/.test(app) && !/class="tag red">Quá hạn/.test(app),
+  'hàng việc không còn dãy nhãn chen nhau, gộp vào một dòng phụ');
 
 ket('giao_dien_chuan');

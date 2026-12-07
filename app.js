@@ -133,7 +133,7 @@ function khung(){
   // đúng thứ bác sĩ và điều dưỡng cần hằng ngày.
   // Tra cứu từ điển dữ liệu y tế (tc.js, bảng tu_dien_*) vẫn còn nguyên nhưng KHÔNG gắn vào menu:
   // nội dung đó thuộc mảng y tế - CNTT. Muốn mở lại thì trỏ 'tc' sang window.TRACUU.ve.
-  app.innerHTML=`<header><img class="lg" src="logo.png" alt="" width="36" height="36"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v126</small></header>
+  app.innerHTML=`<header><img class="lg" src="logo.png" alt="" width="36" height="36"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v127</small></header>
   <main id="nd"></main>
   <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button>${lanh?`<button data-t="giao"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span>Giao</span></button>`:''}<button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
@@ -188,19 +188,33 @@ const dsBuoc=v=>Array.isArray(v&&v.cac_buoc)&&v.cac_buoc.length?v.cac_buoc:null;
 const buocDang=B=>{const i=B.findIndex(b=>!b.xong);return i<0?B.length:i};
 const nhanBuoc=v=>{const B=dsBuoc(v);if(!B)return '';const i=buocDang(B);
   return i>=B.length?'<span class="tag grn">Xong các bước</span>':`<span class="tag bq">Bước ${i+1}/${B.length}: ${esc(B[i].ten)}</span>`};
-const the=v=>`<div class="card v ${qua(v)?'qua':v.trang_thai}" data-id="${v.id}"><h3>${esc(v.tieu_de)}</h3><div class="row">${qua(v)?'':(nhanBuoc(v)||tag(v.trang_thai))}${v.uu_tien==2?'<span class="tag red">Gấp</span>':''}${qua(v)?'<span class="tag red">Quá hạn</span>':''}${v.han?`<span class="mut">Hạn ${fmt(v.han)}</span>`:''}</div>${v.ben?`<div class="mut">${esc(v.ben)}</div>`:''}</div>`;
+// Một việc = một hàng: rãnh màu trạng thái · tên việc + dòng phụ · hạn bên phải.
+// Dòng phụ gộp người giao và tình trạng bằng dấu chấm giữa, thay cho một dãy nhãn.
+const nhanGon=v=>{const B=dsBuoc(v);if(B){const i=buocDang(B);return i>=B.length?'Xong các bước':`Bước ${i+1}/${B.length}: ${B[i].ten}`}
+  return ({moi:'Mới',dang_lam:'Đang làm',cho_xac_nhan:'Chờ xác nhận',da_dong:'Đã đóng',huy:'Đã huỷ'})[v.trang_thai]||v.trang_thai};
+// Ngày kiểu Việt Nam: 05/12. Không dùng toLocaleDateString vì có máy trả về 05-12.
+const dmy=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+const ngayGio=h=>{const d=new Date(h);return[dmy(d),
+  (d.getHours()||d.getMinutes())?d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'']};
+const the=v=>{const [ng,gi]=v.han?ngayGio(v.han):['',''];
+  const phu=[v.ben,qua(v)?'Quá hạn':nhanGon(v),v.uu_tien==2?'Gấp':''].filter(Boolean).join(' · ');
+  return `<div class="vr ${qua(v)?'qua':v.trang_thai}" data-id="${v.id}"><i></i>`
+    +`<div class="n"><h3>${esc(v.tieu_de)}</h3><div class="mut">${esc(phu)}</div></div>`
+    +`<div class="p">${ng?`<b>${ng}</b>${gi?`<span>${gi}</span>`:''}`:'<span>chưa có hạn</span>'}</div></div>`};
+const dsThe=(ds,trong)=>ds.length?`<div class="ds">${ds.join('')}</div>`:`<div class="ds"><div class="ds-trong">${trong}</div></div>`;
 async function dsToi(){
   $('#nd').innerHTML='Đang tải…';try{await dsToi2()}catch(e){$('#nd').innerHTML='<p class="mut">Lỗi: '+esc(e.message||e)+'</p>'}}
 async function dsToi2(){
   const {data,error}=await sb.from('viec').select('*').eq('nguoi_nhan',me.id).not('trang_thai','in','(da_dong,huy)').order('han',{nullsFirst:false});
   if(error)return $('#nd').textContent=error.message;
   const nay=new Date().toDateString(),kq=data.filter(qua).length,kh=data.filter(v=>v.han&&new Date(v.han).toDateString()===nay).length,gio=new Date().getHours(),ch=gio<11?'Chào buổi sáng':gio<14?'Chào buổi trưa':gio<18?'Chào buổi chiều':'Chào buổi tối';
-  const dong=[kq?`<b class="r">${kq}</b> quá hạn`:'',kh?`<b class="a">${kh}</b> hạn hôm nay`:'',`<b>${data.length}</b> đang mở`].filter(Boolean).join(' · ');
-  const kpi=`<div class="hero"><b>${ch}, ${esc((me.ho_ten||'').split(' ').slice(-1)[0])}</b><div class="so">${data.length?dong:'Hôm nay chưa có việc nào cho bạn'}</div></div>`;
+  const kpi=`<div class="hero"><b>${ch}, ${esc((me.ho_ten||'').split(' ').slice(-1)[0])}</b></div>`
+    +daiSo([[kq,'QUÁ HẠN','r'],[kh,'HẠN HÔM NAY','a'],[data.length,'ĐANG MỞ','']]);
   const {sap,xa}=locGan(data,3);
   $('#nd').innerHTML=`<div class="hai"><div>${await theBatPush()}${kpi}`
-    +(sap.length?sap.map(v=>the({...v,ben:v.tu_giao?'Tự giao':'Giao bởi '+ten(v.nguoi_giao)})).join(''):'<p class="mut">Không có việc nào tới hạn trong 3 ngày.</p>')
-    +ghiLoc('3 ngày tới',xa)+`</div><div id="bnam"><p class="mut">Đang tải danh sách năm…</p></div></div>`;
+    +`<div class="muc"><b>Cần làm</b><span>${ghiLoc(sap.length,xa)}</span></div>`
+    +dsThe(sap.map(v=>the({...v,ben:v.tu_giao?'Tự giao':'Giao bởi '+ten(v.nguoi_giao)})),'Không có việc nào tới hạn trong 3 ngày.')
+    +`</div><div id="bnam"><p class="mut">Đang tải danh sách năm…</p></div></div>`;
   gan();ganNutPush();bangNam('toi');
 }
 async function dsGiao(){
@@ -210,8 +224,9 @@ async function dsGiao(){
   const con=locTuGiao(data),an=data.length-con.length;
   const {sap,xa}=locGan(con,7);
   $('#nd').innerHTML=`<div class="hai"><div>`
-    +(sap.map(v=>the({...v,ben:'Người nhận: '+ten(v.nguoi_nhan)})).join('')||'<p class="mut">Không có việc nào tới hạn trong 7 ngày.</p>')
-    +ghiLoc('7 ngày tới',xa)+nutTuGiao(an)+`</div><div id="bnam"><p class="mut">Đang tải danh sách năm…</p></div></div>`;
+    +`<div class="muc"><b>Sắp tới hạn</b><span>${ghiLoc(sap.length,xa)}</span></div>`
+    +dsThe(sap.map(v=>the({...v,ben:ten(v.nguoi_nhan)})),'Không có việc nào tới hạn trong 7 ngày.')
+    +nutTuGiao(an)+`</div><div id="bnam"><p class="mut">Đang tải danh sách năm…</p></div></div>`;
   gan();ganNutTuGiao();bangNam('giao');
 }
 // Việc nhân viên TỰ GIAO cho mình: trưởng phòng không cần thấy trong màn Giao, nhưng vẫn bật xem được khi cần
@@ -227,7 +242,10 @@ const locGan=(data,ngay)=>{
     .sort((a,b)=>(a.han?new Date(a.han):Infinity)-(b.han?new Date(b.han):Infinity));
   return {sap:g.slice(0,TOI_DA_THE),xa:data.length-Math.min(g.length,TOI_DA_THE)};
 };
-const ghiLoc=(ky,xa)=>xa?`<p class="mut" style="margin-top:10px">+${xa} việc nữa ở bảng dưới</p>`:'';
+// Số việc đang hiện, kèm phần còn lại — nằm bên phải tiêu đề mục, không thành một câu chú thích riêng.
+const ghiLoc=(hien,xa)=>`${hien} việc${xa?` · +${xa} việc nữa ở danh sách năm`:''}`;
+// Dải ba con số: một khối mảnh, ngăn nhau bằng đường kẻ.
+const daiSo=o=>`<div class="kpi">${o.map(([n,nhan,lop])=>`<div class="${lop}"><b>${n}</b><span>${nhan}</span></div>`).join('')}</div>`;
 
 // Danh sách việc cả năm, hiện ngay bên cạnh (máy tính) hoặc bên dưới (điện thoại) để nhớ đủ số việc trong năm
 async function bangNam(pv,nam){
@@ -241,10 +259,9 @@ async function bangNam(pv,nam){
   const nams=[...new Set((data||[]).map(namCua))].sort((x,y)=>y-x),n=nam||new Date().getFullYear();
   if(!nams.includes(n)){nams.push(n);nams.sort((x,y)=>y-x)}
   const ds=(data||[]).filter(v=>namCua(v)===n),mo=ds.filter(v=>v.trang_thai!=='da_dong').length;
-  o.innerHTML=`<div class="card bnam"><div class="row" style="justify-content:space-between;align-items:center;gap:8px">
-    <b>📋 Việc trong năm</b><select id="nnam" style="width:auto;min-height:38px;padding:6px 8px">${nams.map(y=>`<option value="${y}" ${y===n?'selected':''}>${y}</option>`).join('')}</select></div>
-    <div class="mut">${ds.length} việc${mo?', '+mo+' đang mở':''}</div>
-    ${ds.length?`<table class="tb"><thead><tr><th>STT</th><th>Nội dung</th><th>Đến hạn</th><th>Tình trạng</th></tr></thead><tbody>${ds.map((v,i)=>`<tr data-id="${v.id}"><td>${i+1}</td><td>${esc(v.tieu_de)}${pv==='giao'?`<div class="mut">${esc(ten(v.nguoi_nhan))}</div>`:''}</td><td class="han${qua(v)?' qua':''}">${v.han?new Date(v.han).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'}):'chưa có'}</td><td>${nhanBuoc(v)||tag(v.trang_thai)}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Năm này chưa có việc nào.</p>'}</div>`;
+  o.innerHTML=`<div class="muc"><b>Việc trong năm</b><span class="mut">${ds.length} việc${mo?', '+mo+' đang mở':''}</span>
+    <select id="nnam" aria-label="Chọn năm">${nams.map(y=>`<option value="${y}" ${y===n?'selected':''}>${y}</option>`).join('')}</select></div>
+    ${ds.length?`<div class="ds"><table class="tb tb-nam"><thead><tr><th>STT</th><th>Nội dung</th><th>Đến hạn</th><th>Tình trạng</th></tr></thead><tbody>${ds.map((v,i)=>`<tr data-id="${v.id}"><td>${i+1}</td><td>${esc(v.tieu_de)}${pv==='giao'?`<div class="mut">${esc(ten(v.nguoi_nhan))}</div>`:''}</td><td class="han${qua(v)?' qua':''}">${v.han?dmy(new Date(v.han)):'chưa có'}</td><td class="mut">${esc(nhanGon(v))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="ds"><div class="ds-trong">Năm này chưa có việc nào.</div></div>'}`;
   $('#nnam').onchange=()=>bangNam(pv,+$('#nnam').value);
   o.querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()=>chiTiet(r.dataset.id));
 }

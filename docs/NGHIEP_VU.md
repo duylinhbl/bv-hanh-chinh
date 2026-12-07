@@ -1374,3 +1374,29 @@ Thêm: việc quá hạn **bỏ nhãn trạng thái "Mới"** — đã có nhãn
 Cách rà vẫn như v124: dựng trang thử nạp `app.js` + `style.css` thật, chụp ở 390px, **đo bề ngang từng nút** rồi nhìn ảnh.
 
 Kiểm thử: 6 mục mới ở `giao_dien_chuan` (**59 mục**) + sửa `ds_viec` cho câu ngắn. Toàn bộ **497 mục, tất cả đạt**.
+
+### v127 – Hướng thiết kế mới: xanh logo chủ đạo, danh sách thay thẻ (07/12/2026)
+
+v126 mới nới ra, anh Linh vẫn thấy chật: *"giao diện, vẫn rất 'chật', tìm giải pháp về giao diện, tui muốn nó có 1 kiểu gì đó chuyên nghiệp hơn."*
+
+Dựng ba hướng mẫu bằng playwright rồi đưa anh chọn:
+
+- **A – Danh sách phẳng:** bỏ thẻ, chỉ còn đường kẻ mảnh, lời chào to, ngày căn phải.
+- **B – Thẻ thở:** thẻ không viền, bo 18px, đệm rộng, nhãn trạng thái dạng viên thuốc.
+- **C – Sổ công việc:** dải ba con số mảnh, hàng dày đặc có rãnh màu 3px, ngày in đậm căn phải, tiêu đề mục kèm số đếm bên phải.
+
+Anh chọn **trộn A và C**, **giữ dải ba số nhưng nhỏ như C**, và tự gõ thêm yêu cầu về màu: *"Xanh logo vẫn chủ đạo, thiết kế theo hướng y tế nhiều hơn"* — tức bản mẫu nền gần đen (`#0e1613`) là sai hướng.
+
+**Bốn thay đổi:**
+
+1. **Nền tối đổi từ đen pha xanh sang xanh của logo.** `--bg` `#0C1713` → `#06241A`, `--card` → `#0B3326`, `--line` → `#154935`. Nền sáng giữ nguyên `#F2F7F3`. Cả hai vẫn đạt tương phản 4.5:1 ở sáu cặp màu chữ/nền (bộ `giao_dien_chuan` tự chấm).
+
+2. **Một việc là một hàng, không còn là một thẻ.** Thẻ cũ có viền + bóng + lề 10px cho mỗi việc, bốn việc là bốn khối rời. Nay cả danh sách là **một khối**, các hàng ngăn nhau bằng đường kẻ, mỗi hàng chia ba phần: **rãnh màu 3px · nội dung · hạn căn phải**. Dãy nhãn trạng thái chen ngang gộp lại thành **một dòng phụ**: *"Tự giao · Quá hạn"*. Ngày in đậm chữ số đều, giờ nhỏ bên dưới.
+
+3. **Rãnh màu chỉ nói một điều: việc này có cần mình không.** Vàng hổ phách là màu nhấn duy nhất của thương hiệu nên để dành cho **chờ xác nhận**; đang làm là xanh, mới và đã đóng là xám, quá hạn là đỏ. Trước đó "đang làm" ăn màu vàng nên nguyên danh sách vàng khè, mất hết tín hiệu.
+
+4. **Lời chào để trần, dải ba số thành một khối mảnh.** Lời chào bỏ khung thẻ. Dải ba số quay lại (anh yêu cầu giữ) nhưng là **một khối ngăn bằng đường kẻ**, số 21px thay vì 28px, nhãn 11px. Mỗi mục có **tiêu đề riêng** (`Cần làm`, `Việc trong năm`) với số việc nằm bên phải, thay cho các câu chú thích rải rác; ô chọn năm dời lên dòng tiêu đề.
+
+Thêm: ngày tự dựng chuỗi `dd/mm` thay vì `toLocaleDateString` — có máy trả về `05-12`.
+
+Kiểm thử: 9 mục mới ở `giao_dien_chuan`, sửa `ds_viec` cho tên lớp mới. Toàn bộ **520 mục, tất cả đạt**.
