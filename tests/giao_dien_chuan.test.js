@@ -120,6 +120,13 @@ kiem(/\.muc>b::after\{[^}]*background:var\(--xanhnon\)/.test(css),
 kiem(/\.muc>b\{[^}]*color:var\(--pri2\)/.test(css), 'tiêu đề mục là chữ xanh đậm');
 kiem(/\.kpi div::before\{[^}]*background:var\(--o-mau/.test(css),
   'mỗi ô của dải ba số có thanh màu riêng');
+// Xám là màu lùi: pha vào mảng thì đục. Mảng để trắng, màu dồn vào thanh và con số.
+kiem(/\.kpi div\{[^}]*background:var\(--card\)/.test(css) && !/--o-nen/.test(css),
+  'ba ô số không pha nền màu, mặt để trắng');
+kiem(/\.chon2\{[^}]*background:var\(--card\)/.test(css),
+  'hai mục chọn không nằm trên khối nền xám');
+kiem(/\.ds-trong::before\{content:"✓"/.test(css),
+  'khung rỗng có dấu tích xanh, không phải một hộp xám trống');
 kiem(/\.chon2 button\.on\{background:linear-gradient\(160deg,var\(--logo\),var\(--pri\)\)/.test(css)
   && /\.chon2 button\.on\{[^}]*color:var\(--pri-tx\)/.test(css),
   'mục đang xem tô xanh đặc, chữ trắng');
@@ -168,10 +175,11 @@ kiem(/const navCls=soNut>7/.test(app), 'đếm số nút để quyết định b
 kiem(!/Đang hiện tối đa/.test(app), 'bỏ câu chú thích dài về số việc đang hiện');
 
 // ---- Trộn hướng A và C (v127): nền xanh logo, danh sách hàng, dải 3 số mảnh ----
-kiem(/--bg:#1A2225/.test(css) && /--card:#263238/.test(css),
-  'nền tối dựng trên màu than, không phải xanh rêu');
+kiem(/--bg:#11181B/.test(css) && /--card:#263238/.test(css),
+  'nền tối dựng trên màu than, nền sẫm hơn mặt thẻ để mảng nổi lên');
 kiem(/\.kpi\{[^}]*grid-template-columns:repeat\(3,1fr\)/.test(css), 'dải 3 con số chia đều 3 cột');
-kiem(/\.kpi b\{[^}]*font-size:2[0-2]px/.test(css), 'con số ở dải giữ cỡ nhỏ, không thành khối to');
+kiem(/\.kpi b\{[^}]*font-size:2[5-8]px/.test(css) && /\.kpi\{[^}]*grid-template-columns:repeat\(3,1fr\)/.test(css),
+  'dải ba số vẫn là một dải mảnh, không thành ba khối to');
 kiem(/\.kpi\{[^}]*border-radius/.test(css) && /\.kpi div\{[^}]*border-left:1px solid/.test(css),
   'dải 3 số là MỘT khối ngăn bằng đường kẻ, không phải 3 thẻ rời');
 kiem(/\.hero\{[^}]*background:none/.test(css), 'lời chào để trần cho thoáng, không bọc thẻ');

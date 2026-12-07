@@ -1559,3 +1559,20 @@ Anh Linh: *"tăng thêm độ bóng bẩy cho sang trọng hơn chút cưng."* L
 Nhân tiện nới chỗ trống cuối trang từ 76px lên 86px vì thanh dưới cao thêm.
 
 Toàn bộ **545 mục, tất cả đạt**.
+
+## v137 – Khúc giữa: bỏ xám khỏi các mảng nền (07/12/2026)
+
+Anh Linh gửi ảnh chụp máy thật: *"Banner ở trên bồ thiết kế tui ưng, nhưng khúc giữa vẫn chuối, màu xám thì đi với màu nào sẽ nổi bật? Vẫn câu nói của sếp, xanh và trắng là chủ đạo."*
+
+**Trả lời câu hỏi của anh: xám không đi với màu nào để nổi cả.** Xám là màu lùi về sau — nhiệm vụ của nó là làm nền cho màu khác, nên càng pha xám vào mảng thì mảng càng đục. Cách làm cho khúc giữa nổi không phải ghép xám với một màu, mà là **rút xám ra khỏi mảng nền**, để xám làm đúng việc của nó: đường kẻ và chữ phụ.
+
+**Bốn chỗ sửa, đều theo một nguyên tắc: mảng trắng, màu dồn vào thanh và con số.**
+
+1. **Dải ba số bỏ hẳn nền pha màu.** Đây chính là chỗ "chuối": v134 pha nền đỏ nhạt / xanh non nhạt / xanh nhạt vào ba ô, ở nền sáng thì tạm được, nhưng ở nền tối nó thành **nâu, ô liu và xám** — nhìn bẩn. Nay ba ô để nguyên mặt thẻ, màu dồn hết vào **thanh 3px trên đầu** và **con số 27px cùng màu**. Mạnh hơn hẳn mà không đục.
+2. **Nhãn "HẠN HÔM NAY" rút còn "HÔM NAY"** — trên máy anh nó xuống hai dòng làm ba ô cao thấp lệch nhau.
+3. **Hai mục chọn bỏ khối nền xám**, chỉ còn mặt trắng và viền mảnh; mục đang xem vẫn xanh đặc. Trước đó cái khung xám bao quanh làm cả cụm chìm xuống.
+4. **Khung rỗng không còn là hộp xám trống.** Thêm dấu tích xanh trong vòng tròn nhạt, bỏ bớt chiều cao — "không có việc nào tới hạn" là tin tốt, không nên trông như một khoảng trống bỏ quên.
+
+**Nền tối: tách nền và mặt thẻ ra xa hơn** (`--bg` `#1A2225` → `#11181B`, mặt thẻ giữ `#263238`). Hai màu này trước đây quá gần nhau nên cả màn thành một vũng xám. Giờ các mảng nổi lên như tờ giấy trên mặt bàn tối — đúng tinh thần "trắng chủ đạo" trong điều kiện không dùng được màu trắng.
+
+Kiểm thử thêm 3 mục (ba ô số không pha nền · hai mục chọn không nằm trên khối xám · khung rỗng có dấu tích). Toàn bộ **548 mục, tất cả đạt**.

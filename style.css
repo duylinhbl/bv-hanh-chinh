@@ -8,7 +8,7 @@
 :root{color-scheme:light dark;--bg:#fff;--card:#fff;--tx:#12261F;--mut:#5A6F64;--logo:#00923F;--pri:#007A35;--pri2:#006A2E;--xanhnon:#7CC242;--than:#263238;--soft:#F2F8F4;--gold:#7CC242;--line:#D5DBD7;--line2:#CDE5D5;--non-nhat:#F4FAEC;--cho:#546E7A;--red:#9A3324;--red-nhat:#FAEFEC;--amb:#3E6B14;--grn:#007A35;--pri-tx:#fff;--sh:0 1px 2px rgba(38,50,56,.05),0 6px 16px -6px rgba(38,50,56,.10);--sh2:0 2px 4px rgba(38,50,56,.06),0 12px 28px -10px rgba(38,50,56,.16);--vien-trong:#EAEFEC;--hd:#007A35;--rad:14px;--rad-nho:8px}
 /* Nền tối dựng trên màu THAN #263238 của bộ quy tắc, không phải xanh rêu —
    vì nền sáng phải trắng, mà xanh rêu đậm chính là cái bị chê giống BIDV. */
-@media (prefers-color-scheme:dark){:root{--bg:#1A2225;--card:#263238;--tx:#ECEFF1;--mut:#A7B4B9;--line:#3A484E;--line2:#3A484E;--logo:#4FC46F;--pri:#4FC46F;--pri2:#7CC242;--xanhnon:#7CC242;--than:#ECEFF1;--pri-tx:#12261F;--soft:#2F3C42;--non-nhat:#2E3D22;--cho:#90A4AE;--red:#E59187;--red-nhat:#3A2A27;--amb:#7CC242;--grn:#4FC46F;--sh:0 1px 2px rgba(0,0,0,.30),0 6px 16px -6px rgba(0,0,0,.45);--sh2:0 2px 6px rgba(0,0,0,.35),0 14px 32px -10px rgba(0,0,0,.55);--vien-trong:#33424A;--hd:#20292D}}
+@media (prefers-color-scheme:dark){:root{--bg:#11181B;--card:#263238;--tx:#ECEFF1;--mut:#A7B4B9;--line:#3A484E;--line2:#3A484E;--logo:#4FC46F;--pri:#4FC46F;--pri2:#7CC242;--xanhnon:#7CC242;--than:#ECEFF1;--pri-tx:#12261F;--soft:#2F3C42;--non-nhat:#2E3D22;--cho:#90A4AE;--red:#E59187;--red-nhat:#3A2A27;--amb:#7CC242;--grn:#4FC46F;--sh:0 1px 2px rgba(0,0,0,.30),0 6px 16px -6px rgba(0,0,0,.45);--sh2:0 2px 6px rgba(0,0,0,.35),0 14px 32px -10px rgba(0,0,0,.55);--vien-trong:#33424A;--hd:#20292D}}
 /* ===== Giao diện v62: gọn, rõ thứ bậc, ưu tiên nội dung; giữ nguyên bảng màu xanh lá ===== */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -44,14 +44,16 @@ main{padding:16px;max-width:680px;margin:0 auto}
 .hero .so b{font-weight:700;color:var(--pri)}
 .hero .so b.r{color:var(--red)}.hero .so b.a{color:var(--amb)}
 .kpi{display:grid;grid-template-columns:repeat(3,1fr);margin:16px 0 4px;background:var(--card);border:1px solid var(--vien-trong);border-radius:16px;overflow:hidden;box-shadow:var(--sh2)}
-.kpi div{padding:14px 14px 12px;border-left:1px solid var(--line);position:relative;background:var(--o-nen,transparent)}
+.kpi div{padding:16px 14px 14px;border-left:1px solid var(--vien-trong);position:relative;background:var(--card)}
 .kpi div::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--o-mau,var(--line))}
 .kpi div:first-child{border-left:0}
-.kpi .r{--o-mau:var(--red);--o-nen:var(--red-nhat)}
-.kpi .a{--o-mau:var(--xanhnon);--o-nen:var(--non-nhat)}
-.kpi div:last-child{--o-mau:var(--logo);--o-nen:var(--soft)}
-.kpi b{display:block;font-size:22px;font-weight:700;line-height:1;color:var(--pri2);font-variant-numeric:tabular-nums}
-.kpi span{display:block;margin-top:6px;font-size:10.5px;letter-spacing:.09em;color:var(--mut);font-weight:600}
+/* Không pha nền cho ba ô: mảng để trắng, chỉ thanh trên đầu và con số mang màu.
+   Pha nền vào thì nền tối ra nâu/ô liu, nhìn đục — anh Linh gọi là 'chuối'. */
+.kpi .r{--o-mau:var(--red)}.kpi .r b{color:var(--red)}
+.kpi .a{--o-mau:var(--xanhnon)}.kpi .a b{color:var(--amb)}
+.kpi div:last-child{--o-mau:var(--logo)}
+.kpi b{display:block;font-size:27px;font-weight:700;line-height:1;color:var(--pri);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{display:block;margin-top:7px;font-size:10.5px;letter-spacing:.08em;color:var(--mut);font-weight:600;white-space:nowrap}
 .kpi .r b{color:var(--red)}.kpi .a b{color:var(--amb)}
 .hi{margin:0 0 10px}.hi b{font-size:18px}.hi .mut{display:block}
 
@@ -87,7 +89,10 @@ main{padding:16px;max-width:680px;margin:0 auto}
 .ds .vr .p span{font-size:11.5px;color:var(--mut)}
 .ds .vr.da_dong .n h3,.ds .vr.huy .n h3{color:var(--mut);font-weight:450}
 .ds+.ds{margin-top:10px}
-.ds-trong{padding:18px 15px;color:var(--mut);font-size:14px}
+.ds-trong{display:flex;gap:10px;align-items:center;padding:16px 16px;color:var(--mut);font-size:14px}
+.ds-trong::before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;
+  background:var(--soft);color:var(--pri);font-weight:700;font-size:13px;
+  display:flex;align-items:center;justify-content:center}
 /* Bảng cả năm nằm gọn trong khối .ds: bỏ viền ngoài, hàng cuối không kẻ đáy */
 .ds>table.tb{margin:0}
 .tb-nam th{padding-top:12px;background:var(--card)}
@@ -502,9 +507,8 @@ a,.tb tbody tr{touch-action:manipulation}
 .tb-vpp tr.mo td{opacity:.55}
 
 /* Hai mục chọn đầu màn Việc: Của tôi · Tôi giao. Một khối, mục đang xem nổi lên. */
-.chon2{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:16px 0 0;padding:5px;
-  background:var(--soft);border:1px solid var(--vien-trong);border-radius:14px;
-  box-shadow:inset 0 1px 3px rgba(38,50,56,.06)}
+.chon2{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:16px 0 0;padding:5px;
+  background:var(--card);border:1px solid var(--vien-trong);border-radius:14px;box-shadow:var(--sh)}
 .chon2 button{background:none;color:var(--mut);font-size:14.5px;font-weight:600;padding:9px 8px;
   border-radius:10px;min-height:42px;box-shadow:none;letter-spacing:.1px}
 .chon2 button:hover{background:none;color:var(--tx)}
