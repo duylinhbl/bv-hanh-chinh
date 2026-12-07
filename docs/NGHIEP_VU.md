@@ -1803,3 +1803,11 @@ Dựng ảnh thử màn phân quyền thì thấy hai nút **"Đặt lại mật
 **Bài học:** sửa CSS bằng phép thay chuỗi thì phải kiểm lại **bộ chọn**, không chỉ kiểm thuộc tính. Một ký tự xuống dòng đặt sai chỗ trong CSS không gây lỗi cú pháp — nó âm thầm đổi ý nghĩa của luật. Và lần này cũng vẫn là **nhìn ảnh mới ra**, đọc mã không thấy.
 
 Toàn bộ **568 mục, tất cả đạt**.
+
+## v173 — Banner: sóng cao cố định, không còn kéo bẹt
+
+- Trước đây chân banner cắt bằng một mặt nạ phủ cả thân (`100% 100%`), nên màn càng rộng đường sóng càng bị kéo bẹt thành một vết chéo. Nay mặt nạ ghép hai lớp: một khối chữ nhật cho phần trên và **một dải sóng cao đúng 26px** (`--cao-song`) ở đáy. Độ cong của sóng không đổi theo bề rộng màn hình — điện thoại là sóng ngắn, máy tính là sóng dài, cùng một biên độ.
+- Thân banner cao 96px (70px nội dung + 26px sóng).
+- Màn máy tính: cột điều hướng bên trái bắt đầu ở `top:96px` thay vì `58px`. Trước đó cột trắng này khoét một mảng vuông vào góc dưới bên trái của banner.
+- Vòng cung góc trên bên phải giữ nguyên 3 lớp, logo vẫn trong khung tròn viền trắng.
+- Kiểm thử `giao_dien_chuan` lên 104 mục, thêm 3 mục khoá ba điểm trên.

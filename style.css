@@ -5,10 +5,10 @@
    nền TRẮNG · xanh logo #00923F, đậm hơn #007A35 · xanh lá non #7CC242 · than #263238 · xám #D5DBD7.
    KHÔNG vàng + xanh rêu (giống BIDV). KHÔNG đỏ chói: việc quá hạn dùng màu than.
    --red giữ tên biến cho khỏi phải sửa 40 chỗ, nhưng giá trị nay là màu than. */
-:root{color-scheme:light dark;--bg:#fff;--card:#fff;--tx:#12261F;--mut:#5A6F64;--logo:#00923F;--pri:#007A35;--pri2:#006A2E;--xanhnon:#7CC242;--than:#263238;--soft:#F2F8F4;--gold:#7CC242;--line:#D5DBD7;--line2:#CDE5D5;--non-nhat:#F4FAEC;--cho:#546E7A;--red:#9A3324;--red-nhat:#FAEFEC;--amb:#3E6B14;--grn:#007A35;--pri-tx:#fff;--hd-a:#00A347;--hd-b:#00672D;--sh:0 1px 2px rgba(38,50,56,.05),0 6px 16px -6px rgba(38,50,56,.10);--sh2:0 2px 4px rgba(38,50,56,.06),0 12px 28px -10px rgba(38,50,56,.16);--vien-trong:#EAEFEC;--hd:#007A35;--rad:14px;--rad-nho:8px}
+:root{color-scheme:light dark;--bg:#fff;--card:#fff;--tx:#12261F;--mut:#5A6F64;--logo:#00923F;--pri:#007A35;--pri2:#006A2E;--xanhnon:#7CC242;--than:#263238;--soft:#F2F8F4;--gold:#7CC242;--line:#D5DBD7;--line2:#CDE5D5;--non-nhat:#F4FAEC;--cho:#546E7A;--red:#9A3324;--red-nhat:#FAEFEC;--amb:#3E6B14;--grn:#007A35;--pri-tx:#fff;--hd-a:#006A2E;--hd-b:#00A347;--sh:0 1px 2px rgba(38,50,56,.05),0 6px 16px -6px rgba(38,50,56,.10);--sh2:0 2px 4px rgba(38,50,56,.06),0 12px 28px -10px rgba(38,50,56,.16);--vien-trong:#EAEFEC;--hd:#007A35;--rad:14px;--rad-nho:8px}
 /* Nền tối dựng trên màu THAN #263238 của bộ quy tắc, không phải xanh rêu —
    vì nền sáng phải trắng, mà xanh rêu đậm chính là cái bị chê giống BIDV. */
-@media (prefers-color-scheme:dark){:root{--bg:#11181B;--card:#263238;--tx:#ECEFF1;--mut:#A7B4B9;--line:#3A484E;--line2:#3A484E;--logo:#4FC46F;--pri:#4FC46F;--pri2:#7CC242;--xanhnon:#7CC242;--than:#ECEFF1;--pri-tx:#12261F;--soft:#2F3C42;--non-nhat:#2E3D22;--cho:#90A4AE;--red:#E59187;--red-nhat:#3A2A27;--amb:#7CC242;--grn:#4FC46F;--sh:0 1px 2px rgba(0,0,0,.30),0 6px 16px -6px rgba(0,0,0,.45);--sh2:0 2px 6px rgba(0,0,0,.35),0 14px 32px -10px rgba(0,0,0,.55);--vien-trong:#33424A;--hd-a:#0A7A3C;--hd-b:#064A25;--hd:#0A5F30}}
+@media (prefers-color-scheme:dark){:root{--bg:#11181B;--card:#263238;--tx:#ECEFF1;--mut:#A7B4B9;--line:#3A484E;--line2:#3A484E;--logo:#4FC46F;--pri:#4FC46F;--pri2:#7CC242;--xanhnon:#7CC242;--than:#ECEFF1;--pri-tx:#12261F;--soft:#2F3C42;--non-nhat:#2E3D22;--cho:#90A4AE;--red:#E59187;--red-nhat:#3A2A27;--amb:#7CC242;--grn:#4FC46F;--sh:0 1px 2px rgba(0,0,0,.30),0 6px 16px -6px rgba(0,0,0,.45);--sh2:0 2px 6px rgba(0,0,0,.35),0 14px 32px -10px rgba(0,0,0,.55);--vien-trong:#33424A;--hd-a:#063E20;--hd-b:#0A7A3C;--hd:#0A5F30}}
 /* ===== Giao diện v62: gọn, rõ thứ bậc, ưu tiên nội dung; giữ nguyên bảng màu xanh lá ===== */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -31,22 +31,25 @@ h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
    chồng lớp ở mép dưới và mép trái, chữ nằm trên nền trắng. Màu lấy bộ xanh bệnh viện,
    không dùng xanh ngọc như mẫu. Các dải lồng nhau nên không cắt nhau.
    Chân banner vẫn cắt lượn sóng bằng mặt nạ, nên ruy-băng chảy liền vào đường sóng. */
-header{--cung:linear-gradient(to bottom,var(--xanhnon) 0 2px,var(--logo) 2px 4px,var(--pri2) 4px 6px);
-  --cat-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" preserveAspectRatio="none"><path d="M0,0 L120,0 L120,94 C88,86 48,97 0,88 Z" fill="black"/></svg>');
+header{--cung:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 56" preserveAspectRatio="none"><path d="M30,0 C56,4 78,18 90,44 L90,0 Z" fill="white" fill-opacity="0.10"/><path d="M48,0 C66,4 82,16 90,34 L90,0 Z" fill="white" fill-opacity="0.13"/><path d="M64,0 C76,3 86,12 90,24 L90,0 Z" fill="white" fill-opacity="0.16"/></svg>');
+  --cat-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 26" preserveAspectRatio="none"><path d="M0,0 H120 V12 C100,24 76,24 52,16 C34,10 16,8 0,16 Z" fill="black"/></svg>');
+  --cao-song:26px;
   position:sticky;top:0;z-index:5;
-  background:var(--cung) bottom/100% 6px no-repeat,var(--card);
-  box-shadow:0 2px 10px -4px rgba(38,50,56,.25);
-  color:var(--pri2);padding:calc(9px + env(safe-area-inset-top)) 16px 12px;display:block;min-height:68px}
+  background:var(--cung) right top/150px 56% no-repeat,linear-gradient(118deg,var(--hd-a) 0%,var(--hd-b) 100%);
+  -webkit-mask:linear-gradient(#000,#000) top left/100% calc(100% - var(--cao-song)) no-repeat,var(--cat-song) bottom left/100% var(--cao-song) no-repeat;
+  mask:linear-gradient(#000,#000) top left/100% calc(100% - var(--cao-song)) no-repeat,var(--cat-song) bottom left/100% var(--cao-song) no-repeat;
+  filter:drop-shadow(0 4px 10px rgba(0,60,28,.30));
+  color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 32px;display:block;min-height:96px}
 header .hdr-top{display:flex;gap:12px;align-items:center;position:relative;z-index:1}
 header .hdr-chao{display:none}
 /* Khung tròn ôm logo - anh Linh yêu cầu 07/12 (khác quy tắc cũ "không đặt logo trong
    vòng tròn"; anh chốt lại theo mẫu banner mới). */
 header .lg{width:42px;height:42px;flex:none;object-fit:contain;border-radius:50%;
-  background:#fff;border:2.5px solid var(--pri);padding:5px;
-  box-shadow:0 2px 8px rgba(0,80,36,.22)}
-header .ten{flex:1;min-width:0;font-weight:700;font-size:15px;color:var(--pri2);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .ten small{display:block;font-weight:400;opacity:1;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis}
-header .hdr-top>small{font-size:11px;color:var(--mut);font-weight:500}
+  background:#fff;border:2.5px solid rgba(255,255,255,.85);padding:5px;
+  box-shadow:0 2px 10px rgba(0,50,24,.30)}
+header .ten{flex:1;min-width:0;font-weight:700;font-size:15px;color:#fff;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .ten small{display:block;font-weight:400;opacity:.85;color:#fff;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+header .hdr-top>small{font-size:11px;color:#fff;opacity:.85;font-weight:600}
 main{padding:16px;max-width:680px;margin:0 auto}
 
 /* Đầu màn Việc: lời chào để trần cho thoáng, rồi dải 3 con số mảnh.
@@ -213,7 +216,7 @@ nav button #dem{position:absolute;top:2px;left:50%;margin-left:4px;min-width:16p
 @media (min-width:900px){
  main:has(.ctwrap){max-width:1160px}
  .ctwrap{display:grid;grid-template-columns:390px 1fr;gap:20px;align-items:start}
- .ctl{position:sticky;top:76px}
+ .ctl{position:sticky;top:104px}
  .ctdet{display:block}
  .ctr .card[data-ex]{padding:12px 16px}
 }
@@ -223,7 +226,7 @@ nav button #dem{position:absolute;top:2px;left:50%;margin-left:4px;min-width:16p
 @media (min-width:900px){
  body{padding-bottom:0;padding-left:96px}
  header{margin-left:-96px;padding-left:calc(96px + 16px)}
- nav{top:58px;bottom:0;right:auto;width:96px;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 4px;border-top:0;border-right:1px solid var(--line)}
+ nav{top:96px;bottom:0;right:auto;width:96px;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 4px;border-top:0;border-right:1px solid var(--line)}
  nav button{flex:none;padding:6px 2px}
  nav button[data-t=moi] i{margin-top:0}
  #toast{bottom:24px}
