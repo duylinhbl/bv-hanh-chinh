@@ -148,11 +148,12 @@ kiem(!/00B8A9|1DE9B6|26A69A|008080|20B2AA/i.test(css),
 { // chữ nằm trên nền trắng ở nửa trên; mọi dải phải bắt đầu dưới vùng chữ
   const cung = /--cung:url\('([^']*)'\)/.exec(css)[1];
   const ys = [...cung.matchAll(/<path d="M0,(\d+) C/g)].map(m => Number(m[1]));
-  kiem(ys.length >= 3 && Math.min(...ys) >= 37,
-    'mọi dải đều bắt đầu dưới vùng chữ, không chạy sau chữ');
+  kiem(ys.length >= 3 && Math.min(...ys) >= 26,
+    'dải dâng cao nhất vẫn nằm dưới vùng chữ (logo đứng trên ngọn sóng)');
   // và phải nằm trên biên của đường sóng (thấp nhất 44,8 ở cạnh phải) để không bị cắt
+  // Biên mặt nạ ở cạnh phải nay là 96% → 53,8 trong khung 56. Đuôi dải phải ở trên mốc đó.
   const phai = [...cung.matchAll(/120,(\d+) L120,56/g)].map(m => Number(m[1]));
-  kiem(phai.length >= 3 && Math.max(...phai) <= 43,
+  kiem(phai.length >= 3 && Math.max(...phai) <= 52,
     'đuôi dải bên phải nằm trên đường sóng nên không bị cắt mất');
 }
 kiem(/background:var\(--cung\) center\/100% 100%/.test(css),

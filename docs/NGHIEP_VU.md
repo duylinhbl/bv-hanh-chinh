@@ -1697,3 +1697,16 @@ Chốt lại bằng cách **tính thẳng biên của mặt nạ** (quy về khu
 **Bài học:** hai hình cong chồng nhau thì đừng kéo thả bằng mắt — **tính toạ độ biên của cái này rồi mới vẽ cái kia**. Ba lần sửa trước đều là chỉnh mò.
 
 Toàn bộ **560 mục, tất cả đạt**.
+
+### v157 – Sóng đổ về bên phải, logo đứng trên ngọn sóng
+
+Anh Linh: *"có thể lượn giống như hình tui gửi và logo nằm trên đường lượn ko?"*
+
+**Hai thay đổi:**
+
+1. **Đổi hướng sóng.** Trước đây ba dải chạy gần như song song ngang, nhìn như mấy sợi chỉ. Nay **mép trái dâng cao, đổ dần xuống bên phải** — giống thế lượn của mẫu. Đường sóng cắt chân banner cũng đổi theo cùng hướng: mép trái ở 80%, mép phải xuống 96%, nên bên phải có chỗ cho dải đổ sâu.
+2. **Logo đứng trên ngọn sóng.** Dải sáng nhất dâng lên tới y=27 (khung 56) ngay bên dưới logo, còn đáy logo ở khoảng 27–28 — nên logo tựa đúng lên đường lượn. Logo tăng từ 36px lên **46px** cho ra dáng khối chính như vòng tròn ảnh trong mẫu. (Vẫn không bọc logo trong vòng tròn — quy tắc phong thủy.)
+
+Hai mốc toạ độ thành bài kiểm thử: dải cao nhất phải ở y≥26 (không chạm vùng chữ), đuôi dải bên phải phải ≤52 (không bị đường sóng cắt).
+
+Toàn bộ **560 mục, tất cả đạt**.
