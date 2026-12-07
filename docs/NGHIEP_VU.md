@@ -1818,3 +1818,8 @@ Toàn bộ **568 mục, tất cả đạt**.
 - **Hai thiết kế tách riêng.** Điện thoại: một ngọn sóng, cao 38px, banner 108px. Máy tính (từ 900px): sóng nhiều ngọn, cao 46px, banner 116px — màn rộng mà chỉ một ngọn thì nhìn như đường kẻ lười. Cột điều hướng bên trái dời xuống `top:116px`.
 - Mảng cung góc trên bên phải hạ còn 50% chiều cao banner để không chạm lớp sóng.
 - Kiểm thử `giao_dien_chuan` lên 107 mục; thêm mục khoá: dáng sóng lệch, hai lớp sóng, và hai thiết kế tách riêng.
+
+## v175 — Bỏ mảng cung ở góc trên bên phải
+
+- Anh Linh yêu cầu bỏ (07/12). Banner nay chỉ còn nền xanh chuyển sắc và các lớp sóng ở chân.
+- Kiểm thử khoá luôn điều này: `--cung` không được quay lại trong `style.css`.

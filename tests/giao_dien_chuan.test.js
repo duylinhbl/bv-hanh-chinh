@@ -162,11 +162,10 @@ kiem(/\.sec\{[^}]*border:1\.5px solid var\(--pri\)/.test(css), 'nút phụ có v
 kiem(!/\bbutton\s*\n\s*\.sec\{/.test(css),
   'bộ chọn .sec không bị vỡ thành bộ chọn con — vỡ là nút phụ biến thành nút chính');
 // Quay về bản v136 anh Linh đã khen: nền xanh chuyển sắc, mảng cung ở góc, chân lượn sóng.
-kiem(/background:var\(--cung\) right top\/150px 50% no-repeat,var\(--lop-b\)[\s\S]{0,160}linear-gradient\(118deg,var\(--hd-a\) 0%,var\(--hd-b\) 100%\)/.test(css),
-  'banner nền xanh chuyển sắc, mảng cung chiếm 50% chiều cao nên không chạm lớp sóng');
-{ const m = /--cung:url\('[^']*'\)/.exec(css);
-  kiem(!!m && (m[0].match(/fill-opacity="0\.1[036]"/g) || []).length === 3,
-    'mảng cung ba lớp ở góc trên bên phải'); }
+kiem(/background:var\(--lop-b\)[\s\S]{0,160}linear-gradient\(118deg,var\(--hd-a\) 0%,var\(--hd-b\) 100%\)/.test(css),
+  'banner nền xanh chuyển sắc, chỉ còn các lớp sóng — không còn mảng cung ở góc');
+kiem(!/--cung/.test(css),
+  'đã bỏ mảng cung góc trên bên phải (anh Linh yêu cầu 07/12) — banner chỉ còn nền xanh và sóng');
 kiem(/max-width:1200px/.test(css), 'màn máy tính ghìm bề ngang để khoảng trống thành lề có chủ ý');
 kiem(/header \.lg\{[^}]*border-radius:50%/.test(css) && /header \.lg\{[^}]*border:2\.5px solid rgba\(255,255,255/.test(css),
   'logo nằm trong khung tròn viền trắng trên nền xanh — anh Linh yêu cầu 07/12');

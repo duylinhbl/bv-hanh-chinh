@@ -31,13 +31,12 @@ h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
    chồng lớp ở mép dưới và mép trái, chữ nằm trên nền trắng. Màu lấy bộ xanh bệnh viện,
    không dùng xanh ngọc như mẫu. Các dải lồng nhau nên không cắt nhau.
    Chân banner vẫn cắt lượn sóng bằng mặt nạ, nên ruy-băng chảy liền vào đường sóng. */
-header{--cung:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 56" preserveAspectRatio="none"><path d="M30,0 C56,4 78,18 90,44 L90,0 Z" fill="white" fill-opacity="0.10"/><path d="M48,0 C66,4 82,16 90,34 L90,0 Z" fill="white" fill-opacity="0.13"/><path d="M64,0 C76,3 86,12 90,24 L90,0 Z" fill="white" fill-opacity="0.16"/></svg>');
-  --cat-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 38" preserveAspectRatio="none"><path d="M0,0 H120 V12 C101,17 89,35 70,35 C57,35 54,15 40,15 C26,15 12,24 0,29 Z" fill="black"/></svg>');
+header{  --cat-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 38" preserveAspectRatio="none"><path d="M0,0 H120 V12 C101,17 89,35 70,35 C57,35 54,15 40,15 C26,15 12,24 0,29 Z" fill="black"/></svg>');
   --lop-a:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 38" preserveAspectRatio="none"><path d="M0,19 C16,15 28,4 45,5 C59,6 62,22 75,23 C93,24 105,6 120,2 L120,38 L0,38 Z" fill="white" fill-opacity="0.13"/></svg>');
   --lop-b:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 38" preserveAspectRatio="none"><path d="M0,10 C19,5 31,-5 50,-3 C64,-1 67,15 82,16 C99,17 109,-2 120,-7 L120,38 L0,38 Z" fill="white" fill-opacity="0.09"/></svg>');
   --cao-song:38px;
   position:sticky;top:0;z-index:5;
-  background:var(--cung) right top/150px 50% no-repeat,var(--lop-b) left bottom/100% var(--cao-song) no-repeat,var(--lop-a) left bottom/100% var(--cao-song) no-repeat,linear-gradient(118deg,var(--hd-a) 0%,var(--hd-b) 100%);
+  background:var(--lop-b) left bottom/100% var(--cao-song) no-repeat,var(--lop-a) left bottom/100% var(--cao-song) no-repeat,linear-gradient(118deg,var(--hd-a) 0%,var(--hd-b) 100%);
   -webkit-mask:linear-gradient(#000,#000) top left/100% calc(100% - var(--cao-song)) no-repeat,var(--cat-song) bottom left/100% var(--cao-song) no-repeat;
   mask:linear-gradient(#000,#000) top left/100% calc(100% - var(--cao-song)) no-repeat,var(--cat-song) bottom left/100% var(--cao-song) no-repeat;
   filter:drop-shadow(0 4px 10px rgba(0,60,28,.30));
