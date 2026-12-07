@@ -24,20 +24,20 @@ h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
    Các vòng đồng tâm không bao giờ cắt nhau, nên nhìn tròn trịa, mượt, không có vết cắt.
    Trước đây chồng ba họ khác hướng (cung ở góc + sóng quét ngang + sóng chân) nên
    chỗ nào chúng gặp nhau là lòi ra một vệt gãy — anh Linh chỉ đúng chỗ đó. */
-header{--cung:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60" preserveAspectRatio="xMaxYMid slice"><g fill="none" stroke="white" stroke-linecap="round"><circle cx="150" cy="2" r="40" stroke-opacity="0.11" stroke-width="9"/><circle cx="150" cy="2" r="62" stroke-opacity="0.085" stroke-width="11"/><circle cx="150" cy="2" r="86" stroke-opacity="0.065" stroke-width="13"/><circle cx="150" cy="2" r="112" stroke-opacity="0.05" stroke-width="14"/></g></svg>');
-  position:sticky;top:0;z-index:5;background:var(--cung) right center/auto 100% no-repeat,linear-gradient(118deg,var(--hd-a) 0%,var(--hd-b) 100%);box-shadow:0 6px 18px -10px rgba(0,80,36,.55);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;gap:12px;align-items:center;min-height:56px}
-header::after{content:"";position:absolute;left:0;right:0;bottom:-17px;height:18px;pointer-events:none;
-  background:var(--hd-b);
-  -webkit-mask:var(--song) bottom/100% 18px no-repeat;mask:var(--song) bottom/100% 18px no-repeat}
-:root{--song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 18" preserveAspectRatio="none"><path d="M0,0 C34,16 72,-3 120,11 L120,0 L0,0 Z" fill="black"/></svg>');
-  --song2:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 25" preserveAspectRatio="none"><path d="M0,0 C30,23 74,1 120,17 L120,0 L0,0 Z" fill="black"/></svg>')}
+/* Banner là MỘT khối duy nhất: chuyển sắc + mảng cung ở góc, rồi lấy mặt nạ cắt
+   chân thành dải sóng. Nhờ vậy màu chảy liền từ thân xuống sóng, không lộ bậc —
+   trước đây sóng là một lớp riêng tô màu phẳng nên chỗ giáp nhau lòi ra vệt ngang. */
+header{--cung:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 56" preserveAspectRatio="none"><path d="M30,0 C56,4 78,18 90,44 L90,0 Z" fill="white" fill-opacity="0.10"/><path d="M48,0 C66,4 82,16 90,34 L90,0 Z" fill="white" fill-opacity="0.13"/><path d="M64,0 C76,3 86,12 90,24 L90,0 Z" fill="white" fill-opacity="0.16"/></svg>');
+  --cat-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" preserveAspectRatio="none"><path d="M0,0 L120,0 L120,80 C86,100 44,74 0,92 Z" fill="black"/></svg>');
+  position:sticky;top:0;z-index:5;
+  background:var(--cung) right top/150px 100% no-repeat,linear-gradient(118deg,var(--hd-a) 0%,var(--hd-b) 100%);
+  -webkit-mask:var(--cat-song) center/100% 100% no-repeat;mask:var(--cat-song) center/100% 100% no-repeat;
+  filter:drop-shadow(0 5px 12px rgba(0,60,28,.45));
+  color:#fff;padding:calc(8px + env(safe-area-inset-top)) 16px 22px;display:flex;gap:12px;align-items:center;min-height:72px}
 header .lg{width:36px;height:36px;flex:none;object-fit:contain}
 header .ten{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .ten small{display:block;font-weight:400;opacity:.8;font-size:12px;overflow:hidden;text-overflow:ellipsis}
 header>small{font-size:11px;opacity:.7;font-weight:400}
-header::before{content:"";position:absolute;left:0;right:0;bottom:-24px;height:25px;pointer-events:none;z-index:-1;
-  background:var(--hd-a);opacity:.75;
-  -webkit-mask:var(--song2) bottom/100% 25px no-repeat;mask:var(--song2) bottom/100% 25px no-repeat}
 main{padding:16px;max-width:680px;margin:0 auto}
 
 /* Đầu màn Việc: lời chào để trần cho thoáng, rồi dải 3 con số mảnh.

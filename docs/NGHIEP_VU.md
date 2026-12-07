@@ -1593,7 +1593,7 @@ Anh Linh: *"Vệt đen trên banner đổi thành gì hay ho hơn đi, đừng c
 
 Toàn bộ **551 mục, tất cả đạt**.
 
-## v143 – Hết cắt nhau: gộp về một họ cung đồng tâm (07/12/2026)
+## v143–v145 – Hết cắt nhau ở banner (07/12/2026)
 
 Anh Linh: *"nó cắt nhau kìa bồ ơi, làm sao ngay góc đó nhìn kiểu giao thoa tròn trịa mượt mà, cắt nhau xấu lắm."*
 
@@ -1608,3 +1608,19 @@ Hai lần chỉnh trước khi ưng, đều phải dựng ảnh ra nhìn mới b
 **Một cái bẫy suýt dính:** tui đặt `overflow:hidden` lên banner cho cung khỏi tràn. Nhưng dải sóng ở chân banner nằm **ngoài** khung banner (`bottom:-17px`), đặt `overflow:hidden` là cắt mất luôn. Nền vốn đã tự gói trong khung nên không cần. Đã thêm bài kiểm thử **cấm** `overflow:hidden` trên banner.
 
 Toàn bộ **553 mục, tất cả đạt**.
+
+### v145 – Chốt: giữ góc cũ, gộp sóng vào thân banner
+
+v143 tui gộp hết về **vòng đồng tâm** và bỏ luôn mảng cung ở góc. Anh Linh bác thẳng: *"sến rện má ơi, cái góc thần thánh tui đâu?"* — vòng đồng tâm trông như cái bia bắn, và tui lại gỡ đúng thứ anh thích lần thứ hai.
+
+**Đọc lại cho đúng:** thứ anh thích là **mảng cung ba lớp ở góc trên bên phải** (lấy từ thiệp mời và thẻ đại biểu đã duyệt). Thứ gây cắt nhau là **họ sóng quét ngang** chồng lên nó. Việc đúng phải làm từ đầu là: bỏ sóng quét ngang, giữ nguyên góc. Chỉ vậy thôi.
+
+**Nhưng còn một vệt ngang nữa, tinh hơn:** thân banner có chuyển sắc, còn dải sóng ở chân là một lớp riêng tô **một màu phẳng** (`--hd-b`). Ở phía trái, nơi chuyển sắc còn đang sáng, chỗ giáp giữa thân và sóng lộ ra một **bậc màu** chạy ngang. Đây mới là cái "cắt nhau" cuối cùng.
+
+**Cách chữa:** banner thành **một khối duy nhất**. Chuyển sắc và mảng cung vẫn vẽ trên thân, rồi lấy **mặt nạ** cắt chân thân thành dải sóng — thay vì đắp thêm một lớp sóng riêng bên dưới. Màu chảy liền từ thân xuống hết đường sóng, không còn chỗ nào để lộ bậc. Bóng đổ đổi từ `box-shadow` sang `drop-shadow` để bóng ôm theo đường sóng chứ không theo khung chữ nhật.
+
+Gỡ luôn hai lớp `header::before` / `header::after`; banner giờ cao 72px (đệm dưới 22px) để chữ không lọt vào vùng sóng.
+
+**Bài học, lặp lại lần thứ hai trong một buổi:** khi người dùng chê một vùng, phải tách bạch **chê chi tiết nào** rồi mới gỡ. Hai lần liền tui gỡ cả cụm và cả hai lần đều gỡ nhầm thứ họ thích.
+
+Kiểm thử: thêm mục cấm vòng đồng tâm quay lại và mục bắt buộc banner là một khối (không có lớp sóng riêng). Toàn bộ **554 mục, tất cả đạt**.

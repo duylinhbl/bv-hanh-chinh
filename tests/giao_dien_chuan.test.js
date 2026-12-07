@@ -112,8 +112,10 @@ for (const sel of ['header \\.lg', '\\.login \\.lg']) {
   kiem(!!m && !/border-radius/.test(m[1]),
     'logo ở ' + sel.replace(/\\\\/g, '') + ' không nằm trong vòng tròn (phong thủy)');
 }
-kiem(/--song:url/.test(css) && /--song2:url/.test(css),
-  'có dải sóng nhiều lớp — mô-típ của thiệp và thẻ đã duyệt');
+kiem(/--cat-song:url/.test(css) && /mask:var\(--cat-song\)/.test(css),
+  'chân banner lượn sóng — cắt bằng mặt nạ ngay trên thân banner, không phải lớp riêng');
+kiem(!/header::after/.test(css) && !/header::before/.test(css),
+  'banner là một khối duy nhất: không còn lớp sóng riêng tô màu phẳng gây lộ bậc');
 // v132 — anh Linh: "1 màu xám tẻ nhạt lắm trời". Đưa màu vào các mốc chính.
 kiem(/\.muc>b::after\{[^}]*background:var\(--xanhnon\)/.test(css),
   'tiêu đề mục có thanh xanh lá non bên dưới');
@@ -133,8 +135,9 @@ kiem(/\.chon2 button\.on\{background:linear-gradient\(160deg,var\(--logo\),var\(
 kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
   'đầu bảng tô nền xanh nhạt');
 // Một họ cung ĐỒNG TÂM: không bao giờ cắt nhau nên không có vệt gãy.
-kiem(/--cung:url/.test(css) && (css.match(/circle cx="150" cy="2"/g) || []).length >= 4,
-  'banner trang trí bằng một họ cung đồng tâm toả từ góc trên bên phải');
+kiem(/--cung:url/.test(css) && (css.match(/fill-opacity="0\.1[036]"/g) || []).length === 3,
+  'banner giữ đúng mảng cung ba lớp ở góc trên bên phải (anh Linh gọi là "góc thần thánh")');
+kiem(!/circle cx=/.test(css), 'không dùng vòng đồng tâm — anh Linh chê sến');
 kiem(!/--song-banner/.test(css),
   'không còn họ sóng quét ngang chồng lên cung — chính chỗ hai họ gặp nhau là vệt gãy');
 kiem(!/header\{[^}]*overflow:hidden/.test(css),
