@@ -1710,3 +1710,23 @@ Anh Linh: *"có thể lượn giống như hình tui gửi và logo nằm trên 
 Hai mốc toạ độ thành bài kiểm thử: dải cao nhất phải ở y≥26 (không chạm vùng chữ), đuôi dải bên phải phải ≤52 (không bị đường sóng cắt).
 
 Toàn bộ **560 mục, tất cả đạt**.
+
+## v164 – Banner cao: cú lượn mới cong được (07/12/2026)
+
+Anh Linh gửi ảnh chụp **màn máy tính**: *"bồ nhìn nó dô diên lắm luôn ý... bồ làm sao nó lãng nhách ah."*
+
+**Đây là chuyện hình học, không phải gu.** Mấy bản trước tui vẽ đường cong trong khung `preserveAspectRatio="none"` — tức là **kéo giãn theo bề ngang**. Trên điện thoại (390×96, tỉ lệ 4:1) còn thấy cong; ra màn máy tính (2000×96, tỉ lệ **20:1**) thì mọi đường cong duỗi thành **gạch chéo thẳng đuột**. Ảnh mẫu anh gửi là khung 660×270, gần vuông — nên cú lượn mới có chỗ mà cong.
+
+**Hai việc phải làm cùng lúc:**
+
+1. **Ruy-băng giữ đúng tỉ lệ, neo bên phải.** Khung SVG khai báo `width="300" height="150"` thật và đặt `right bottom/auto 100%` — rộng bao nhiêu thì ruy-băng vẫn giữ nguyên hình, phần còn lại để trắng. Đúng cấu trúc của mẫu: nội dung bên trái, mảng hình bên phải. Thêm bài kiểm thử **cấm** `preserveAspectRatio="none"` trong hoạ tiết banner.
+
+2. **Banner cao lên 150px** (trước 96px) để khung đủ gần vuông. **Không tốn thêm chỗ**: lời chào "Chào buổi tối, Linh" dời hẳn **vào trong banner** (`.hdr-chao`), trước đây nó nằm bên dưới và ăn ~50px. Tổng chiều cao gần như không đổi, mà cú lượn có chỗ thở.
+
+Lời chào trong banner nên mỗi lần đổi màn phải xoá đi (`chao('')`), màn nào cần thì tự đặt lại — màn Việc ghi lời chào, màn Giao ghi "Việc tôi giao".
+
+Nhãn phiên bản nay nằm trên dải xanh đậm nên đổi sang **chữ trắng**.
+
+**Bài học:** trước khi vẽ hoạ tiết cong cho một dải ngang, phải xem nó sẽ bị kéo giãn ở tỉ lệ nào. Tui đã sửa banner 8 lần mà lần nào cũng chỉ nhìn ảnh ở khổ điện thoại — trong khi lỗi chỉ lộ ra ở khổ máy tính. Từ nay bộ dựng ảnh thử chụp **cả hai khổ** (390px và 1280px).
+
+Toàn bộ **561 mục, tất cả đạt**.

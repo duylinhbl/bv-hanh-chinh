@@ -138,33 +138,28 @@ kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
 // Các lớp LỒNG NHAU cùng toả từ góc trên bên phải: vừa có góc, vừa có gợn sóng ngang,
 // mà không đường nào cắt đường nào (lớp trong luôn nằm gọn trong lớp ngoài).
 // Dải lượn đặc, phân tầng rõ (theo ảnh mẫu anh Linh gửi 07/12), neo ở nửa dưới banner.
-kiem(/--cung:url/.test(css)
-  && ((/--cung:url\('([^']*)'\)/.exec(css) || ['',''])[1].match(/<path d="M0,[0-9]+ C/g) || []).length >= 3,
-  'banner có ba dải lượn phân tầng');
-kiem(/%23006A2E/.test(css) && /%2300923F/.test(css) && /%237CC242/.test(css),
-  'ba dải dùng ba tầng xanh lá của bệnh viện');
+// Banner CAO (khung gần vuông) thì cú lượn mới cong thật. Trên màn rộng, ruy-băng
+// giữ đúng tỉ lệ và neo bên phải, nên không bị duỗi thành gạch thẳng.
+kiem(/min-height:150px/.test(css), 'banner cao 150px — đủ chỗ cho cú lượn cong');
+kiem(/background:var\(--cung\) right bottom\/auto 100% no-repeat,var\(--card\)/.test(css),
+  'ruy-băng neo bên phải, giữ đúng tỉ lệ (auto), nền banner màu trắng');
+kiem(!/--cung:url\('[^']*preserveAspectRatio="none"/.test(css),
+  'KHÔNG kéo giãn ruy-băng theo bề ngang — kéo giãn là nó duỗi thành gạch thẳng trên máy tính');
+kiem(/width="300" height="150"/.test(css), 'khung ruy-băng khai báo kích thước thật');
+{ const cung = /--cung:url\('([^']*)'\)/.exec(css)[1];
+  kiem((cung.match(/<path /g) || []).length === 3, 'ba lớp ruy-băng');
+  kiem(/%23006A2E/.test(cung) && /%2300923F/.test(cung) && /%237CC242/.test(cung),
+    'ba tầng xanh lá của bệnh viện'); }
+kiem(/header \.hdr-chao\{/.test(css) && /id="chao"/.test(app),
+  'lời chào nằm trong banner, không chiếm thêm chỗ bên dưới');
+kiem(/chao\(''\);/.test(app), 'đổi màn thì xoá lời chào để màn khác không dính');
 kiem(!/00B8A9|1DE9B6|26A69A|008080|20B2AA/i.test(css),
   'không có xanh ngọc ở banner — sếp đã bác');
-{ // chữ nằm trên nền trắng ở nửa trên; mọi dải phải bắt đầu dưới vùng chữ
-  const cung = /--cung:url\('([^']*)'\)/.exec(css)[1];
-  const ys = [...cung.matchAll(/<path d="M0,(\d+) C/g)].map(m => Number(m[1]));
-  kiem(ys.length >= 3 && Math.min(...ys) >= 26,
-    'dải dâng cao nhất vẫn nằm dưới vùng chữ (logo đứng trên ngọn sóng)');
-  // và phải nằm trên biên của đường sóng (thấp nhất 44,8 ở cạnh phải) để không bị cắt
-  // Biên mặt nạ ở cạnh phải nay là 96% → 53,8 trong khung 56. Đuôi dải phải ở trên mốc đó.
-  const phai = [...cung.matchAll(/120,(\d+) L120,56/g)].map(m => Number(m[1]));
-  kiem(phai.length >= 3 && Math.max(...phai) <= 52,
-    'đuôi dải bên phải nằm trên đường sóng nên không bị cắt mất');
-}
-kiem(/background:var\(--cung\) center\/100% 100%/.test(css),
-  'các lớp sóng quét hết bề ngang banner, không bó trong một góc nhỏ');
 kiem(!/circle cx=/.test(css), 'không dùng vòng đồng tâm — anh Linh chê sến');
 kiem(!/--song-banner/.test(css),
   'không còn họ sóng quét ngang chồng lên cung — chính chỗ hai họ gặp nhau là vệt gãy');
 kiem(!/header\{[^}]*overflow:hidden/.test(css),
   'banner KHÔNG đặt overflow:hidden — đặt vào là cắt mất dải sóng ở chân');
-kiem(/background:var\(--cung\) center\/100% 100% no-repeat,var\(--card\)/.test(css),
-  'banner nền TRẮNG, ruy-băng xanh ở mép — theo mẫu anh Linh gửi');
 kiem(/header \.ten\{[^}]*color:var\(--pri2\)/.test(css),
   'chữ trên banner là xanh đậm trên nền trắng');
 kiem(/--song-login:url/.test(css) && /%237CC242/.test(css) && /%2300923F/.test(css),

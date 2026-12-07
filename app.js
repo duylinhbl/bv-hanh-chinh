@@ -133,7 +133,7 @@ function khung(){
   // đúng thứ bác sĩ và điều dưỡng cần hằng ngày.
   // Tra cứu từ điển dữ liệu y tế (tc.js, bảng tu_dien_*) vẫn còn nguyên nhưng KHÔNG gắn vào menu:
   // nội dung đó thuộc mảng y tế - CNTT. Muốn mở lại thì trỏ 'tc' sang window.TRACUU.ve.
-  app.innerHTML=`<header><img class="lg" src="logo.png" alt="" width="36" height="36"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v157</small></header>
+  app.innerHTML=`<header><div class="hdr-top"><img class="lg" src="logo.png" alt="" width="46" height="46"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v164</small></div><div class="hdr-chao" id="chao"></div></header>
   <main id="nd"></main>
   <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button><button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
@@ -177,6 +177,7 @@ window.addEventListener('popstate',e=>{
   if(t!==tab){ tab=t; ve() }
 });
 function ve(){
+  chao('');   // mỗi lần đổi màn thì xoá lời chào, màn nào cần sẽ tự đặt lại
   // Màn Giao nay nằm trong màn Việc nên nút Việc vẫn sáng khi đang xem việc mình giao.
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===(tab==='giao'?'toi':tab)));
   if(tab==='tc'&&!TRA_CUU)tab='toi';
@@ -211,6 +212,8 @@ const chonXem=cur=>!laLanhDao()?'':`<div class="chon2" role="tablist" aria-label
     `<button role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" data-xem="${k}">${t}</button>`).join('')
   +`</div>`;
 const ganChonXem=()=>document.querySelectorAll('[data-xem]').forEach(b=>b.onclick=()=>{if(b.dataset.xem!==tab)doiTab(b.dataset.xem)});
+// Lời chào nằm TRONG banner (đủ chỗ cho cú lượn), nên các màn khác phải tự xoá đi.
+const chao=t=>{const e=document.getElementById('chao');if(e)e.textContent=t||'';return''};
 const dsThe=(ds,trong)=>ds.length?`<div class="ds">${ds.join('')}</div>`:`<div class="ds"><div class="ds-trong">${trong}</div></div>`;
 async function dsToi(){
   $('#nd').innerHTML='Đang tải…';try{await dsToi2()}catch(e){$('#nd').innerHTML='<p class="mut">Lỗi: '+esc(e.message||e)+'</p>'}}
@@ -218,7 +221,7 @@ async function dsToi2(){
   const {data,error}=await sb.from('viec').select('*').eq('nguoi_nhan',me.id).not('trang_thai','in','(da_dong,huy)').order('han',{nullsFirst:false});
   if(error)return $('#nd').textContent=error.message;
   const nay=new Date().toDateString(),kq=data.filter(qua).length,kh=data.filter(v=>v.han&&new Date(v.han).toDateString()===nay).length,gio=new Date().getHours(),ch=gio<11?'Chào buổi sáng':gio<14?'Chào buổi trưa':gio<18?'Chào buổi chiều':'Chào buổi tối';
-  const kpi=`<div class="hero"><b>${ch}, ${esc((me.ho_ten||'').split(' ').slice(-1)[0])}</b></div>`
+  const kpi=chao(`${ch}, ${esc((me.ho_ten||'').split(' ').slice(-1)[0])}`)
     +chonXem('toi')+daiSo([[kq,'QUÁ HẠN','r'],[kh,'HÔM NAY','a'],[data.length,'ĐANG MỞ','']]);
   const {sap,xa}=locGan(data,3);
   $('#nd').innerHTML=`<div class="hai"><div>${await theBatPush()}${kpi}`
@@ -236,7 +239,7 @@ async function dsGiao(){
   const nay=new Date().toDateString();
   const kq=con.filter(qua).length,kh=con.filter(v=>v.han&&new Date(v.han).toDateString()===nay).length;
   $('#nd').innerHTML=`<div class="hai"><div>`
-    +chonXem('giao')+daiSo([[kq,'QUÁ HẠN','r'],[kh,'HÔM NAY','a'],[con.length,'ĐANG MỞ','']])
+    +chao('Việc tôi giao')+chonXem('giao')+daiSo([[kq,'QUÁ HẠN','r'],[kh,'HÔM NAY','a'],[con.length,'ĐANG MỞ','']])
     +`<div class="muc"><b>Sắp tới hạn</b><span>${ghiLoc(sap.length,xa)}</span></div>`
     +dsThe(sap.map(v=>the({...v,ben:ten(v.nguoi_nhan)})),'Không có việc nào tới hạn trong 7 ngày.')
     +nutTuGiao(an)+`</div><div id="bnam"><p class="mut">Đang tải danh sách năm…</p></div></div>`;
