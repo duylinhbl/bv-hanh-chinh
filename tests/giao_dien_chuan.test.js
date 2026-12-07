@@ -138,20 +138,17 @@ kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
 // Các lớp LỒNG NHAU cùng toả từ góc trên bên phải: vừa có góc, vừa có gợn sóng ngang,
 // mà không đường nào cắt đường nào (lớp trong luôn nằm gọn trong lớp ngoài).
 // Dải lượn đặc, phân tầng rõ (theo ảnh mẫu anh Linh gửi 07/12), neo ở nửa dưới banner.
-// Banner CAO (khung gần vuông) thì cú lượn mới cong thật. Trên màn rộng, ruy-băng
-// giữ đúng tỉ lệ và neo bên phải, nên không bị duỗi thành gạch thẳng.
-kiem(/min-height:150px/.test(css), 'banner cao 150px — đủ chỗ cho cú lượn cong');
-kiem(/background:var\(--cung\) right bottom\/auto 100% no-repeat,var\(--card\)/.test(css),
-  'ruy-băng neo bên phải, giữ đúng tỉ lệ (auto), nền banner màu trắng');
-kiem(!/--cung:url\('[^']*preserveAspectRatio="none"/.test(css),
-  'KHÔNG kéo giãn ruy-băng theo bề ngang — kéo giãn là nó duỗi thành gạch thẳng trên máy tính');
-kiem(/width="300" height="150"/.test(css), 'khung ruy-băng khai báo kích thước thật');
+// Thanh đầu trang là thanh đầu trang, KHÔNG phải banner quảng cáo: gọn, im lặng,
+// để nội dung nổi lên. Dải xanh ở chân chỉ là một đường viền mảnh.
+kiem(/min-height:76px/.test(css), 'thanh đầu trang gọn (76px), không choán màn');
+kiem(/background:var\(--cung\) bottom\/100% 22px no-repeat,var\(--card\)/.test(css),
+  'nền trắng, dải xanh chỉ cao 22px ở chân');
 { const cung = /--cung:url\('([^']*)'\)/.exec(css)[1];
-  kiem((cung.match(/<path /g) || []).length === 3, 'ba lớp ruy-băng');
+  kiem((cung.match(/<path /g) || []).length === 3, 'dải xanh ba lớp');
   kiem(/%23006A2E/.test(cung) && /%2300923F/.test(cung) && /%237CC242/.test(cung),
     'ba tầng xanh lá của bệnh viện'); }
-kiem(/header \.hdr-chao\{/.test(css) && /id="chao"/.test(app),
-  'lời chào nằm trong banner, không chiếm thêm chỗ bên dưới');
+kiem(/\.hero>b\{/.test(css) && /class="hero"/.test(app),
+  'lời chào nằm trong phần nội dung, đủ bề ngang nên không bị ngắt hai dòng');
 kiem(/chao\(''\);/.test(app), 'đổi màn thì xoá lời chào để màn khác không dính');
 kiem(!/00B8A9|1DE9B6|26A69A|008080|20B2AA/i.test(css),
   'không có xanh ngọc ở banner — sếp đã bác');

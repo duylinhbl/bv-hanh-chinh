@@ -1730,3 +1730,24 @@ Nhãn phiên bản nay nằm trên dải xanh đậm nên đổi sang **chữ tr
 **Bài học:** trước khi vẽ hoạ tiết cong cho một dải ngang, phải xem nó sẽ bị kéo giãn ở tỉ lệ nào. Tui đã sửa banner 8 lần mà lần nào cũng chỉ nhìn ảnh ở khổ điện thoại — trong khi lỗi chỉ lộ ra ở khổ máy tính. Từ nay bộ dựng ảnh thử chụp **cả hai khổ** (390px và 1280px).
 
 Toàn bộ **561 mục, tất cả đạt**.
+
+## v166 – Dừng bắt chước banner quảng cáo, thanh đầu trang về đúng việc của nó (07/12/2026)
+
+Anh Linh xem bản v164 trên cả điện thoại lẫn máy tính: *"Cái nào cũng xấu đau đớn nhỉ?"* — và anh đúng.
+
+**Sai từ gốc, không phải sai vài con số.** Ảnh mẫu anh gửi là **banner quảng cáo**: một tấm hình đứng riêng, việc của nó là gây chú ý, nên nó được phép có cú lượn to choán hết khung. **Thanh đầu trang của app là thứ ngược lại**: nó phải im lặng để nội dung nổi lên. Suốt 10 bản tui cố nhét dáng banner quảng cáo vào thanh đầu app, kết quả là một cục xanh to, chữ "Chào buổi tối, Linh" bị ép xuống hai dòng, và cả màn mất cân.
+
+**Chốt lại:**
+
+| | v164 | v166 |
+|---|---|---|
+| Chiều cao thanh đầu | 150px | **76px** |
+| Hoạ tiết | khối ruy-băng lớn bên phải | **dải xanh ba lớp cao 22px ở chân** |
+| Lời chào | nhét trong thanh đầu, ngắt hai dòng | **trả về phần nội dung**, đủ bề ngang |
+| Logo | 46px | 38px |
+
+Dải xanh ở chân là đường viền chứ không phải hình trang trí, nên kéo giãn theo bề ngang **không sao** — biên thì càng dài càng phẳng là bình thường, mắt không đòi nó phải cong. Đây cũng là lý do mấy bản trước hỏng: hoạ tiết lớn thì bị duỗi mới xấu, còn đường viền thì không.
+
+**Bài học lớn nhất của cả buổi:** trước khi bắt chước một thiết kế, phải hỏi **nó làm việc gì**. Banner quảng cáo và thanh đầu trang app trông giống nhau trên giấy nhưng nhiệm vụ trái ngược. Chép hình mà không chép đúng nhiệm vụ thì ra thứ vừa rối vừa vô duyên.
+
+Toàn bộ **561 mục, tất cả đạt**.
