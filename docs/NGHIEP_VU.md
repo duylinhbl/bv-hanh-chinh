@@ -1751,3 +1751,21 @@ Dải xanh ở chân là đường viền chứ không phải hình trang trí, 
 **Bài học lớn nhất của cả buổi:** trước khi bắt chước một thiết kế, phải hỏi **nó làm việc gì**. Banner quảng cáo và thanh đầu trang app trông giống nhau trên giấy nhưng nhiệm vụ trái ngược. Chép hình mà không chép đúng nhiệm vụ thì ra thứ vừa rối vừa vô duyên.
 
 Toàn bộ **561 mục, tất cả đạt**.
+
+## v168 – Vẽ đủ bộ: vòng tròn ôm logo + hai làn sóng đè nhau (07/12/2026)
+
+Anh Linh hỏi thẳng: *"ông ko hiểu chỗ nào vậy?"* — câu hỏi đáng trả lời thẳng. **Ba lỗi, xếp theo mức nặng:**
+
+1. **Bỏ sót mô-típ chính: cái vòng tròn.** Cả hai tấm mẫu anh gửi đều cùng một bộ khung — **vòng tròn (ôm ảnh/logo) + hai làn sóng đè nhau**. Tui chỉ chăm chăm vẽ sóng, không hề vẽ vòng tròn, mà vòng tròn mới là cái neo giữ bố cục. Chép một nửa bộ khung thì không bao giờ ra được dáng của mẫu.
+2. **Vẽ hoạ tiết trong khung bị kéo giãn** (`preserveAspectRatio="none"`), nên ra màn rộng là duỗi thẳng.
+3. **Sửa toạ độ thay vì dựng lại bố cục.** Mười bản liền chỉ xê dịch vài con số.
+
+**Làm lại cho đủ:**
+
+- **Vòng tròn ôm logo**: logo 52px trong khung tròn nền trắng, viền xanh 2,5px, có bóng nhẹ, nổi lên trên làn sóng.
+- **Ba mảng sóng ĐẶC đè nhau**: xanh đậm ở sau, xanh logo vắt qua, xanh lá non trên cùng — đúng kiểu hai làn sóng xanh đè nhau của mẫu. Ở đây **có cắt nhau và đó là chủ ý**: ba mảng đặc, mép sạch, cái nào trên cái nào rõ ràng, nên mắt đọc ra "mấy làn sóng" chứ không phải vết gãy. (Khác hẳn mấy bản trước: lớp mờ 5% chồng nhau mới ra vết bẩn.)
+- Dải sóng cao 46px, thanh đầu trang 104px.
+
+**Quy tắc cũ bị thay:** `00_QUY_TAC_THIET_KE.md` ghi *"KHÔNG đặt logo trong vòng tròn (phong thủy)"*. Hôm nay anh Linh yêu cầu ngược lại cho thanh đầu trang, theo mẫu banner mới. Đã làm theo yêu cầu mới, **giữ quy tắc cũ cho màn đăng nhập** và cho ấn phẩm in. Bài kiểm thử ghi rõ hai chỗ khác nhau để sau này không ai sửa nhầm.
+
+Toàn bộ **562 mục, tất cả đạt**.

@@ -105,13 +105,11 @@ kiem(bien('gold') === '#7CC242' && !/#F2B544|#f2b544/.test(css),
 kiem(bien('red') === '#9A3324' && !/#b91c1c|#B91C1C|#B3261E|#ff9d92|#FF9D92/.test(css),
   'việc quá hạn dùng đỏ gạch trầm, không dùng đỏ chói');
 kiem(!/#0B4A36|#0b4a36|#0B6B4B|#0b6b4b/.test(css), 'KHÔNG còn xanh rêu của bảng màu cũ');
-// Quy tắc phong thủy anh Linh nêu: logo không bao giờ nằm trong vòng tròn hay viền tròn.
-// Chỉ soi hai chỗ hiện logo; nút tròn và chấm tròn khác không thuộc quy tắc này.
-for (const sel of ['header \\.lg', '\\.login \\.lg']) {
-  const m = new RegExp(sel + '\\{([^}]*)\\}').exec(css);
+// Quy tắc cũ cấm đặt logo trong vòng tròn (phong thủy). Ngày 07/12 anh Linh yêu cầu
+// NGƯỢC LẠI cho thanh đầu trang, theo mẫu banner mới. Màn đăng nhập vẫn giữ quy tắc cũ.
+{ const m = /\.login \.lg\{([^}]*)\}/.exec(css);
   kiem(!!m && !/border-radius/.test(m[1]),
-    'logo ở ' + sel.replace(/\\\\/g, '') + ' không nằm trong vòng tròn (phong thủy)');
-}
+    'logo ở màn đăng nhập vẫn không nằm trong vòng tròn'); }
 kiem(/--cat-song:url/.test(css) && /mask:var\(--cat-song\)/.test(css),
   'chân banner lượn sóng — cắt bằng mặt nạ ngay trên thân banner, không phải lớp riêng');
 kiem(!/header::after/.test(css) && !/header::before/.test(css),
@@ -140,9 +138,11 @@ kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
 // Dải lượn đặc, phân tầng rõ (theo ảnh mẫu anh Linh gửi 07/12), neo ở nửa dưới banner.
 // Thanh đầu trang là thanh đầu trang, KHÔNG phải banner quảng cáo: gọn, im lặng,
 // để nội dung nổi lên. Dải xanh ở chân chỉ là một đường viền mảnh.
-kiem(/min-height:76px/.test(css), 'thanh đầu trang gọn (76px), không choán màn');
-kiem(/background:var\(--cung\) bottom\/100% 22px no-repeat,var\(--card\)/.test(css),
-  'nền trắng, dải xanh chỉ cao 22px ở chân');
+kiem(/min-height:104px/.test(css), 'thanh đầu trang gọn (104px), không choán màn');
+kiem(/background:var\(--cung\) bottom\/100% 46px no-repeat,var\(--card\)/.test(css),
+  'nền trắng, dải sóng cao 46px ở chân');
+kiem(/header \.lg\{[^}]*border-radius:50%/.test(css) && /header \.lg\{[^}]*border:2\.5px solid var\(--pri\)/.test(css),
+  'logo nằm trong khung tròn viền xanh — anh Linh yêu cầu 07/12 theo mẫu banner mới');
 { const cung = /--cung:url\('([^']*)'\)/.exec(css)[1];
   kiem((cung.match(/<path /g) || []).length === 3, 'dải xanh ba lớp');
   kiem(/%23006A2E/.test(cung) && /%2300923F/.test(cung) && /%237CC242/.test(cung),
