@@ -462,3 +462,11 @@ a,.tb tbody tr{touch-action:manipulation}
   .in-ten{margin-top:52pt;font-weight:700}
 }
 .tb-vpp tr.mo td{opacity:.55}
+
+/* Hai mục chọn đầu màn Việc: Của tôi · Tôi giao. Một khối, mục đang xem nổi lên. */
+.chon2{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 0 0;padding:4px;
+  background:var(--soft);border:1px solid var(--line);border-radius:var(--rad)}
+.chon2 button{background:none;color:var(--mut);font-size:14px;font-weight:600;padding:9px 8px;
+  border-radius:var(--rad-nho);min-height:40px}
+.chon2 button:hover{background:none;color:var(--tx)}
+.chon2 button.on{background:var(--card);color:var(--tx);box-shadow:var(--sh)}

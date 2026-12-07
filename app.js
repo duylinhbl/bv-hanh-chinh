@@ -127,15 +127,15 @@ function khung(){
   // Ai thấy menu Vật tư: trưởng khoa (gồm điều dưỡng trưởng), TCHC, BGĐ, quản trị, người nhập TC.
   const vt=me.la_quan_tri||me.nhap_tc||['truong_khoa','tchc','bgd'].includes(me.vai_tro);
   // Quá 6 nút thì nhãn chữ chen nhau không đọc nổi — bỏ chữ, chỉ còn biểu tượng.
-  const soNut=6+(lanh?1:0)+(TRA_CUU?1:0)+(vt?1:0);
+  const soNut=6+(TRA_CUU?1:0)+(vt?1:0);
   const navCls=soNut>7?' class="gon"':'';
   // Menu Tra cứu nay là TRA CỨU THUỐC (thuoc.js) — tờ hướng dẫn sử dụng do khoa Dược quản lý,
   // đúng thứ bác sĩ và điều dưỡng cần hằng ngày.
   // Tra cứu từ điển dữ liệu y tế (tc.js, bảng tu_dien_*) vẫn còn nguyên nhưng KHÔNG gắn vào menu:
   // nội dung đó thuộc mảng y tế - CNTT. Muốn mở lại thì trỏ 'tc' sang window.TRACUU.ve.
-  app.innerHTML=`<header><img class="lg" src="logo.png" alt="" width="36" height="36"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v127</small></header>
+  app.innerHTML=`<header><img class="lg" src="logo.png" alt="" width="36" height="36"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v128</small></header>
   <main id="nd"></main>
-  <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button>${lanh?`<button data-t="giao"><svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg><span>Giao</span></button>`:''}<button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
+  <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button><button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
   const h=(location.hash||'').slice(1); if(h&&h!==tab&&['toi','giao','ct','lt','tc','vt','tb','moi','tk'].includes(h))tab=h;
   ve();day();demTB();sb.channel('tb').on('postgres_changes',{event:'*',schema:'public',table:'thong_bao_nguoi_nhan',filter:'nguoi_id=eq.'+me.id},()=>{demTB();if(tab==='tb')dsTB();else toast('Có thông báo mới')}).subscribe();
@@ -177,9 +177,11 @@ window.addEventListener('popstate',e=>{
   if(t!==tab){ tab=t; ve() }
 });
 function ve(){
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  // Màn Giao nay nằm trong màn Việc nên nút Việc vẫn sáng khi đang xem việc mình giao.
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===(tab==='giao'?'toi':tab)));
   if(tab==='tc'&&!TRA_CUU)tab='toi';
   if(tab==='vt'&&!(me.la_quan_tri||me.nhap_tc||['truong_khoa','tchc','bgd'].includes(me.vai_tro)))tab='toi';
+  if(tab==='giao'&&me.vai_tro==='nhan_vien')tab='toi';
   ({toi:dsToi,giao:dsGiao,ct:()=>window.LICHCT.ve(),lt:()=>window.LICH.ve(),tc:()=>window.TRACUU.ve(),vt:()=>window.VPP.ve(),tb:dsTB,moi:formViec,tk:taiKhoan})[tab]();
 }
 const qua=v=>v.han&&new Date(v.han)<new Date()&&!(['da_dong','huy'].includes(v.trang_thai));
@@ -201,6 +203,14 @@ const the=v=>{const [ng,gi]=v.han?ngayGio(v.han):['',''];
   return `<div class="vr ${qua(v)?'qua':v.trang_thai}" data-id="${v.id}"><i></i>`
     +`<div class="n"><h3>${esc(v.tieu_de)}</h3><div class="mut">${esc(phu)}</div></div>`
     +`<div class="p">${ng?`<b>${ng}</b>${gi?`<span>${gi}</span>`:''}`:'<span>chưa có hạn</span>'}</div></div>`};
+// Việc của tôi và việc tôi giao là cùng một danh sách nhìn từ hai phía, nên để cạnh nhau
+// ngay đầu màn thay vì chiếm một nút riêng dưới thanh điều hướng.
+const laLanhDao=()=>me.vai_tro!=='nhan_vien';
+const chonXem=cur=>!laLanhDao()?'':`<div class="chon2" role="tablist" aria-label="Xem việc">`
+  +[['toi','Của tôi'],['giao','Tôi giao']].map(([k,t])=>
+    `<button role="tab" aria-selected="${k===cur}" class="${k===cur?'on':''}" data-xem="${k}">${t}</button>`).join('')
+  +`</div>`;
+const ganChonXem=()=>document.querySelectorAll('[data-xem]').forEach(b=>b.onclick=()=>{if(b.dataset.xem!==tab)doiTab(b.dataset.xem)});
 const dsThe=(ds,trong)=>ds.length?`<div class="ds">${ds.join('')}</div>`:`<div class="ds"><div class="ds-trong">${trong}</div></div>`;
 async function dsToi(){
   $('#nd').innerHTML='Đang tải…';try{await dsToi2()}catch(e){$('#nd').innerHTML='<p class="mut">Lỗi: '+esc(e.message||e)+'</p>'}}
@@ -209,13 +219,13 @@ async function dsToi2(){
   if(error)return $('#nd').textContent=error.message;
   const nay=new Date().toDateString(),kq=data.filter(qua).length,kh=data.filter(v=>v.han&&new Date(v.han).toDateString()===nay).length,gio=new Date().getHours(),ch=gio<11?'Chào buổi sáng':gio<14?'Chào buổi trưa':gio<18?'Chào buổi chiều':'Chào buổi tối';
   const kpi=`<div class="hero"><b>${ch}, ${esc((me.ho_ten||'').split(' ').slice(-1)[0])}</b></div>`
-    +daiSo([[kq,'QUÁ HẠN','r'],[kh,'HẠN HÔM NAY','a'],[data.length,'ĐANG MỞ','']]);
+    +chonXem('toi')+daiSo([[kq,'QUÁ HẠN','r'],[kh,'HẠN HÔM NAY','a'],[data.length,'ĐANG MỞ','']]);
   const {sap,xa}=locGan(data,3);
   $('#nd').innerHTML=`<div class="hai"><div>${await theBatPush()}${kpi}`
     +`<div class="muc"><b>Cần làm</b><span>${ghiLoc(sap.length,xa)}</span></div>`
     +dsThe(sap.map(v=>the({...v,ben:v.tu_giao?'Tự giao':'Giao bởi '+ten(v.nguoi_giao)})),'Không có việc nào tới hạn trong 3 ngày.')
     +`</div><div id="bnam"><p class="mut">Đang tải danh sách năm…</p></div></div>`;
-  gan();ganNutPush();bangNam('toi');
+  gan();ganChonXem();ganNutPush();bangNam('toi');
 }
 async function dsGiao(){
   $('#nd').innerHTML='Đang tải…';
@@ -223,11 +233,14 @@ async function dsGiao(){
   if(error)return $('#nd').textContent=error.message;
   const con=locTuGiao(data),an=data.length-con.length;
   const {sap,xa}=locGan(con,7);
+  const nay=new Date().toDateString();
+  const kq=con.filter(qua).length,kh=con.filter(v=>v.han&&new Date(v.han).toDateString()===nay).length;
   $('#nd').innerHTML=`<div class="hai"><div>`
+    +chonXem('giao')+daiSo([[kq,'QUÁ HẠN','r'],[kh,'HẠN HÔM NAY','a'],[con.length,'ĐANG MỞ','']])
     +`<div class="muc"><b>Sắp tới hạn</b><span>${ghiLoc(sap.length,xa)}</span></div>`
     +dsThe(sap.map(v=>the({...v,ben:ten(v.nguoi_nhan)})),'Không có việc nào tới hạn trong 7 ngày.')
     +nutTuGiao(an)+`</div><div id="bnam"><p class="mut">Đang tải danh sách năm…</p></div></div>`;
-  gan();ganNutTuGiao();bangNam('giao');
+  gan();ganChonXem();ganNutTuGiao();bangNam('giao');
 }
 // Việc nhân viên TỰ GIAO cho mình: trưởng phòng không cần thấy trong màn Giao, nhưng vẫn bật xem được khi cần
 let hienTuGiao=false;
@@ -265,7 +278,7 @@ async function bangNam(pv,nam){
   $('#nnam').onchange=()=>bangNam(pv,+$('#nnam').value);
   o.querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()=>chiTiet(r.dataset.id));
 }
-const gan=()=>document.querySelectorAll('.card[data-id]').forEach(c=>c.onclick=()=>chiTiet(c.dataset.id));
+const gan=()=>document.querySelectorAll('.card[data-id],.vr[data-id]').forEach(c=>c.onclick=()=>chiTiet(c.dataset.id));
 
 // Xóa: người tạo (giao việc / phát thông báo / tạo lịch) hoặc quản trị. Máy chủ chặn bằng RLS.
 async function xoaMuc(loai,id,hoi,sau){if(!confirm(hoi))return;

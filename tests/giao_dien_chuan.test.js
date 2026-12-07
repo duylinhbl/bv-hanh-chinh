@@ -143,4 +143,18 @@ kiem(/\.muc\{display:flex/.test(css), 'mỗi mục có tiêu đề riêng, số 
 kiem(!/class="tag red">Gấp/.test(app) && !/class="tag red">Quá hạn/.test(app),
   'hàng việc không còn dãy nhãn chen nhau, gộp vào một dòng phụ');
 
+// ---- Giao việc ra khỏi thanh điều hướng (v128) ----
+kiem(!/data-t="giao"/.test(app), 'thanh điều hướng không còn nút Giao riêng');
+kiem(/const soNut=6\+\(TRA_CUU/.test(app), 'đếm lại số nút sau khi bỏ nút Giao');
+kiem(/\['toi','Của tôi'\],\['giao','Tôi giao'\]/.test(app) && /data-xem="\$\{k\}"/.test(app),
+  'màn Việc có hai mục chọn Của tôi · Tôi giao');
+kiem(/\.chon2\{display:grid/.test(css), 'hai mục chọn nằm chung một khối');
+kiem(/role="tablist"/.test(app) && /aria-selected=/.test(app),
+  'hai mục chọn khai báo đúng cho trình đọc màn hình');
+kiem(/tab==='giao'\?'toi':tab/.test(app), 'đang xem việc mình giao thì nút Việc vẫn sáng');
+kiem(/tab==='giao'&&me\.vai_tro==='nhan_vien'/.test(app),
+  'nhân viên vào thẳng #giao thì bị đẩy về màn Việc');
+kiem(/querySelectorAll\('\.card\[data-id\],\.vr\[data-id\]'\)/.test(app),
+  'bấm một hàng việc thì mở chi tiết');
+
 ket('giao_dien_chuan');

@@ -21,7 +21,7 @@ const xa = n => new Date(Math.min(Date.now() + n * 864e5, cuoiNam)).toISOString(
       {id:'d',tieu_de:'Hạn 40 ngày nữa',han:${JSON.stringify(xa(40))},trang_thai:'moi',nguoi_nhan:'u1',nguoi_giao:'u2'},
       {id:'f',tieu_de:'Việc đã xong',han:${JSON.stringify(ngay(-20))},trang_thai:'da_dong',nguoi_nhan:'u1',nguoi_giao:'u2'},
       {id:'e',tieu_de:'Việc chưa có hạn',han:null,tao_luc:${JSON.stringify(ngay(-1))},trang_thai:'moi',nguoi_nhan:'u1',nguoi_giao:'u2'}];
-    const T={viec:V,nguoi_dung:[{id:'u1',ho_ten:'Nhân Viên',auth_id:'a',vai_tro:'nv'},{id:'u2',ho_ten:'Sếp'}],danh_ba:[],khoa_phong:[]};
+    const T={viec:V,nguoi_dung:[{id:'u1',ho_ten:'Nhân Viên',auth_id:'a',vai_tro:'nhan_vien'},{id:'u2',ho_ten:'Sếp'}],danh_ba:[],khoa_phong:[]};
     const q=t=>{const st={};const p=new Proxy(function(){},{get(_,k){
       if(k==='then')return res=>res({data:st.single?(T[t]||[])[0]:(T[t]||[]),error:null});
       if(k==='single'||k==='maybeSingle')return()=>{st.single=true;return p};
@@ -52,6 +52,17 @@ const xa = n => new Date(Math.min(Date.now() + n * 864e5, cuoiNam)).toISOString(
   const tieu = await p.$$eval('.hai>div:first-child .vr h3', es => es.map(e => e.textContent));
   kiem(tieu.indexOf('Quá hạn rồi') < tieu.indexOf('Hạn ngày mai') && tieu.indexOf('Hạn ngày mai') < tieu.indexOf('Việc chưa có hạn'), 'thẻ việc xếp theo hạn gần nhất lên trước, việc chưa có hạn xuống cuối');
   kiem(tieu.length <= 6, 'không đổ quá 6 thẻ việc ra màn hình');
+
+  // Nhân viên thường không có hai mục chọn; đổi vai rồi vẽ lại để thử đường bấm.
+  kiem(await p.$('[data-xem]') === null, 'nhân viên thường không thấy mục chọn Tôi giao');
+  await p.evaluate(() => { window.BVAPP.me.vai_tro = 'truong_khoa'; window.BVAPP.veTab('toi') });
+  await p.waitForSelector('[data-xem="giao"]', { timeout: 5000 });
+  kiem(await p.$eval('[data-xem="toi"]', e => e.classList.contains('on')), 'đang ở Của tôi thì mục đó nổi lên');
+  await p.click('[data-xem="giao"]'); await p.waitForTimeout(300);
+  kiem(await p.$eval('[data-xem="giao"]', e => e.getAttribute('aria-selected')) === 'true',
+    'bấm Tôi giao thì chuyển sang danh sách việc mình giao');
+  kiem(await p.$eval('nav button[data-t="toi"]', e => e.classList.contains('on')),
+    'xem việc mình giao thì nút Việc dưới thanh vẫn sáng');
 
   await p.evaluate(() => window.BVAPP.veTab('giao'));
   await p.waitForSelector('.tb tbody tr', { timeout: 5000 });

@@ -1400,3 +1400,18 @@ Anh chọn **trộn A và C**, **giữ dải ba số nhưng nhỏ như C**, và 
 Thêm: ngày tự dựng chuỗi `dd/mm` thay vì `toLocaleDateString` — có máy trả về `05-12`.
 
 Kiểm thử: 9 mục mới ở `giao_dien_chuan`, sửa `ds_viec` cho tên lớp mới. Toàn bộ **520 mục, tất cả đạt**.
+
+### v128 – Giao ra khỏi thanh điều hướng (07/12/2026)
+
+Anh Linh: *"cái giao việc cho nó ra khỏi hàng đi, thiết kế chỗ nào thuận tiện 1 chút."*
+
+**Việc của tôi và việc tôi giao là cùng một danh sách nhìn từ hai phía**, nên không đáng chiếm hai nút ở thanh dưới. Nay là **hai mục chọn ngay đầu màn Việc: *Của tôi · Tôi giao*** — một khối, mục đang xem nổi lên, bấm một cái là đổi. Thanh điều hướng bớt một nút (còn 8 với trưởng khoa có Tra cứu).
+
+- Màn **Tôi giao** nay cũng có **dải ba số của riêng nó** (quá hạn · hạn hôm nay · đang mở trong số việc mình giao) — trước đây chỉ màn Việc mới có, mà người quản lý cần con số này hơn.
+- `#giao` vẫn là một tab thật nên liên kết cũ và nút Back của điện thoại không gãy; đang xem *Tôi giao* thì **nút Việc dưới thanh vẫn sáng**.
+- Nhân viên thường không thấy hai mục chọn, và vào thẳng `#giao` thì bị đẩy về màn Việc.
+- Nút **+** (Giao việc) giữ nguyên — đó là chỗ tạo việc mới, khác với chỗ xem việc đã giao.
+
+**Lỗi của v127 bắt được nhân tiện:** đổi thẻ việc thành hàng (`.vr`) nhưng `gan()` vẫn chỉ tìm `.card[data-id]`, nên **bấm vào hàng việc không mở chi tiết**. Bài kiểm thử cũ không bắt được vì nó bấm vào dòng trong *bảng năm*, không bấm vào hàng việc. Đã sửa và thêm bài canh đúng chỗ đó.
+
+Kiểm thử: 8 mục mới ở `giao_dien_chuan` (**68 mục**), 4 mục mới ở `ds_viec` (**20 mục**). Toàn bộ **528 mục, tất cả đạt**.
