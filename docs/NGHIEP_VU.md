@@ -1539,3 +1539,23 @@ Lần này **đưa màu vào các mốc mắt dừng lại**, vẫn trong đúng
 **Hai lỗi nền tối bắt được khi xem ảnh** (không nhìn thì không thấy): ô "HẠN HÔM NAY" ăn màu nền sáng `#F4FAEC` viết cứng nên thành một ô trắng toát giữa màn tối; và rãnh "chờ xác nhận" lấy màu than — mà than ở chế độ tối là màu chữ gần trắng — nên thành một vạch trắng chói. Cả hai nay là biến riêng theo từng chế độ (`--non-nhat`, `--cho`).
 
 Kiểm thử thêm 8 mục ở `giao_dien_chuan` (**84 mục**), trong đó có mục chặn xanh ngọc quay lại. Toàn bộ **545 mục, tất cả đạt**.
+
+## v136 – Bóng bẩy hơn, nhưng không loè (07/12/2026)
+
+Anh Linh: *"tăng thêm độ bóng bẩy cho sang trọng hơn chút cưng."* Làm bằng chiều sâu và độ tinh của chi tiết, không thêm hiệu ứng rẻ tiền (không ánh kim, không đổ bóng chữ, không khung viền loè loẹt).
+
+**Bảy chỗ:**
+
+1. **Bóng nhiều lớp thay bóng một lớp.** Trước là `0 1px 2px` phẳng lì. Nay mỗi khối có hai lớp — một lớp sát để tạo mép, một lớp xa và mờ để tạo độ nổi (`--sh`, và `--sh2` sâu hơn cho hai khối chính là danh sách việc và dải ba số). Đây là thứ tạo cảm giác "có chiều sâu" mà mắt không chỉ ra được là nhờ cái gì.
+2. **Thanh đầu trang chuyển sắc nhẹ** giữa ba sắc xanh của bộ quy tắc (`#00923F → #007A35 → #006A2E`, góc 160°), cộng bóng đổ xuống nội dung. Không phải gradient trang trí — nó đi theo đúng hướng của cung cong nhiều lớp ở góc phải.
+3. **Viền trong nhạt hơn viền ngoài.** Thêm `--vien-trong` (`#EAEFEC` ở nền sáng): viền thẻ và viền thanh điều hướng dùng màu này, còn xám `#D5DBD7` để dành cho đường kẻ trong bảng. Viền đậm đều nhau là dấu hiệu của giao diện làm vội.
+4. **Bo góc 16px** cho thẻ và các khối lớn (trước 14px), ô nhập và nút 12px. Góc lớn hơn ở khối lớn, nhỏ hơn ở phần tử nhỏ.
+5. **Nút có bóng và lún khi nhấn** (`translateY(1px)`), nút **+** nổi đổi sang chuyển sắc xanh với hai lớp bóng.
+6. **Chữ siết lại cho đặc:** lời chào 22px/700 với `letter-spacing:-.02em`; nhãn chữ hoa nhỏ giãn ra `.09em` cho thanh; tên việc 15,5px.
+7. **Ô nhập có bóng lõm rất nhẹ** bên trong, đệm rộng hơn.
+
+**Lỗi bắt được khi xem ảnh:** luật `button{box-shadow:...}` ăn lan sang **mọi** nút, nên 8 biểu tượng dưới thanh điều hướng mỗi cái thành một cái hộp trắng. Đã chặn riêng cho `nav button`. Bài học cũ lặp lại: sửa luật chung cho một thẻ HTML thì phải nghĩ tới mọi chỗ đang dùng thẻ đó — và phải **nhìn ảnh** mới thấy, đọc CSS không thấy.
+
+Nhân tiện nới chỗ trống cuối trang từ 76px lên 86px vì thanh dưới cao thêm.
+
+Toàn bộ **545 mục, tất cả đạt**.

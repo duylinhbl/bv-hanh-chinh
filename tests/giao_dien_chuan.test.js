@@ -120,7 +120,8 @@ kiem(/\.muc>b::after\{[^}]*background:var\(--xanhnon\)/.test(css),
 kiem(/\.muc>b\{[^}]*color:var\(--pri2\)/.test(css), 'tiêu đề mục là chữ xanh đậm');
 kiem(/\.kpi div::before\{[^}]*background:var\(--o-mau/.test(css),
   'mỗi ô của dải ba số có thanh màu riêng');
-kiem(/\.chon2 button\.on\{background:var\(--pri\)/.test(css),
+kiem(/\.chon2 button\.on\{background:linear-gradient\(160deg,var\(--logo\),var\(--pri\)\)/.test(css)
+  && /\.chon2 button\.on\{[^}]*color:var\(--pri-tx\)/.test(css),
   'mục đang xem tô xanh đặc, chữ trắng');
 kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
   'đầu bảng tô nền xanh nhạt');
