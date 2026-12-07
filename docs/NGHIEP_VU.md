@@ -1577,7 +1577,7 @@ Anh Linh gửi ảnh chụp máy thật: *"Banner ở trên bồ thiết kế tu
 
 Kiểm thử thêm 3 mục (ba ô số không pha nền · hai mục chọn không nằm trên khối xám · khung rỗng có dấu tích). Toàn bộ **548 mục, tất cả đạt**.
 
-## v139 – Vệt đen trên banner, và banner lượn theo sóng (07/12/2026)
+## v139–v140 – Vệt đen trên banner, và banner lượn theo sóng (07/12/2026)
 
 Anh Linh: *"Vệt đen trên banner đổi thành gì hay ho hơn đi, đừng cắt banner như vậy ko tốt đâu, lượn theo đường lượn sóng màu xanh đẹp hơn ấy."*
 
@@ -1585,7 +1585,9 @@ Anh Linh: *"Vệt đen trên banner đổi thành gì hay ho hơn đi, đừng c
 
 **Sửa:** tách riêng hai biến `--hd-a` và `--hd-b` chỉ dành cho banner, **cả hai đều là xanh ở cả hai chế độ** (sáng `#00A347 → #00672D`, tối `#0A7A3C → #064A25`). Thêm bài kiểm thử đọc thẳng giá trị ở cả khối nền sáng lẫn khối nền tối và bắt lỗi nếu một trong hai không phải màu xanh — kiểu lỗi này không thể lọt lại.
 
-**Trang trí banner: bỏ vệt cắt chéo ở góc, thay bằng các lớp sóng chạy hết bề ngang.** Trước đây góc phải là một mảng cung cong đặt riêng, nhìn ra thành một nhát cắt chéo. Nay ba lớp sóng trắng rất mờ (7%, 6%, 5%) quét ngang toàn bộ banner, **cùng hướng cong** với dải sóng ở chân banner — nhìn liền một mạch chứ không phải hai mảng ghép.
+**Trang trí banner (v140 — chốt lại sau một vòng):** ba lớp sóng trắng rất mờ (7%, 6%, 5%) quét ngang toàn bộ banner, **cùng hướng cong** với dải sóng ở chân, **cộng thêm cung cong ba lớp ở góc trên bên phải**.
+
+> v139 tui gỡ cung cong ở góc đi vì tưởng nó chính là cái "nhát cắt" anh Linh chê. Sai — anh nhắn lại: *"Ụa mất cái góc thần thánh rồi... hình cũ đẹp hơn ý."* Thứ anh chê là **vệt đen do dải chuyển sắc** và **chân banner cắt gần thẳng**, không phải cái góc. Đã dựng lại nguyên hình cũ ở chỗ cũ. Bài học: khi người dùng chê một vùng, hỏi hoặc tách bạch cho rõ chê **chi tiết nào** trước khi gỡ cả cụm — gỡ nhầm thứ họ thích thì mất công làm lại.
 
 **Chân banner lượn rõ hơn:** biên độ từ 12px lên 18px (lớp chính) và 16px lên 25px (lớp xanh sáng phía sau), đường cong sâu hơn. Trước đó sóng quá mảnh nên trông như một nhát cắt gần thẳng — đúng cái anh Linh chê.
 

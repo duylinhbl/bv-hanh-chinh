@@ -132,8 +132,8 @@ kiem(/\.chon2 button\.on\{background:linear-gradient\(160deg,var\(--logo\),var\(
   'mục đang xem tô xanh đặc, chữ trắng');
 kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
   'đầu bảng tô nền xanh nhạt');
-kiem(/header\{--song-banner:url/.test(css) && /fill-opacity/.test(css),
-  'banner trang trí bằng các lớp sóng chạy hết bề ngang, cùng hướng cong với dải sóng dưới');
+kiem(/header\{--cung:url/.test(css) && /--song-banner:url/.test(css) && /fill-opacity/.test(css),
+  'banner có cả cung cong ở góc lẫn các lớp sóng chạy ngang');
 // Vệt đen giữa banner là do dải chuyển sắc đi qua màu than ở chế độ tối.
 // Hai đầu dải phải CÙNG là xanh, ở cả hai chế độ.
 for (const kh of ['--hd-a', '--hd-b']) {

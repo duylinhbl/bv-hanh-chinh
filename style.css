@@ -20,8 +20,9 @@ h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
 /* Thanh đầu: phẳng, một màu */
 /* Dải sóng nhiều lớp ở chân thanh đầu trang — đúng mô-típ của thiệp/thẻ đã duyệt
    (xanh lá non mờ → xanh logo → xanh đậm). Vẽ bằng CSS mask nên không thêm tệp ảnh nào. */
-header{--song-banner:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40" preserveAspectRatio="none"><path d="M0,13 C30,3 72,25 120,8 L120,0 L0,0 Z" fill="white" fill-opacity="0.07"/><path d="M0,21 C32,11 74,31 120,16 L120,0 L0,0 Z" fill="white" fill-opacity="0.06"/><path d="M0,30 C34,21 76,38 120,25 L120,0 L0,0 Z" fill="white" fill-opacity="0.05"/></svg>');
-  position:sticky;top:0;z-index:5;background:var(--song-banner) center/100% 100% no-repeat,linear-gradient(118deg,var(--hd-a) 0%,var(--hd-b) 100%);box-shadow:0 6px 18px -10px rgba(0,80,36,.55);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;gap:12px;align-items:center;min-height:56px}
+header{--cung:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 56" preserveAspectRatio="none"><path d="M30,0 C56,4 78,18 90,44 L90,0 Z" fill="white" fill-opacity="0.10"/><path d="M48,0 C66,4 82,16 90,34 L90,0 Z" fill="white" fill-opacity="0.13"/><path d="M64,0 C76,3 86,12 90,24 L90,0 Z" fill="white" fill-opacity="0.16"/></svg>');
+  --song-banner:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40" preserveAspectRatio="none"><path d="M0,13 C30,3 72,25 120,8 L120,0 L0,0 Z" fill="white" fill-opacity="0.07"/><path d="M0,21 C32,11 74,31 120,16 L120,0 L0,0 Z" fill="white" fill-opacity="0.06"/><path d="M0,30 C34,21 76,38 120,25 L120,0 L0,0 Z" fill="white" fill-opacity="0.05"/></svg>');
+  position:sticky;top:0;z-index:5;background:var(--cung) right top/150px 100% no-repeat,var(--song-banner) center/100% 100% no-repeat,linear-gradient(118deg,var(--hd-a) 0%,var(--hd-b) 100%);box-shadow:0 6px 18px -10px rgba(0,80,36,.55);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;gap:12px;align-items:center;min-height:56px}
 header::after{content:"";position:absolute;left:0;right:0;bottom:-17px;height:18px;pointer-events:none;
   background:var(--hd-b);
   -webkit-mask:var(--song) bottom/100% 18px no-repeat;mask:var(--song) bottom/100% 18px no-repeat}
