@@ -470,3 +470,19 @@ a,.tb tbody tr{touch-action:manipulation}
   border-radius:var(--rad-nho);min-height:40px}
 .chon2 button:hover{background:none;color:var(--tx)}
 .chon2 button.on{background:var(--card);color:var(--tx);box-shadow:var(--sh)}
+
+/* Phân quyền: mỗi cờ là một dòng có giải thích, để người bấm biết mình đang mở cái gì */
+.oq{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;
+  padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.oq input{margin-top:2px}
+.oq span b{display:block;font-size:14.5px;font-weight:600}
+.oq span em{display:block;font-style:normal;font-size:12.5px;color:var(--mut);margin-top:2px;line-height:1.4}
+
+/* Mật khẩu tạm: hiện đúng một lần */
+.luu-mk{margin-top:14px;border-left:4px solid var(--gold);background:var(--soft);
+  border-radius:0 var(--rad) var(--rad) 0;padding:12px 14px}
+.luu-mk>b{display:block;font-size:13.5px}
+.luu-mk .mk{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:22px;font-weight:700;
+  letter-spacing:.06em;margin:8px 0;user-select:all;word-break:break-all}
+.luu-mk p{font-size:12.5px;color:var(--mut);margin-top:8px;line-height:1.45}
+.luu-mk button{width:auto}

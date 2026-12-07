@@ -133,7 +133,7 @@ function khung(){
   // đúng thứ bác sĩ và điều dưỡng cần hằng ngày.
   // Tra cứu từ điển dữ liệu y tế (tc.js, bảng tu_dien_*) vẫn còn nguyên nhưng KHÔNG gắn vào menu:
   // nội dung đó thuộc mảng y tế - CNTT. Muốn mở lại thì trỏ 'tc' sang window.TRACUU.ve.
-  app.innerHTML=`<header><img class="lg" src="logo.png" alt="" width="36" height="36"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v128</small></header>
+  app.innerHTML=`<header><img class="lg" src="logo.png" alt="" width="36" height="36"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v129</small></header>
   <main id="nd"></main>
   <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button><button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
@@ -1053,6 +1053,7 @@ async function taiKhoan(){
   <div class="card tkn"><h3 class="chimay">Chức năng</h3>${TC?'<button class="full" id="kh">📊 Kế hoạch – sử dụng chi phí</button>':''}
   ${(me.vai_tro==='tchc'||me.la_quan_tri||me.nhap_tc)?'<button class="sec full" id="vppq">🗂 Quản lý kỳ vật tư</button><button class="sec full" id="vppg">🏷 Bảng giá theo kỳ</button><button class="sec full" id="vppd">📋 Danh mục vật tư</button>':''}
   ${(me.vai_tro==='tchc'||me.vai_tro==='bgd'||me.la_quan_tri)?'<button class="sec full" id="lvds">📂 Danh mục loại việc</button>':''}
+  ${me.la_quan_tri?'<button class="sec full" id="ndql">👥 Người dùng &amp; phân quyền</button>':''}
   <button class="sec full" id="ra">🚪 Đăng xuất</button></div></div>`;
   if($('#bp'))$('#bp').onclick=async()=>{try{await batPush();toast('Đã bật thông báo');taiKhoan()}catch(e){toast(e.message||'Không bật được')}};
   if($('#tp'))$('#tp').onclick=async()=>{await tatPush();toast('Đã tắt');taiKhoan()};
@@ -1065,6 +1066,7 @@ async function taiKhoan(){
   if($('#vppg'))$('#vppg').onclick=()=>window.VPP.gia();
   if($('#vppd'))$('#vppd').onclick=()=>window.VPP.dm();
   if($('#lvds'))$('#lvds').onclick=dsLoaiViec;
+  if($('#ndql'))$('#ndql').onclick=()=>window.ND.ve();
   $('#ra').onclick=async()=>{await sb.auth.signOut();me=null;manHinhDangNhap()};
 }
 
@@ -1073,6 +1075,10 @@ async function khoiDong(){
   if(!session)return manHinhDangNhap();
   const {data,error}=await sb.from('nguoi_dung').select('*').eq('auth_id',session.user.id).single();
   if(error||!data){await sb.auth.signOut();return manHinhDangNhap()}
+  // So bằng ===false chứ không phải !data.hoat_dong: nếu vì lý do gì đó cột này không
+  // về trong câu truy vấn thì cả viện mất đường đăng nhập, mà đó là hỏng nặng hơn nhiều.
+  if(data.hoat_dong===false){await sb.auth.signOut();me=null;manHinhDangNhap();
+    const e=$('#loi');if(e)e.textContent='Tài khoản này đã bị khoá. Liên hệ Phòng Tổ chức Hành chính.';return}
   me=data;await napDanhBa();PHAT=!!(await sb.rpc('duoc_phat')).data;me.phai_doi_mat_khau?manHinhDoiMK():khung();dongBoPush(true);
 }
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

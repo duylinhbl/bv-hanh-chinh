@@ -1,0 +1,120 @@
+// Quản trị người dùng: tạo tài khoản đăng nhập, đặt lại mật khẩu, khoá/mở đăng nhập.
+// Ba việc này cần khoá service role nên không làm thẳng từ app được.
+// Mọi thứ còn lại (vai trò, các cờ quyền, khoa, chức vụ) app ghi thẳng vào bảng,
+// RLS đã chỉ cho quản trị ghi - xem policy nd_sua_u.
+//
+// Mật khẩu tạm do MÁY CHỦ sinh và chỉ trả về đúng một lần cho người quản trị đọc rồi báo lại
+// cho nhân viên. Không lưu đâu cả, và người nhận bắt buộc đổi ở lần đăng nhập đầu
+// (cờ phai_doi_mat_khau).
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+};
+const tra = (o: unknown, s = 200) =>
+  new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
+
+const email = (sdt: string) => sdt.replace(/\D/g, '') + '@bv.local';
+
+// Mật khẩu tạm dễ đọc qua điện thoại: bỏ các ký tự dễ nhìn nhầm (0/O, 1/l/I).
+const CHU = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+function matKhauTam(n = 9) {
+  const b = new Uint32Array(n);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => CHU[x % CHU.length]).join('');
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  const sv = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+
+  // --- người gọi phải là quản trị đang hoạt động ---
+  const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '');
+  if (!jwt) return tra({ loi: 'Chưa đăng nhập' }, 401);
+  const { data: u } = await sv.auth.getUser(jwt);
+  if (!u?.user) return tra({ loi: 'Chưa đăng nhập' }, 401);
+  const { data: toi } = await sv.from('nguoi_dung')
+    .select('id,ho_ten,la_quan_tri,hoat_dong').eq('auth_id', u.user.id).maybeSingle();
+  if (!toi?.la_quan_tri || !toi.hoat_dong) return tra({ loi: 'Chỉ quản trị mới làm được việc này' }, 403);
+
+  let b: Record<string, string | boolean | null>;
+  try { b = await req.json() } catch { return tra({ loi: 'Dữ liệu gửi lên không đọc được' }, 400) }
+  const act = String(b.action || '');
+
+  const ghiNhatKy = (hanh_dong: string, ai: string, id?: string) =>
+    sv.from('nhat_ky').insert({
+      nguoi_id: toi.id, hanh_dong, doi_tuong: 'nguoi_dung',
+      doi_tuong_id: id ?? null, chi_tiet: { ten: ai, boi: toi.ho_ten },
+    }).then(() => {}, () => {});   // nhật ký hỏng thì không chặn việc chính
+
+  try {
+    // ---------- tạo tài khoản mới ----------
+    if (act === 'them') {
+      const ho_ten = String(b.ho_ten || '').trim();
+      const sdt = String(b.so_dien_thoai || '').replace(/\D/g, '');
+      if (ho_ten.length < 2) return tra({ loi: 'Thiếu họ tên' }, 400);
+      if (sdt.length < 9 || sdt.length > 11) return tra({ loi: 'Số điện thoại phải có 9-11 chữ số' }, 400);
+
+      const { data: trung } = await sv.from('nguoi_dung')
+        .select('ho_ten').eq('so_dien_thoai', sdt).maybeSingle();
+      if (trung) return tra({ loi: 'Số điện thoại này đã có tài khoản: ' + trung.ho_ten }, 409);
+
+      const mk = matKhauTam();
+      const { data: au, error: eAu } = await sv.auth.admin.createUser({
+        email: email(sdt), password: mk, email_confirm: true,
+      });
+      if (eAu || !au?.user) return tra({ loi: 'Không tạo được tài khoản đăng nhập: ' + (eAu?.message || '') }, 400);
+
+      const { data: nd, error: eNd } = await sv.from('nguoi_dung').insert({
+        auth_id: au.user.id, ho_ten, so_dien_thoai: sdt,
+        khoa_phong_id: b.khoa_phong_id || null,
+        chuc_vu: b.chuc_vu || null,
+        vai_tro: b.vai_tro || 'nhan_vien',
+        phai_doi_mat_khau: true,
+      }).select('id').single();
+      if (eNd) {   // dọn tài khoản vừa tạo để không còn tài khoản mồ côi
+        await sv.auth.admin.deleteUser(au.user.id);
+        return tra({ loi: 'Không lưu được hồ sơ: ' + eNd.message }, 400);
+      }
+      await ghiNhatKy('them_nguoi', ho_ten + ' (' + sdt + ')', nd.id);
+      return tra({ ok: true, id: nd.id, mat_khau: mk });
+    }
+
+    // ---------- đặt lại mật khẩu ----------
+    if (act === 'mat_khau') {
+      const { data: ng } = await sv.from('nguoi_dung')
+        .select('id,ho_ten,auth_id').eq('id', b.nguoi_id as string).maybeSingle();
+      if (!ng?.auth_id) return tra({ loi: 'Người này chưa có tài khoản đăng nhập' }, 404);
+
+      const mk = matKhauTam();
+      const { error } = await sv.auth.admin.updateUserById(ng.auth_id, { password: mk });
+      if (error) return tra({ loi: 'Không đặt lại được mật khẩu: ' + error.message }, 400);
+      await sv.from('nguoi_dung').update({ phai_doi_mat_khau: true }).eq('id', ng.id);
+      await ghiNhatKy('dat_lai_mat_khau', ng.ho_ten, ng.id);
+      return tra({ ok: true, mat_khau: mk });
+    }
+
+    // ---------- khoá / mở tài khoản ----------
+    if (act === 'khoa') {
+      const khoa = b.khoa === true;
+      const { data: ng } = await sv.from('nguoi_dung')
+        .select('id,ho_ten,auth_id,la_quan_tri').eq('id', b.nguoi_id as string).maybeSingle();
+      if (!ng) return tra({ loi: 'Không tìm thấy người này' }, 404);
+      if (khoa && ng.id === toi.id) return tra({ loi: 'Không khoá được tài khoản của chính mình' }, 400);
+
+      // Cờ hoat_dong đi trước: trigger chan_mat_quan_tri sẽ chặn nếu đây là quản trị cuối cùng.
+      const { error } = await sv.from('nguoi_dung').update({ hoat_dong: !khoa }).eq('id', ng.id);
+      if (error) return tra({ loi: error.message }, 400);
+      if (ng.auth_id) {
+        await sv.auth.admin.updateUserById(ng.auth_id, { ban_duration: khoa ? '876000h' : 'none' });
+      }
+      await ghiNhatKy(khoa ? 'khoa_tai_khoan' : 'mo_tai_khoan', ng.ho_ten, ng.id);
+      return tra({ ok: true });
+    }
+
+    return tra({ loi: 'Không hiểu yêu cầu' }, 400);
+  } catch (e) {
+    return tra({ loi: 'Lỗi máy chủ: ' + (e instanceof Error ? e.message : String(e)) }, 500);
+  }
+});

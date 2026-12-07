@@ -1415,3 +1415,62 @@ Anh Linh: *"cái giao việc cho nó ra khỏi hàng đi, thiết kế chỗ nà
 **Lỗi của v127 bắt được nhân tiện:** đổi thẻ việc thành hàng (`.vr`) nhưng `gan()` vẫn chỉ tìm `.card[data-id]`, nên **bấm vào hàng việc không mở chi tiết**. Bài kiểm thử cũ không bắt được vì nó bấm vào dòng trong *bảng năm*, không bấm vào hàng việc. Đã sửa và thêm bài canh đúng chỗ đó.
 
 Kiểm thử: 8 mục mới ở `giao_dien_chuan` (**68 mục**), 4 mục mới ở `ds_viec` (**20 mục**). Toàn bộ **528 mục, tất cả đạt**.
+
+## v129 – Người dùng & phân quyền: đưa việc này về tay bệnh viện (07/12/2026)
+
+Anh Linh hỏi: *"sau này nếu như tui ko mua nửa, bồ vẫn quản trị, phân quyền và fix lỗi được đúng ko?"*
+
+Câu trả lời thật là **không** — tui không chạy nền, chỉ làm khi anh mở phiên. Nhưng khi rà để trả lời thì lòi ra chuyện nặng hơn: **app chưa bao giờ có màn phân quyền.** `app.js` không có một dòng nào sửa `vai_tro` hay `la_quan_tri`; từ v1 tới giờ mỗi lần phân quyền đều là gõ SQL thẳng vào CSDL. Tức là **ngay bây giờ** bệnh viện đã phụ thuộc người ngoài cho một việc hành chính bình thường, chứ không phải chuyện tương lai.
+
+### Phân tầng — ba lớp, mỗi lớp một chỗ
+
+| Việc | Làm ở đâu | Vì sao |
+|---|---|---|
+| Vai trò, các cờ quyền, khoa, chức vụ | app ghi **thẳng vào bảng** `nguoi_dung` | RLS policy `nd_sua_u` vốn đã chỉ cho quản trị ghi — không cần viết thêm gì ở máy chủ |
+| Tạo tài khoản · đặt lại mật khẩu · khoá đăng nhập | Edge Function **`quan-tri-nd`** | ba việc này cần khoá service role, app không được giữ |
+| Không để mất quản trị cuối cùng | **trigger trong CSDL** | chốt ở giao diện thì vòng qua được; chốt ở CSDL thì mọi đường vào đều chịu |
+
+### Chốt chặn quan trọng nhất
+
+`tr_chan_mat_quan_tri` (constraint trigger, hoãn tới lúc commit): sau mỗi lần sửa hoặc xoá `nguoi_dung`, nếu không còn quản trị nào `la_quan_tri and hoat_dong` thì **huỷ cả giao dịch**. Đã thử thật trên CSDL:
+
+- bỏ cờ quản trị của người quản trị duy nhất → **bị chặn**, báo *"Phải còn ít nhất một quản trị đang hoạt động"*;
+- khoá tài khoản của quản trị duy nhất → **bị chặn**;
+- chỉ định người thứ hai làm quản trị rồi mới hạ người cũ → **cho phép** (thử trong giao dịch rồi quay lui, không để lại thay đổi nào).
+
+Thêm: không khoá được tài khoản của chính mình (chặn ở Edge Function).
+
+Nếu không có chốt này thì một cú bấm nhầm đưa hệ thống về đúng cái tình trạng màn phân quyền sinh ra để bỏ — và lần đó thì không có màn nào cứu được, phải nhờ người gõ SQL.
+
+### Màn hình (`nd.js`, tab Tôi, chỉ quản trị)
+
+Danh sách người dùng có tìm theo tên/số điện thoại (gõ không dấu cũng ra) và lọc theo khoa; mỗi dòng hiện vai trò, khoa và các nhãn quyền đang bật. Bấm một người thì mở khung sửa: vai trò, khoa, chức vụ, và **bốn cờ quyền riêng — mỗi cờ có một dòng giải thích nó mở ra cái gì**, vì "nhap_tc" hay "duoc_xep_lich" không tự nói lên điều đó:
+
+| Cờ | Mở ra cái gì |
+|---|---|
+| `la_quan_tri` | Phân quyền, xoá được mọi mục, xem sức khỏe hệ thống |
+| `nhap_tc` | Nhập phiếu đề nghị thanh toán, quản lý vật tư |
+| `duoc_xep_lich` | Lập và công bố lịch trực |
+| `khong_truc` | Nghỉ phép, thai sản, hợp đồng — bỏ khỏi lịch trực |
+
+### Mật khẩu
+
+**Màn này không có ô nhập mật khẩu.** Máy chủ sinh mật khẩu tạm bằng `crypto.getRandomValues`, bỏ các ký tự dễ nhìn nhầm (0/O, 1/l/I) để đọc qua điện thoại, hiện **đúng một lần** kèm nút sao chép, không lưu lại chỗ nào. Người nhận bắt buộc đổi ở lần đăng nhập đầu (cờ `phai_doi_mat_khau` vốn đã có sẵn). Mọi thao tác thêm người / đặt lại mật khẩu / khoá tài khoản đều vào bảng `nhat_ky`.
+
+**Khoá tài khoản** làm hai lớp: cờ `hoat_dong=false` trong hồ sơ **và** cấm đăng nhập ở tầng Auth (`ban_duration`). Trước đây chỉ có cờ `hoat_dong` mà app **không hề kiểm lúc đăng nhập** — nghĩa là người đã nghỉ việc vẫn vào app được. Đã vá: đăng nhập mà hồ sơ đã khoá thì bị đẩy ra ngay kèm câu *"Tài khoản này đã bị khoá. Liên hệ Phòng Tổ chức Hành chính."*
+
+> So bằng `data.hoat_dong===false` chứ không phải `!data.hoat_dong`: nếu vì lý do gì đó cột này không về trong câu truy vấn thì cả viện mất đường đăng nhập — hỏng nặng hơn nhiều. Bốn bài kiểm thử treo lúc đầu chính là vì cách viết cũ.
+
+### Kiểm thử
+
+`kiem_thu_pq()` đã nối vào bộ chạy 03:30 mỗi đêm: **P1** còn ít nhất một quản trị · **P2** chốt chặn còn bật · **P3** quản trị còn sửa được hồ sơ · **P4** người đang hoạt động đều có tài khoản đăng nhập.
+
+**P4 đỏ ngay lần chạy đầu và đó là lỗi thật:** *Nguyễn Thị Kim Hằng* (Điều dưỡng, Khoa Nội, thêm ngày 06/11) có trong danh bạ, `hoat_dong=true`, nhưng **không có số điện thoại và không có tài khoản đăng nhập** — chị này chưa bao giờ vào app được. Cần anh Linh cho số điện thoại rồi vào màn mới bấm Thêm người, hoặc khoá hồ sơ nếu chị không dùng.
+
+`tests/phan_quyen.test.js` **30 mục**. Toàn bộ **532 mục, tất cả đạt**.
+
+### Những gì vẫn chạy khi không có ai bảo trì
+
+Ghi lại cho rõ vì đây là gốc của câu hỏi. **Vẫn chạy:** app trên GitHub Pages; Supabase với toàn bộ cron (nhắc việc, báo cáo tuần 15h thứ Năm, sao lưu 03:00, kiểm thử đêm 03:30 có push khi lỗi, dọn nhật ký 03:40, đồng bộ thuốc); Apps Script. Tất cả trên tài khoản của bệnh viện. **Dừng:** sửa lỗi, thêm tính năng, chạy migration.
+
+**Còn tồn, nên làm trước:** Apps Script đang nằm trên Gmail cá nhân `tchcbvdkcsdt` — cầu nối Drive, báo cáo tuần và ghi Sheet chi phí đều đi qua đó, mất tài khoản đó là mất mấy đường này. Đã ghi từ đợt rà v94, vẫn chưa chuyển.

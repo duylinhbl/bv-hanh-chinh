@@ -262,3 +262,16 @@ revoke all on vpp_cap_phat from anon;
 -- đi qua hàm này để chỉ mở đúng một đường chuyển. Đã duyệt rồi thì phải nhờ
 -- phòng trả lại; kỳ đã khoá thì báo phòng. Kiểm thử V9 canh.
 -- =====================================================================
+
+-- ===========================================================================
+-- v129 — Phân quyền (xem docs/NGHIEP_VU.md). Để ở đây cho cùng chỗ với các chốt chặn khác.
+--
+-- Luôn phải còn ít nhất một quản trị đang hoạt động. Không có chốt này thì một cú
+-- bấm nhầm là không ai vào được phần phân quyền nữa, phải nhờ người ngoài gõ SQL.
+-- create or replace function chan_mat_quan_tri() ... (migration chan_mat_quan_tri)
+-- create constraint trigger tr_chan_mat_quan_tri after update or delete on nguoi_dung
+--   deferrable initially deferred for each row execute function chan_mat_quan_tri();
+--
+-- kiem_thu_pq(): P1 còn quản trị · P2 chốt chặn còn bật · P3 quản trị sửa được hồ sơ
+--                P4 người đang hoạt động đều có tài khoản đăng nhập
+-- Đã nối vào kiem_thu_va_bao() chạy 03:30 mỗi đêm.
