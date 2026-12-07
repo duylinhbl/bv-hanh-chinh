@@ -135,8 +135,12 @@ kiem(/\.chon2 button\.on\{background:linear-gradient\(160deg,var\(--logo\),var\(
 kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
   'đầu bảng tô nền xanh nhạt');
 // Một họ cung ĐỒNG TÂM: không bao giờ cắt nhau nên không có vệt gãy.
-kiem(/--cung:url/.test(css) && (css.match(/fill-opacity="0\.1[036]"/g) || []).length === 3,
-  'banner giữ đúng mảng cung ba lớp ở góc trên bên phải (anh Linh gọi là "góc thần thánh")');
+// Các lớp LỒNG NHAU cùng toả từ góc trên bên phải: vừa có góc, vừa có gợn sóng ngang,
+// mà không đường nào cắt đường nào (lớp trong luôn nằm gọn trong lớp ngoài).
+kiem(/--cung:url/.test(css) && (css.match(/fill-opacity="0\.0[5-9]+"/g) || []).length >= 4,
+  'banner có các lớp sóng lồng nhau toả từ góc trên bên phải');
+kiem(/background:var\(--cung\) center\/100% 100%/.test(css),
+  'các lớp sóng quét hết bề ngang banner, không bó trong một góc nhỏ');
 kiem(!/circle cx=/.test(css), 'không dùng vòng đồng tâm — anh Linh chê sến');
 kiem(!/--song-banner/.test(css),
   'không còn họ sóng quét ngang chồng lên cung — chính chỗ hai họ gặp nhau là vệt gãy');

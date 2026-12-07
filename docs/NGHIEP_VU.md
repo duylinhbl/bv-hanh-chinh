@@ -1634,3 +1634,24 @@ Anh Linh khoanh đỏ ngay góc trên bên phải: *"có 2 sóng đang cắt nha
 **Sửa:** thu mảng cung lại còn **56% chiều cao banner** (`right top/160px 56%`). Điểm thấp nhất của cung nay ở khoảng 44% chiều cao — cách đường sóng một khoảng rộng, không còn chỗ nào để hai đường gặp nhau. Hình dáng cung giữ nguyên, chỉ nhỏ lại và nằm gọn phía trên.
 
 Bài học: hai đường cong chồng nhau thì phải **tính toạ độ chỗ chúng chạm biên**, đừng chỉ nhìn ảnh chụp ở cỡ nhỏ — ở cỡ đó chỗ cắt chỉ là vài pixel, nhìn không ra, mà trên màn điện thoại thật thì thấy rõ.
+
+### v147 – Chốt hẳn: gợn sóng ngang MỌC RA TỪ góc
+
+v146 tui thu mảng cung lại cho khỏi cắt, nhưng mất luôn gợn sóng ngang. Anh Linh nói rõ ý: *"đừng bỏ gợn sóng ngang mà sửa góc đó sao cho 2 đường sóng giao thoa nhau."*
+
+**Giữ cả hai, không cắt nhau — làm bằng hình lồng nhau.** Bốn lớp cùng neo vào cạnh trên, mỗi lớp bắt đầu ở một điểm xa dần về bên trái rồi cong xuống chạm cạnh phải ở một độ cao khác nhau:
+
+| Lớp | Bắt đầu | Chạm cạnh phải ở | Độ mờ |
+|---|---|---|---|
+| ngoài cùng | x=0, y=14 | y=34 | 5% |
+| | x=0, y=8 | y=26 | 5,5% |
+| | x=20, y=0 | y=18 | 7% |
+| trong cùng | x=56, y=0 | y=12 | 9% |
+
+Lớp trong **luôn nằm gọn bên trong lớp ngoài**, nên theo hình học không có hai đường nào cắt nhau. Độ mờ cộng dồn về phía góc trên bên phải — nên **góc sáng lên** (cái "góc thần thánh"), còn phía trái các đường trải ra thành **gợn sóng ngang**. Một họ hình duy nhất làm được cả hai việc.
+
+Lớp thấp nhất chạm cạnh phải ở **61%** chiều cao, trong khi đường sóng chân banner ở cạnh phải nằm ở **80%** — cách nhau đủ rộng, không chạm.
+
+**Ba lần thử mới ra** (v143 vòng đồng tâm → sến; v145–146 bỏ sóng ngang → mất thứ anh thích; v147 lồng nhau → được). Bài học: khi hai hoạ tiết chồng nhau mà không được cắt, đừng chỉnh từng cái — **thiết kế lại thành một họ hình lồng nhau**, vì lồng nhau là điều kiện hình học bảo đảm không cắt.
+
+Toàn bộ **555 mục, tất cả đạt**.
