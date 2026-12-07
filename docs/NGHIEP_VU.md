@@ -1769,3 +1769,16 @@ Anh Linh hỏi thẳng: *"ông ko hiểu chỗ nào vậy?"* — câu hỏi đá
 **Quy tắc cũ bị thay:** `00_QUY_TAC_THIET_KE.md` ghi *"KHÔNG đặt logo trong vòng tròn (phong thủy)"*. Hôm nay anh Linh yêu cầu ngược lại cho thanh đầu trang, theo mẫu banner mới. Đã làm theo yêu cầu mới, **giữ quy tắc cũ cho màn đăng nhập** và cho ấn phẩm in. Bài kiểm thử ghi rõ hai chỗ khác nhau để sau này không ai sửa nhầm.
 
 Toàn bộ **562 mục, tất cả đạt**.
+
+## v169 – Cắt hoạ tiết xuống một đường mảnh, ghìm bề ngang màn máy tính (07/12/2026)
+
+Anh Linh bảo tự nhận xét. Tự chê: **dải sóng vẫn là chỗ dở nhất, và dở vì bản chất.** Trên màn 1800px, ba làn sóng cao 46px không còn ra sóng — nó thành **một vạch ba màu nằm ngang**, nhìn như lá cờ. Mà nó lại là thứ **rực nhất màn hình trong khi không mang một thông tin nào**: mắt chạy tới trước, không nhận được gì, rồi phải quay xuống tìm nội dung. Đó là định nghĩa của trang trí thừa.
+
+**Hai việc đã làm:**
+
+1. **Dải sóng 46px → đường xanh mảnh 6px** (ba sắc xếp chồng 2px mỗi sắc, dựng bằng `linear-gradient` nên không cần SVG). Bỏ luôn mặt nạ cắt sóng. Thanh đầu **104px → 68px**, logo **52px → 42px**. Vòng tròn ôm logo giữ nguyên — đó là thứ đẹp nhất và nó *làm được việc*: nhìn một cái biết ngay app của bệnh viện nào.
+2. **Màn máy tính ghìm bề ngang 1640px → 1200px.** Lỗi to nhất của màn rộng không nằm ở banner mà ở chỗ **hơn nửa dưới màn trống trơn**. Ghìm lại thì khoảng trống thành lề có chủ ý chứ không phải lỗ hổng.
+
+**Ghi lại cho sòng phẳng:** chiều 07/12 tui đã kết luận *"banner quảng cáo và thanh đầu app có nhiệm vụ trái ngược"* rồi khi anh Linh đưa mẫu mới thì quay lại làm y như cũ thêm mấy vòng. Giữ lập trường không đủ chắc. Lần sau, khi đã có kết luận về **nhiệm vụ** của một thành phần, phải nói rõ nó mâu thuẫn với yêu cầu mới ở chỗ nào trước khi bắt tay làm.
+
+Toàn bộ **563 mục, tất cả đạt**.

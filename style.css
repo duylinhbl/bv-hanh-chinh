@@ -31,18 +31,17 @@ h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
    chồng lớp ở mép dưới và mép trái, chữ nằm trên nền trắng. Màu lấy bộ xanh bệnh viện,
    không dùng xanh ngọc như mẫu. Các dải lồng nhau nên không cắt nhau.
    Chân banner vẫn cắt lượn sóng bằng mặt nạ, nên ruy-băng chảy liền vào đường sóng. */
-header{--cung:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 44" preserveAspectRatio="none"><g><path d="M0,9 C34,-4 74,30 120,12 L120,44 L0,44 Z" fill="%23006A2E"/><path d="M0,26 C28,36 76,2 120,24 L120,44 L0,44 Z" fill="%2300923F"/><path d="M0,35 C30,43 78,16 120,33 L120,44 L0,44 Z" fill="%237CC242"/></g></svg>');
+header{--cung:linear-gradient(to bottom,var(--xanhnon) 0 2px,var(--logo) 2px 4px,var(--pri2) 4px 6px);
   --cat-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" preserveAspectRatio="none"><path d="M0,0 L120,0 L120,94 C88,86 48,97 0,88 Z" fill="black"/></svg>');
   position:sticky;top:0;z-index:5;
-  background:var(--cung) bottom/100% 46px no-repeat,var(--card);
-  -webkit-mask:var(--cat-song) center/100% 100% no-repeat;mask:var(--cat-song) center/100% 100% no-repeat;
-  filter:drop-shadow(0 5px 12px rgba(0,60,28,.22));
-  color:var(--pri2);padding:calc(10px + env(safe-area-inset-top)) 16px 34px;display:block;min-height:104px}
+  background:var(--cung) bottom/100% 6px no-repeat,var(--card);
+  box-shadow:0 2px 10px -4px rgba(38,50,56,.25);
+  color:var(--pri2);padding:calc(9px + env(safe-area-inset-top)) 16px 12px;display:block;min-height:68px}
 header .hdr-top{display:flex;gap:12px;align-items:center;position:relative;z-index:1}
 header .hdr-chao{display:none}
 /* Khung tròn ôm logo - anh Linh yêu cầu 07/12 (khác quy tắc cũ "không đặt logo trong
    vòng tròn"; anh chốt lại theo mẫu banner mới). */
-header .lg{width:52px;height:52px;flex:none;object-fit:contain;border-radius:50%;
+header .lg{width:42px;height:42px;flex:none;object-fit:contain;border-radius:50%;
   background:#fff;border:2.5px solid var(--pri);padding:5px;
   box-shadow:0 2px 8px rgba(0,80,36,.22)}
 header .ten{flex:1;min-width:0;font-weight:700;font-size:15px;color:var(--pri2);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -293,7 +292,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
 .chimay{display:none}
 @media (min-width:1000px){
  main{max-width:1080px;padding:22px 32px 40px}
- main:has(.hai),main:has(.nh-wrap),main:has(.khl),main:has(>.timeline),main:has(.ctwrap),main:has(.luoi),main:has(.fgiao){max-width:1640px}
+ main:has(.hai),main:has(.nh-wrap),main:has(.khl),main:has(>.timeline),main:has(.ctwrap),main:has(.luoi),main:has(.fgiao){max-width:1200px}
  .chimay{display:block}
  button.full{max-width:440px}
  #toast{left:auto;right:28px;max-width:420px}

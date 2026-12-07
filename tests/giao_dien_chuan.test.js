@@ -110,8 +110,8 @@ kiem(!/#0B4A36|#0b4a36|#0B6B4B|#0b6b4b/.test(css), 'KHÔNG còn xanh rêu của 
 { const m = /\.login \.lg\{([^}]*)\}/.exec(css);
   kiem(!!m && !/border-radius/.test(m[1]),
     'logo ở màn đăng nhập vẫn không nằm trong vòng tròn'); }
-kiem(/--cat-song:url/.test(css) && /mask:var\(--cat-song\)/.test(css),
-  'chân banner lượn sóng — cắt bằng mặt nạ ngay trên thân banner, không phải lớp riêng');
+kiem(!/mask:var\(--cat-song\)/.test(css),
+  'bỏ mặt nạ cắt sóng — chân thanh đầu nay là một đường mảnh, không còn mảng hoạ tiết');
 kiem(!/header::after/.test(css) && !/header::before/.test(css),
   'banner là một khối duy nhất: không còn lớp sóng riêng tô màu phẳng gây lộ bậc');
 // v132 — anh Linh: "1 màu xám tẻ nhạt lắm trời". Đưa màu vào các mốc chính.
@@ -138,15 +138,14 @@ kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
 // Dải lượn đặc, phân tầng rõ (theo ảnh mẫu anh Linh gửi 07/12), neo ở nửa dưới banner.
 // Thanh đầu trang là thanh đầu trang, KHÔNG phải banner quảng cáo: gọn, im lặng,
 // để nội dung nổi lên. Dải xanh ở chân chỉ là một đường viền mảnh.
-kiem(/min-height:104px/.test(css), 'thanh đầu trang gọn (104px), không choán màn');
-kiem(/background:var\(--cung\) bottom\/100% 46px no-repeat,var\(--card\)/.test(css),
-  'nền trắng, dải sóng cao 46px ở chân');
+kiem(/min-height:68px/.test(css), 'thanh đầu trang gọn (68px), không choán màn');
+kiem(/background:var\(--cung\) bottom\/100% 6px no-repeat,var\(--card\)/.test(css),
+  'chân thanh đầu chỉ còn đường xanh mảnh 6px — hoạ tiết không được rực hơn nội dung');
+kiem(/max-width:1200px/.test(css), 'màn máy tính ghìm bề ngang để khoảng trống thành lề có chủ ý');
 kiem(/header \.lg\{[^}]*border-radius:50%/.test(css) && /header \.lg\{[^}]*border:2\.5px solid var\(--pri\)/.test(css),
   'logo nằm trong khung tròn viền xanh — anh Linh yêu cầu 07/12 theo mẫu banner mới');
-{ const cung = /--cung:url\('([^']*)'\)/.exec(css)[1];
-  kiem((cung.match(/<path /g) || []).length === 3, 'dải xanh ba lớp');
-  kiem(/%23006A2E/.test(cung) && /%2300923F/.test(cung) && /%237CC242/.test(cung),
-    'ba tầng xanh lá của bệnh viện'); }
+kiem(/--cung:linear-gradient\(to bottom,var\(--xanhnon\)[^;]*var\(--logo\)[^;]*var\(--pri2\)/.test(css),
+  'đường xanh mảnh vẫn xếp đủ ba sắc của bệnh viện');
 kiem(/\.hero>b\{/.test(css) && /class="hero"/.test(app),
   'lời chào nằm trong phần nội dung, đủ bề ngang nên không bị ngắt hai dòng');
 kiem(/chao\(''\);/.test(app), 'đổi màn thì xoá lời chào để màn khác không dính');
