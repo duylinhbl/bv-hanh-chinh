@@ -1782,3 +1782,24 @@ Anh Linh bảo tự nhận xét. Tự chê: **dải sóng vẫn là chỗ dở n
 **Ghi lại cho sòng phẳng:** chiều 07/12 tui đã kết luận *"banner quảng cáo và thanh đầu app có nhiệm vụ trái ngược"* rồi khi anh Linh đưa mẫu mới thì quay lại làm y như cũ thêm mấy vòng. Giữ lập trường không đủ chắc. Lần sau, khi đã có kết luận về **nhiệm vụ** của một thành phần, phải nói rõ nó mâu thuẫn với yêu cầu mới ở chỗ nào trước khi bắt tay làm.
 
 Toàn bộ **563 mục, tất cả đạt**.
+
+## v171 – Nút nổi khối, và một lỗi âm thầm từ v136 (07/12/2026)
+
+Anh Linh: *"mấy cái nút có thể thiết kế cho e nó bóng bẩy, nổi bật lên ko? và banner vẫn thế?"* → banner giữ nguyên v169, chỉ làm nút.
+
+**Ba thứ cộng lại cho nút cảm giác nổi khối** (không phải một mảng màu phẳng dán lên):
+1. **Chuyển sắc dọc** giữa ba sắc xanh `#00923F → #007A35 → #006A2E` — giả ánh sáng hắt từ trên xuống.
+2. **Vạch sáng mảnh ở mép trên** (`inset 0 1px 0 rgba(255,255,255,.28)`) — đây mới là thứ tạo cảm giác "bóng", mắt đọc nó thành mép vát bắt sáng.
+3. **Bóng xanh ở dưới** thay vì bóng xám — bóng cùng tông với nút thì khối trông liền mạch hơn.
+
+Nhấn thì **lún xuống** và bóng **thu vào trong** (`inset 0 2px 4px`) — đảo chiều ánh sáng, đúng cảm giác nút bị ấn. Nút **+** nổi và mục chọn đang xem dùng cùng một ngôn ngữ khối. Nút phụ giữ nền trắng, viền xanh dày 1,5px, có vạch sáng riêng.
+
+### Lỗi âm thầm bắt được nhân tiện
+
+Dựng ảnh thử màn phân quyền thì thấy hai nút **"Đặt lại mật khẩu"** và **"Khoá tài khoản"** — vốn là nút phụ — lại hiện thành **nút chính màu xanh đặc**. Truy ra: ở v136 tui sửa CSS bằng một phép thay chuỗi có chèn `\n`, biến bộ chọn `button.sec` thành `button` xuống dòng rồi `.sec` — tức là **bộ chọn con `button .sec`**, không khớp phần tử nào. Vậy là **từ v136 tới v169, mọi nút phụ trong app đều hiện sai thành nút chính**: hai nút nguy hiểm nhất của màn phân quyền trông y hệt nút Lưu.
+
+Đã sửa và thêm bài kiểm thử quét chính kiểu vỡ đó.
+
+**Bài học:** sửa CSS bằng phép thay chuỗi thì phải kiểm lại **bộ chọn**, không chỉ kiểm thuộc tính. Một ký tự xuống dòng đặt sai chỗ trong CSS không gây lỗi cú pháp — nó âm thầm đổi ý nghĩa của luật. Và lần này cũng vẫn là **nhìn ảnh mới ra**, đọc mã không thấy.
+
+Toàn bộ **568 mục, tất cả đạt**.

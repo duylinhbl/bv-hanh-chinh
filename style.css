@@ -139,11 +139,26 @@ textarea{min-height:92px;resize:vertical}
 input::placeholder,textarea::placeholder{color:var(--mut);opacity:.8}
 
 /* Nút */
-button{font:inherit;border:0;touch-action:manipulation;border-radius:12px;padding:12px 16px;background:var(--pri);color:var(--pri-tx);font-weight:600;letter-spacing:.1px;cursor:pointer;box-shadow:0 1px 2px rgba(0,80,36,.18),0 4px 10px -4px rgba(0,80,36,.30);transition:background .14s,box-shadow .14s,transform .08s}
-button:active{transform:translateY(1px);box-shadow:0 1px 2px rgba(0,80,36,.20)}
-button:hover{background:var(--pri2)}button:active{transform:scale(.98)}
-button
-.sec{box-shadow:0 1px 2px rgba(38,50,56,.06);background:var(--card);color:var(--pri2);border:1px solid var(--pri)}
+/* Nút: chuyển sắc nhẹ giữa hai sắc xanh + một vạch sáng mảnh ở mép trên (ánh sáng hắt
+   từ trên xuống) + bóng xanh ở dưới. Ba thứ này cộng lại cho cảm giác nút NỔI KHỐI,
+   không phải một mảng màu phẳng dán lên. Nhấn thì lún xuống, bóng thu lại. */
+button{font:inherit;border:0;touch-action:manipulation;border-radius:12px;padding:12px 16px;
+  background:linear-gradient(180deg,var(--logo) 0%,var(--pri) 55%,var(--pri2) 100%);
+  color:var(--pri-tx);font-weight:650;letter-spacing:.2px;cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 2px rgba(0,80,36,.22),
+    0 6px 14px -5px rgba(0,120,52,.45);
+  transition:filter .14s,box-shadow .14s,transform .08s}
+button:hover{filter:brightness(1.06);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 2px 4px rgba(0,80,36,.22),
+    0 10px 20px -6px rgba(0,120,52,.52)}
+button:active{transform:translateY(1px) scale(.995);
+  box-shadow:inset 0 2px 4px rgba(0,60,28,.28),0 1px 2px rgba(0,80,36,.25)}
+/* Bộ chọn này từng bị vỡ (v136-v169): một lần chèn xuống dòng biến 'button.sec'
+   thành 'button .sec' nên mọi nút phụ hiện thành nút chính màu xanh đặc. */
+.sec{background:var(--card);color:var(--pri2);border:1.5px solid var(--pri);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(38,50,56,.08),0 4px 10px -6px rgba(0,120,52,.30)}
+.sec:hover{filter:none;background:var(--soft);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(38,50,56,.10),0 8px 16px -8px rgba(0,120,52,.38)}
 button.sec:hover{background:var(--soft)}
 button.dng{background:var(--red);color:#fff;border-color:var(--red)}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -158,7 +173,8 @@ nav button svg{width:24px;height:24px;padding:4px 10px;box-sizing:content-box;bo
 nav button.on{color:var(--pri2);font-weight:700}
 nav button.on svg{background:var(--soft)}
 nav button[data-t=moi]{color:var(--mut)}
-nav button[data-t=moi] i{display:flex;width:52px;height:52px;margin-top:-22px;border-radius:50%;background:linear-gradient(145deg,var(--logo),var(--pri2));align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,80,36,.30),0 10px 24px -8px rgba(0,80,36,.45);border:4px solid var(--card)}
+nav button[data-t=moi] i{display:flex;width:52px;height:52px;margin-top:-22px;border-radius:50%;background:linear-gradient(180deg,var(--logo) 0%,var(--pri) 60%,var(--pri2) 100%);align-items:center;justify-content:center;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,80,36,.30),0 12px 26px -8px rgba(0,120,52,.55);border:4px solid var(--card)}
 nav button[data-t=moi] svg{padding:0;width:26px;height:26px;background:none;stroke:var(--pri-tx)}
 nav button[data-t=moi] span.l{margin-top:0;color:var(--mut)}
 /* Quá 7 nút: bỏ nhãn chữ, chỉ còn biểu tượng — chữ 11px chen nhau không đọc nổi */

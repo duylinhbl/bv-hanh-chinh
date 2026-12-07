@@ -139,6 +139,16 @@ kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
 // Thanh đầu trang là thanh đầu trang, KHÔNG phải banner quảng cáo: gọn, im lặng,
 // để nội dung nổi lên. Dải xanh ở chân chỉ là một đường viền mảnh.
 kiem(/min-height:68px/.test(css), 'thanh đầu trang gọn (68px), không choán màn');
+// Nút nổi khối: chuyển sắc + vạch sáng mép trên + bóng xanh dưới.
+kiem(/^button\{[\s\S]*?background:linear-gradient\(180deg,var\(--logo\) 0%,var\(--pri\) 55%,var\(--pri2\) 100%\)/m.test(css),
+  'nút chuyển sắc giữa ba sắc xanh, không phải mảng màu phẳng');
+kiem(/inset 0 1px 0 rgba\(255,255,255,\.28\)/.test(css), 'nút có vạch sáng mảnh ở mép trên');
+kiem(/button:active\{transform:translateY\(1px\) scale\(\.995\)/.test(css)
+  && /button:active\{[^}]*inset 0 2px 4px/.test(css),
+  'nhấn thì nút lún xuống và bóng thu vào trong');
+kiem(/\.sec\{[^}]*border:1\.5px solid var\(--pri\)/.test(css), 'nút phụ có viền xanh rõ');
+kiem(!/\bbutton\s*\n\s*\.sec\{/.test(css),
+  'bộ chọn .sec không bị vỡ thành bộ chọn con — vỡ là nút phụ biến thành nút chính');
 kiem(/background:var\(--cung\) bottom\/100% 6px no-repeat,var\(--card\)/.test(css),
   'chân thanh đầu chỉ còn đường xanh mảnh 6px — hoạ tiết không được rực hơn nội dung');
 kiem(/max-width:1200px/.test(css), 'màn máy tính ghìm bề ngang để khoảng trống thành lề có chủ ý');
