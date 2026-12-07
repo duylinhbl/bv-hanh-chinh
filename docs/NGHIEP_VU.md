@@ -1670,3 +1670,30 @@ Anh Linh gửi một mẫu banner: nền trắng, mấy **dải ruy-băng lượ
 Ba dải vẫn lồng nhau nên không cắt nhau. Thêm bài kiểm thử: dải sáng nhất phải bắt đầu từ nửa dưới banner, và cấm xanh ngọc.
 
 Toàn bộ **558 mục, tất cả đạt**.
+
+## v155 – Banner dựng lại theo mẫu anh Linh gửi: nền trắng, ruy-băng xanh (07/12/2026)
+
+Anh Linh: *"thiết kế lại kiểu giống như hình tui đưa thử tui xem sao? màu thì như cũ."* Mẫu là một banner **nền trắng** với mấy **dải ruy-băng lượn đặc** chồng lớp ở mép, chữ nằm trên nền trắng.
+
+**Đổi hẳn cách dựng banner:**
+
+| | Trước (v149) | Nay (v155) |
+|---|---|---|
+| Nền | xanh, chuyển sắc | **trắng** (mặt thẻ) |
+| Chữ | trắng trên xanh | **xanh đậm `#006A2E` trên trắng**, chức vụ màu xám |
+| Trang trí | lớp mờ đè lên nền xanh | **ba dải đặc** `#006A2E` · `#00923F` · `#7CC242` (50%) lượn ở mép dưới |
+| Chiều cao | 76px | **96px** — ruy-băng cần chỗ thở, cũng đúng tỉ lệ của mẫu |
+
+Giữ nguyên: chân banner cắt lượn sóng bằng mặt nạ, nên ruy-băng chảy liền vào đường sóng. Không dùng xanh ngọc của mẫu.
+
+**Ba lần tính toạ độ mới khớp** — và lần nào cũng phải dựng ảnh ra nhìn:
+
+1. Dải dâng cao quá, **chữ rơi lên nền xanh sáng** `#35B861` — tương phản 2,57:1, đọc không nổi.
+2. Hạ dải xuống thì **khúc bên phải bị đường sóng cắt mất**: đuôi dải nằm ở 50 trong khi biên sóng ở cạnh phải chỉ tới 44,8.
+3. Kéo đuôi lên thì **hở khúc giữa**, vì dải võng xuống đúng chỗ đường sóng nhô lên — hai đường đánh nhau.
+
+Chốt lại bằng cách **tính thẳng biên của mặt nạ** (quy về khung 56 đơn vị): `x=0→51,5 · 32→47,8 · 64→48,6 · 93→49,2 · 120→44,8`. Rồi cho ba dải chạy **song song phía trên biên đó**, luôn cách khoảng 6 đơn vị, và bắt đầu từ y≥37 để không chạm vùng chữ. Hai mốc này thành hai bài kiểm thử: mọi dải phải bắt đầu dưới 37, và đuôi phải bên phải phải ở trên 43.
+
+**Bài học:** hai hình cong chồng nhau thì đừng kéo thả bằng mắt — **tính toạ độ biên của cái này rồi mới vẽ cái kia**. Ba lần sửa trước đều là chỉnh mò.
+
+Toàn bộ **560 mục, tất cả đạt**.

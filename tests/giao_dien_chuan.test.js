@@ -138,16 +138,22 @@ kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
 // Các lớp LỒNG NHAU cùng toả từ góc trên bên phải: vừa có góc, vừa có gợn sóng ngang,
 // mà không đường nào cắt đường nào (lớp trong luôn nằm gọn trong lớp ngoài).
 // Dải lượn đặc, phân tầng rõ (theo ảnh mẫu anh Linh gửi 07/12), neo ở nửa dưới banner.
-kiem(/--cung:url/.test(css) && (css.match(/<path d="M0,[0-9]+ C/g) || []).length >= 3,
+kiem(/--cung:url/.test(css)
+  && ((/--cung:url\('([^']*)'\)/.exec(css) || ['',''])[1].match(/<path d="M0,[0-9]+ C/g) || []).length >= 3,
   'banner có ba dải lượn phân tầng');
-kiem(/%23009140/.test(css) && /%2335B861/.test(css) && /%237CC242/.test(css),
-  'ba dải dùng bộ xanh lá của bệnh viện, không dùng xanh ngọc');
-kiem(!/#?%?23?0*[0-9A-F]*[Tt]eal/i.test(css) && !/00B8A9|1DE9B6|26A69A/i.test(css),
+kiem(/%23006A2E/.test(css) && /%2300923F/.test(css) && /%237CC242/.test(css),
+  'ba dải dùng ba tầng xanh lá của bệnh viện');
+kiem(!/00B8A9|1DE9B6|26A69A|008080|20B2AA/i.test(css),
   'không có xanh ngọc ở banner — sếp đã bác');
-{ // chữ trên banner luôn nằm ở nửa trên, nơi nền còn là xanh đậm
-  const m = /<path d="M0,(\d+) C[^"]*" fill="%23009140"/.exec(css);
-  kiem(!!m && Number(m[1]) >= 28,
-    'dải sáng nhất bắt đầu từ nửa dưới banner, không chạy sau chữ');
+{ // chữ nằm trên nền trắng ở nửa trên; mọi dải phải bắt đầu dưới vùng chữ
+  const cung = /--cung:url\('([^']*)'\)/.exec(css)[1];
+  const ys = [...cung.matchAll(/<path d="M0,(\d+) C/g)].map(m => Number(m[1]));
+  kiem(ys.length >= 3 && Math.min(...ys) >= 37,
+    'mọi dải đều bắt đầu dưới vùng chữ, không chạy sau chữ');
+  // và phải nằm trên biên của đường sóng (thấp nhất 44,8 ở cạnh phải) để không bị cắt
+  const phai = [...cung.matchAll(/120,(\d+) L120,56/g)].map(m => Number(m[1]));
+  kiem(phai.length >= 3 && Math.max(...phai) <= 43,
+    'đuôi dải bên phải nằm trên đường sóng nên không bị cắt mất');
 }
 kiem(/background:var\(--cung\) center\/100% 100%/.test(css),
   'các lớp sóng quét hết bề ngang banner, không bó trong một góc nhỏ');
@@ -156,19 +162,12 @@ kiem(!/--song-banner/.test(css),
   'không còn họ sóng quét ngang chồng lên cung — chính chỗ hai họ gặp nhau là vệt gãy');
 kiem(!/header\{[^}]*overflow:hidden/.test(css),
   'banner KHÔNG đặt overflow:hidden — đặt vào là cắt mất dải sóng ở chân');
-// Vệt đen giữa banner là do dải chuyển sắc đi qua màu than ở chế độ tối.
-// Hai đầu dải phải CÙNG là xanh, ở cả hai chế độ.
-for (const kh of ['--hd-a', '--hd-b']) {
-  const sang = bien(kh.slice(2)), toi = bienToi(kh.slice(2));
-  kiem(/^#0[0-9A-F]/i.test(sang) && /^#0[0-9A-F]/i.test(toi),
-    kh + ' là màu xanh ở cả nền sáng lẫn nền tối, không lẫn màu than');
-}
-kiem(/linear-gradient\(118deg,var\(--hd-a\) 0%,var\(--hd-b\) 100%\)/.test(css)
-  && !/linear-gradient\([^)]*var\(--hd\)/.test(css),
-  'dải chuyển sắc của banner chỉ đi giữa hai sắc xanh');
+kiem(/background:var\(--cung\) center\/100% 100% no-repeat,var\(--card\)/.test(css),
+  'banner nền TRẮNG, ruy-băng xanh ở mép — theo mẫu anh Linh gửi');
+kiem(/header \.ten\{[^}]*color:var\(--pri2\)/.test(css),
+  'chữ trên banner là xanh đậm trên nền trắng');
 kiem(/--song-login:url/.test(css) && /%237CC242/.test(css) && /%2300923F/.test(css),
   'màn đăng nhập có dải sóng ba lớp xanh');
-kiem(!/xanh ngọc|#00B8A9|#1DE9B6/i.test(css), 'không dùng xanh ngọc ở góc — anh Linh đã bác');
 kiem(/font:16px\/1\.5 Roboto,/.test(css) && /family=Roboto/.test(html),
   'một họ chữ Roboto cho tất cả (bộ quy tắc 07/12)');
 kiem(!/--blue:|#7c3aed/.test(css), 'bỏ xanh dương và tím, chỉ còn thang màu của thương hiệu');

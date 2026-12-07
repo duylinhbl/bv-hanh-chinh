@@ -27,17 +27,21 @@ h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
 /* Banner là MỘT khối duy nhất: chuyển sắc + mảng cung ở góc, rồi lấy mặt nạ cắt
    chân thành dải sóng. Nhờ vậy màu chảy liền từ thân xuống sóng, không lộ bậc —
    trước đây sóng là một lớp riêng tô màu phẳng nên chỗ giáp nhau lòi ra vệt ngang. */
-header{--cung:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 56" preserveAspectRatio="none"><g><path d="M0,30 C36,20 76,44 120,36 L120,56 L0,56 Z" fill="%23009140"/><path d="M0,38 C34,29 78,50 120,43 L120,56 L0,56 Z" fill="%2335B861"/><path d="M0,46 C32,39 80,56 120,50 L120,56 L0,56 Z" fill="%237CC242" fill-opacity="0.85"/></g></svg>');
+/* Banner dựng theo mẫu anh Linh gửi (07/12): nền TRẮNG, các dải ruy-băng xanh lượn
+   chồng lớp ở mép dưới và mép trái, chữ nằm trên nền trắng. Màu lấy bộ xanh bệnh viện,
+   không dùng xanh ngọc như mẫu. Các dải lồng nhau nên không cắt nhau.
+   Chân banner vẫn cắt lượn sóng bằng mặt nạ, nên ruy-băng chảy liền vào đường sóng. */
+header{--cung:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 56" preserveAspectRatio="none"><g><path d="M0,38 C30,34 60,37 90,36 C105,35 115,33 120,31 L120,56 L0,56 Z" fill="%237CC242" fill-opacity="0.5"/><path d="M0,43 C30,39 60,42 90,41 C105,40 115,38 120,36 L120,56 L0,56 Z" fill="%2300923F"/><path d="M0,48 C30,44 60,47 90,46 C105,45 115,43 120,41 L120,56 L0,56 Z" fill="%23006A2E"/></g></svg>');
   --cat-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" preserveAspectRatio="none"><path d="M0,0 L120,0 L120,80 C86,100 44,74 0,92 Z" fill="black"/></svg>');
   position:sticky;top:0;z-index:5;
-  background:var(--cung) center/100% 100% no-repeat,linear-gradient(118deg,var(--hd-a) 0%,var(--hd-b) 100%);
+  background:var(--cung) center/100% 100% no-repeat,var(--card);
   -webkit-mask:var(--cat-song) center/100% 100% no-repeat;mask:var(--cat-song) center/100% 100% no-repeat;
-  filter:drop-shadow(0 5px 12px rgba(0,60,28,.45));
-  color:#fff;padding:calc(8px + env(safe-area-inset-top)) 16px 22px;display:flex;gap:12px;align-items:center;min-height:72px}
+  filter:drop-shadow(0 5px 12px rgba(0,60,28,.22));
+  color:var(--pri2);padding:calc(10px + env(safe-area-inset-top)) 16px 38px;display:flex;gap:12px;align-items:center;min-height:96px}
 header .lg{width:36px;height:36px;flex:none;object-fit:contain}
-header .ten{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .ten small{display:block;font-weight:400;opacity:.8;font-size:12px;overflow:hidden;text-overflow:ellipsis}
-header>small{font-size:11px;opacity:.7;font-weight:400}
+header .ten{flex:1;min-width:0;font-weight:700;font-size:15px;color:var(--pri2);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .ten small{display:block;font-weight:400;opacity:1;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+header>small{font-size:11px;color:var(--mut);font-weight:500}
 main{padding:16px;max-width:680px;margin:0 auto}
 
 /* Đầu màn Việc: lời chào để trần cho thoáng, rồi dải 3 con số mảnh.
