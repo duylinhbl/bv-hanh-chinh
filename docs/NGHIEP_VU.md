@@ -1501,7 +1501,7 @@ App từ v101 tới v129 dùng đúng bộ đó: xanh rêu `#0B4A36` làm nền 
 
 1. **Nền sáng về TRẮNG** `#fff` (trước là `#F2F7F3` ngả xanh). Kẻ và viền chuyển sang xám `#D5DBD7` của bộ quy tắc.
 2. **Bỏ hẳn vàng hổ phách.** Băng nhắc, nhãn cảnh báo, dải số — tất cả chuyển sang xanh lá non. Bài kiểm thử quét cả tệp CSS để `#F2B544` và `#0B4A36` không bò lại.
-3. **Đỏ chói → màu than.** Việc quá hạn nay là rãnh và ngày **in đậm màu than** `#263238`. Trên nền trắng thì than là thứ đậm nhất màn hình nên vẫn đập vào mắt ngay, mà không phạm quy tắc. *Nếu anh thấy quá hiền thì báo, đổi sang một sắc đỏ trầm (không chói) là xong.*
+3. **Đỏ chói → đỏ gạch trầm `#9A3324`** (v131). Bản đầu tui tô việc quá hạn bằng màu than cho chắc ăn, anh Linh xem xong cười: *"1 màu xám ko vậy bồ kakaka"* — đúng, quá hạn là tín hiệu báo động, tô xám thì mất hẳn tác dụng. Quy tắc cấm **đỏ chói**, không cấm đỏ. Nay rãnh, ngày và nhãn "Quá hạn" dùng đỏ gạch trầm (7,31:1 trên nền trắng), nền tối dùng `#E59187`. Bài kiểm thử chặn các sắc đỏ chói cũ (`#B91C1C`, `#B3261E`, `#FF9D92`) quay lại.
 4. **Logo ra khỏi vòng tròn** ở cả thanh đầu trang lẫn màn đăng nhập — trước đó là `border-radius:50%`, đúng cái anh dặn không được làm. Có bài kiểm thử riêng canh hai chỗ này.
 5. **Dải sóng nhiều lớp** ở chân thanh đầu trang, đúng mô-típ của thiệp và thẻ đã duyệt (xanh logo mờ dưới, xanh đậm trên). Vẽ bằng CSS mask với SVG nhúng thẳng, không thêm tệp ảnh nào.
 6. **Phông Roboto** thay Be Vietnam Pro, theo quy tắc.
@@ -1516,6 +1516,6 @@ Quy tắc nói nền sáng phải trắng, nhưng điện thoại bật chế đ
 
 ### Kiểm thử
 
-`giao_dien_chuan` lên **75 mục**, trong đó 7 mục mới canh thẳng bộ quy tắc: nền trắng · đúng ba sắc xanh · không còn vàng hổ phách · không còn xanh rêu cũ · logo không trong vòng tròn (hai chỗ) · có dải sóng · phông Roboto. Bốn bài cũ ghi theo bảng màu v101 đã viết lại theo bộ mới. Toàn bộ **536 mục, tất cả đạt**.
+`giao_dien_chuan` lên **76 mục**, trong đó 7 mục mới canh thẳng bộ quy tắc: nền trắng · đúng ba sắc xanh · không còn vàng hổ phách · không còn xanh rêu cũ · logo không trong vòng tròn (hai chỗ) · có dải sóng · phông Roboto. Bốn bài cũ ghi theo bảng màu v101 đã viết lại theo bộ mới. Toàn bộ **537 mục, tất cả đạt**.
 
 **Ghi nhớ cho lần sau:** trước khi đụng vào bất cứ thứ gì có hình thức — app, văn bản, ấn phẩm — đọc `00_QUY_TAC_THIET_KE.md` trong thư mục `Thiết kế ấn phẩm` trên Drive của anh Linh.

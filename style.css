@@ -5,10 +5,10 @@
    nền TRẮNG · xanh logo #00923F, đậm hơn #007A35 · xanh lá non #7CC242 · than #263238 · xám #D5DBD7.
    KHÔNG vàng + xanh rêu (giống BIDV). KHÔNG đỏ chói: việc quá hạn dùng màu than.
    --red giữ tên biến cho khỏi phải sửa 40 chỗ, nhưng giá trị nay là màu than. */
-:root{color-scheme:light dark;--bg:#fff;--card:#fff;--tx:#12261F;--mut:#5A6F64;--logo:#00923F;--pri:#007A35;--pri2:#006A2E;--xanhnon:#7CC242;--than:#263238;--soft:#F2F8F4;--gold:#7CC242;--line:#D5DBD7;--line2:#CDE5D5;--red:#263238;--amb:#3E6B14;--grn:#007A35;--pri-tx:#fff;--sh:0 1px 2px rgba(38,50,56,.08);--hd:#007A35;--rad:14px;--rad-nho:8px}
+:root{color-scheme:light dark;--bg:#fff;--card:#fff;--tx:#12261F;--mut:#5A6F64;--logo:#00923F;--pri:#007A35;--pri2:#006A2E;--xanhnon:#7CC242;--than:#263238;--soft:#F2F8F4;--gold:#7CC242;--line:#D5DBD7;--line2:#CDE5D5;--red:#9A3324;--amb:#3E6B14;--grn:#007A35;--pri-tx:#fff;--sh:0 1px 2px rgba(38,50,56,.08);--hd:#007A35;--rad:14px;--rad-nho:8px}
 /* Nền tối dựng trên màu THAN #263238 của bộ quy tắc, không phải xanh rêu —
    vì nền sáng phải trắng, mà xanh rêu đậm chính là cái bị chê giống BIDV. */
-@media (prefers-color-scheme:dark){:root{--bg:#1A2225;--card:#263238;--tx:#ECEFF1;--mut:#A7B4B9;--line:#3A484E;--line2:#3A484E;--logo:#4FC46F;--pri:#4FC46F;--pri2:#7CC242;--xanhnon:#7CC242;--than:#ECEFF1;--pri-tx:#12261F;--soft:#2F3C42;--red:#CFD8DC;--amb:#7CC242;--grn:#4FC46F;--sh:none;--hd:#20292D}}
+@media (prefers-color-scheme:dark){:root{--bg:#1A2225;--card:#263238;--tx:#ECEFF1;--mut:#A7B4B9;--line:#3A484E;--line2:#3A484E;--logo:#4FC46F;--pri:#4FC46F;--pri2:#7CC242;--xanhnon:#7CC242;--than:#ECEFF1;--pri-tx:#12261F;--soft:#2F3C42;--red:#E59187;--amb:#7CC242;--grn:#4FC46F;--sh:none;--hd:#20292D}}
 /* ===== Giao diện v62: gọn, rõ thứ bậc, ưu tiên nội dung; giữ nguyên bảng màu xanh lá ===== */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -98,7 +98,7 @@ main{padding:16px;max-width:680px;margin:0 auto}
 
 /* Nhãn trạng thái */
 .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;line-height:1.5;background:var(--soft);color:var(--pri2)}
-.tag.red{background:#ECEFF1;color:#263238}.tag.amb{background:#EEF7E4;color:#3E6B14}.tag.grn{background:#E3F4E9;color:#007A35}
+.tag.red{background:#F6E8E5;color:#9A3324}.tag.amb{background:#EEF7E4;color:#3E6B14}.tag.grn{background:#E3F4E9;color:#007A35}
 
 /* Biểu mẫu */
 label{display:block;margin:16px 0 6px;font-weight:600;font-size:14px;color:var(--tx)}
@@ -222,7 +222,7 @@ nav button #dem{position:absolute;top:2px;left:50%;margin-left:4px;min-width:16p
 
 /* v62: chế độ tối cho nhãn, cảnh báo, ô nhập */
 @media (prefers-color-scheme:dark){
- .tag.red{background:#37444A;color:#CFD8DC}.tag.amb{background:#2E3D22;color:#A8D96A}.tag.grn{background:#1E3A28;color:#7FD99B}
+ .tag.red{background:#4A302B;color:#E59187}.tag.amb{background:#2E3D22;color:#A8D96A}.tag.grn{background:#1E3A28;color:#7FD99B}
  .banner{background:#2E3D22;color:#A8D96A;border-color:#455A32}
  input,select,textarea{border-color:#44535A}
  .hero .so b.r{color:#CFD8DC}.hero .so b.a{color:#A8D96A}
@@ -245,9 +245,9 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
 .tb td:first-child{width:30px;color:var(--mut)}
 .tb tbody tr{cursor:pointer}.tb tbody tr:hover{background:rgba(0,122,54,.05)}
 .tb td.han,.tb td:last-child{white-space:nowrap}
-/* Quá hạn: in đậm màu than, KHÔNG đỏ chói (quy tắc 07/12) — trên nền trắng thì than
-   là thứ đậm nhất màn hình nên vẫn đập vào mắt. */
-.tb td.han.qua{color:var(--than);font-weight:700}
+/* Quá hạn: đỏ gạch TRẦM, không phải đỏ chói. Quy tắc cấm đỏ chói chứ không cấm đỏ —
+   mà quá hạn là tín hiệu báo động, tô xám thì mất hẳn tác dụng. */
+.tb td.han.qua{color:var(--red);font-weight:700}
 .tb td .mut{font-size:.85em}
 
 /* ===== GIAO DIỆN MÁY TÍNH (từ 1000px): dùng hết bề ngang, tách riêng với điện thoại ===== */

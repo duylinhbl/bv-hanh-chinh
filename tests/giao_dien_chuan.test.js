@@ -100,6 +100,10 @@ kiem(bien('xanhnon') === '#7CC242' && bien('than') === '#263238' && bien('line')
   'đủ xanh lá non, than, xám của bộ quy tắc');
 kiem(bien('gold') === '#7CC242' && !/#F2B544|#f2b544/.test(css),
   'KHÔNG còn vàng hổ phách — vàng + xanh rêu là bộ bị chê giống BIDV');
+// Quy tắc cấm đỏ CHÓI, không cấm đỏ. Quá hạn là tín hiệu báo động nên vẫn phải là đỏ,
+// nhưng là đỏ gạch trầm; tô xám thì anh Linh bảo hiền quá, mất tác dụng.
+kiem(bien('red') === '#9A3324' && !/#b91c1c|#B91C1C|#B3261E|#ff9d92|#FF9D92/.test(css),
+  'việc quá hạn dùng đỏ gạch trầm, không dùng đỏ chói');
 kiem(!/#0B4A36|#0b4a36|#0B6B4B|#0b6b4b/.test(css), 'KHÔNG còn xanh rêu của bảng màu cũ');
 // Quy tắc phong thủy anh Linh nêu: logo không bao giờ nằm trong vòng tròn hay viền tròn.
 // Chỉ soi hai chỗ hiện logo; nút tròn và chấm tròn khác không thuộc quy tắc này.
