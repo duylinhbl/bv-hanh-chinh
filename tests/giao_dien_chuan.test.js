@@ -132,8 +132,13 @@ kiem(/\.chon2 button\.on\{background:linear-gradient\(160deg,var\(--logo\),var\(
   'mục đang xem tô xanh đặc, chữ trắng');
 kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
   'đầu bảng tô nền xanh nhạt');
-kiem(/header\{--cung:url/.test(css) && /--song-banner:url/.test(css) && /fill-opacity/.test(css),
-  'banner có cả cung cong ở góc lẫn các lớp sóng chạy ngang');
+// Một họ cung ĐỒNG TÂM: không bao giờ cắt nhau nên không có vệt gãy.
+kiem(/--cung:url/.test(css) && (css.match(/circle cx="150" cy="2"/g) || []).length >= 4,
+  'banner trang trí bằng một họ cung đồng tâm toả từ góc trên bên phải');
+kiem(!/--song-banner/.test(css),
+  'không còn họ sóng quét ngang chồng lên cung — chính chỗ hai họ gặp nhau là vệt gãy');
+kiem(!/header\{[^}]*overflow:hidden/.test(css),
+  'banner KHÔNG đặt overflow:hidden — đặt vào là cắt mất dải sóng ở chân');
 // Vệt đen giữa banner là do dải chuyển sắc đi qua màu than ở chế độ tối.
 // Hai đầu dải phải CÙNG là xanh, ở cả hai chế độ.
 for (const kh of ['--hd-a', '--hd-b']) {

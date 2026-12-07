@@ -1592,3 +1592,19 @@ Anh Linh: *"Vệt đen trên banner đổi thành gì hay ho hơn đi, đừng c
 **Chân banner lượn rõ hơn:** biên độ từ 12px lên 18px (lớp chính) và 16px lên 25px (lớp xanh sáng phía sau), đường cong sâu hơn. Trước đó sóng quá mảnh nên trông như một nhát cắt gần thẳng — đúng cái anh Linh chê.
 
 Toàn bộ **551 mục, tất cả đạt**.
+
+## v143 – Hết cắt nhau: gộp về một họ cung đồng tâm (07/12/2026)
+
+Anh Linh: *"nó cắt nhau kìa bồ ơi, làm sao ngay góc đó nhìn kiểu giao thoa tròn trịa mượt mà, cắt nhau xấu lắm."*
+
+**Nguyên nhân:** banner đang chồng **ba họ đường cong khác hướng** — cung cong ở góc phải, sóng quét ngang toàn bề ngang, và sóng ở chân banner. Ba họ này cắt nhau ở nhiều chỗ, mỗi giao điểm là một vệt gãy. Không phải lỗi của riêng hình nào, mà là lỗi **xếp chồng nhiều họ hình không cùng hệ**.
+
+**Cách chữa — nguyên tắc hình học:** gộp hết về **một họ cung ĐỒNG TÂM**. Các đường tròn cùng tâm thì theo định nghĩa không bao giờ cắt nhau, nên dù chồng bao nhiêu lớp vẫn mượt. Bốn cung trắng rất mờ (11%, 8,5%, 6,5%, 5%) toả ra từ một tâm nằm ngoài khung, phía trên bên phải. Bỏ hẳn họ sóng quét ngang.
+
+Hai lần chỉnh trước khi ưng, đều phải dựng ảnh ra nhìn mới biết:
+- **Lần 1** dùng `preserveAspectRatio="none"` nên vòng tròn bị kéo giãn thành **sọc chéo** — mất hẳn chất "tròn trịa". Đổi sang `xMaxYMid slice` để vòng tròn giữ đúng là tròn.
+- **Lần 2** bán kính quá nhỏ so với chiều cao banner nên thành **cái bia bắn** bó sát góc. Nới bán kính lên 40/62/86/112 trong khung 160×60, cung trải rộng ra thành những nét lượn lớn.
+
+**Một cái bẫy suýt dính:** tui đặt `overflow:hidden` lên banner cho cung khỏi tràn. Nhưng dải sóng ở chân banner nằm **ngoài** khung banner (`bottom:-17px`), đặt `overflow:hidden` là cắt mất luôn. Nền vốn đã tự gói trong khung nên không cần. Đã thêm bài kiểm thử **cấm** `overflow:hidden` trên banner.
+
+Toàn bộ **553 mục, tất cả đạt**.
