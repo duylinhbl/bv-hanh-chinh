@@ -1474,3 +1474,48 @@ Danh sách người dùng có tìm theo tên/số điện thoại (gõ không d�
 Ghi lại cho rõ vì đây là gốc của câu hỏi. **Vẫn chạy:** app trên GitHub Pages; Supabase với toàn bộ cron (nhắc việc, báo cáo tuần 15h thứ Năm, sao lưu 03:00, kiểm thử đêm 03:30 có push khi lỗi, dọn nhật ký 03:40, đồng bộ thuốc); Apps Script. Tất cả trên tài khoản của bệnh viện. **Dừng:** sửa lỗi, thêm tính năng, chạy migration.
 
 **Còn tồn, nên làm trước:** Apps Script đang nằm trên Gmail cá nhân `tchcbvdkcsdt` — cầu nối Drive, báo cáo tuần và ghi Sheet chi phí đều đi qua đó, mất tài khoản đó là mất mấy đường này. Đã ghi từ đợt rà v94, vẫn chưa chuyển.
+
+## v130 – Áp bộ quy tắc thiết kế của bệnh viện vào app (07/12/2026)
+
+Anh Linh: *"xem các thiết kế đã lưu trong project này, bồ xử lại giao diện tí đi, tui vẫn ko hài lòng."*
+
+Lần này đi đọc **bộ quy tắc anh đã chốt sáng nay** (Drive: `Thiết kế ấn phẩm/00_QUY_TAC_THIET_KE.md`, cùng thư mục có `gen4_thiep_the_song_xanh.py` dựng thiệp mời và thẻ đại biểu HNNLĐ 2027 đã duyệt) thay vì tự đoán. Đọc xong thì rõ ngay vì sao ba lần sửa trước đều trượt:
+
+> **"KHÔNG vàng + xanh rêu (giống BIDV)."**
+
+App từ v101 tới v129 dùng đúng bộ đó: xanh rêu `#0B4A36` làm nền chủ đạo, vàng hổ phách `#F2B544` làm màu nhấn duy nhất. Tức là suốt mấy tháng app mặc đúng cái bộ màu anh đã bác. Bộ màu cũ lấy từ skill marketing, không phải từ anh — bài học: **quy tắc người dùng tự viết thắng mọi bộ mặc định, và phải đi tìm nó trước khi thiết kế.**
+
+### Bộ quy tắc (anh Linh chốt 07/12/2026)
+
+| | |
+|---|---|
+| Nền | **TRẮNG** (sếp yêu cầu) |
+| Xanh | logo `#00923F`; **chữ và dải dùng bản đậm hơn** `#007A35`, `#006A2E` |
+| Xanh lá non | `#7CC242` |
+| Than | `#263238` · Xám `#D5DBD7` · kẻ xanh nhạt `#CDE5D5` |
+| Cấm | vàng + xanh rêu (BIDV) · đỏ chói (viền đỏ → dùng xám) · nhịp tim/ECG · **logo trong vòng tròn** (phong thủy) |
+| Phong cách | dải sóng/chéo nhiều lớp |
+| Phông | **Roboto** |
+
+### Sáu chỗ đã sửa
+
+1. **Nền sáng về TRẮNG** `#fff` (trước là `#F2F7F3` ngả xanh). Kẻ và viền chuyển sang xám `#D5DBD7` của bộ quy tắc.
+2. **Bỏ hẳn vàng hổ phách.** Băng nhắc, nhãn cảnh báo, dải số — tất cả chuyển sang xanh lá non. Bài kiểm thử quét cả tệp CSS để `#F2B544` và `#0B4A36` không bò lại.
+3. **Đỏ chói → màu than.** Việc quá hạn nay là rãnh và ngày **in đậm màu than** `#263238`. Trên nền trắng thì than là thứ đậm nhất màn hình nên vẫn đập vào mắt ngay, mà không phạm quy tắc. *Nếu anh thấy quá hiền thì báo, đổi sang một sắc đỏ trầm (không chói) là xong.*
+4. **Logo ra khỏi vòng tròn** ở cả thanh đầu trang lẫn màn đăng nhập — trước đó là `border-radius:50%`, đúng cái anh dặn không được làm. Có bài kiểm thử riêng canh hai chỗ này.
+5. **Dải sóng nhiều lớp** ở chân thanh đầu trang, đúng mô-típ của thiệp và thẻ đã duyệt (xanh logo mờ dưới, xanh đậm trên). Vẽ bằng CSS mask với SVG nhúng thẳng, không thêm tệp ảnh nào.
+6. **Phông Roboto** thay Be Vietnam Pro, theo quy tắc.
+
+### Một lỗi tương phản bắt được nhân tiện
+
+Lần áp đầu tui đặt `--pri` = `#00923F` cho nút. Bài kiểm thử tự tính ra **chữ trắng trên `#00923F` chỉ đạt 4.05:1**, dưới ngưỡng 4.5. Mà chính quy tắc của anh đã nói sẵn cách sửa: *"chữ/dải đậm hơn: #007A35, #006A2E"*. Nay `--logo` `#00923F` chỉ dùng cho hình (dải sóng, biểu tượng), còn `--pri` `#007A35` cho nút (**5,48:1**) và `--pri2` `#006A2E` cho tiêu đề trên nền trắng (**6,77:1**).
+
+### Nền tối
+
+Quy tắc nói nền sáng phải trắng, nhưng điện thoại bật chế độ tối thì không thể trắng. Nền tối nay dựng trên **màu than `#263238`** — cũng là màu trong bộ quy tắc — chứ không phải xanh rêu, vì xanh rêu đậm chính là thứ bị chê. Xanh lá non và xanh logo làm màu nhấn.
+
+### Kiểm thử
+
+`giao_dien_chuan` lên **75 mục**, trong đó 7 mục mới canh thẳng bộ quy tắc: nền trắng · đúng ba sắc xanh · không còn vàng hổ phách · không còn xanh rêu cũ · logo không trong vòng tròn (hai chỗ) · có dải sóng · phông Roboto. Bốn bài cũ ghi theo bảng màu v101 đã viết lại theo bộ mới. Toàn bộ **536 mục, tất cả đạt**.
+
+**Ghi nhớ cho lần sau:** trước khi đụng vào bất cứ thứ gì có hình thức — app, văn bản, ấn phẩm — đọc `00_QUY_TAC_THIET_KE.md` trong thư mục `Thiết kế ấn phẩm` trên Drive của anh Linh.

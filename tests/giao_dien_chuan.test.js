@@ -36,7 +36,8 @@ kiem(!/transition:\s*all/.test(css), 'không dùng transition:all');
 // ---- Màu nền và chế độ sáng/tối ----
 kiem(/color-scheme:light dark/.test(css), 'khai báo color-scheme để ô nhập và thanh cuộn theo đúng chế độ');
 kiem(/name="color-scheme"/.test(html), 'có thẻ meta color-scheme');
-kiem(/theme-color" media="\(prefers-color-scheme: dark\)"/.test(html), 'màu thanh trạng thái có bản cho nền tối');
+kiem(/theme-color" content="#20292D" media="\(prefers-color-scheme: dark\)"/.test(html),
+  'màu thanh trạng thái có bản cho nền tối');
 kiem(/select,select option\{background-color/.test(css), 'select đặt rõ nền và màu chữ (Windows hay lỗi trắng trên trắng)');
 
 // ---- Số liệu thẳng cột ----
@@ -91,9 +92,26 @@ const sang = h => {
 };
 const tuongPhan = (a, b) => { const [x, y] = [sang(a), sang(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) };
 
-kiem(bien('pri2') === '#0B4A36' && bien('pri') === '#0B6B4B' && bien('gold') === '#F2B544',
-  'dùng đúng màu thương hiệu bệnh viện (xanh đậm, xanh trung, vàng hổ phách)');
-kiem(/'Be Vietnam Pro'/.test(css) && /family=Be\+Vietnam\+Pro/.test(html), 'một họ chữ Be Vietnam Pro cho tất cả');
+// --- Bộ quy tắc anh Linh chốt 07/12/2026 (Drive: Thiết kế ấn phẩm/00_QUY_TAC_THIET_KE.md) ---
+kiem(bien('bg') === '#fff', 'nền SÁNG phải TRẮNG');
+kiem(bien('logo') === '#00923F' && bien('pri') === '#007A35' && bien('pri2') === '#006A2E',
+  'xanh theo logo #00923F, chữ và dải dùng bản đậm hơn');
+kiem(bien('xanhnon') === '#7CC242' && bien('than') === '#263238' && bien('line') === '#D5DBD7',
+  'đủ xanh lá non, than, xám của bộ quy tắc');
+kiem(bien('gold') === '#7CC242' && !/#F2B544|#f2b544/.test(css),
+  'KHÔNG còn vàng hổ phách — vàng + xanh rêu là bộ bị chê giống BIDV');
+kiem(!/#0B4A36|#0b4a36|#0B6B4B|#0b6b4b/.test(css), 'KHÔNG còn xanh rêu của bảng màu cũ');
+// Quy tắc phong thủy anh Linh nêu: logo không bao giờ nằm trong vòng tròn hay viền tròn.
+// Chỉ soi hai chỗ hiện logo; nút tròn và chấm tròn khác không thuộc quy tắc này.
+for (const sel of ['header \\.lg', '\\.login \\.lg']) {
+  const m = new RegExp(sel + '\\{([^}]*)\\}').exec(css);
+  kiem(!!m && !/border-radius/.test(m[1]),
+    'logo ở ' + sel.replace(/\\\\/g, '') + ' không nằm trong vòng tròn (phong thủy)');
+}
+kiem(/--song:url/.test(css) && /--song2:url/.test(css),
+  'có dải sóng nhiều lớp — mô-típ của thiệp và thẻ đã duyệt');
+kiem(/font:16px\/1\.5 Roboto,/.test(css) && /family=Roboto/.test(html),
+  'một họ chữ Roboto cho tất cả (bộ quy tắc 07/12)');
 kiem(!/--blue:|#7c3aed/.test(css), 'bỏ xanh dương và tím, chỉ còn thang màu của thương hiệu');
 kiem(!/background:linear-gradient\(90deg,rgba\(192,54,44/.test(css), 'bỏ gradient trang trí trên thẻ quá hạn');
 kiem(!/text-transform:uppercase/.test(css), 'không viết hoa toàn bộ cho nhãn');
@@ -130,7 +148,8 @@ kiem(/const navCls=soNut>7/.test(app), 'đếm số nút để quyết định b
 kiem(!/Đang hiện tối đa/.test(app), 'bỏ câu chú thích dài về số việc đang hiện');
 
 // ---- Trộn hướng A và C (v127): nền xanh logo, danh sách hàng, dải 3 số mảnh ----
-kiem(/--bg:#06241A/.test(css), 'nền tối vẫn là xanh logo, không phải đen pha xanh');
+kiem(/--bg:#1A2225/.test(css) && /--card:#263238/.test(css),
+  'nền tối dựng trên màu than, không phải xanh rêu');
 kiem(/\.kpi\{[^}]*grid-template-columns:repeat\(3,1fr\)/.test(css), 'dải 3 con số chia đều 3 cột');
 kiem(/\.kpi b\{[^}]*font-size:2[0-2]px/.test(css), 'con số ở dải giữ cỡ nhỏ, không thành khối to');
 kiem(/\.kpi\{[^}]*border-radius/.test(css) && /\.kpi div\{[^}]*border-left:1px solid/.test(css),
