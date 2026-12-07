@@ -114,6 +114,21 @@ for (const sel of ['header \\.lg', '\\.login \\.lg']) {
 }
 kiem(/--song:url/.test(css) && /--song2:url/.test(css),
   'có dải sóng nhiều lớp — mô-típ của thiệp và thẻ đã duyệt');
+// v132 — anh Linh: "1 màu xám tẻ nhạt lắm trời". Đưa màu vào các mốc chính.
+kiem(/\.muc>b::after\{[^}]*background:var\(--xanhnon\)/.test(css),
+  'tiêu đề mục có thanh xanh lá non bên dưới');
+kiem(/\.muc>b\{[^}]*color:var\(--pri2\)/.test(css), 'tiêu đề mục là chữ xanh đậm');
+kiem(/\.kpi div::before\{[^}]*background:var\(--o-mau/.test(css),
+  'mỗi ô của dải ba số có thanh màu riêng');
+kiem(/\.chon2 button\.on\{background:var\(--pri\)/.test(css),
+  'mục đang xem tô xanh đặc, chữ trắng');
+kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
+  'đầu bảng tô nền xanh nhạt');
+kiem(/header\{--cung:url/.test(css) && /fill-opacity/.test(css),
+  'góc trên bên phải có cung cong nhiều lớp, cùng hệ với dải sóng');
+kiem(/--song-login:url/.test(css) && /%237CC242/.test(css) && /%2300923F/.test(css),
+  'màn đăng nhập có dải sóng ba lớp xanh');
+kiem(!/xanh ngọc|#00B8A9|#1DE9B6/i.test(css), 'không dùng xanh ngọc ở góc — anh Linh đã bác');
 kiem(/font:16px\/1\.5 Roboto,/.test(css) && /family=Roboto/.test(html),
   'một họ chữ Roboto cho tất cả (bộ quy tắc 07/12)');
 kiem(!/--blue:|#7c3aed/.test(css), 'bỏ xanh dương và tím, chỉ còn thang màu của thương hiệu');
@@ -159,7 +174,7 @@ kiem(/\.kpi b\{[^}]*font-size:2[0-2]px/.test(css), 'con số ở dải giữ c�
 kiem(/\.kpi\{[^}]*border-radius/.test(css) && /\.kpi div\{[^}]*border-left:1px solid/.test(css),
   'dải 3 số là MỘT khối ngăn bằng đường kẻ, không phải 3 thẻ rời');
 kiem(/\.hero\{[^}]*background:none/.test(css), 'lời chào để trần cho thoáng, không bọc thẻ');
-kiem(/\.ds \.vr\{[^}]*grid-template-columns:3px 1fr auto/.test(css),
+kiem(/\.ds \.vr\{[^}]*grid-template-columns:4px 1fr auto/.test(css),
   'một việc là một hàng: rãnh trạng thái · nội dung · hạn');
 kiem(/\.ds \.vr\.qua>i\{background:var\(--red\)\}/.test(css), 'việc quá hạn có rãnh đỏ');
 kiem(/\.muc\{display:flex/.test(css), 'mỗi mục có tiêu đề riêng, số việc nằm bên phải');

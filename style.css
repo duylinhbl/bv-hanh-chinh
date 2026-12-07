@@ -5,10 +5,10 @@
    nền TRẮNG · xanh logo #00923F, đậm hơn #007A35 · xanh lá non #7CC242 · than #263238 · xám #D5DBD7.
    KHÔNG vàng + xanh rêu (giống BIDV). KHÔNG đỏ chói: việc quá hạn dùng màu than.
    --red giữ tên biến cho khỏi phải sửa 40 chỗ, nhưng giá trị nay là màu than. */
-:root{color-scheme:light dark;--bg:#fff;--card:#fff;--tx:#12261F;--mut:#5A6F64;--logo:#00923F;--pri:#007A35;--pri2:#006A2E;--xanhnon:#7CC242;--than:#263238;--soft:#F2F8F4;--gold:#7CC242;--line:#D5DBD7;--line2:#CDE5D5;--red:#9A3324;--amb:#3E6B14;--grn:#007A35;--pri-tx:#fff;--sh:0 1px 2px rgba(38,50,56,.08);--hd:#007A35;--rad:14px;--rad-nho:8px}
+:root{color-scheme:light dark;--bg:#fff;--card:#fff;--tx:#12261F;--mut:#5A6F64;--logo:#00923F;--pri:#007A35;--pri2:#006A2E;--xanhnon:#7CC242;--than:#263238;--soft:#F2F8F4;--gold:#7CC242;--line:#D5DBD7;--line2:#CDE5D5;--non-nhat:#F4FAEC;--cho:#546E7A;--red:#9A3324;--red-nhat:#FAEFEC;--amb:#3E6B14;--grn:#007A35;--pri-tx:#fff;--sh:0 1px 2px rgba(38,50,56,.08);--hd:#007A35;--rad:14px;--rad-nho:8px}
 /* Nền tối dựng trên màu THAN #263238 của bộ quy tắc, không phải xanh rêu —
    vì nền sáng phải trắng, mà xanh rêu đậm chính là cái bị chê giống BIDV. */
-@media (prefers-color-scheme:dark){:root{--bg:#1A2225;--card:#263238;--tx:#ECEFF1;--mut:#A7B4B9;--line:#3A484E;--line2:#3A484E;--logo:#4FC46F;--pri:#4FC46F;--pri2:#7CC242;--xanhnon:#7CC242;--than:#ECEFF1;--pri-tx:#12261F;--soft:#2F3C42;--red:#E59187;--amb:#7CC242;--grn:#4FC46F;--sh:none;--hd:#20292D}}
+@media (prefers-color-scheme:dark){:root{--bg:#1A2225;--card:#263238;--tx:#ECEFF1;--mut:#A7B4B9;--line:#3A484E;--line2:#3A484E;--logo:#4FC46F;--pri:#4FC46F;--pri2:#7CC242;--xanhnon:#7CC242;--than:#ECEFF1;--pri-tx:#12261F;--soft:#2F3C42;--non-nhat:#2E3D22;--cho:#90A4AE;--red:#E59187;--red-nhat:#3A2A27;--amb:#7CC242;--grn:#4FC46F;--sh:none;--hd:#20292D}}
 /* ===== Giao diện v62: gọn, rõ thứ bậc, ưu tiên nội dung; giữ nguyên bảng màu xanh lá ===== */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -20,7 +20,8 @@ h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
 /* Thanh đầu: phẳng, một màu */
 /* Dải sóng nhiều lớp ở chân thanh đầu trang — đúng mô-típ của thiệp/thẻ đã duyệt
    (xanh lá non mờ → xanh logo → xanh đậm). Vẽ bằng CSS mask nên không thêm tệp ảnh nào. */
-header{position:sticky;top:0;z-index:5;background:var(--hd);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;gap:12px;align-items:center;min-height:56px}
+header{--cung:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 56" preserveAspectRatio="none"><path d="M30,0 C56,4 78,18 90,44 L90,0 Z" fill="white" fill-opacity="0.10"/><path d="M48,0 C66,4 82,16 90,34 L90,0 Z" fill="white" fill-opacity="0.13"/><path d="M64,0 C76,3 86,12 90,24 L90,0 Z" fill="white" fill-opacity="0.16"/></svg>');
+  position:sticky;top:0;z-index:5;background:var(--hd) var(--cung) right top/150px 100% no-repeat;color:#fff;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;gap:12px;align-items:center;min-height:56px}
 header::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;pointer-events:none;
   background:var(--hd);
   -webkit-mask:var(--song) bottom/100% 12px no-repeat;mask:var(--song) bottom/100% 12px no-repeat}
@@ -43,29 +44,37 @@ main{padding:16px;max-width:680px;margin:0 auto}
 .hero .so b{font-weight:700;color:var(--pri)}
 .hero .so b.r{color:var(--red)}.hero .so b.a{color:var(--amb)}
 .kpi{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;box-shadow:var(--sh)}
-.kpi div{padding:12px 14px;border-left:1px solid var(--line)}
+.kpi div{padding:14px 14px 12px;border-left:1px solid var(--line);position:relative;background:var(--o-nen,transparent)}
+.kpi div::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--o-mau,var(--line))}
 .kpi div:first-child{border-left:0}
-.kpi b{display:block;font-size:21px;font-weight:650;line-height:1;color:var(--tx);font-variant-numeric:tabular-nums}
+.kpi .r{--o-mau:var(--red);--o-nen:var(--red-nhat)}
+.kpi .a{--o-mau:var(--xanhnon);--o-nen:var(--non-nhat)}
+.kpi div:last-child{--o-mau:var(--logo);--o-nen:var(--soft)}
+.kpi b{display:block;font-size:22px;font-weight:700;line-height:1;color:var(--pri2);font-variant-numeric:tabular-nums}
 .kpi span{display:block;margin-top:5px;font-size:11px;letter-spacing:.04em;color:var(--mut);font-weight:600}
 .kpi .r b{color:var(--red)}.kpi .a b{color:var(--amb)}
 .hi{margin:0 0 10px}.hi b{font-size:18px}.hi .mut{display:block}
 
 /* Tiêu đề mục: tên bên trái, số việc bên phải — thay cho các câu chú thích */
 .muc{display:flex;align-items:baseline;gap:10px;margin:26px 0 10px}
-.muc>b{font-size:14px;font-weight:650;margin-right:auto}
+.muc>b{font-size:14px;font-weight:700;margin-right:auto;color:var(--pri2);
+  letter-spacing:.2px;position:relative;padding-bottom:7px}
+.muc>b::after{content:"";position:absolute;left:0;bottom:0;width:28px;height:3px;
+  border-radius:2px;background:var(--xanhnon)}
 .muc>span,.muc .mut{font-size:13px;color:var(--mut)}
 .muc select{width:auto;min-height:34px;padding:4px 8px;font-size:13px;border-radius:var(--rad-nho)}
 
 /* Danh sách việc: một khối, các hàng ngăn bằng đường kẻ, rãnh màu chỉ trạng thái */
 .ds{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden;box-shadow:var(--sh)}
-.ds .vr{display:grid;grid-template-columns:3px 1fr auto;gap:14px;align-items:center;padding:13px 15px 13px 12px;border-top:1px solid var(--line);cursor:pointer;touch-action:manipulation;transition:background .12s}
+.ds .vr{display:grid;grid-template-columns:4px 1fr auto;gap:14px;align-items:center;padding:13px 15px 13px 12px;border-top:1px solid var(--line);cursor:pointer;touch-action:manipulation;transition:background .12s}
 .ds .vr:first-child{border-top:0}
 .ds .vr:hover{background:var(--soft)}
-.ds .vr>i{display:block;height:30px;border-radius:2px;background:var(--line)}
+.ds .vr>i{display:block;height:34px;border-radius:3px;background:var(--line)}
 /* Rãnh màu chỉ nói một điều: việc này có cần mình không.
    Vàng hổ phách là màu nhấn duy nhất nên để dành cho việc đang chờ mình xác nhận. */
-.ds .vr.moi>i{background:var(--line)}.ds .vr.dang_lam>i{background:var(--pri)}
-.ds .vr.cho_xac_nhan>i{background:var(--gold)}.ds .vr.da_dong>i,.ds .vr.huy>i{background:var(--line);opacity:.6}
+.ds .vr.moi>i{background:var(--xanhnon)}.ds .vr.dang_lam>i{background:var(--logo)}
+/* Chờ xác nhận = đang đợi người khác quyết: màu than cho khác hẳn hai mức xanh. */
+.ds .vr.cho_xac_nhan>i{background:var(--cho)}.ds .vr.da_dong>i,.ds .vr.huy>i{background:var(--line);opacity:.6}
 .ds .vr.qua>i{background:var(--red)}
 .ds .vr .n{min-width:0}
 .ds .vr .n h3{margin:0;font-size:15px;font-weight:550;line-height:1.35;color:var(--tx)}
@@ -88,7 +97,8 @@ main{padding:16px;max-width:680px;margin:0 auto}
 .card[data-id],.card[data-tb],.card[data-ex],.card[data-lv]{cursor:pointer;touch-action:manipulation;transition:border-color .12s,background .12s}
 .card[data-id]:hover,.card[data-tb]:hover,.card[data-ex]:hover{border-color:var(--pri)}
 .card[data-id]:active,.card[data-tb]:active,.card[data-ex]:active{background:var(--soft)}
-.card h3{margin:0 0 6px;font-size:16px;font-weight:600;line-height:1.35;color:var(--tx)}
+
+.card h3{margin:0 0 6px;font-size:16px;font-weight:700;line-height:1.35;color:var(--pri2)}
 .card.v{border-left:4px solid var(--line)}
 .card.v.moi{border-left-color:var(--pri2)}.card.v.dang_lam{border-left-color:var(--gold)}.card.v.cho_xac_nhan{border-left-color:var(--amb)}.card.v.da_dong{border-left-color:var(--grn)}
 .card.v.qua{border-left-color:var(--red)}
@@ -140,7 +150,10 @@ nav button #dem{position:absolute;top:2px;left:50%;margin-left:4px;min-width:16p
 #toast.on{opacity:1}
 
 /* Đăng nhập: một thẻ giữa màn hình */
-.login{max-width:400px;margin:6vh auto 0;padding:28px 22px 22px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh)}
+.login{max-width:400px;margin:6vh auto 0;padding:28px 22px 60px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.login::after{content:"";position:absolute;left:0;right:0;bottom:0;height:52px;pointer-events:none;
+  background:var(--song-login) bottom/100% 52px no-repeat}
+:root{--song-login:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 52" preserveAspectRatio="none"><path d="M0,22 C30,10 70,34 120,16 L120,52 L0,52 Z" fill="%237CC242" fill-opacity="0.55"/><path d="M0,32 C30,20 72,42 120,26 L120,52 L0,52 Z" fill="%2300923F"/><path d="M0,42 C32,33 74,50 120,38 L120,52 L0,52 Z" fill="%23007A35"/></svg>')}
 .login .lg{width:84px;height:84px;object-fit:contain}
 .login h1{font-size:20px;line-height:1.3;margin:14px 0 2px;color:var(--pri2)}.login .mut{margin-bottom:6px}
 .login label,.login input{text-align:left}
@@ -241,6 +254,8 @@ nav button #dem{position:absolute;top:2px;left:50%;margin-left:4px;min-width:16p
 @media(max-width:860px){.hai{flex-direction:column}.hai>div{width:100%}}
 table.tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
 .tb th,.tb td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+
+.tb thead th{background:var(--soft);color:var(--pri2);font-weight:700}
 .tb th{font-size:12px;color:var(--mut);font-weight:600;white-space:nowrap}
 .tb td:first-child{width:30px;color:var(--mut)}
 .tb tbody tr{cursor:pointer}.tb tbody tr:hover{background:rgba(0,122,54,.05)}
@@ -487,7 +502,7 @@ a,.tb tbody tr{touch-action:manipulation}
 .chon2 button{background:none;color:var(--mut);font-size:14px;font-weight:600;padding:9px 8px;
   border-radius:var(--rad-nho);min-height:40px}
 .chon2 button:hover{background:none;color:var(--tx)}
-.chon2 button.on{background:var(--card);color:var(--tx);box-shadow:var(--sh)}
+.chon2 button.on{background:var(--pri);color:var(--pri-tx);box-shadow:0 1px 3px rgba(0,106,46,.3)}
 
 /* Phân quyền: mỗi cờ là một dòng có giải thích, để người bấm biết mình đang mở cái gì */
 .oq{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;

@@ -1519,3 +1519,23 @@ Quy tắc nói nền sáng phải trắng, nhưng điện thoại bật chế đ
 `giao_dien_chuan` lên **76 mục**, trong đó 7 mục mới canh thẳng bộ quy tắc: nền trắng · đúng ba sắc xanh · không còn vàng hổ phách · không còn xanh rêu cũ · logo không trong vòng tròn (hai chỗ) · có dải sóng · phông Roboto. Bốn bài cũ ghi theo bảng màu v101 đã viết lại theo bộ mới. Toàn bộ **537 mục, tất cả đạt**.
 
 **Ghi nhớ cho lần sau:** trước khi đụng vào bất cứ thứ gì có hình thức — app, văn bản, ấn phẩm — đọc `00_QUY_TAC_THIET_KE.md` trong thư mục `Thiết kế ấn phẩm` trên Drive của anh Linh.
+
+## v134 – Thêm màu: hết tẻ nhạt (07/12/2026)
+
+Anh Linh xem v131 xong: *"Thêm màu đi đại ca, nó 1 màu xám tẻ nhạt lắm trời."* Đúng — v130 lo tuân thủ quy tắc nên đi quá về phía an toàn: nền trắng, chữ đen, xanh chỉ còn lại mấy cái rãnh 3px và thanh đầu trang. Sạch nhưng nhạt.
+
+Lần này **đưa màu vào các mốc mắt dừng lại**, vẫn trong đúng bộ ba xanh và mô-típ dải lớp của bản đã duyệt:
+
+| Chỗ | Trước | Nay |
+|---|---|---|
+| Tiêu đề mục (*Cần làm*, *Việc trong năm*) | chữ đen | **chữ xanh đậm `#006A2E` + thanh xanh lá non 28×3px bên dưới** — đúng mô-típ `.rule` của thiệp mời |
+| Dải ba số | ba ô trắng, chữ đen | mỗi ô một **thanh màu trên đầu** và **nền pha rất nhạt**: quá hạn đỏ gạch · hạn hôm nay xanh lá non · đang mở xanh logo |
+| Hai mục chọn *Của tôi / Tôi giao* | mục đang xem nền trắng | **nền xanh đặc, chữ trắng** |
+| Rãnh trạng thái | 3px, gần như cùng một màu | **4px, bốn màu phân biệt**: mới xanh lá non · đang làm xanh logo · chờ xác nhận xanh xám `#546E7A` · quá hạn đỏ gạch |
+| Đầu bảng | nền trắng, chữ xám | **nền xanh nhạt, chữ xanh đậm** |
+| Góc phải thanh đầu trang | trống | **cung cong ba lớp** — anh Linh đã chốt góc phải dùng cùng các lớp xanh như dải sóng, không dùng xanh ngọc |
+| Màn đăng nhập | trống | **dải sóng ba lớp xanh** ở chân thẻ |
+
+**Hai lỗi nền tối bắt được khi xem ảnh** (không nhìn thì không thấy): ô "HẠN HÔM NAY" ăn màu nền sáng `#F4FAEC` viết cứng nên thành một ô trắng toát giữa màn tối; và rãnh "chờ xác nhận" lấy màu than — mà than ở chế độ tối là màu chữ gần trắng — nên thành một vạch trắng chói. Cả hai nay là biến riêng theo từng chế độ (`--non-nhat`, `--cho`).
+
+Kiểm thử thêm 8 mục ở `giao_dien_chuan` (**84 mục**), trong đó có mục chặn xanh ngọc quay lại. Toàn bộ **545 mục, tất cả đạt**.
