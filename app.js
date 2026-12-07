@@ -156,7 +156,13 @@ const chuKy=(m,stack)=>{
   return (String(m).replace(/^(promise|js): /,'').slice(0,90)+(noi?' @'+noi:'')).slice(0,120);
 };
 const PHIEN_BAN=(((document.querySelector('script[src*="app.js"]')||{}).src||'').split('v=')[1])||null;
+// Trình duyệt trong Zalo tự chèn script riêng của nó vào trang. Script đó lỗi thì
+// window.onerror vẫn nổ và app ta ghi oan, làm mục kiểm thử đêm đỏ oan.
+// App ta không hề dùng biến nào dưới đây nên gặp là của bên ngoài, bỏ qua.
+// Gặp biến lạ của app chat khác thì thêm vào đây.
+const BIEN_NGOAI=/\bzaloJSV2\b/;
 const ghiLoi=(m,ct)=>{try{
+  if(BIEN_NGOAI.test(String(m)+' '+String(ct||'')))return;
   const k=chuKy(m,ct);
   if(ghiLoi.last===k)return; ghiLoi.last=k;            // khỏi dội trong cùng một phiên
   sb.rpc('ghi_loi',{p_chu_ky:k,p_thong_diep:String(m).slice(0,300),p_chi_tiet:String(ct||'').slice(0,1500),
