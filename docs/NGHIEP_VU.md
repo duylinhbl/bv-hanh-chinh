@@ -1624,3 +1624,13 @@ Gỡ luôn hai lớp `header::before` / `header::after`; banner giờ cao 72px (
 **Bài học, lặp lại lần thứ hai trong một buổi:** khi người dùng chê một vùng, phải tách bạch **chê chi tiết nào** rồi mới gỡ. Hai lần liền tui gỡ cả cụm và cả hai lần đều gỡ nhầm thứ họ thích.
 
 Kiểm thử: thêm mục cấm vòng đồng tâm quay lại và mục bắt buộc banner là một khối (không có lớp sóng riêng). Toàn bộ **554 mục, tất cả đạt**.
+
+### v146 – Chỗ cắt cuối cùng ở góc
+
+Anh Linh khoanh đỏ ngay góc trên bên phải: *"có 2 sóng đang cắt nhau... ông làm 1 chút nó rối canh hẹ quá."*
+
+**Tính ra mới thấy đúng là phải cắt:** mảng cung ở góc vẽ trong khung cao 56 đơn vị, đường cong của nó chạm cạnh phải ở **y=44, tức 79% chiều cao banner**. Mặt nạ cắt chân banner thì ở cạnh phải nằm ở **80%**. Hai con số đó gần như trùng nhau — nên hai đường gặp nhau đúng ngay mép phải, chỗ anh khoanh.
+
+**Sửa:** thu mảng cung lại còn **56% chiều cao banner** (`right top/160px 56%`). Điểm thấp nhất của cung nay ở khoảng 44% chiều cao — cách đường sóng một khoảng rộng, không còn chỗ nào để hai đường gặp nhau. Hình dáng cung giữ nguyên, chỉ nhỏ lại và nằm gọn phía trên.
+
+Bài học: hai đường cong chồng nhau thì phải **tính toạ độ chỗ chúng chạm biên**, đừng chỉ nhìn ảnh chụp ở cỡ nhỏ — ở cỡ đó chỗ cắt chỉ là vài pixel, nhìn không ra, mà trên màn điện thoại thật thì thấy rõ.
