@@ -132,8 +132,18 @@ kiem(/\.chon2 button\.on\{background:linear-gradient\(160deg,var\(--logo\),var\(
   'mục đang xem tô xanh đặc, chữ trắng');
 kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
   'đầu bảng tô nền xanh nhạt');
-kiem(/header\{--cung:url/.test(css) && /fill-opacity/.test(css),
-  'góc trên bên phải có cung cong nhiều lớp, cùng hệ với dải sóng');
+kiem(/header\{--song-banner:url/.test(css) && /fill-opacity/.test(css),
+  'banner trang trí bằng các lớp sóng chạy hết bề ngang, cùng hướng cong với dải sóng dưới');
+// Vệt đen giữa banner là do dải chuyển sắc đi qua màu than ở chế độ tối.
+// Hai đầu dải phải CÙNG là xanh, ở cả hai chế độ.
+for (const kh of ['--hd-a', '--hd-b']) {
+  const sang = bien(kh.slice(2)), toi = bienToi(kh.slice(2));
+  kiem(/^#0[0-9A-F]/i.test(sang) && /^#0[0-9A-F]/i.test(toi),
+    kh + ' là màu xanh ở cả nền sáng lẫn nền tối, không lẫn màu than');
+}
+kiem(/linear-gradient\(118deg,var\(--hd-a\) 0%,var\(--hd-b\) 100%\)/.test(css)
+  && !/linear-gradient\([^)]*var\(--hd\)/.test(css),
+  'dải chuyển sắc của banner chỉ đi giữa hai sắc xanh');
 kiem(/--song-login:url/.test(css) && /%237CC242/.test(css) && /%2300923F/.test(css),
   'màn đăng nhập có dải sóng ba lớp xanh');
 kiem(!/xanh ngọc|#00B8A9|#1DE9B6/i.test(css), 'không dùng xanh ngọc ở góc — anh Linh đã bác');

@@ -1576,3 +1576,17 @@ Anh Linh gửi ảnh chụp máy thật: *"Banner ở trên bồ thiết kế tu
 **Nền tối: tách nền và mặt thẻ ra xa hơn** (`--bg` `#1A2225` → `#11181B`, mặt thẻ giữ `#263238`). Hai màu này trước đây quá gần nhau nên cả màn thành một vũng xám. Giờ các mảng nổi lên như tờ giấy trên mặt bàn tối — đúng tinh thần "trắng chủ đạo" trong điều kiện không dùng được màu trắng.
 
 Kiểm thử thêm 3 mục (ba ô số không pha nền · hai mục chọn không nằm trên khối xám · khung rỗng có dấu tích). Toàn bộ **548 mục, tất cả đạt**.
+
+## v139 – Vệt đen trên banner, và banner lượn theo sóng (07/12/2026)
+
+Anh Linh: *"Vệt đen trên banner đổi thành gì hay ho hơn đi, đừng cắt banner như vậy ko tốt đâu, lượn theo đường lượn sóng màu xanh đẹp hơn ấy."*
+
+**Vệt đen là lỗi của tui ở v136.** Dải chuyển sắc của banner viết là `linear-gradient(160deg, var(--logo), var(--hd), var(--pri2))`. Ở nền sáng ba biến đó đều là xanh nên không sao. Ở **nền tối** thì `--hd` là `#20292D` — màu than — nên dải đi **xanh sáng → đen → xanh non**, lòi ra một vệt tối vắt ngang giữa banner. Lỗi kinh điển: dùng biến dùng chung cho một chỗ cần màu cố định theo chủ đích.
+
+**Sửa:** tách riêng hai biến `--hd-a` và `--hd-b` chỉ dành cho banner, **cả hai đều là xanh ở cả hai chế độ** (sáng `#00A347 → #00672D`, tối `#0A7A3C → #064A25`). Thêm bài kiểm thử đọc thẳng giá trị ở cả khối nền sáng lẫn khối nền tối và bắt lỗi nếu một trong hai không phải màu xanh — kiểu lỗi này không thể lọt lại.
+
+**Trang trí banner: bỏ vệt cắt chéo ở góc, thay bằng các lớp sóng chạy hết bề ngang.** Trước đây góc phải là một mảng cung cong đặt riêng, nhìn ra thành một nhát cắt chéo. Nay ba lớp sóng trắng rất mờ (7%, 6%, 5%) quét ngang toàn bộ banner, **cùng hướng cong** với dải sóng ở chân banner — nhìn liền một mạch chứ không phải hai mảng ghép.
+
+**Chân banner lượn rõ hơn:** biên độ từ 12px lên 18px (lớp chính) và 16px lên 25px (lớp xanh sáng phía sau), đường cong sâu hơn. Trước đó sóng quá mảnh nên trông như một nhát cắt gần thẳng — đúng cái anh Linh chê.
+
+Toàn bộ **551 mục, tất cả đạt**.
