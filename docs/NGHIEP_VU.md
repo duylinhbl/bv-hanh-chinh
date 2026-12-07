@@ -1655,3 +1655,18 @@ Lớp thấp nhất chạm cạnh phải ở **61%** chiều cao, trong khi đư
 **Ba lần thử mới ra** (v143 vòng đồng tâm → sến; v145–146 bỏ sóng ngang → mất thứ anh thích; v147 lồng nhau → được). Bài học: khi hai hoạ tiết chồng nhau mà không được cắt, đừng chỉnh từng cái — **thiết kế lại thành một họ hình lồng nhau**, vì lồng nhau là điều kiện hình học bảo đảm không cắt.
 
 Toàn bộ **555 mục, tất cả đạt**.
+
+### v149 – Dải lượn đặc, phân tầng rõ (theo ảnh mẫu anh Linh gửi)
+
+Anh Linh gửi một mẫu banner: nền trắng, mấy **dải ruy-băng lượn đặc** màu xanh ngọc chồng lớp nhau. *"kiểu như này cũng khá đẹp nè má, má làm gì ớn quá ah."*
+
+**Chỗ tui làm sai suốt mấy bản trước:** dùng các lớp **trắng mờ 5–9%** đè lên nền. Mờ quá nên vừa nhạt vừa dễ lộ vết ở chỗ hai lớp gặp nhau — đúng cái "rối canh hẹ" anh nói. Mẫu anh gửi làm ngược lại: **dải đặc, màu phân tầng rõ ràng**, mắt đọc ngay ra ba lớp, không có chỗ nào mập mờ.
+
+**Áp vào, có hai điều phải đổi so với mẫu:**
+
+1. **Không dùng xanh ngọc** — mẫu dùng teal, mà sếp đã bác màu này. Thay bằng ba tầng xanh lá của bệnh viện: `#009140` → `#35B861` → `#7CC242`.
+2. **Dải phải nằm ở nửa DƯỚI banner.** Bản đầu tui rải dải khắp banner, kết quả chữ "Bùi Lê Duy Linh" rơi lên dải sáng `#35B861` — tương phản chỉ **2,57:1**, dưới xa ngưỡng 4,5. Nay ba dải neo từ **54% chiều cao trở xuống**: chữ luôn nằm trên phần xanh đậm phía trên, còn ruy-băng chạy ở mép dưới rồi **chảy thẳng vào đường sóng** của chân banner. Vừa đọc rõ, vừa giống mẫu hơn — trong mẫu chữ cũng nằm trên nền sạch, ruy-băng ở mép.
+
+Ba dải vẫn lồng nhau nên không cắt nhau. Thêm bài kiểm thử: dải sáng nhất phải bắt đầu từ nửa dưới banner, và cấm xanh ngọc.
+
+Toàn bộ **558 mục, tất cả đạt**.

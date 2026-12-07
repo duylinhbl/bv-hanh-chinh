@@ -137,8 +137,18 @@ kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
 // Một họ cung ĐỒNG TÂM: không bao giờ cắt nhau nên không có vệt gãy.
 // Các lớp LỒNG NHAU cùng toả từ góc trên bên phải: vừa có góc, vừa có gợn sóng ngang,
 // mà không đường nào cắt đường nào (lớp trong luôn nằm gọn trong lớp ngoài).
-kiem(/--cung:url/.test(css) && (css.match(/fill-opacity="0\.0[5-9]+"/g) || []).length >= 4,
-  'banner có các lớp sóng lồng nhau toả từ góc trên bên phải');
+// Dải lượn đặc, phân tầng rõ (theo ảnh mẫu anh Linh gửi 07/12), neo ở nửa dưới banner.
+kiem(/--cung:url/.test(css) && (css.match(/<path d="M0,[0-9]+ C/g) || []).length >= 3,
+  'banner có ba dải lượn phân tầng');
+kiem(/%23009140/.test(css) && /%2335B861/.test(css) && /%237CC242/.test(css),
+  'ba dải dùng bộ xanh lá của bệnh viện, không dùng xanh ngọc');
+kiem(!/#?%?23?0*[0-9A-F]*[Tt]eal/i.test(css) && !/00B8A9|1DE9B6|26A69A/i.test(css),
+  'không có xanh ngọc ở banner — sếp đã bác');
+{ // chữ trên banner luôn nằm ở nửa trên, nơi nền còn là xanh đậm
+  const m = /<path d="M0,(\d+) C[^"]*" fill="%23009140"/.exec(css);
+  kiem(!!m && Number(m[1]) >= 28,
+    'dải sáng nhất bắt đầu từ nửa dưới banner, không chạy sau chữ');
+}
 kiem(/background:var\(--cung\) center\/100% 100%/.test(css),
   'các lớp sóng quét hết bề ngang banner, không bó trong một góc nhỏ');
 kiem(!/circle cx=/.test(css), 'không dùng vòng đồng tâm — anh Linh chê sến');
