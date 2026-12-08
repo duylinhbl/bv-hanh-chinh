@@ -78,11 +78,11 @@ async function nhap(){
       const v=(r.thang||[])[m-1];h+=`<div class="nh-r ${chon===r.id?'on':''}" data-k="${r.id}"><span><b>${esc(r.stt||'')}</b>${esc(r.hang_muc)}</span><span class="m">KH ${n(r.kh_nam)}<br>T${m}: <i>${v?n(v):'—'}</i></span></div>`});
     return h||'<p class="mut">Không thấy khoản nào</p>'};
   let rq=uid();
-  const bn=vua&&Date.now()-vua.t<15*60000?`<div class="card" id="nhok" style="background:#eef8f1;border:1px solid #9fd0ad"><b>✓ Vừa ghi:</b> ${esc(vua.txt)}<br><button id="nhoan" style="width:auto;margin-top:6px;padding:4px 12px;font-size:13px;background:#fff!important;color:#b03a2e!important;border:1px solid #d9a9a3!important;box-shadow:none!important">↩ Hoàn tác phiếu này</button></div>`:'';
+  const bn=vua&&Date.now()-vua.t<15*60000?`<div class="card" id="nhok" style="background:#eef8f1;border:1px solid #9fd0ad"><b>✓ Vừa ghi:</b> ${esc(vua.txt)}<br><button id="nhoan" style="width:auto;margin-top:6px;padding:4px 12px;font-size:13px;background:#fff!important;color:#b03a2e!important;border:1px solid #d9a9a3!important;box-shadow:none!important"><i class="ic" data-i="hoan-tac"></i> Hoàn tác phiếu này</button></div>`:'';
   $('#nd').innerHTML=`<div class="nh-wrap"><div class="nh-l"><div class="nh-a"><h3>Nhập phiếu đề nghị thanh toán</h3>${bn}<div class="mut">Số tiền được <b>cộng thêm</b> vào tháng đã chọn, ghi thẳng vào Google Sheet.</div>
   <div class="nh-t">${[...Array(12)].map((_,i)=>`<button data-m="${i+1}" class="${i+1===t0?'on':''}">Tháng ${i+1}</button>`).join('')}</div>
-  <input id="nq" placeholder="🔍 Tìm khoản chi (vd: điện, thuốc, văn phòng phẩm)"></div><div id="nl">${dsHtml()}</div></div>
-  <div class="nh-p"><div class="nh-dz" id="dz">📎 <b>Thả phiếu / hồ sơ vào đây</b> hoặc bấm để chọn file<br><span style="font-size:12px">PDF và ảnh hiện ngay để bồ nhìn rồi gõ số tiền · tối đa 25 MB · file lưu vào Drive khi bấm Cộng</span><input type="file" id="fi" multiple accept=".pdf,.jpg,.jpeg,.png,.docx,.doc,.xlsx,.xls,image/*" style="display:none"></div><div id="fl"></div>
+  <input id="nq" placeholder="<i class="ic" data-i="tim"></i> Tìm khoản chi (vd: điện, thuốc, văn phòng phẩm)"></div><div id="nl">${dsHtml()}</div></div>
+  <div class="nh-p"><div class="nh-dz" id="dz"><i class="ic" data-i="dinh-kem"></i> <b>Thả phiếu / hồ sơ vào đây</b> hoặc bấm để chọn file<br><span style="font-size:12px">PDF và ảnh hiện ngay để bồ nhìn rồi gõ số tiền · tối đa 25 MB · file lưu vào Drive khi bấm Cộng</span><input type="file" id="fi" multiple accept=".pdf,.jpg,.jpeg,.png,.docx,.doc,.xlsx,.xls,image/*" style="display:none"></div><div id="fl"></div>
   <div class="nh-bar"><div class="sel" id="nsel">Chọn một khoản chi ở trên</div><input id="ns" inputmode="numeric" autocomplete="off" placeholder="Số tiền nhập tay (nếu không có hồ sơ)"><div id="nsp" style="font-size:20px;font-weight:700;color:var(--pri2);min-height:26px;margin:0 0 6px"></div><input id="ng2" placeholder="Nội dung / số phiếu (không bắt buộc)"><button class="full" id="ng">Cộng vào tháng</button><button class="sec full" id="nv">← Quay lại</button></div></div></div>`;
   const bind=()=>document.querySelectorAll('.nh-r').forEach(e=>e.onclick=()=>{chon=+e.dataset.k;const r=rows.find(x=>x.id===chon);$('#nsel').innerHTML='Đã chọn: <b>'+esc((r.stt||'')+' '+r.hang_muc)+'</b>';$('#nl').innerHTML=dsHtml();bind();$('#ns').focus()});
   const ve3=()=>{$('#nl').innerHTML=dsHtml();bind()};bind();
@@ -95,7 +95,7 @@ async function nhap(){
   const dang=(x)=>x.up==='dang';
   const tomSo=(x)=>{const el=document.querySelector('[data-so="'+x.id+'"]');if(el){el.value=x.so?String(x.so).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):''}};
   const trangThai=x=>{const el=document.getElementById('fs'+x.id);if(!el)return;
-    el.innerHTML=(dang(x)?'<span class="mut" style="font-size:12px">⏳ đang tải hồ sơ lên…</span>':'')+(x.msg?`<div class="mut" style="font-size:12px">${esc(x.msg)}</div>`:'')+
+    el.innerHTML=(dang(x)?'<span class="mut" style="font-size:12px"><i class="ic" data-i="cho"></i> đang tải hồ sơ lên…</span>':'')+(x.msg?`<div class="mut" style="font-size:12px">${esc(x.msg)}</div>`:'')+
       (x.cands&&x.cands.length?'<div class="nh-c"><span class="mut" style="font-size:12px">Gợi ý:</span>'+x.cands.map(c=>`<button data-c="${x.id}:${c}">${Number(c).toLocaleString('vi-VN')}</button>`).join('')+'</div>':'');
     el.querySelectorAll('[data-c]').forEach(bt=>bt.onclick=()=>{x.so=+bt.dataset.c.split(':')[1];tomSo(x)})};
   const xemTruoc=async(x,file)=>{const box=document.getElementById('fp'+x.id);if(!box)return;
@@ -108,18 +108,18 @@ async function nhap(){
           const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:cx,viewport:vp}).promise}
         if(pdf.numPages>8)box.insertAdjacentHTML('beforeend',`<div class="mut" style="padding:6px">…còn ${pdf.numPages-8} trang nữa, <a href="${x.url}" target="_blank" rel="noopener">mở cả file</a></div>`);return}
       catch(e){console.warn('xem pdf',e)}}
-    box.innerHTML=`<div class="mut" style="padding:14px">📄 ${esc(ten)}<br>Không xem trước trong app được. <a href="${x.url}" target="_blank" rel="noopener" download="${esc(ten)}">Mở file</a> rồi gõ số tiền bên dưới.</div>`};
+    box.innerHTML=`<div class="mut" style="padding:14px"><i class="ic" data-i="tai-lieu"></i> ${esc(ten)}<br>Không xem trước trong app được. <a href="${x.url}" target="_blank" rel="noopener" download="${esc(ten)}">Mở file</a> rồi gõ số tiền bên dưới.</div>`};
   const optHm=()=>{let g='',h='<option value="">— chọn hạng mục —</option>';ds.forEach(r=>{const c=cha(r);if(c!==g){if(g)h+='</optgroup>';g=c;h+=`<optgroup label="${esc(c)}">`}h+=`<option value="${r.id}">${esc((r.stt||'')+' '+r.hang_muc)}</option>`});return h+(g?'</optgroup>':'')};
   const veAI=x=>{const el=document.getElementById('fa'+x.id);if(!el)return;
     const hm=x.muc||chon||'',th=x.thang||+document.querySelector('.nh-t .on').dataset.m;
-    el.innerHTML=(x.ia==='dang'?'<div class="mut" style="font-size:13px">🤖 Đang đọc phiếu để xếp vào hạng mục…</div>':x.ia==='ok'?'<div style="font-size:13px"><b>🤖 Đã đọc phiếu và xếp hạng mục</b>'+(x.tin==='thap'?' <span style="color:#b45309">(chưa chắc, bồ kiểm lại)</span>':'')+'</div>':'<div class="mut" style="font-size:13px">Chưa tự xếp được, bồ chọn hạng mục:</div>')+
+    el.innerHTML=(x.ia==='dang'?'<div class="mut" style="font-size:13px"><i class="ic" data-i="ai"></i> Đang đọc phiếu để xếp vào hạng mục…</div>':x.ia==='ok'?'<div style="font-size:13px"><b><i class="ic" data-i="ai"></i> Đã đọc phiếu và xếp hạng mục</b>'+(x.tin==='thap'?' <span style="color:#b45309">(chưa chắc, bồ kiểm lại)</span>':'')+'</div>':'<div class="mut" style="font-size:13px">Chưa tự xếp được, bồ chọn hạng mục:</div>')+
       (x.tomtat?`<div class="mut" style="font-size:12px">${esc(x.tomtat)}</div>`:'')+
       `<select data-hm="${x.id}" style="margin:4px 0">${optHm()}</select><select data-th="${x.id}" style="margin:0">${[...Array(12)].map((_,i)=>`<option value="${i+1}">Tháng ${i+1}</option>`).join('')}</select>`;
     el.querySelector('[data-hm]').value=hm;el.querySelector('[data-th]').value=th;
     el.querySelector('[data-hm]').onchange=e=>{x.muc=+e.target.value||null};el.querySelector('[data-th]').onchange=e=>{x.thang=+e.target.value||null}};
   const veThe=(x,file)=>{const d=document.createElement('div');d.className='nh-f';d.id='ft'+x.id;
-    d.innerHTML=`<div class="t"><span>📄 ${esc(x.name)}</span><a href="#" data-rm="${x.id}" style="color:#c0392b">✕ bỏ</a></div>
-      <div id="fp${x.id}" style="max-height:58vh;overflow:auto;border:1px solid #dde7e0;border-radius:8px;margin:6px 0;background:#fafafa"><div class="mut" style="padding:14px">⏳ đang mở…</div></div>
+    d.innerHTML=`<div class="t"><span><i class="ic" data-i="tai-lieu"></i> ${esc(x.name)}</span><a href="#" data-rm="${x.id}" style="color:#c0392b">✕ bỏ</a></div>
+      <div id="fp${x.id}" style="max-height:58vh;overflow:auto;border:1px solid #dde7e0;border-radius:8px;margin:6px 0;background:#fafafa"><div class="mut" style="padding:14px"><i class="ic" data-i="cho"></i> đang mở…</div></div>
       <label style="margin:2px 0">Số tiền (app đã điền, bồ xem phiếu đối chiếu, sai thì sửa)</label><input data-so="${x.id}" inputmode="numeric" autocomplete="off" placeholder="Số tiền (đồng)" style="font-size:18px;font-weight:700"><div id="fs${x.id}"></div>`;
     d.querySelector('[data-so]').insertAdjacentHTML('beforebegin',`<div class="nh-ai" id="fa${x.id}" style="background:#eef8f1;border:1px solid #bfdcc8;border-radius:10px;padding:8px 10px;margin:4px 0"></div>`);
     $('#fl').appendChild(d);veAI(x);
@@ -249,7 +249,7 @@ function nhapA(){
         <div style="flex:1"><label for="ad${r.id}">Dịch vụ</label><input id="ad${r.id}" type="number" inputmode="numeric" min="0" step="1" value="${d==null?'':d}" placeholder="chưa có"></div>
       </div>
       <div class="mut" style="margin-top:4px">Tháng ${th}: <b>${t==null?'chưa có':n(t)}</b> · cả năm tới nay ${n(ca)} / KH ${n(r.kh_nam)}</div></div>`}).join('')}
-    <button class="full" id="alu">💾 Lưu vào Sheet</button>
+    <button class="full" id="alu"><i class="ic" data-i="luu"></i> Lưu vào Sheet</button>
     <div class="mut" id="aloi" role="alert" style="margin-top:6px"></div>`;
     $('#alui').onclick=()=>ve2();
     $('#ath').onchange=e=>{th=+e.target.value;ve3()};
@@ -286,7 +286,7 @@ function ve2(){
     ${r.ghi_chu?`<div class="mut" style="font-size:12px">${esc(r.ghi_chu)}</div>`:''}</div>`};
   $('#nd').innerHTML=`<h3>Kế hoạch – sử dụng 2026</h3><div class="mut">Nguồn: Bảng thu chi (tab KH 2026). Số đã dùng đến tháng gần nhất có dữ liệu.</div>
   <div class="kpi" style="display:flex;gap:8px;margin:8px 0">${[thu,chi].filter(Boolean).map(r=>`<div class="card" style="flex:1"><div class="mut">${esc(r.hang_muc)}</div><b>${n(r.kh_nam)}</b></div>`).join('')}</div>
-  ${bieuDo()}${NT?'<button class="full" id="nhn">✍️ Nhập số chi tháng</button><button class="sec" id="nha" style="width:100%;margin-top:6px">🩺 Nhập mục A — khám và điều trị</button>':''}<div class="mut" style="font-size:12px;margin:4px 0">Số liệu cập nhật lúc ${esc(capNhat())} · <a href="#" id="khlm">🔄 Làm mới từ Sheet</a></div><label><input type="checkbox" id="khct" ${ds?'checked':''}> Hiện chi tiết</label><div class="khl">${L.map(hien).join('')}</div>`;
+  ${bieuDo()}${NT?'<button class="full" id="nhn"><i class="ic" data-i="soan"></i> Nhập số chi tháng</button><button class="sec" id="nha" style="width:100%;margin-top:6px"><i class="ic" data-i="y-te"></i> Nhập mục A — khám và điều trị</button>':''}<div class="mut" style="font-size:12px;margin:4px 0">Số liệu cập nhật lúc ${esc(capNhat())} · <a href="#" id="khlm"><i class="ic" data-i="lam-moi"></i> Làm mới từ Sheet</a></div><label><input type="checkbox" id="khct" ${ds?'checked':''}> Hiện chi tiết</label><div class="khl">${L.map(hien).join('')}</div>`;
   document.querySelectorAll('[data-k]').forEach(e=>e.onclick=()=>{const r=rows.find(x=>x.id==e.dataset.k);if(r.thang){mo=r.id;ve2();scrollTo(0,0)}});
   if($('#nhn'))$('#nhn').onclick=nhap;
   if($('#nha'))$('#nha').onclick=nhapA;

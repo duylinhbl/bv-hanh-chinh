@@ -64,9 +64,9 @@ async function ve(){
     const dts=(await A().sb.from('doi_truc').select('*').gte('tao_luc',new Date(Date.now()-45*864e5).toISOString()).order('tao_luc',{ascending:false}).limit(40)).data||[];
     const dds=dts.length?((await A().sb.from('doi_truc_duyet').select('*').in('doi_id',dts.map(x=>x.id))).data||[]):[];
     const vtn=Object.fromEntries(VT.map(v=>[v.id,v.ten]));
-    q('#nd').innerHTML=doiHtml(dts,dds,vtn)+`<div class="luoi l2"><div class="card"><h3>Ca trực sắp tới của tôi</h3>${(mine.data||[]).map(r=>`<div class="row" style="justify-content:space-between;padding:4px 0"><b>${TH[pd(r.ngay).getDay()]} ${dm(r.ngay)}</b><span>${esc(vtn[r.vi_tri_id]||'')} ${r.ngay>today?`<button class="sec" style="padding:4px 10px;font-size:13px" data-dt="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}">🔄 Đổi trực</button>`:''}</span></div>`).join('')||'<p class="mut">Chưa có ca nào được công bố.</p>'}</div>
-    <div class="card"><h3>Lịch trực toàn viện</h3>${(ks.data||[]).map(k=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span>${dm(k.tu_ngay)} – ${dm(k.den_ngay)} ${k.trang_thai==='nhap'?'<span class="tag amb">Nháp</span>':'<span class="tag grn">Đã công bố</span>'}</span><span><button class="sec" data-xem="${k.id}">👁 Xem</button> ${duocXep?`<button data-sua="${k.id}">✏️ Sửa</button>`:''} ${A().me.la_quan_tri?`<button class="dng" data-xoa="${k.id}">🗑 Xóa</button>`:''}</span></div>`).join('')||'<p class="mut">Chưa có kỳ lịch.</p>'}
-    ${duocXep?'<button class="full" id="moiky">🗓 Tạo kỳ lịch mới</button>':''}</div></div>`;
+    q('#nd').innerHTML=doiHtml(dts,dds,vtn)+`<div class="luoi l2"><div class="card"><h3>Ca trực sắp tới của tôi</h3>${(mine.data||[]).map(r=>`<div class="row" style="justify-content:space-between;padding:4px 0"><b>${TH[pd(r.ngay).getDay()]} ${dm(r.ngay)}</b><span>${esc(vtn[r.vi_tri_id]||'')} ${r.ngay>today?`<button class="sec" style="padding:4px 10px;font-size:13px" data-dt="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}"><i class="ic" data-i="lam-moi"></i> Đổi trực</button>`:''}</span></div>`).join('')||'<p class="mut">Chưa có ca nào được công bố.</p>'}</div>
+    <div class="card"><h3>Lịch trực toàn viện</h3>${(ks.data||[]).map(k=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span>${dm(k.tu_ngay)} – ${dm(k.den_ngay)} ${k.trang_thai==='nhap'?'<span class="tag amb">Nháp</span>':'<span class="tag grn">Đã công bố</span>'}</span><span><button class="sec" data-xem="${k.id}"><i class="ic" data-i="xem"></i> Xem</button> ${duocXep?`<button data-sua="${k.id}"><i class="ic" data-i="soan"></i> Sửa</button>`:''} ${A().me.la_quan_tri?`<button class="dng" data-xoa="${k.id}"><i class="ic" data-i="xoa"></i> Xóa</button>`:''}</span></div>`).join('')||'<p class="mut">Chưa có kỳ lịch.</p>'}
+    ${duocXep?'<button class="full" id="moiky"><i class="ic" data-i="lich"></i> Tạo kỳ lịch mới</button>':''}</div></div>`;
     ganDoi(dts,dds);
     document.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>formDoi(b.dataset.dt));
     const kmap=Object.fromEntries((ks.data||[]).map(k=>[k.id,k]));
@@ -86,13 +86,13 @@ function doiHtml(dts,dds,vtn){
   if(!ds.length)return '';
   const cards=ds.map(x=>{const du=dds.filter(d=>d.doi_id===x.id),t=TTD[x.trang_thai];
     const act=[];
-    if(x.trang_thai==='cho_b'&&x.nguoi_b===me)act.push(['b1','✅ Đồng ý',''],['b0','❌ Từ chối','sec']);
-    if(x.trang_thai==='cho_duyet'&&du.some(d=>d.nguoi_id===me&&!d.kq))act.push(['d1','✅ Đồng ý',''],['d0','❌ Không đồng ý','sec']);
-    if(x.trang_thai==='cho_khth'&&duocXep)act.push(['k1','✅ Xác nhận đổi lịch',''],['k0','❌ Không chấp thuận','sec']);
-    if(x.nguoi_a===me&&['cho_b','cho_duyet','cho_khth'].includes(x.trang_thai))act.push(['h','⛔ Hủy yêu cầu','sec']);
-    return `<div class="card" style="border-left:5px solid var(--gold)"><div class="row" style="justify-content:space-between"><b>🔄 ${esc(hten(x.nguoi_a))} ⇄ ${esc(hten(x.nguoi_b))}</b><span class="tag ${t[1]}">${t[0]}</span></div>
+    if(x.trang_thai==='cho_b'&&x.nguoi_b===me)act.push(['b1','Đồng ý',''],['b0','Từ chối','sec']);
+    if(x.trang_thai==='cho_duyet'&&du.some(d=>d.nguoi_id===me&&!d.kq))act.push(['d1','Đồng ý',''],['d0','Không đồng ý','sec']);
+    if(x.trang_thai==='cho_khth'&&duocXep)act.push(['k1','Xác nhận đổi lịch',''],['k0','Không chấp thuận','sec']);
+    if(x.nguoi_a===me&&['cho_b','cho_duyet','cho_khth'].includes(x.trang_thai))act.push(['h','Hủy yêu cầu','sec']);
+    return `<div class="card" style="border-left:5px solid var(--gold)"><div class="row" style="justify-content:space-between"><b><i class="ic" data-i="lam-moi"></i> ${esc(hten(x.nguoi_a))} ⇄ ${esc(hten(x.nguoi_b))}</b><span class="tag ${t[1]}">${t[0]}</span></div>
       <div class="mut">${esc(hten(x.nguoi_a))}: ${esc(caTxt(x.ngay_a,x.vt_a,vtn))}<br>${x.ngay_b?esc(hten(x.nguoi_b))+': '+esc(caTxt(x.ngay_b,x.vt_b,vtn)):esc(hten(x.nguoi_b))+' trực thay (không trả ca)'}${x.ly_do?'<br>Lý do: '+esc(x.ly_do):''}${x.y_kien_tu_choi?'<br><span style="color:var(--red)">'+esc(x.y_kien_tu_choi)+'</span>':''}</div>
-      ${du.length?`<div class="mut" style="margin-top:4px">${du.map(d=>(d.kq==='dong_y'?'✅':d.kq==='tu_choi'?'❌':'⬜')+' '+esc(hten(d.nguoi_id))+(d.nhom==='bgd'?' (BGĐ)':'')).join(' · ')}</div>`:''}
+      ${du.length?`<div class="mut" style="margin-top:4px">${du.map(d=>(d.kq==='dong_y'?'<i class="ic" data-i="xong"></i> ':d.kq==='tu_choi'?'<i class="ic" data-i="loi"></i> ':'<i class="ic" data-i="o-trong"></i> ')+' '+esc(hten(d.nguoi_id))+(d.nhom==='bgd'?' (BGĐ)':'')).join(' · ')}</div>`:''}
       ${act.length?`<div class="row" style="margin-top:8px">${act.map(a=>`<button class="${a[2]}" data-da="${a[0]}|${x.id}">${a[1]}</button>`).join('')}</div>`:''}</div>`}).join('');
   return `<div class="card" style="padding:10px 12px 2px"><h3>Đổi trực</h3>${cards}</div>`;
 }
@@ -116,13 +116,13 @@ async function formDoi(key){
   const vtn=Object.fromEntries(VT.map(v=>[v.id,v.ten]));
   const fx=t=>(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
   const ds=P.filter(p=>p.id!==me&&!p.khong_truc);
-  $('#nd').innerHTML=`<button class="sec" id="lui">← Quay lại</button><div class="card" style="margin-top:10px"><h3>🔄 Đổi trực</h3>
+  $('#nd').innerHTML=`<button class="sec" id="lui">← Quay lại</button><div class="card" style="margin-top:10px"><h3><i class="ic" data-i="lam-moi"></i> Đổi trực</h3>
    <div class="mut">Ca của bạn: <b>${TH[pd(ng).getDay()]} ${dm(ng)} · ${esc(vtn[vt]||'')}</b></div>
    <label>Đổi với ai</label><input id="nq" placeholder="Gõ tên để lọc…" autocomplete="off"><select id="nb"></select>
    <label>Ca của người đó mà bạn sẽ nhận lại</label><select id="cb"></select>
    <label>Lý do (không bắt buộc)</label><textarea id="ld"></textarea>
    <div class="mut" style="margin-top:8px">Sau khi người kia đồng ý, yêu cầu gửi trưởng khoa, điều dưỡng trưởng khoa và Ban Giám đốc duyệt, cuối cùng KHTH xác nhận thì lịch mới được đổi.</div>
-   <button class="full" id="gd">📤 Gửi đề nghị đổi trực</button><p class="mut" id="loi"></p></div>`;
+   <button class="full" id="gd"><i class="ic" data-i="gui"></i> Gửi đề nghị đổi trực</button><p class="mut" id="loi"></p></div>`;
   const dien=q=>{const x=fx(q),l=ds.filter(p=>!x||fx(p.ho_ten+' '+(p.khoa||'')).includes(x)).slice(0,60);
     $('#nb').innerHTML=l.map(p=>`<option value="${p.id}">${esc(p.ho_ten)}${p.khoa?' · '+esc(p.khoa.replace(/^(KHOA|PHÒNG) /,'')):''}${p.nam_sinh?' · '+p.nam_sinh:''}</option>`).join('')||'<option value="">Không có ai khớp</option>';
     if(x&&l.length)$('#nb').value=l[0].id;caB()};
@@ -153,7 +153,7 @@ async function xoaKy(ky){
 function kyMoi(ds){
   const {$:q}=A();
   const last=ds.length?add(ds[0].den_ngay,1):iso(new Date());
-  q('#nd').innerHTML=`<button class="sec" id="lui">← Quay lại</button><div class="card" style="margin-top:10px"><label>Từ ngày (thường là thứ Hai)</label><input id="tu" type="date" value="${last}"><label>Đến ngày</label><input id="den" type="date" value="${add(last,13)}"><button class="full" id="tao">🗓 Tạo kỳ lịch</button><p class="mut" id="loi"></p></div>`;
+  q('#nd').innerHTML=`<button class="sec" id="lui">← Quay lại</button><div class="card" style="margin-top:10px"><label>Từ ngày (thường là thứ Hai)</label><input id="tu" type="date" value="${last}"><label>Đến ngày</label><input id="den" type="date" value="${add(last,13)}"><button class="full" id="tao"><i class="ic" data-i="lich"></i> Tạo kỳ lịch</button><p class="mut" id="loi"></p></div>`;
   $('#lui').onclick=ve;
   $('#tao').onclick=async()=>{const {data,error}=await A().sb.from('lich_truc_ky').insert({tu_ngay:$('#tu').value,den_ngay:$('#den').value}).select().single();if(error)return $('#loi').textContent=error.message;soan(data)}
 }
@@ -190,12 +190,12 @@ async function soan(ky){
   const dung=()=>{
     q('#nd').innerHTML=`<button class="sec" id="lui">← Quay lại</button>
     <div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)} ${ky.trang_thai==='nhap'?'<span class="tag amb">Nháp</span>':'<span class="tag grn">Đã công bố</span>'}</h3>
-    <div class="row"><button class="sec" id="cp">📋 Sao chép từ kỳ trước</button><button class="sec" id="in">🖨 In</button></div>
+    <div class="row"><button class="sec" id="cp"><i class="ic" data-i="bang"></i> Sao chép từ kỳ trước</button><button class="sec" id="in"><i class="ic" data-i="in"></i> In</button></div>
     <label style="font-weight:400;margin-top:8px"><input id="ta" type="checkbox" style="width:auto" ${tatca?'checked':''}> Hiện toàn bộ nhân sự (bỏ lọc theo khoa)</label></div>
     ${dsNgay.map(n=>{const cb=pd(n).getDay()===0||pd(n).getDay()===6;
       return `<div class="card" data-n="${n}"><h3>${TH[pd(n).getDay()]} ${dm(n)}</h3>${VT.filter(v=>v.nhom==='truc'||(cb&&v.nhom==='cbvc')).map(v=>`<label>${esc(v.ten)}</label>`+(NHOM[v.id]?`<select data-g="${n}|${v.id}" style="margin-bottom:4px">${nhomOpt(v,n)}</select>`:'')+Array.from({length:v.so_nguoi},(_,i)=>`<select data-k="${n}|${v.id}|${i}" style="margin-bottom:4px">${opt(v,m[`${n}|${v.id}|${i}`])}</select>`).join('')).join('')}<div class="cb" style="color:var(--red);font-size:14px;margin-top:6px"></div></div>`}).join('')}
-    <div class="card"><button class="full" id="luu">Lưu</button>${ky.trang_thai==='nhap'?'<button class="full" id="cb">📣 Công bố lịch</button>':''}<p class="mut" id="loi"></p></div>`;
-    const wr=()=>document.querySelectorAll('[data-n]').forEach(c=>{const w=canhBao(m,c.dataset.n);c.querySelector('.cb').innerHTML=w.map(x=>'⚠ '+esc(x)).join('<br>')});
+    <div class="card"><button class="full" id="luu">Lưu</button>${ky.trang_thai==='nhap'?'<button class="full" id="cb"><i class="ic" data-i="loa"></i> Công bố lịch</button>':''}<p class="mut" id="loi"></p></div>`;
+    const wr=()=>document.querySelectorAll('[data-n]').forEach(c=>{const w=canhBao(m,c.dataset.n);c.querySelector('.cb').innerHTML=w.map(x=>'<i class="ic" data-i="canh-bao"></i> '+esc(x)).join('<br>')});
     document.querySelectorAll('[data-k]').forEach(s=>s.onchange=()=>{m[s.dataset.k]=s.value||null;tuDong(s.dataset.k);wr()});
     document.querySelectorAll('[data-g]').forEach(s=>s.onchange=()=>{const [n,vt]=s.dataset.g.split('|'),v=VT.find(x=>x.id===+vt),g=(NHOM[vt]||[]).find(x=>String(x.id)===s.value);
       for(let i=0;i<v.so_nguoi;i++)setCell(`${n}|${vt}|${i}`,g?g.thanh_vien[i]:null);wr()});wr();
@@ -234,7 +234,7 @@ async function soan(ky){
 // ----- xem (chỉ đọc) -----
 async function xem(ky){
   const m=await taiKy(ky);
-  A().$('#nd').innerHTML=`<button class="sec" id="lui">← Quay lại</button><div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)}</h3><button class="sec" id="in">🖨 In / lưu PDF</button></div>`+
+  A().$('#nd').innerHTML=`<button class="sec" id="lui">← Quay lại</button><div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)}</h3><button class="sec" id="in"><i class="ic" data-i="in"></i> In / lưu PDF</button></div>`+
    days(ky.tu_ngay,ky.den_ngay).map(n=>`<div class="card"><h3>${TH[pd(n).getDay()]} ${dm(n)}</h3>${VT.filter(v=>v.nhom==='truc').map(v=>{const l=[0,1,2].map(i=>m[`${n}|${v.id}|${i}`]).filter(Boolean).map(nm).join(', ');return l?`<div class="row" style="justify-content:space-between"><span class="mut">${A().esc(v.ten)}</span><span>${A().esc(l)}</span></div>`:''}).join('')}</div>`).join('');
   $('#lui').onclick=ve;$('#in').onclick=()=>inLich(ky,m);
 }

@@ -23,7 +23,7 @@ async function ve(){
   const n=$('#nd'); n.innerHTML='Đang tải…';
   try{ await Promise.all([napLV(),napChon()]); }catch(e){ return n.innerHTML='<p class="mut">Lỗi: '+esc(e.message||e)+'</p>' }
   if(!LV.length)return n.innerHTML='<p class="mut">Chưa nạp dữ liệu từ điển.</p>';
-  n.innerHTML=`<div class="hero"><div class="hi"><b>🔎 Tra cứu từ điển dữ liệu y tế</b>
+  n.innerHTML=`<div class="hero"><div class="hi"><b><i class="ic" data-i="tim"></i> Tra cứu từ điển dữ liệu y tế</b>
     <span class="mut">Quyết định 3600/QĐ-BYT ngày 20/11/2026 · chuẩn tên, định nghĩa, kiểu, độ dài của các trường dữ liệu khi bệnh viện kết nối, chia sẻ dữ liệu (HIS/LIS/EMR, báo cáo, liên thông)</span></div></div>
   <div class="row tcnav" style="gap:6px;margin-bottom:10px">
     <button class="sec ${st.man==='lv'?'on':''}" data-m="lv">Lĩnh vực</button>
@@ -112,7 +112,7 @@ async function veBo(){
   const {data,error}=await A().sb.from('tu_dien_dl').select('*').in('id',[...CHON.keys()]).order('lv').order('id');
   if(!$('#tcnd'))return;
   if(error)return o.innerHTML='<p class="mut">Lỗi: '+esc(error.message)+'</p>';
-  o.innerHTML=`<p class="mut"><b>${data.length}</b> trường bệnh viện đang dùng. <a href="#" id="tccsv">⬇ Tải CSV (mở bằng Excel)</a></p>`+data.map(r=>
+  o.innerHTML=`<p class="mut"><b>${data.length}</b> trường bệnh viện đang dùng. <a href="#" id="tccsv"><i class="ic" data-i="tai-ve"></i> Tải CSV (mở bằng Excel)</a></p>`+data.map(r=>
     dong(r).replace('</div></div>',`</div>${CHON.get(r.id)?`<div>HIS: <b>${esc(CHON.get(r.id))}</b></div>`:''}</div>`)).join('');
   ganDong(o,data);
   $('#tccsv').onclick=e=>{e.preventDefault();taiCSV(data)};

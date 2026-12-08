@@ -110,21 +110,24 @@ kiem(!/#0B4A36|#0b4a36|#0B6B4B|#0b6b4b/.test(css), 'KHÔNG còn xanh rêu của 
 { const m = /\.login \.lg\{([^}]*)\}/.exec(css);
   kiem(!!m && !/border-radius/.test(m[1]),
     'logo ở màn đăng nhập vẫn không nằm trong vòng tròn'); }
-kiem(/background:var\(--song\) right bottom\/1200px 118px no-repeat,\s*\n\s*linear-gradient\(#006A2E,#006A2E\) left bottom\/100% 11px no-repeat,var\(--hd-nen\)/.test(css),
-  'banner nền trắng, ảnh sóng neo mép phải; dưới có dải xanh 11px chạy hết bề ngang để màn rộng hơn 1200px không hở mé trái');
-kiem(/viewBox="0 0 1200 118"/.test(css) && (css.match(/M0,118 V10[79] /g) || []).length === 3,
-  'ba lớp sóng đều bắt đầu ở y=107 (lặng, chụm làm một) rồi mới tách ra — chụm ở trái là thứ chặn kiểu "con lăn quăn"');
-{ const m = /--song:url\('[^']*'\)/.exec(css);
-  kiem(!!m && /fill="%237CC242" fill-opacity="0\.55"/.test(m[0]) && /fill="%2300923F"/.test(m[0]) && /fill="%23006A2E"/.test(m[0]),
-    'sóng ba lớp xanh: lá non ở sau, xanh logo ở giữa, xanh đậm ở trước'); }
-{ const m = /--song:url\('[^']*'\)/.exec(css);
-  const d = (m ? m[0].match(/C1\d\d,(\d+) 11\d\d,\d+ 1\d\d\d,\d+/g) : []) || [];
-  kiem(!!m && /1158,36/.test(m[0]) && /1160,52/.test(m[0]) && /1162,70/.test(m[0]),
-    'đỉnh ba lớp dồn về x≈1160 (ngay dưới logo mé phải) — sóng chạy trái sang phải rồi dâng, không phải sóng rút'); }
-kiem(/ nav\{top:118px/.test(css),
+kiem(/background:var\(--ruy-bang\) right top\/420px 96px no-repeat,\s*\n\s*var\(--chan-song\) left bottom\/100% 24px no-repeat,var\(--hd-nen\)/.test(css),
+  'banner theo thiệp mời: nền trắng, ruy-băng neo mép phải, dải sóng ở chân chạy hết bề ngang');
+{ const m = /--ruy-bang:url\('[^']*'\)/.exec(css);
+  kiem(!!m && /viewBox="0 0 420 96"/.test(m[0])
+    && /fill="%23C9D2CC"/.test(m[0]) && /fill="%237CC242"/.test(m[0]) && /fill="%2300923F"/.test(m[0]),
+    'ruy-băng ba dải: xám bạc, xanh lá non, xanh logo — đúng thứ tự trên thiệp mời'); }
+{ const m = /--chan-song:url\('[^']*'\)/.exec(css);
+  kiem(!!m && /viewBox="0 0 120 24"/.test(m[0]) && /fill="%23006A2E"/.test(m[0]),
+    'dải sóng ở chân cao cố định 24px, ba sắc xanh, lớp đậm nằm trước'); }
+kiem(/--ruy-bang\) right top\/420px/.test(css),
+  'ruy-băng rộng cố định 420px neo mép phải — kéo giãn theo bề ngang là bẹt ngay');
+kiem(/ nav\{top:96px/.test(css),
   'màn máy tính: cột điều hướng bắt đầu dưới banner, không khoét một mảng trắng vào góc banner');
-kiem(/header \.lg\{order:3/.test(css) && /header \.ten\{order:1/.test(css) && /header \.hdr-top>small\{order:2/.test(css),
-  'logo đẩy sang mé phải bằng order (không phải sửa app.js), chữ dồn về trái');
+kiem(/header \.lg\{width:44px;height:44px;flex:none;object-fit:contain\}/.test(css),
+  'logo để bên trái, không khung tròn — như trên thiệp mời');
+kiem(/header \.hdr-top>small\{[^}]*color:var\(--mut\)/.test(css),
+  'nhãn phiên bản nằm phía trên ruy-băng, trên nền trắng — để chữ trắng là mất hút');
+kiem(/min-height:96px/.test(css), 'banner 96px: ruy-băng ở trên, dải sóng ở chân, chữ ở giữa nền trắng');
 kiem(!/header::after/.test(css) && !/header::before/.test(css),
   'banner là một khối duy nhất: không còn lớp sóng riêng tô màu phẳng gây lộ bậc');
 // v132 — anh Linh: "1 màu xám tẻ nhạt lắm trời". Đưa màu vào các mốc chính.
@@ -151,8 +154,6 @@ kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
 // Dải lượn đặc, phân tầng rõ (theo ảnh mẫu anh Linh gửi 07/12), neo ở nửa dưới banner.
 // Thanh đầu trang là thanh đầu trang, KHÔNG phải banner quảng cáo: gọn, im lặng,
 // để nội dung nổi lên. Dải xanh ở chân chỉ là một đường viền mảnh.
-kiem(/min-height:118px/.test(css) && /header \.lg\{order:3;width:48px/.test(css),
-  'banner 118px, logo 48px: phần trên là nền trắng thoáng nên không lấn vào chữ');
 // Nút nổi khối: chuyển sắc + vạch sáng mép trên + bóng xanh dưới.
 kiem(/^button\{[\s\S]*?background:linear-gradient\(180deg,var\(--logo\) 0%,var\(--pri\) 55%,var\(--pri2\) 100%\)/m.test(css),
   'nút chuyển sắc giữa ba sắc xanh, không phải mảng màu phẳng');
@@ -169,15 +170,25 @@ kiem(/--hd-nen:#fff/.test(css) && /--hd-nen:#263238/.test(css) && /--hd-tx:#006A
 kiem(!/--cung/.test(css),
   'đã bỏ mảng cung góc trên bên phải (anh Linh yêu cầu 07/12) — banner chỉ còn nền xanh và sóng');
 kiem(/max-width:1200px/.test(css), 'màn máy tính ghìm bề ngang để khoảng trống thành lề có chủ ý');
-kiem(/header \.lg\{[^}]*border-radius:50%/.test(css) && /header \.lg\{[^}]*border:3px solid #fff/.test(css)
-  && /header \.lg\{[^}]*box-shadow:0 8px 16px -4px/.test(css),
-  'logo trong khung tròn trắng, có bóng đổ xuống mặt sóng nên nổi lên khỏi sóng — anh Linh yêu cầu 07/12');
+{ const h = /\nheader\{[\s\S]*?\nmain\{/.exec(css);
+  kiem(!!h && !/circle cx=/.test(h[0]),
+    'banner không dùng vòng đồng tâm — anh Linh chê sến'); }
 kiem(/\.hero>b\{/.test(css) && /class="hero"/.test(app),
   'lời chào nằm trong phần nội dung, đủ bề ngang nên không bị ngắt hai dòng');
 kiem(/chao\(''\);/.test(app), 'đổi màn thì xoá lời chào để màn khác không dính');
 kiem(!/00B8A9|1DE9B6|26A69A|008080|20B2AA/i.test(css),
   'không có xanh ngọc ở banner — sếp đã bác');
-kiem(!/circle cx=/.test(css), 'không dùng vòng đồng tâm — anh Linh chê sến');
+// Bộ biểu tượng một nét thay cho emoji (v178). Emoji do hệ điều hành vẽ, không ăn
+// theo màu thương hiệu — dấu ➕ ra màu tím trên Windows.
+kiem(/i\.ic\{[^}]*background:currentColor/.test(css) && /i\.ic\{[^}]*mask:var\(--d\)/.test(css),
+  'biểu tượng là mặt nạ SVG trên nền currentColor nên luôn mang đúng màu chữ của nút');
+kiem((css.match(/i\.ic\[data-i=/g) || []).length >= 30, 'có đủ bộ biểu tượng một nét');
+{ const fs = require('fs');
+  const nguon = ['app.js','lich.js','ct.js','kh.js','tc.js','nd.js','thuoc.js','tracuu.js','vpp.js']
+    .filter(f => fs.existsSync(__dirname + '/../' + f))
+    .map(f => fs.readFileSync(__dirname + '/../' + f, 'utf8')).join('');
+  const con = nguon.match(/[\u{1F000}-\u{1FAFF}\u{2700}-\u{2712}\u{2716}-\u{27BF}\u{2B00}-\u{2BFF}\u{26A0}\u{26D4}]/gu) || [];
+  kiem(con.length === 0, 'không còn emoji nào làm biểu tượng trong mã nguồn — chỉ giữ ✓ ✕ ─ → là ký tự chữ đơn sắc (còn lại: ' + con.slice(0,6).join(' ') + ')'); }
 kiem(!/--song-banner/.test(css),
   'không còn họ sóng quét ngang chồng lên cung — chính chỗ hai họ gặp nhau là vệt gãy');
 kiem(!/header\{[^}]*overflow:hidden/.test(css),

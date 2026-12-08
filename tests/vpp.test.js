@@ -25,7 +25,7 @@ kiem(!/data-them/.test(js.split('veQT()')[0].split('function veChon')[1] || '') 
 }
 kiem(/laTruongKhoa\(\)/.test(js) && /vgui/.test(js),
   'chỉ trưởng khoa mới thấy nút gửi đơn');
-kiem(/id="vin">🖨 In<\/button>/.test(js), 'nút in chỉ một chữ In');
+kiem(/id="vin"><i class="ic" data-i="in"><\/i> In<\/button>/.test(js), 'nút in chỉ một chữ In');
 kiem(/id="vgui">Gửi<\/button>/.test(js), 'nút gửi chỉ một chữ Gửi');
 
 // Không có kho: không được có chữ tồn kho / nhập kho trong nghiệp vụ mới
@@ -236,7 +236,7 @@ kiem(/coVuotNhom/.test(js), 'dùng chung một hàm xét vượt cho mọi chỗ
 
 // nút In chỉ hiện sau khi gửi, không nằm kế nút Gửi
 kiem(/suaDuoc\(\)\s*\?\s*\(laTruongKhoa\(\)\?'<button class="full" id="vgui">Gửi<\/button>':''\)/.test(js)
-  && /:\s*`<button class="sec full" id="vin">🖨 In<\/button>/.test(js),
+  && /:\s*`<button class="sec full" id="vin"><i class="ic" data-i="in"><\/i> In<\/button>/.test(js),
   'đang nhập thì chỉ có nút Gửi, gửi xong mới có nút In');
 
 

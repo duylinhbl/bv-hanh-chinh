@@ -132,7 +132,7 @@ function veDon(){
     ${cg?`<p class="mut">${cg} món chưa có giá</p>`:''}
     ${suaDuoc()
       ? (laTruongKhoa()?'<button class="full" id="vgui">Gửi</button>':'')
-      : `<button class="sec full" id="vin">🖨 In</button>
+      : `<button class="sec full" id="vin"><i class="ic" data-i="in"></i> In</button>
          ${don&&don.trang_thai==='da_gui'&&laTruongKhoa()
             ? '<button class="sec full" id="vthu">Sửa lại</button>'
             : (don&&don.trang_thai==='da_duyet'
@@ -326,7 +326,7 @@ async function veQT(){
       ? (cho?`<p class="canhbao">Còn ${cho} đơn chờ duyệt, khoá kỳ thì mấy đơn đó không vào bảng tổng hợp.</p>`:'')
         +'<button class="full" id="qkhoa">Khoá kỳ và gom bảng tổng hợp</button>'
       : '<button class="sec full" id="qmo">Mở lại kỳ</button>'
-        +'<button class="sec full" id="qcp">🖨 In phiếu cấp phát</button>'}
+        +'<button class="sec full" id="qcp"><i class="ic" data-i="in"></i> In phiếu cấp phát</button>'}
   `)+`<div id="qds"></div><div id="qth"></div>`;
 
   $('#qky').onchange=e=>{qt.ky=ks.find(k=>k.id===e.target.value);qt.moDon=null;veQT()};
@@ -732,7 +732,7 @@ async function timDM(){
       <td>${x.nhom}</td><td>${esc(x.dvt)}</td>
       <td class="num">${Number(x.gia_mua)?tien(x.gia_mua):'<span class="mut">—</span>'}</td>
       <td><button class="lnk" data-tat="${esc(x.ma)}" data-dd="${x.dang_dung?1:0}"
-          aria-label="${x.dang_dung?'Ngừng dùng':'Dùng lại'} ${esc(x.ten)}">${x.dang_dung?'⏸':'▶'}</button></td>
+          aria-label="${x.dang_dung?'Ngừng dùng':'Dùng lại'} ${esc(x.ten)}">${x.dang_dung?'<i class="ic" data-i="tam-dung"></i> ':'<i class="ic" data-i="chay"></i> '}</button></td>
     </tr>`).join('')}</tbody></table></div>
     ${data.length>=120?'<p class="mut">120/120+ món</p>':''}`);
   o.querySelectorAll('[data-tat]').forEach(b=>b.onclick=()=>tatMon(b.dataset.tat,b.dataset.dd==='1'));

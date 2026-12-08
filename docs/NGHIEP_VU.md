@@ -1839,3 +1839,19 @@ Toàn bộ **568 mục, tất cả đạt**.
   2. **Ba lớp chỉ tách ra ở đoạn dâng** (đỉnh dồn về `x≈1160`), tạo hình nêm: mỏng và yên ở trái, dày và cao ở phải. Đó là cái cho ra cảm giác sóng ĐANG LÊN. Sóng cao dần về bên trái thì mắt đọc ra sóng rút.
 - Ảnh sóng rộng cố định 1200px, neo **mép phải**, nên đỉnh luôn nằm đúng dưới logo ở mọi bề rộng. Thêm dải xanh đậm 11px chạy hết bề ngang nằm dưới, đúng bằng bề dày đoạn nước lặng, để màn rộng hơn 1200px không hở mé trái.
 - Banner 118px, logo 48px. Cột điều hướng máy tính dời xuống `top:118px`.
+
+## v178 — Banner theo thiệp mời Hội nghị NLĐ 2027, và bỏ toàn bộ emoji làm biểu tượng
+
+**Banner.** Dựng lại theo thiệp mời anh Linh gửi (08/12): nền trắng, **dải ruy-băng ba sắc** (xám bạc → xanh lá non → xanh logo) quét từ mép trên xuống mép phải, **dải sóng xanh ba sắc ở chân**, logo để bên **trái** không khung tròn. Banner 96px.
+- Ruy-băng rộng cố định 420px neo **mép phải** — kéo giãn theo bề ngang là bẹt ngay.
+- Dải chân cao cố định 24px, giãn ngang: nó là dải nền nên giãn vẫn đẹp, đồng thời làm đường ngăn giữa banner và nội dung.
+- Nhãn phiên bản nằm **phía trên** ruy-băng (ruy-băng bắt đầu từ y=34) nên để chữ xám trên nền trắng; để chữ trắng là mất hút.
+- Cột điều hướng máy tính dời lên `top:96px`.
+
+**Bỏ emoji.** Trước đây app dùng 196 emoji làm biểu tượng (💾 ✏️ 🗑 ➕ …). Mỗi hệ điều hành vẽ emoji một kiểu theo bảng màu riêng — dấu ➕ ra **màu tím** trên Windows — nên không bao giờ ăn theo màu thương hiệu, và nó phá đúng quy tắc thiết kế anh Linh đã ghi: *không emoji làm biểu tượng*.
+- Thay bằng **38 biểu tượng SVG một nét** đặt làm mặt nạ CSS trên nền `currentColor`, nên biểu tượng luôn mang đúng màu chữ của nút chứa nó: nút xanh thì xanh, nút nguy hiểm thì đỏ gạch, chế độ tối thì sáng theo.
+- 153 chỗ trong HTML đổi thành `<i class="ic" data-i="…"></i>`; 43 chỗ nằm trong chữ thường (toast, hộp xác nhận) thì bỏ hẳn emoji đi.
+- Giữ lại `✓ ✕ ─ →` vì đó là ký tự chữ đơn sắc, không phải emoji màu.
+- Kiểm thử quét toàn bộ mã nguồn, không cho một emoji nào quay lại.
+
+**Nút Xoá.** Từ nút đặc màu đỏ đổi thành nút viền: đỏ gạch chỉ nằm ở chữ và đường viền, bấm vào mới đổi sang nền đỏ. Hành động nguy hiểm không được nổi ngang hành động thường.

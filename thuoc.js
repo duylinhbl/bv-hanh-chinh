@@ -30,7 +30,7 @@ async function ve(){
     tong=count||0;
   }
   n.innerHTML=`${window.TRACUU?'<button class="sec" id="tlen" style="margin-bottom:10px">← Tra cứu</button>':''}
-  <div class="card"><h3>💊 Tra cứu thuốc bệnh viện</h3>
+  <div class="card"><h3><i class="ic" data-i="thuoc"></i> Tra cứu thuốc bệnh viện</h3>
     <label for="tq">Tên thuốc, hoạt chất hoặc mã ATC <small class="mut">(gõ không dấu cũng ra)</small></label>
     <input id="tq" placeholder="vd: amlodipin, morphin, C09AA" value="${esc(st.q)}" autocomplete="off">
     <label for="tnhom">Nhóm</label>
@@ -93,7 +93,7 @@ async function chiTiet(id){
       ${t.ham_luong?`<span class="tag bq">${esc(t.ham_luong)}</span>`:''}
       ${t.dvt?`<span class="tag">${esc(t.dvt)}</span>`:''}
     </div>
-    ${DAC_BIET[t.nhom]?`<p class="xacnhan" style="margin-top:10px">⚠ ${esc(DAC_BIET[t.nhom])}</p>`:''}
+    ${DAC_BIET[t.nhom]?`<p class="xacnhan" style="margin-top:10px"><i class="ic" data-i="canh-bao"></i> ${esc(DAC_BIET[t.nhom])}</p>`:''}
     <dl class="dl" style="margin-top:10px">
       ${t.atc_nhom?`<div><dt class="dl-n">Nhóm dược lý (ATC)</dt><dd>${esc(t.atc_nhom)}</dd></div>`:''}
       ${t.ma_atc?`<div><dt class="dl-n">Mã ATC</dt><dd>${esc(t.ma_atc)}</dd></div>`:''}

@@ -104,7 +104,7 @@ async function chayIcd(){
   if(error)return o.innerHTML='<p class="mut">Lỗi: '+esc(error.message)+'</p>';
 
   const canhBao=(huy||[]).length?`<div class="card" style="border-left:4px solid var(--red)">
-    <h3 style="margin:0;color:var(--red)">⚠ ${(huy||[]).length} mã dưới đây ĐÃ HUỶ</h3>
+    <h3 style="margin:0;color:var(--red)"><i class="ic" data-i="canh-bao"></i> ${(huy||[]).length} mã dưới đây ĐÃ HUỶ</h3>
     <p class="mut" style="margin:6px 0">Theo Thông tư 06/2026/TT-BYT (hiệu lực 01/7/2026).
       Phải chọn mã khác trong danh mục hiện hành thay thế, dùng tiếp là bị xuất toán.</p>
     ${(huy||[]).map(x=>`<div class="mut">• <b>${esc(x.ma)}</b> — ${esc(x.ten||'')}</div>`).join('')}
