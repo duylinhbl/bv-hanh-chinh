@@ -1,4 +1,4 @@
-const V='bv-v200',F=['./','index.html','app.js','lich.js','ct.js','kh.js','tc.js','thuoc.js','tracuu.js','vpp.js','nd.js','style.css','config.js','manifest.json','icon.svg','logo.png','icon-192.png','icon-512.png','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
+const V='bv-v201',F=['./','index.html','app.js','lich.js','ct.js','kh.js','tc.js','thuoc.js','tracuu.js','vpp.js','nd.js','style.css','config.js','manifest.json','icon.svg','logo.png','icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>Promise.all(F.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 // CHIẾN THUẬT LẤY TỆP (sửa 08/12 — "ae la làng load chậm lắm").

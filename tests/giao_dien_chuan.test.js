@@ -310,4 +310,23 @@ kiem(!/Người kia đồng ý xong/.test(doc('lich.js')), 'màn đổi trực k
 kiem(!/app sẽ nhắn cho từng người/.test(doc('ct.js')), 'ô Thành phần không kèm chú thích');
 kiem(!/ai đăng nhập cũng xem được/.test(doc('ct.js')), 'ô Toàn viện không kèm chú thích');
 
+// ---- Biểu tượng app trên điện thoại (v201) ----
+// Android chỉ hiện một ô vuông xanh: icon.svg trỏ ra logo.png bằng href ngoài, mà SVG
+// dùng làm ảnh (favicon / icon manifest) bị chặn tải tài nguyên ngoài nên logo không
+// bao giờ vẽ ra. iPhone không dính vì nó lấy apple-touch-icon là tệp PNG.
+const svgIcon = doc('icon.svg'), mani = JSON.parse(doc('manifest.json'));
+kiem(!/href="(?!data:)[^"]*\.(png|jpe?g|svg)"/.test(svgIcon),
+  'icon.svg không tham chiếu tệp ngoài (SVG làm ảnh thì không tải được)');
+kiem(/href="data:image\/png;base64,/.test(svgIcon), 'icon.svg nhúng sẵn logo');
+kiem(mani.icons.some(i => i.purpose === 'maskable'),
+  'manifest có icon maskable để Android cắt tròn không mất logo');
+kiem(mani.icons[0].type === 'image/png',
+  'manifest để PNG trước SVG — Android chọn tệp đầu khớp cỡ');
+kiem(mani.icons.filter(i => i.type === 'image/png')
+       .every(i => /icon(-maskable)?-(192|512)\.png/.test(i.src)),
+  'mọi icon PNG khai trong manifest đều có thật trong repo');
+['icon-maskable-192.png','icon-maskable-512.png'].forEach(f =>
+  kiem(fs.existsSync(path.join(root, f)) && doc('sw.js').includes(f),
+    `${f} có thật và nằm trong danh sách cache của service worker`));
+
 ket('giao_dien_chuan');
