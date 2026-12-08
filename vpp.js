@@ -51,10 +51,11 @@ async function nap(){
 
   if(don){
     const {data:ct}=await sb.from('vpp_dang_ky_ct')
-      .select('ma,so_luong,ghi_chu,vpp_danh_muc(ten,nhom,dvt)').eq('dang_ky_id',don.id);
+      .select('ma,so_luong,so_luong_khoa,ghi_chu,vpp_danh_muc(ten,nhom,dvt)').eq('dang_ky_id',don.id);
     const {data:bg}=await sb.from('vpp_bao_gia').select('ma,don_gia').eq('ky_id',ky.id);
     const gia=Object.fromEntries((bg||[]).map(x=>[x.ma,Number(x.don_gia)]));
-    dong=(ct||[]).map(x=>({ma:x.ma,so_luong:Number(x.so_luong),ghi_chu:x.ghi_chu||'',
+    dong=(ct||[]).map(x=>({ma:x.ma,so_luong:Number(x.so_luong),
+      so_luong_khoa:x.so_luong_khoa==null?null:Number(x.so_luong_khoa),ghi_chu:x.ghi_chu||'',
       ten:x.vpp_danh_muc?.ten||x.ma,nhom:x.vpp_danh_muc?.nhom||'',dvt:x.vpp_danh_muc?.dvt||'',
       don_gia:gia[x.ma]||0}))
       .sort((a,b)=>a.nhom.localeCompare(b.nhom)||a.ten.localeCompare(b.ten,'vi'));
@@ -136,7 +137,9 @@ function veDon(){
     h+=`<h4 style="margin:14px 0 6px">${NHOM[nh]}</h4>
       <div class="cuon"><table class="tb tb-vpp tb-don"><thead><tr><th>Tên hàng</th><th>ĐVT</th><th class="num">SL</th><th class="num">Thành tiền</th><th></th></tr></thead><tbody>`;
     for(const d of ds){
-      h+=`<tr><td data-nhan="Tên hàng">${esc(bỏĐvt(d.ten,d.dvt))}</td><td data-nhan="ĐVT">${esc(d.dvt)}</td>
+      // Phòng sửa số của khoa thì khoa phải thấy, không thì tới lúc nhận hàng mới ngã ngửa.
+      h+=`<tr><td data-nhan="Tên hàng">${esc(bỏĐvt(d.ten,d.dvt))}${d.so_luong_khoa!=null&&d.so_luong_khoa!==d.so_luong
+          ?`<div class="mut">Khoa đăng ký ${d.so_luong_khoa}, phòng sửa còn ${d.so_luong}</div>`:''}</td><td data-nhan="ĐVT">${esc(d.dvt)}</td>
         <td class="num" data-nhan="SL">${suaDuoc()
           ?`<input class="sl" type="number" inputmode="decimal" min="0.01" step="any" value="${d.so_luong}" data-sl="${esc(d.ma)}" aria-label="Số lượng ${esc(d.ten)}">`
           :d.so_luong}</td>
@@ -319,7 +322,11 @@ async function guiDon(){
 // ================================================================
 // Màn của phòng Tổ chức Hành chính: duyệt đơn, khoá kỳ, gom bảng tổng hợp
 // ================================================================
-const laTCHC=()=>{const m=A().me;return !!m&&(m.la_quan_tri||m.vai_tro==='tchc')};
+// Quyền TCHC do MÁY CHỦ trả lời. Suy từ vai trò ở máy người dùng là sai: chị Lê Thanh
+// Thảo vai trò 'nhan_vien' nhưng có cờ nhap_tc nên hàm la_tchc() bên máy chủ vẫn đúng.
+let LA_TCHC=false;
+const napQuyenTC=async()=>{LA_TCHC=!!(await A().sb.rpc('la_tchc')).data;return LA_TCHC};
+const laTCHC=()=>LA_TCHC;
 const TT={chua_lap:'<span class="tag">Chưa lập</span>',
           nhap:'<span class="tag">Đang nhập</span>',
           da_gui:'<span class="tag bq">Chờ duyệt</span>',
@@ -346,6 +353,7 @@ const coVuotNhom=(h,k)=>{const hm=h['hm_'+k];
 async function veQT(){
   const n=$('#nd'); n.innerHTML='<p class="mut">Đang tải…</p>';
   const sb=A().sb;
+  await napQuyenTC();
   const {data:ks}=await sb.from('vpp_ky').select('*').order('thang',{ascending:false}).limit(12);
   if(!$('#nd'))return;
   if(!ks||!ks.length)return n.innerHTML=luiQT()+khung('<h3>Quản lý kỳ</h3><p class="mut">Chưa có kỳ nào.</p>'+formKy());
@@ -414,14 +422,17 @@ async function xemDon(id,tenKhoa){
   const sb=A().sb;
   const {data:d}=await sb.from('vpp_dang_ky').select('*').eq('id',id).single();
   const {data:ct}=await sb.from('vpp_dang_ky_ct')
-    .select('ma,so_luong,vpp_danh_muc(ten,nhom,dvt)').eq('dang_ky_id',id);
+    .select('ma,so_luong,so_luong_khoa,vpp_danh_muc(ten,nhom,dvt)').eq('dang_ky_id',id);
   const {data:bg}=await sb.from('vpp_bao_gia').select('ma,don_gia').eq('ky_id',qt.ky.id);
   if(!$('#qth'))return;
   const gia=Object.fromEntries((bg||[]).map(x=>[x.ma,Number(x.don_gia)]));
-  const ds=(ct||[]).map(x=>({ma:x.ma,sl:Number(x.so_luong),ten:x.vpp_danh_muc?.ten||x.ma,
+  const ds=(ct||[]).map(x=>({ma:x.ma,sl:Number(x.so_luong),
+    slKhoa:x.so_luong_khoa==null?null:Number(x.so_luong_khoa),ten:x.vpp_danh_muc?.ten||x.ma,
     nhom:x.vpp_danh_muc?.nhom||'',dvt:x.vpp_danh_muc?.dvt||'',gia:gia[x.ma]||0}))
     .sort((a,b)=>a.nhom.localeCompare(b.nhom)||a.ten.localeCompare(b.ten,'vi'));
   const tong=ds.reduce((s,x)=>s+x.sl*x.gia,0);
+  // Phòng chỉ sửa được khi khoa đã gửi (khoa hết quyền sửa) và kỳ còn mở.
+  const suaSLDuoc=laTCHC() && ['da_gui','da_duyet'].includes(d.trang_thai) && qt.ky.trang_thai==='mo';
   qt.moDon=id;
   o.innerHTML=khung(`<div class="row" style="justify-content:space-between;align-items:baseline">
       <h3 style="margin:0">${esc(tenKhoa)}</h3>${TT[d.trang_thai]||''}</div>
@@ -432,8 +443,14 @@ async function xemDon(id,tenKhoa){
         .map(([k,n])=>`${n} vượt ${tien(Number(h['chi_'+k])-Number(h['hm_'+k]))}`);
       return v.length?`<p class="canhbao nang">${v.join(' · ')}</p>`:''})()}
     <div class="cuon"><table class="tb tb-vpp"><thead><tr><th>Tên hàng</th><th>Nhóm</th><th>ĐVT</th><th class="num">SL</th><th class="num">Thành tiền</th></tr></thead><tbody>
-    ${ds.map(x=>`<tr><td>${esc(x.ten)}</td><td>${x.nhom}</td><td>${esc(x.dvt)}</td>
-      <td class="num">${x.sl}</td><td class="num">${x.gia?tien(x.sl*x.gia):'<span class="mut">—</span>'}</td></tr>`).join('')}
+    ${ds.map(x=>`<tr><td>${esc(x.ten)}${x.slKhoa!=null&&x.slKhoa!==x.sl
+        ?`<div class="mut">Khoa đăng ký ${x.slKhoa} ${esc(x.dvt)}</div>`:''}</td>
+      <td>${x.nhom}</td><td>${esc(x.dvt)}</td>
+      <td class="num">${suaSLDuoc
+        ?`<input class="sl-sua" type="number" inputmode="decimal" min="0.01" step="any" value="${x.sl}"
+                data-sua="${esc(x.ma)}" aria-label="Số lượng ${esc(x.ten)}">`
+        :x.sl}</td>
+      <td class="num">${x.gia?tien(x.sl*x.gia):'<span class="mut">—</span>'}</td></tr>`).join('')}
     </tbody><tfoot><tr><td colspan="4"><b>Cộng</b></td><td class="num"><b>${tien(tong)}</b></td></tr></tfoot></table></div>
     ${d.trang_thai==='da_gui'?`
       <button class="full" id="qduyet">Duyệt đơn này</button>
@@ -441,6 +458,19 @@ async function xemDon(id,tenKhoa){
       <input id="qlydo" placeholder="Lý do">
       <button class="sec full" id="qtra">Trả lại khoa</button>`:''}
     ${d.trang_thai==='da_duyet'?'<button class="sec full" id="qhoan">Bỏ duyệt</button>':''}`);
+  o.querySelectorAll('[data-sua]').forEach(i=>{
+    i.onkeydown=e=>{if(e.key==='Enter')i.blur()};
+    i.onchange=async()=>{
+      const sl=Number(String(i.value).replace(',','.'));
+      if(!(sl>0))return A().toast('Số lượng phải lớn hơn 0');
+      const {error}=await sb.rpc('vpp_sua_sl',{p_don:id,p_ma:i.dataset.sua,p_sl:sl});
+      if(error)return A().toast('Không sửa được: '+error.message);
+      A().toast('Đã sửa số lượng');
+      // Nạp lại tình hình để cột chi phí và cảnh báo vượt định mức khớp số mới.
+      const {data:th}=await sb.rpc('vpp_tinh_hinh',{p_ky:qt.ky.id});
+      qt.hang=th||[]; veDS(); xemDon(id,tenKhoa);
+    };
+  });
   if($('#qduyet'))$('#qduyet').onclick=()=>chotDon(id,'da_duyet');
   if($('#qhoan'))$('#qhoan').onclick=()=>chotDon(id,'da_gui');
   if($('#qtra'))$('#qtra').onclick=()=>{

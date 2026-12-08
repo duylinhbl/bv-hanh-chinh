@@ -671,3 +671,6 @@ i.ic[data-i=y-te]{--d:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org
   body.ban-phim{padding-bottom:16px}
   body.ban-phim .thanh-tong{position:static;bottom:auto;box-shadow:none}
 }
+
+/* Ô sửa số lượng của phòng TCHC trong màn duyệt đơn khoa. */
+.sl-sua{width:84px;padding:7px 6px;margin:0;text-align:center;font-weight:700}

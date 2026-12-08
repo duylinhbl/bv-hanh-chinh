@@ -1979,3 +1979,20 @@ Thao tác nay còn: tìm → bấm → gõ số → tìm món kế, không cuộ
 - Nút `+`, `−`, bỏ món chặn `mousedown` nên **không cướp con trỏ** khỏi ô đang gõ; thêm `type="button"`.
 
 Đã giả lập thu nhỏ `visualViewport` để kiểm: trước — nav `flex`, thanh tổng `sticky`; bàn phím mở — nav `none`, thanh tổng `static`; đóng lại — trả về như cũ.
+
+## v190 — Phòng TCHC sửa thẳng số lượng của khoa
+
+Chị Lê Thanh Thảo duyệt đơn vật tư và cần cắt bớt số lượng ngay trên màn duyệt, không phải trả lại cho khoa sửa rồi chờ gửi lại.
+
+**Lỗi tìm thấy khi làm.** `laTCHC()` trong `vpp.js` suy quyền từ vai trò: `la_quan_tri || vai_tro==='tchc'`. Chị Thảo vai trò `nhan_vien`, chỉ có cờ `nhap_tc` — nên theo hàm này chị **không phải** TCHC, trong khi hàm `la_tchc()` bên máy chủ lại tính cờ `nhap_tc` và cho chị toàn quyền. Hai bên lệch nhau. (Hàm cũ đang là mã chết, không chỗ nào gọi, nên chưa gây hậu quả.) Nay quyền **hỏi thẳng máy chủ** qua `rpc('la_tchc')`.
+
+**Quy tắc sửa.** Phòng chỉ sửa khi đơn ở `da_gui` hoặc `da_duyet` (lúc đó khoa đã hết quyền sửa, không giành bàn phím với nhau) **và kỳ còn mở**. Kỳ đã chốt thì số liệu đóng băng.
+
+**Không để sửa chui.** Thêm cột `vpp_dang_ky_ct.so_luong_khoa` giữ con số khoa đăng ký ban đầu, chỉ ghi ở **lần sửa đầu tiên** để sửa lần hai không đè mất gốc. Cả hai màn đều hiện:
+- Màn duyệt của phòng: "Khoa đăng ký 12 Cây".
+- Màn của khoa: "Khoa đăng ký 12, phòng sửa còn 8" — khoa biết ngay, không để tới lúc nhận hàng mới ngã ngửa.
+Mỗi lần sửa ghi một dòng `nhat_ky` (`vpp_sua_sl` / `vpp_bo_mon`) kèm số cũ, số mới, số gốc của khoa.
+
+Sửa xong nạp lại `vpp_tinh_hinh` để cột chi phí và cảnh báo vượt định mức khớp số mới.
+
+Đã thử trên dữ liệu thật: chị Thảo qua được chốt chặn quyền, chỉ vướng chốt trạng thái ("Đơn đang ở tra_lai, khoa còn sửa được nên phòng chưa sửa thay"); chị Hồ Kim Ngân bị chặn ngay ở chốt quyền.

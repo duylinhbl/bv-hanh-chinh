@@ -64,6 +64,20 @@ kiem(/o\.querySelectorAll\('\[data-cong\],\[data-bot\],\[data-bo\]'\)\.forEach\(
 kiem(/<button type="button" class="sec dem-n" data-bot=/.test(js),
   'nút đếm khai báo type=button, không để trình duyệt hiểu là nút gửi biểu mẫu');
 
+// Phòng TCHC sửa thẳng số lượng của khoa (chị Thảo yêu cầu 08/12).
+kiem(/let LA_TCHC=false;/.test(js) && /napQuyenTC=async\(\)=>\{LA_TCHC=!!\(await A\(\)\.sb\.rpc\('la_tchc'\)\)\.data/.test(js),
+  'quyền TCHC hỏi máy chủ — chị Thảo vai trò nhân viên nhưng có cờ nhap_tc, suy từ vai trò là sai');
+kiem(/const suaSLDuoc=laTCHC\(\) && \['da_gui','da_duyet'\]\.includes\(d\.trang_thai\) && qt\.ky\.trang_thai==='mo';/.test(js),
+  'phòng chỉ sửa khi khoa đã gửi (khoa hết quyền sửa) và kỳ còn mở — không giành bàn phím với khoa');
+kiem(/rpc\('vpp_sua_sl',\{p_don:id,p_ma:i\.dataset\.sua,p_sl:sl\}\)/.test(js),
+  'sửa số lượng đi qua hàm máy chủ, không ghi thẳng vào bảng');
+kiem(/Khoa đăng ký \$\{x\.slKhoa\} /.test(js),
+  'màn duyệt hiện con số khoa đăng ký ban đầu bên cạnh con số đã sửa');
+kiem(/Khoa đăng ký \$\{d\.so_luong_khoa\}, phòng sửa còn \$\{d\.so_luong\}/.test(js),
+  'khoa cũng thấy phòng đã sửa số của mình — không để tới lúc nhận hàng mới biết');
+kiem(/const \{data:th\}=await sb\.rpc\('vpp_tinh_hinh',\{p_ky:qt\.ky\.id\}\);\s*\n\s*qt\.hang=th\|\|\[\]; veDS\(\); xemDon\(id,tenKhoa\);/.test(js),
+  'sửa xong nạp lại tình hình để chi phí và cảnh báo vượt định mức khớp số mới');
+
 console.log('Đặt văn phòng phẩm');
 
 // ---------- nghiệp vụ anh Linh đã chốt ----------
