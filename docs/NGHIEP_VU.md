@@ -1968,3 +1968,14 @@ v186 cho `nap()` lấy kỳ mới nhất theo tháng. Nhưng kỳ 01/2027 (đã 
 Thao tác nay còn: tìm → bấm → gõ số → tìm món kế, không cuộn lần nào.
 
 **Sửa kèm:** cảnh báo *Vượt định mức* và *Phòng trả lại* trước đây dùng `.canhbao` nền xanh nhạt chữ xanh ô-liu — đọc ra "mọi thứ ổn", sai hẳn ý. Thêm `.canhbao.nang` màu đỏ gạch cho loại cảnh báo cần phản ứng.
+
+## v189 — Bàn phím ảo bật lên là mọi thứ bám đáy nhảy loạn
+
+**Nguyên nhân.** Bàn phím mở thì vùng nhìn thấy co lại, nhưng thanh điều hướng (`position:fixed`) và thanh tổng (`position:sticky`) vẫn bám đáy khung TRANG, không bám đáy vùng nhìn thấy. Nên chúng nhảy, có máy còn nằm đè lên bàn phím. Thêm nữa, bấm `+`/`−` làm con trỏ rời ô đang gõ → bàn phím đóng rồi mở lại → giật thêm một nhịp mỗi lần bấm.
+
+**Cách xử.**
+- Nhận biết bàn phím bằng `visualViewport`: đo phần bị che `innerHeight − vv.height − vv.offsetTop`, quá **120px** thì coi là bàn phím mở (ngưỡng này để không nhầm với thanh địa chỉ trình duyệt co giãn khi cuộn).
+- Lúc đó gắn lớp `body.ban-phim`: **giấu thanh điều hướng**, **thả thanh tổng về dòng thường**, bỏ chừa chỗ dưới chân trang. Màn hình thành một dải cuộn thẳng, không còn gì bập bềnh. Chỉ áp cho khổ điện thoại — màn máy tính không có bàn phím ảo và thanh điều hướng ở đó là cột bên trái, giấu đi là mất đường đi.
+- Nút `+`, `−`, bỏ món chặn `mousedown` nên **không cướp con trỏ** khỏi ô đang gõ; thêm `type="button"`.
+
+Đã giả lập thu nhỏ `visualViewport` để kiểm: trước — nav `flex`, thanh tổng `sticky`; bàn phím mở — nav `none`, thanh tổng `static`; đóng lại — trả về như cũ.

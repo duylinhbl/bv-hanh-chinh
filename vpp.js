@@ -220,11 +220,11 @@ async function timHang(){
 
 // Ô số lượng dùng chung cho danh mục: − [số] + , và một nút bỏ món.
 const oSL=(ma,sl,ten)=>`<span class="dem" data-ma="${esc(ma)}">
-  <button class="sec dem-n" data-bot="${esc(ma)}" aria-label="Bớt ${esc(ten)}">−</button>
+  <button type="button" class="sec dem-n" data-bot="${esc(ma)}" aria-label="Bớt ${esc(ten)}">−</button>
   <input class="dem-o" type="number" inputmode="decimal" min="0.01" step="any" value="${sl}"
          data-osl="${esc(ma)}" aria-label="Số lượng ${esc(ten)}">
-  <button class="sec dem-n" data-cong="${esc(ma)}" aria-label="Thêm ${esc(ten)}">+</button>
-  <button class="sec dem-x" data-bo="${esc(ma)}" aria-label="Bỏ ${esc(ten)} khỏi đơn"><i class="ic" data-i="xoa"></i></button></span>`;
+  <button type="button" class="sec dem-n" data-cong="${esc(ma)}" aria-label="Thêm ${esc(ten)}">+</button>
+  <button type="button" class="sec dem-x" data-bo="${esc(ma)}" aria-label="Bỏ ${esc(ten)} khỏi đơn"><i class="ic" data-i="xoa"></i></button></span>`;
 
 function ganOSL(o){
   const lam=(ma,sl)=>sl>0?doiSL(ma,sl):boDong(ma);
@@ -233,6 +233,9 @@ function ganOSL(o){
     i.onkeydown=e=>{if(e.key==='Enter')i.blur()};
   });
   const so=ma=>{const d=dong.find(x=>x.ma===ma);return d?d.so_luong:0};
+  // Giữ con trỏ ở nguyên ô đang gõ: để nút cướp con trỏ là bàn phím đóng rồi mở lại,
+  // màn hình giật một nhịp mỗi lần bấm + hoặc −.
+  o.querySelectorAll('[data-cong],[data-bot],[data-bo]').forEach(b=>b.onmousedown=e=>e.preventDefault());
   o.querySelectorAll('[data-cong]').forEach(b=>b.onclick=()=>lam(b.dataset.cong,so(b.dataset.cong)+1));
   o.querySelectorAll('[data-bot]').forEach(b=>b.onclick=()=>lam(b.dataset.bot,so(b.dataset.bot)-1));
   o.querySelectorAll('[data-bo]').forEach(b=>b.onclick=()=>boDong(b.dataset.bo));

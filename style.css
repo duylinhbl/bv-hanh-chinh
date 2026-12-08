@@ -662,3 +662,12 @@ i.ic[data-i=y-te]{--d:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org
   :root:not([data-theme="light"]) .canhbao.nang{background:#3A221E;color:#F0A89A}
 }
 :root[data-theme="dark"] .canhbao.nang{background:#3A221E;color:#F0A89A}
+
+/* Bàn phím ảo đang mở: bỏ hết thứ bám đáy, trang thành một dải cuộn thẳng.
+   Chỉ áp cho khổ điện thoại — màn máy tính không có bàn phím ảo, mà thanh điều
+   hướng ở đó là cột bên trái, giấu đi là mất đường đi. */
+@media(max-width:860px){
+  body.ban-phim nav{display:none}
+  body.ban-phim{padding-bottom:16px}
+  body.ban-phim .thanh-tong{position:static;bottom:auto;box-shadow:none}
+}

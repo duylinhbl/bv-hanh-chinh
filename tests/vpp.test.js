@@ -50,6 +50,20 @@ kiem(/if\(vuot\)h\+=`<p class="canhbao nang">Vượt định mức /.test(js)
   && /\.canhbao\.nang\{background:var\(--red-nhat\);color:var\(--red\)/.test(css),
   'vượt định mức và đơn bị trả lại dùng đỏ gạch — nền xanh ô-liu của .canhbao đọc ra "mọi thứ ổn"');
 
+// Bàn phím ảo (08/12): bật lên là thanh điều hướng và thanh tổng nhảy loạn.
+kiem(/visualViewport/.test(app) && /classList\.toggle\('ban-phim',mo\)/.test(app),
+  'app nhận biết bàn phím ảo mở bằng visualViewport, không đoán theo focus');
+kiem(/const che=Math\.max\(0, window\.innerHeight - vv\.height - vv\.offsetTop\);/.test(app)
+  && /che>120/.test(app),
+  'đo phần bị che, có ngưỡng 120px để không nhầm với thanh địa chỉ trình duyệt');
+kiem(/@media\(max-width:860px\)\{\s*\n\s*body\.ban-phim nav\{display:none\}/.test(css)
+  && /body\.ban-phim \.thanh-tong\{position:static/.test(css),
+  'bàn phím mở thì giấu thanh điều hướng và thả thanh tổng về dòng thường — chỉ trên khổ điện thoại');
+kiem(/o\.querySelectorAll\('\[data-cong\],\[data-bot\],\[data-bo\]'\)\.forEach\(b=>b\.onmousedown=e=>e\.preventDefault\(\)\);/.test(js),
+  'nút +/− không cướp con trỏ khỏi ô đang gõ — cướp là bàn phím đóng rồi mở lại, giật một nhịp');
+kiem(/<button type="button" class="sec dem-n" data-bot=/.test(js),
+  'nút đếm khai báo type=button, không để trình duyệt hiểu là nút gửi biểu mẫu');
+
 console.log('Đặt văn phòng phẩm');
 
 // ---------- nghiệp vụ anh Linh đã chốt ----------
