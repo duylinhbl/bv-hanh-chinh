@@ -33,13 +33,17 @@ h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
    dải sóng xanh ba sắc.
    Hai lần đã vấp:
    1. Làm thành ba sọc mảnh song song — sai hẳn mẫu. Thiệp dùng một mảng đặc ôm góc.
-   2. Lật ngược đường cong. Rìa mảng phải PHÌNH RA phía ngoài (lồi về góc dưới trái),
-      không phải lõm vào. Lõm vào thì mảng thành lưỡi dao ép sát mép trên.
+   2. Đoán đường cong bằng mắt, hai lần đều sai. Lần thứ ba đo thẳng trên ảnh thiệp
+      (dò màu từng cột): rìa mảng đi men mép trên ở bên trái rồi DỐC DẦN khi sang
+      phải, xấp xỉ y = x^1.5 — tức là cong LÕM, ôm về phía góc trên phải. Mốc đo:
+      rìa ngoài chạm mép trên ở 68% bề ngang, xuống 45% chiều cao ở 97%.
+   3. Dải bạc cũng phải nằm GỌN quanh góc, không kéo một vệt phẳng suốt bề ngang —
+      kéo dài ra là banner trông như kẻ sọc, không còn là mảng góc nữa.
    - Mảng góc rộng cố định 300px neo MÉP PHẢI: màn rộng bao nhiêu nó cũng giữ nguyên
      hình, chỉ dời theo mép. Kéo giãn theo bề ngang là bẹt ngay.
    - Dải chân cao cố định 24px, giãn ngang: đây là dải nền nên giãn thì vẫn đẹp, và
      nó cũng là đường ngăn giữa banner với nội dung. */
-header{--ruy-bang:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 96" preserveAspectRatio="none"><path d="M34,0 L300,56 L300,74 L2,10 Z" fill="%23C9D2CC" fill-opacity="0.6"/><path d="M100,0 L300,0 L300,72 C214,60 136,33 100,0 Z" fill="%237CC242"/><path d="M146,0 L300,0 L300,52 C236,42 178,25 146,0 Z" fill="%2300923F"/></svg>');
+header{--ruy-bang:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 96" preserveAspectRatio="none"><path d="M74,0 L300,58 L300,73 L32,8 Z" fill="%23C9D2CC" fill-opacity="0.6"/><path d="M196,0 L300,0 L300,70 C282,30 244,3 196,0 Z" fill="%237CC242" fill-opacity="0.55"/><path d="M218,0 L300,0 L300,49 C286,21 256,2 218,0 Z" fill="%2300923F"/></svg>');
   --chan-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 24" preserveAspectRatio="none"><path d="M0,24 V10 C18,6 34,12 56,12 C78,12 96,6 120,8 V24 Z" fill="%237CC242"/><path d="M0,24 V15 C20,12 36,17 58,17 C80,17 98,12 120,14 V24 Z" fill="%2300923F"/><path d="M0,24 V19 C22,17 38,21 60,21 C82,21 100,18 120,19 V24 Z" fill="%23006A2E"/></svg>');
   position:sticky;top:0;z-index:5;
   background:var(--ruy-bang) right top/300px 96px no-repeat,

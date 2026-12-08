@@ -1866,3 +1866,10 @@ Toàn bộ **568 mục, tất cả đạt**.
 
 - v179 vẽ rìa mảng góc **lõm vào**, nên mảng xanh thành một lưỡi dao ép sát mép trên. Thiệp thì rìa **phình ra** phía ngoài (điểm điều khiển nằm dưới dây cung).
 - Đã khoá bằng kiểm thử: hai đoạn cong `C214,60 136,33 100,0` và `C236,42 178,25 146,0` phải còn nguyên.
+
+## v181 — Mảng góc banner: đo từ ảnh thiệp thay vì đoán
+
+- Hai lần trước (v179 lõm quá sâu, v180 lật thành phình) đều do **ước lượng đường cong bằng mắt**. Lần này dò màu từng cột trên ảnh thiệp để lấy toạ độ thật.
+- Số đo: rìa ngoài mảng xanh chạm mép trên ở **68%** bề ngang, xuống **45%** chiều cao ở **97%**; đường đi xấp xỉ `y = x^1.5` — men mép trên ở bên trái rồi **dốc dần** khi sang phải. Rìa trong (xanh đậm) chạm mép trên ở 74%, xuống 35% ở mép phải.
+- Dải bạc phải nằm **gọn quanh góc**, không kéo một vệt phẳng suốt bề ngang — kéo dài ra thì banner thành kẻ sọc, không còn là mảng góc.
+- Toạ độ đã khoá trong kiểm thử.
