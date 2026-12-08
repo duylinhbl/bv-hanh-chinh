@@ -306,6 +306,7 @@ kiem(!/Đã đọc, đã hiểu/.test(app), 'nút xác nhận thông báo chỉ 
 kiem(/>Hạn<\/label>|Hạn<\/label>/.test(app) && !/app sẽ nhắc trước 3 ngày/.test(app),
   'ô Hạn không kèm chú thích mô tả cách app nhắc');
 kiem(!/\(quyết định các bước phải làm/.test(app), 'ô Loại việc không kèm chú thích');
+kiem(!/Người kia đồng ý xong/.test(doc('lich.js')), 'màn đổi trực không mô tả luồng, cứ bấm là biết');
 kiem(!/app sẽ nhắn cho từng người/.test(doc('ct.js')), 'ô Thành phần không kèm chú thích');
 kiem(!/ai đăng nhập cũng xem được/.test(doc('ct.js')), 'ô Toàn viện không kèm chú thích');
 

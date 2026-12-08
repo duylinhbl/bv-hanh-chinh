@@ -121,7 +121,6 @@ async function formDoi(key){
    <label>Đổi với ai</label><input id="nq" placeholder="Gõ tên để lọc…" autocomplete="off"><select id="nb"></select>
    <label>Ca của người đó mà bạn sẽ nhận lại</label><select id="cb"></select>
    <label>Lý do</label><textarea id="ld"></textarea>
-   <div class="mut" style="margin-top:8px">Người kia đồng ý xong, KHTH xác nhận là lịch đổi.</div>
    <button class="full" id="gd"><i class="ic" data-i="gui"></i> Gửi đề nghị đổi trực</button><p class="mut" id="loi"></p></div>`;
   const dien=q=>{const x=fx(q),l=ds.filter(p=>!x||fx(p.ho_ten+' '+(p.khoa||'')).includes(x)).slice(0,60);
     $('#nb').innerHTML=l.map(p=>`<option value="${p.id}">${esc(p.ho_ten)}${p.khoa?' · '+esc(p.khoa.replace(/^(KHOA|PHÒNG) /,'')):''}${p.nam_sinh?' · '+p.nam_sinh:''}</option>`).join('')||'<option value="">Không có ai khớp</option>';
