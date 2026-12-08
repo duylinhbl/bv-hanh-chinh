@@ -1925,3 +1925,14 @@ Anh Linh chốt 08/12: giữ nguyên 4 đơn vị được phát (BGĐ, KHTH, TC
 **Kỹ thuật.** `thong_bao` thêm `trang_thai` (`cho_duyet`/`da_phat`/`tra_lai`), `nguoi_duyet`, `duyet_luc`, `y_kien_duyet`; dữ liệu cũ mặc định `da_phat`. Hàm mới `tu_phat_duoc()`, `duyet_duoc_tin_cua()`, `ds_nguoi_duyet()`, `duyet_thong_bao()`. `phat_thong_bao()` thêm `p_sua_id` để soạn lại tin bị trả về trên chính tin đó, không đẻ tin mới. Chính sách xem của `thong_bao` mở thêm cho người duyệt đọc tin chưa phát.
 
 **Đã chạy thử trọn vòng trên dữ liệu thật:** chị Lê Thanh Thảo (nhân viên TCHC) soạn → trạng thái `cho_duyet`, 0 người nhận, người duyệt được chỉ đúng là chị Nguyễn Thị Kim Chi (trưởng phòng TCHC); chị Hồ Kim Ngân không đọc được tin đang chờ; chị Kim Chi duyệt → `da_phat`, sinh 95 người nhận.
+
+## v185 — Phạm vi phát thông báo theo vai trò
+
+Anh Linh chốt 08/12: **chỉ 4 đơn vị có cờ `duoc_phat_thong_bao` (BGĐ, KHTH, TCHC, TCKT) mới phát được TOÀN VIỆN. Trưởng khoa các khoa khác chỉ phát trong KHOA MÌNH.** Nhân viên khoa không có cờ thì không phát được gì.
+
+- Hàm mới `pham_vi_phat()` trả `toan_vien` / `khoa` / `khong`.
+- `phat_thong_bao()` chặn **ở máy chủ**, không chỉ ẩn nút: trưởng khoa ép `p_toan_vien=true` thì báo lỗi; chọn khoa khác thì bị ép về đúng khoa mình.
+- Màn soạn tin: trưởng khoa không còn ô chọn nơi nhận, thay bằng dòng "Trong &lt;khoa&gt; — trưởng khoa không gửi ra toàn viện".
+- Lưu ý: `duoc_phat()` giữ nguyên cho **lịch công tác**, không nới cho trưởng khoa — phát thông báo và ghi lịch công tác nay là hai quyền khác nhau.
+
+Đã thử ở máy chủ: trưởng khoa Khoa Nội ép toàn viện → bị từ chối; chọn Khoa Sản → bị ép về Khoa Nội.

@@ -7,6 +7,18 @@ const kiem=(ok,ten)=>{ok?(dat++,console.log('  ✓ '+ten)):(loi++,console.log(' 
 
 kiem(/TUPHAT=!!\(await sb\.rpc\('tu_phat_duoc'\)\)\.data/.test(app),
   'app hỏi máy chủ xem mình phát thẳng được hay phải qua duyệt — không tự suy từ vai trò');
+// Phạm vi phát (anh Linh chốt 08/12): chỉ 4 đơn vị có cờ mới phát toàn viện,
+// trưởng khoa chỉ gửi trong khoa mình.
+kiem(/PHATPV=\(await sb\.rpc\('pham_vi_phat'\)\)\.data\|\|'khong';PHAT=PHATPV!=='khong'/.test(app),
+  'phạm vi phát do máy chủ trả lời, app không tự suy từ vai trò');
+kiem(/const chiKhoa=PHATPV==='khoa'/.test(app),
+  'app biết trường hợp chỉ gửi được trong khoa mình');
+kiem(/trưởng khoa không gửi ra toàn viện/.test(app),
+  'trưởng khoa không thấy lựa chọn toàn viện, và màn hình nói rõ vì sao');
+kiem(/const toan=chiKhoa\?false:\$\('#pv'\)\.value==='all', ids=chiKhoa\?\[me\.khoa_phong_id\]/.test(app),
+  'trưởng khoa gửi thì nơi nhận ép về khoa mình');
+kiem(/if\(\$\('#pv'\)\)\$\('#pv'\)\.onchange/.test(app),
+  'không còn ô chọn nơi nhận thì app không gọi vào ô rỗng');
 kiem(/p_sua_id:cu\?cu\.id:null/.test(app),
   'tin bị trả lại thì sửa trên chính tin đó, không đẻ ra tin mới');
 kiem(/TUPHAT\?'Phát thông báo':'Gửi trưởng bộ phận duyệt'/.test(app),
