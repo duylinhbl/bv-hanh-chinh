@@ -2081,3 +2081,19 @@ Anh Linh báo "ae la làng load chậm lắm". Đo rồi mới sửa, không đo
 Chị **Nguyễn Thị Phượng** (Khoa Nội) — anh Linh cho biết chị là **phụ trách điều dưỡng trưởng Khoa Nội** — đã bật cờ *Nộp đơn vật tư*. Khoa Nội nay có hai người nộp được: BS Nguyễn Đắc Lộc (trưởng khoa) và chị Phượng.
 
 Chức vụ của chị trong hệ thống vẫn đang ghi là "Điều dưỡng", chưa đổi — chức vụ còn đi vào các danh sách nhân sự và báo cáo nên chờ anh Linh quyết.
+
+## v197 — Việc: chỉ người nhận và người giao xem được
+
+**Lỗi.** Chị Nguyễn Thị Kim Chi (trưởng phòng TCHC) xem được 6 việc chị Lê Thanh Thảo **tự giao cho mình**. Luật cũ `viec_xem` dùng `trong_pham_vi(nguoi_nhan)`, trong đó có vế "tôi là trưởng khoa và người kia cùng khoa với tôi".
+
+**Anh Linh chốt (08/12), chọn mức chặt nhất:** việc chỉ **người nhận** và **người giao** xem được. Không ngoại lệ cho trưởng khoa, BGĐ, TCHC, kể cả quản trị. Anh Linh biết và chấp nhận là chính anh cũng không còn xem được việc người khác tự giao.
+
+- `viec_xem` còn đúng hai vế: `nguoi_nhan = tôi` hoặc `nguoi_giao = tôi`.
+- `ct_xem` (cập nhật hiện trạng) trước đây **chép lại** luật cũ nên sửa luật việc mà quên chỗ này là người ta vẫn đọc được diễn biến của một việc họ không xem được. Nay nó chỉ hỏi "việc này tôi xem được không" (`exists(select 1 from viec ...)`), tự đi theo mãi mãi.
+- `van_ban_viec` vốn đã hỏi qua bảng `viec` nên tự khớp.
+- **Báo cáo tuần không ảnh hưởng:** Edge Function chạy bằng `service_role`, không chịu RLS, vẫn gom đủ việc toàn viện.
+
+**Kiểm sau khi sửa:** chị Kim Chi từ "thấy hết việc phòng TCHC" còn **1 việc của chính chị**; chị Thảo thấy 29 việc của mình; anh Linh thấy 11 việc mình giao hoặc nhận.
+
+**Kiểm thử đêm** `kiem_thu_pq` thêm P9 (việc chỉ hai bên xem được) và P10 (cập nhật hiện trạng đi theo phạm vi của việc).
+Bẫy khi viết P9: chuỗi chính sách có đoạn `nd_hien_tai(id, auth_id, …, la_quan_tri, …)` — đó là **danh sách cột** của hàm chứ không phải phép kiểm quyền, tìm chữ `la_quan_tri` trong đó là báo lỗi oan.
