@@ -1894,3 +1894,21 @@ Toàn bộ **568 mục, tất cả đạt**.
 - `ct.js`: ô tick đổi từ "Lịch riêng" thành "Toàn viện", mặc định tắt; tải lại danh sách khoa khi sửa lịch (không tải thì sửa một chữ là mất quyền xem của cả khoa).
 
 **Hệ quả cần biết.** 4 lịch không ghi thành phần — "Tiêm vaccine toàn viện", "Tập huấn Bệnh án điện tử", 2 hội nghị Đảng ủy — nay chỉ người tạo và BGĐ/TCHC xem được. Muốn ai cũng thấy thì mở lịch đó ra tick "Toàn viện".
+
+## v183 — Rà soát toàn bộ phân quyền trước khi cả viện dùng
+
+Cách rà: đăng nhập giả lần lượt bằng nhân viên thường (Hồ Kim Ngân, PHÒNG TCKT) và trưởng khoa (Nguyễn Đắc Lộc, KHOA NỘI), đếm số dòng đọc được trên **36 bảng**, rồi đối chiếu với số dòng đáng lẽ được đọc. Sau đó rà chính sách ghi/sửa/xoá, 52 hàm SECURITY DEFINER và 11 Edge Function.
+
+**Lỗi nặng — màn Đổi trực vỡ.** Chính sách xem của `doi_truc` trỏ sang `doi_truc_duyet`, chính sách của `doi_truc_duyet` lại trỏ ngược về `doi_truc`. Postgres báo *"infinite recursion detected in policy"*. `lich.js` đọc thẳng hai bảng này nên màn Đổi trực **vỡ với nhân viên thường**. Người xếp lịch và quản trị không thấy lỗi vì điều kiện `duoc_xep()` / `la_quan_tri` đứng trước nên mạch dừng sớm — đó là lý do lỗi sống sót tới giờ.
+Chữa: tách phần tra bảng kia ra hai hàm SECURITY DEFINER `la_ben_doi()` và `la_nguoi_duyet_doi()`. Hàm chạy dưới quyền chủ bảng nên không kích hoạt chính sách, vòng lặp bị cắt.
+
+**Vừa — hàm nội bộ mở cho mọi nhân viên.** 6 hàm `kiem_thu_*` và `ds_bang_sao_luu()` (trả 55 tên bảng kèm số dòng) ai đăng nhập cũng gọi được. Đã thu quyền. Lưu ý: Postgres cấp EXECUTE cho PUBLIC khi tạo hàm, nên `revoke ... from authenticated` là **chưa đủ** — phải thu cả PUBLIC rồi cấp lại cho `service_role`.
+
+**Nhẹ — `so_may_push(p_nguoi)`** trả số máy đã bật thông báo của bất kỳ ai; nay chỉ cho chính mình hoặc người được phát thông báo.
+**Nhẹ — `vpp_nguoi_ky(p_don)`** trả tên người gửi của bất kỳ đơn nào; nay giới hạn trong khoa mình hoặc người xem được tài chính.
+
+**Đã kiểm và ĐẠT:** Việc, Vật tư, hồ sơ người dùng, thông báo đều đúng phạm vi (nhân viên thường đọc 0 việc, 0 đơn VPP, 1 hồ sơ của chính mình; trưởng khoa đọc 9 hồ sơ đúng khoa mình). Năm hàm tài chính VPP (`vpp_tong_hop`, `vpp_phan_bo`, `vpp_bang_gia`, `vpp_tinh_hinh`, `vpp_phieu_cap_phat`) đều đã có chốt `la_tchc() or xem_tai_chinh()` bên trong. Cả 11 Edge Function đều tự kiểm tra quyền (khoá `x-push-key` hoặc `getUser` + vai trò). App không ghi thẳng vào bảng nào thiếu chính sách ghi.
+
+**Kiểm thử đêm** `kiem_thu_pq` tăng từ 4 lên 8 mục, thêm: P5 hai bảng đổi trực không trỏ vòng, P6 hàm nội bộ đã khoá, P7 lịch công tác giới hạn theo thành phần, P8 mọi bảng đều bật RLS.
+
+**Cần anh Linh quyết — quyền phát thông báo đang theo KHOA, không theo người.** `duoc_phat()` cho phép bất kỳ ai thuộc khoa có cờ `duoc_phat_thong_bao`. Hiện 4 đơn vị bật cờ (BGĐ, KHTH, TCHC, TCKT) nghĩa là **17 nhân viên thường** phát được thông báo toàn viện và tạo lịch công tác. Không sửa vội vì chị Lê Thanh Thảo (nhân viên TCHC) đang tạo phần lớn lịch — siết theo chức vụ là chặn luôn chị. Đề xuất: thêm cờ **theo từng người** trong màn Người dùng & phân quyền, giống `nhap_tc` / `duoc_xep_lich`.
