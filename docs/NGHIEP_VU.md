@@ -2011,3 +2011,11 @@ Dù vậy chỗ này vẫn im lặng khó hiểu nên đã làm rõ:
 - **Không phải trưởng khoa** thì trước đây chỗ đó trống trơn — sửa xong không hiểu sao không gửi được. Nay ghi rõ: *"Sửa xong rồi nhờ trưởng khoa bấm Gửi — chỉ trưởng khoa nộp đơn được."*
 
 **Ghi nhớ về khung thử:** `vpp.js` đọc `window.BVAPP`, không phải `window.A`. Giả lập nhầm `window.A` thì `me` rỗng, `laTruongKhoa()` trả false và sinh ra "lỗi" không có thật — đã mất một lúc vì chuyện này.
+
+## v192 — Bỏ dòng chú thích thừa ở màn đặt vật tư
+
+v191 thêm dòng "Sửa xong rồi nhờ trưởng khoa bấm Gửi…" cho người không phải trưởng khoa. Anh Linh bỏ: không cần ghi vào màn hình, không có nút Gửi là đủ hiểu.
+
+**Kiểm lại ai nộp đơn được (08/12).** Điều dưỡng trưởng khoa **đã nộp được sẵn** vì trong hệ thống họ đang để vai trò `truong_khoa`: chị Nguyễn Thu Hương (HSCC), chị Huỳnh Ngọc Như Anh (Khám bệnh), chị Dư Ngọc Diệu Anh (Ngoại), chị Nguyễn Thị Long (Nhi), chị Nguyễn Thị Kim Chi (TCHC). Khoa Ngoại, Nhi, Khám bệnh, HSCC có cả bác sĩ trưởng khoa lẫn điều dưỡng trưởng, cả hai đều nộp được.
+
+**Lỗ hổng thật:** **PHÒNG TCKT** (6 người) và **BAN GIÁM ĐỐC** không có ai mang vai trò `truong_khoa`, nên **không ai nộp được đơn vật tư của hai đơn vị này**.

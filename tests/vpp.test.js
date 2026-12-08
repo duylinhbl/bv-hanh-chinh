@@ -91,8 +91,8 @@ kiem(/data-tat="\$\{esc\(x\.ma\)\}"/.test(js) && /id="dthem"/.test(js),
   'bật/tắt món và thêm món mới nằm luôn trên màn gộp');
 kiem(/don&&don\.trang_thai==='tra_lai'\?'Gửi lại':'Gửi'/.test(js),
   'đơn bị trả lại thì nút ghi "Gửi lại" cho rõ');
-kiem(/Sửa xong rồi nhờ trưởng khoa bấm Gửi/.test(js),
-  'không phải trưởng khoa thì nói rõ vì sao không có nút Gửi, không để trống trơn');
+kiem(!/Sửa xong rồi nhờ trưởng khoa bấm Gửi/.test(js),
+  'không chú thích dài dòng trong màn hình: không phải trưởng khoa thì đơn giản là không có nút Gửi');
 
 console.log('Đặt văn phòng phẩm');
 
@@ -319,7 +319,7 @@ kiem(/const vuot=hm!==null&&t>hm/.test(js), 'bên khoa cũng tính vượt theo 
 kiem(/coVuotNhom/.test(js), 'dùng chung một hàm xét vượt cho mọi chỗ');
 
 // nút In chỉ hiện sau khi gửi, không nằm kế nút Gửi
-kiem(/suaDuoc\(\)\s*\n\s*\? \(laTruongKhoa\(\)/.test(js)
+kiem(/suaDuoc\(\)\s*\n\s*\? \(laTruongKhoa\(\)\?/.test(js)
   && /:\s*`<button class="sec full" id="vin"><i class="ic" data-i="in"><\/i> In<\/button>/.test(js),
   'đang nhập thì chỉ có nút Gửi, gửi xong mới có nút In');
 

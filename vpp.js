@@ -157,11 +157,7 @@ function veDon(){
     <p style="margin-top:12px"><b>Tổng cộng: ${tien(tongDon())}</b></p>
     ${cg?`<p class="mut">${cg} món chưa có giá</p>`:''}
     ${suaDuoc()
-      ? (laTruongKhoa()
-          ? `<button class="full" id="vgui">${don&&don.trang_thai==='tra_lai'?'Gửi lại':'Gửi'}</button>`
-          // Không phải trưởng khoa thì không có nút Gửi. Trước đây chỗ này trống trơn,
-          // người dùng sửa xong không hiểu vì sao không gửi được.
-          : '<p class="mut">Sửa xong rồi nhờ trưởng khoa bấm Gửi — chỉ trưởng khoa nộp đơn được.</p>')
+      ? (laTruongKhoa()?`<button class="full" id="vgui">${don&&don.trang_thai==='tra_lai'?'Gửi lại':'Gửi'}</button>`:'')
       : `<button class="sec full" id="vin"><i class="ic" data-i="in"></i> In</button>
          ${don&&don.trang_thai==='da_gui'&&laTruongKhoa()
             ? '<button class="sec full" id="vthu">Sửa lại</button>'
