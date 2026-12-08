@@ -46,7 +46,7 @@ const cacheMau = new Map<string, { docx: Uint8Array; protos: any }>();
 async function layMau(sv: any, ma: string) {
   const c = cacheMau.get(ma); if (c) return c;
   try {
-    const base = 'https://duylinhbl.github.io/bv-hanh-chinh/mau/';
+    const base = 'https://hanhchinh.benhviencaosudautieng.vn/mau/';
     const [a, jj] = await Promise.all([fetch(base + ma + '.docx', { signal: AbortSignal.timeout(20000) }), fetch(base + ma + '.json', { signal: AbortSignal.timeout(20000) })]);
     if (a.ok && jj.ok) { const m = { docx: new Uint8Array(await a.arrayBuffer()), protos: (await jj.json()).protos }; cacheMau.set(ma, m); return m; }
   } catch (_) { /* dùng Apps Script */ }

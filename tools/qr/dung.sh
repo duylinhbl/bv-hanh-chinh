@@ -2,7 +2,7 @@
 # Dựng tờ hướng dẫn cài app (A4 in giấy + ảnh vuông gửi Zalo).
 # Đổi địa chỉ app thì sửa biến URL rồi chạy lại: bash tools/qr/dung.sh
 set -e
-URL="https://duylinhbl.github.io/bv-hanh-chinh/"
+URL="https://hanhchinh.benhviencaosudautieng.vn/"
 RA="${1:-/tmp/qrto}"
 cd "$(dirname "$0")/../.."
 mkdir -p "$RA"
