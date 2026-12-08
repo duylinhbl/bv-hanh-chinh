@@ -676,3 +676,30 @@ i.ic[data-i=y-te]{--d:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org
 
 /* Ô sửa số lượng của phòng TCHC trong màn duyệt đơn khoa. */
 .sl-sua{width:84px;padding:7px 6px;margin:0;text-align:center;font-weight:700}
+
+/* ---- Hộp thoại chặn (popup) ----
+   Cảnh báo mà người dùng bắt buộc phải thấy. Anh Linh 08/12: cảnh báo cặp không trực
+   chung phải hiện popup, "ko ghi 1 dòng chữ đỏ, chả ai xem cả". */
+.hopnen{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  padding:max(16px,env(safe-area-inset-left,0px));background:rgba(18,38,31,.5);
+  backdrop-filter:blur(2px);animation:hopvao .12s ease-out}
+@keyframes hopvao{from{opacity:0}to{opacity:1}}
+.hop{background:var(--card);color:var(--tx);border:1px solid var(--vien-trong);
+  border-top:4px solid var(--red);border-radius:var(--rad);box-shadow:var(--sh2);
+  padding:16px 18px;width:100%;max-width:430px;max-height:80vh;overflow-y:auto}
+.hop h3{margin:0 0 10px;color:var(--red);font-size:16.5px}
+.hopds{margin:0;padding-left:20px}
+.hopds li{margin:5px 0;line-height:1.45}
+.hopds:empty{display:none}
+.hopnut{margin-top:16px;justify-content:flex-end}
+.hopnut button{min-width:118px}
+@media (prefers-reduced-motion:reduce){.hopnen{animation:none}}
+
+/* Thẻ ngày còn sai quy tắc trực: viền đỏ + số lỗi cạnh tiêu đề, không viết thành câu. */
+.ngay.coloi{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red),var(--sh)}
+.loisl:empty{display:none}
+.loisl{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;
+  /* --pri-tx là trắng ở nền sáng, xanh đen ở nền tối: nền tối --red là hồng cam nhạt,
+     chữ trắng trên đó chỉ đạt ~2:1, đọc không nổi. */
+  margin-left:8px;padding:0 5px;border-radius:10px;background:var(--red);color:var(--pri-tx);
+  font-size:12px;font-weight:700;vertical-align:2px;font-variant-numeric:tabular-nums}

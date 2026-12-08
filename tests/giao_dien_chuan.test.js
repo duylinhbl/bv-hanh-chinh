@@ -266,4 +266,32 @@ kiem(/tab==='giao'&&me\.vai_tro==='nhan_vien'/.test(app),
 kiem(/querySelectorAll\('\.card\[data-id\],\.vr\[data-id\]'\)/.test(app),
   'bấm một hàng việc thì mở chi tiết');
 
+// ---- Cảnh báo quy tắc trực: POPUP, không phải dòng chữ đỏ (v197) ----
+// Anh Linh 08/12: "cảnh báo các cặp đôi ko trực với nhau thì hiện popup ra luôn
+// chứ ko ghi 1 dòng chữ đỏ, chả ai xem cả".
+const lich = doc('lich.js');
+kiem(/function hop\(tieu,dong,nut\)/.test(app), 'có hàm hop() dựng hộp thoại chặn dùng chung');
+kiem(/BVAPP=\{[^}]*\bhop\b/.test(app), 'hàm hop() xuất qua BVAPP cho các mô-đun dùng');
+kiem(/role="alertdialog"/.test(app) && /aria-modal="true"/.test(app),
+  'hộp thoại khai báo đúng cho trình đọc màn hình');
+kiem(/e\.key==='Escape'/.test(app), 'bấm Escape đóng được hộp thoại');
+kiem(/\.hopnen\{position:fixed/.test(css), 'hộp thoại nằm giữa màn, che nền');
+kiem(/@media \(prefers-reduced-motion:reduce\)\{\.hopnen\{animation:none\}\}/.test(css),
+  'tôn trọng chế độ giảm chuyển động');
+kiem(/const baoNgay=async\(n,cu\)=>/.test(lich) && /A\(\)\.hop\(`Sai quy tắc trực/.test(lich),
+  'chọn sai là popup hiện ngay tại ngày đó');
+kiem(!/class="cb" style="color:var\(--red\)/.test(lich),
+  'đã bỏ dòng chữ đỏ dưới thẻ ngày');
+kiem(!/confirm\(`Còn \$\{co\} ngày có cảnh báo/.test(lich) && /A\(\)\.hop\(`Còn \$\{xau\.length\} ngày sai quy tắc/.test(lich),
+  'công bố lịch cũng cảnh báo bằng popup, liệt kê từng ngày sai');
+kiem(/\.ngay\.coloi\{border-color:var\(--red\)/.test(css) && /\.loisl:empty\{display:none\}/.test(css),
+  'thẻ ngày còn sai chỉ có viền đỏ và số lỗi, không viết thành câu');
+
+// ---- Việc nhân viên tự giao: không có đường nào xem được (v197) ----
+// Anh Linh 08/12: "nhân viên tự giao ổng đâu có coi đc".
+kiem(!/hienTuGiao|tgtoggle|Hiện ra<\/a>/.test(app),
+  'bỏ hẳn nút bật xem việc nhân viên tự giao');
+kiem(/const locTuGiao=d=>\(d\|\|\[\]\)\.filter/.test(app),
+  'màn Giao luôn lọc việc tự giao của người khác, không có cờ bật tắt');
+
 ket('giao_dien_chuan');

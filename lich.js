@@ -193,12 +193,26 @@ async function soan(ky){
     <div class="row"><button class="sec" id="cp"><i class="ic" data-i="bang"></i> Sao chép từ kỳ trước</button><button class="sec" id="in"><i class="ic" data-i="in"></i> In</button></div>
     <label style="font-weight:400;margin-top:8px"><input id="ta" type="checkbox" style="width:auto" ${tatca?'checked':''}> Hiện toàn bộ nhân sự (bỏ lọc theo khoa)</label></div>
     ${dsNgay.map(n=>{const cb=pd(n).getDay()===0||pd(n).getDay()===6;
-      return `<div class="card" data-n="${n}"><h3>${TH[pd(n).getDay()]} ${dm(n)}</h3>${VT.filter(v=>v.nhom==='truc'||(cb&&v.nhom==='cbvc')).map(v=>`<label>${esc(v.ten)}</label>`+(NHOM[v.id]?`<select data-g="${n}|${v.id}" style="margin-bottom:4px">${nhomOpt(v,n)}</select>`:'')+Array.from({length:v.so_nguoi},(_,i)=>`<select data-k="${n}|${v.id}|${i}" style="margin-bottom:4px">${opt(v,m[`${n}|${v.id}|${i}`])}</select>`).join('')).join('')}<div class="cb" style="color:var(--red);font-size:14px;margin-top:6px"></div></div>`}).join('')}
+      return `<div class="card ngay" data-n="${n}"><h3>${TH[pd(n).getDay()]} ${dm(n)}<span class="loisl"></span></h3>${VT.filter(v=>v.nhom==='truc'||(cb&&v.nhom==='cbvc')).map(v=>`<label>${esc(v.ten)}</label>`+(NHOM[v.id]?`<select data-g="${n}|${v.id}" style="margin-bottom:4px">${nhomOpt(v,n)}</select>`:'')+Array.from({length:v.so_nguoi},(_,i)=>`<select data-k="${n}|${v.id}|${i}" style="margin-bottom:4px">${opt(v,m[`${n}|${v.id}|${i}`])}</select>`).join('')).join('')}</div>`}).join('')}
     <div class="card"><button class="full" id="luu">Lưu</button>${ky.trang_thai==='nhap'?'<button class="full" id="cb"><i class="ic" data-i="loa"></i> Công bố lịch</button>':''}<p class="mut" id="loi"></p></div>`;
-    const wr=()=>document.querySelectorAll('[data-n]').forEach(c=>{const w=canhBao(m,c.dataset.n);c.querySelector('.cb').innerHTML=w.map(x=>'<i class="ic" data-i="canh-bao"></i> '+esc(x)).join('<br>')});
-    document.querySelectorAll('[data-k]').forEach(s=>s.onchange=()=>{m[s.dataset.k]=s.value||null;tuDong(s.dataset.k);wr()});
-    document.querySelectorAll('[data-g]').forEach(s=>s.onchange=()=>{const [n,vt]=s.dataset.g.split('|'),v=VT.find(x=>x.id===+vt),g=(NHOM[vt]||[]).find(x=>String(x.id)===s.value);
-      for(let i=0;i<v.so_nguoi;i++)setCell(`${n}|${vt}|${i}`,g?g.thanh_vien[i]:null);wr()});wr();
+    /* Cảnh báo quy tắc trực hiện bằng POPUP ngay lúc chọn sai, không phải dòng chữ đỏ
+       dưới thẻ ngày — anh Linh 08/12: "hiện popup ra luôn chứ ko ghi 1 dòng chữ đỏ,
+       chả ai xem cả". Thẻ ngày chỉ còn viền đỏ + số lỗi để lúc cuộn lại biết ngày nào còn sai. */
+    const wr=()=>document.querySelectorAll('[data-n]').forEach(c=>{
+      const w=canhBao(m,c.dataset.n);
+      c.classList.toggle('coloi',w.length>0);
+      const b=c.querySelector('.loisl');if(b)b.textContent=w.length||'';
+    });
+    const baoNgay=async(n,cu)=>{
+      const moi=canhBao(m,n).filter(x=>!cu.includes(x));
+      if(moi.length)await A().hop(`Sai quy tắc trực — ${TH[pd(n).getDay()]} ${dm(n)}`,moi,[['Để tui sửa lại','',true]]);
+    };
+    document.querySelectorAll('[data-k]').forEach(s=>s.onchange=async()=>{
+      const n=s.dataset.k.split('|')[0],cu=canhBao(m,n);
+      m[s.dataset.k]=s.value||null;tuDong(s.dataset.k);wr();await baoNgay(n,cu)});
+    document.querySelectorAll('[data-g]').forEach(s=>s.onchange=async()=>{const [n,vt]=s.dataset.g.split('|'),v=VT.find(x=>x.id===+vt),g=(NHOM[vt]||[]).find(x=>String(x.id)===s.value);
+      const cu=canhBao(m,n);
+      for(let i=0;i<v.so_nguoi;i++)setCell(`${n}|${vt}|${i}`,g?g.thanh_vien[i]:null);wr();await baoNgay(n,cu)});wr();
     $('#lui').onclick=ve;
     $('#ta').onchange=()=>{tatca=$('#ta').checked;dung()};
     $('#in').onclick=()=>inLich(ky,m);
@@ -221,8 +235,12 @@ async function soan(ky){
       m0={...m};toast(bao?`Đã lưu, đã báo ${bao} người bị thay đổi`:'Đã lưu');return true}catch(e){$('#loi').textContent='Lỗi lưu: '+e.message;return false}};
     $('#luu').onclick=sv;
     if($('#cb'))$('#cb').onclick=async()=>{
-      const co=dsNgay.filter(n=>canhBao(m,n).length).length;
-      if(co&&!confirm(`Còn ${co} ngày có cảnh báo quy tắc. Vẫn công bố?`))return;
+      const xau=dsNgay.filter(n=>canhBao(m,n).length);
+      if(xau.length){
+        const ds=xau.map(n=>`${TH[pd(n).getDay()]} ${dm(n)}: ${canhBao(m,n).join(' · ')}`);
+        if(!await A().hop(`Còn ${xau.length} ngày sai quy tắc trực`,ds,
+          [['Quay lại sửa','sec',false],['Vẫn công bố','',true]]))return;
+      }
       if(!await sv())return;
       const {error}=await A().sb.rpc('cong_bo_lich_truc',{p_ky:ky.id});
       if(error)return $('#loi').textContent=error.message;ky.trang_thai='cong_bo';toast('Đã công bố và báo cho người có ca');ve();
