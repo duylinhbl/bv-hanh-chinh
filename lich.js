@@ -205,7 +205,7 @@ async function soan(ky){
     });
     const baoNgay=async(n,cu)=>{
       const moi=canhBao(m,n).filter(x=>!cu.includes(x));
-      if(moi.length)await A().hop(`Sai quy tắc trực — ${TH[pd(n).getDay()]} ${dm(n)}`,moi,[['Để tui sửa lại','',true]]);
+      if(moi.length)await A().hop(`Sai quy tắc trực — ${TH[pd(n).getDay()]} ${dm(n)}`,moi,[['OK','',true]]);
     };
     document.querySelectorAll('[data-k]').forEach(s=>s.onchange=async()=>{
       const n=s.dataset.k.split('|')[0],cu=canhBao(m,n);
@@ -239,7 +239,7 @@ async function soan(ky){
       if(xau.length){
         const ds=xau.map(n=>`${TH[pd(n).getDay()]} ${dm(n)}: ${canhBao(m,n).join(' · ')}`);
         if(!await A().hop(`Còn ${xau.length} ngày sai quy tắc trực`,ds,
-          [['Quay lại sửa','sec',false],['Vẫn công bố','',true]]))return;
+          [['Quay lại','sec',false],['Vẫn công bố','',true]]))return;
       }
       if(!await sv())return;
       const {error}=await A().sb.rpc('cong_bo_lich_truc',{p_ky:ky.id});
