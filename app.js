@@ -1,7 +1,7 @@
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
 const sb=supabase.createClient(BV.URL,BV.KEY,{auth:{persistSession:true,autoRefreshToken:true}});
-let me=null, tab='toi', DB={}, PHAT=false;
+let me=null, tab='toi', DB={}, PHAT=false, TUPHAT=false;
 const TRA_CUU=true;    // bật/tắt menu Tra cứu (xem ghi chú ở hàm dựng thanh điều hướng)
 const ten=id=>(DB[id]&&DB[id].ho_ten)||'(không rõ)';
 async function napDanhBa(){const {data}=await sb.from('danh_ba').select('id,ho_ten,chuc_vu').order('ho_ten');DB={};(data||[]).forEach(u=>DB[u.id]=u);return data||[]}
@@ -133,7 +133,7 @@ function khung(){
   // đúng thứ bác sĩ và điều dưỡng cần hằng ngày.
   // Tra cứu từ điển dữ liệu y tế (tc.js, bảng tu_dien_*) vẫn còn nguyên nhưng KHÔNG gắn vào menu:
   // nội dung đó thuộc mảng y tế - CNTT. Muốn mở lại thì trỏ 'tc' sang window.TRACUU.ve.
-  app.innerHTML=`<header><div class="hdr-top"><img class="lg" src="logo.png" alt="" width="42" height="42"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v183</small></div><div class="hdr-chao" id="chao"></div></header>
+  app.innerHTML=`<header><div class="hdr-top"><img class="lg" src="logo.png" alt="" width="42" height="42"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v184</small></div><div class="hdr-chao" id="chao"></div></header>
   <main id="nd"></main>
   <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button><button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
@@ -896,9 +896,15 @@ async function dsTB(){
       sb.from('thong_bao_nguoi_nhan').select('thong_bao_id,da_doc_luc').eq('nguoi_id',me.id)]);
     if(error)throw error;
     const doc={};(rc||[]).forEach(r=>doc[r.thong_bao_id]=r.da_doc_luc);
-    $('#nd').innerHTML=(PHAT?'<button class="full" id="pt"><i class="ic" data-i="loa"></i> Phát thông báo</button><div style="height:10px"></div>':'')+
-      '<div class="luoi">'+((tbs||[]).map(t=>{const chua=(t.id in doc)&&!doc[t.id];
-        return `<div class="card" data-tb="${t.id}" style="${chua?'border-color:var(--pri);border-width:2px':''}"><h3>${t.khan?'<i class="ic" data-i="cham"></i> ':''}${esc(tieuGon(t.tieu_de,t.noi_dung))}</h3><div class="mut">${esc(ten(t.nguoi_phat))} · ${fmt(t.tao_luc)} ${chua?'<span class="tag red">Chưa đọc</span>':''}</div></div>`}).join('')||'<p class="mut">Chưa có thông báo.</p>')+'</div>';
+    // Tin chưa phát (chờ duyệt / bị trả lại) đưa lên đầu: người duyệt phải thấy ngay,
+    // tác giả cũng phải thấy tin của mình đang nằm ở đâu.
+    const cho=(tbs||[]).filter(t=>t.trang_thai&&t.trang_thai!=='da_phat');
+    const daPhat=(tbs||[]).filter(t=>!t.trang_thai||t.trang_thai==='da_phat');
+    const the=(t,nhan)=>{const chua=(t.id in doc)&&!doc[t.id];
+      return `<div class="card" data-tb="${t.id}" style="${chua?'border-color:var(--pri);border-width:2px':''}"><h3>${t.khan?'<i class="ic" data-i="cham"></i> ':''}${esc(tieuGon(t.tieu_de,t.noi_dung))}</h3><div class="mut">${esc(ten(t.nguoi_phat))} · ${fmt(t.tao_luc)} ${nhan||''}${chua?'<span class="tag red">Chưa đọc</span>':''}</div></div>`};
+    $('#nd').innerHTML=(PHAT?`<button class="full" id="pt"><i class="ic" data-i="loa"></i> ${TUPHAT?'Phát thông báo':'Soạn thông báo trình duyệt'}</button><div style="height:10px"></div>`:'')+
+      (cho.length?`<div class="muc"><b>Chưa phát</b></div><div class="luoi">`+cho.map(t=>the(t,t.trang_thai==='cho_duyet'?'<span class="tag amb">Chờ duyệt</span> ':'<span class="tag red">Bị trả lại</span> ')).join('')+'</div><div style="height:14px"></div>':'')+
+      '<div class="luoi">'+(daPhat.map(t=>the(t)).join('')||'<p class="mut">Chưa có thông báo.</p>')+'</div>';
     document.querySelectorAll('[data-tb]').forEach(c=>c.onclick=()=>chiTietTB(c.dataset.tb));
     if($('#pt'))$('#pt').onclick=formTB;
   }catch(e){$('#nd').innerHTML='<p class="mut">Lỗi: '+esc(e.message||e)+'</p>'}
@@ -947,6 +953,28 @@ async function chiTietTB(id){
   $('#nd').innerHTML=`<button class="sec" id="lui">← Quay lại</button><div class="card tb-ct" style="margin-top:10px"><h3>${t.khan?'<i class="ic" data-i="cham"></i> ':''}${esc(tieuGon(t.tieu_de,t.noi_dung))}</h3><div class="mut">${esc(ten(t.nguoi_phat))} · ${fmt(t.tao_luc)}</div>${veNoiDungTB(t.noi_dung)}
   ${r&&!r.da_doc_luc?'<button id="doc" class="xacnhan"><i class="ic" data-i="xong"></i> Đã đọc, đã hiểu</button>':r?`<div class="mut"><i class="ic" data-i="xong"></i> Bạn đã đọc lúc ${fmt(r.da_doc_luc)}</div>`:''}</div><div id="th"></div>`;
   const mt=$('#themtp'); if(mt)mt.onclick=e=>{e.preventDefault();mt.parentElement.querySelectorAll('.an').forEach(x=>x.classList.remove('an'));mt.remove()};
+  // Kiểm duyệt: nhân viên soạn, trưởng bộ phận duyệt rồi mới phát (anh Linh chốt 08/12).
+  if(t.trang_thai&&t.trang_thai!=='da_phat'){
+    const {data:duyetDuoc}=await sb.rpc('duyet_duoc_tin_cua',{p_tac_gia:t.nguoi_phat});
+    const laToi=t.nguoi_phat===me.id;
+    let h='<div class="card" style="margin-top:10px">';
+    h+=t.trang_thai==='cho_duyet'?'<h3>Đang chờ trưởng bộ phận duyệt</h3>':'<h3>Tin bị trả lại</h3>';
+    if(t.y_kien_duyet)h+=`<p>Ý kiến: ${esc(t.y_kien_duyet)}</p>`;
+    if(duyetDuoc&&!laToi&&t.trang_thai==='cho_duyet')
+      h+=`<label>Ý kiến (bắt buộc khi trả lại)</label><input id="yk"><div class="row" style="gap:8px;margin-top:8px"><button id="dy"><i class="ic" data-i="xong"></i> Duyệt và phát</button><button class="dng" id="tl"><i class="ic" data-i="hoan-tac"></i> Trả lại</button></div>`;
+    else if(laToi&&t.trang_thai==='tra_lai')
+      h+='<button class="full" id="slai"><i class="ic" data-i="soan"></i> Sửa và gửi lại</button>';
+    else if(laToi)h+='<p class="mut">Tin chỉ gửi đi sau khi được duyệt.</p>';
+    $('#nd').insertAdjacentHTML('beforeend',h+'</div>');
+    const goi=async(ok)=>{const y=$('#yk')?$('#yk').value.trim():'';
+      if(!ok&&!y)return toast('Ghi ý kiến để người soạn biết sửa gì');
+      const {error}=await sb.rpc('duyet_thong_bao',{p_id:id,p_dong_y:ok,p_y_kien:y});
+      if(error)return toast('Lỗi: '+error.message);
+      toast(ok?'Đã duyệt và phát':'Đã trả lại');dsTB()};
+    if($('#dy'))$('#dy').onclick=()=>goi(true);
+    if($('#tl'))$('#tl').onclick=()=>goi(false);
+    if($('#slai'))$('#slai').onclick=()=>formTB(t);
+  }
   if(me.la_quan_tri||t.nguoi_phat===me.id){$('#nd').insertAdjacentHTML('beforeend',`<button class="full dng" id="xoa" style="margin-top:10px"><i class="ic" data-i="xoa"></i> Xóa thông báo này${me.la_quan_tri&&t.nguoi_phat!==me.id?' (quản trị)':''}</button>`);$('#xoa').onclick=()=>xoaMuc('thong_bao',id,'Xóa vĩnh viễn thông báo này, người nhận sẽ không còn thấy?',dsTB)}
   $('#lui').onclick=dsTB;
   if($('#doc'))$('#doc').onclick=async()=>{const {error}=await sb.from('thong_bao_nguoi_nhan').update({da_doc_luc:new Date().toISOString()}).eq('thong_bao_id',id).eq('nguoi_id',me.id);if(error)return toast('Lỗi: '+error.message);toast('Đã xác nhận');demTB();chiTietTB(id)};
@@ -954,20 +982,24 @@ async function chiTietTB(id){
   if(th&&th.length&&$('#th')){const d=th.filter(x=>x.da_doc_luc).length;
     $('#th').innerHTML=`<div class="card"><h3>Tình hình đọc: ${d}/${th.length}</h3>${th.map(x=>`<div class="row" style="justify-content:space-between"><span>${x.da_doc_luc?'<i class="ic" data-i="xong"></i> ':'<i class="ic" data-i="o-trong"></i> '} ${esc(x.ho_ten)} <span class="mut">${esc(x.khoa||'')}</span></span><span class="mut">${x.da_doc_luc?fmt(x.da_doc_luc):'chưa đọc'}</span></div>`).join('')}</div>`}
 }
-async function formTB(){
+async function formTB(cu){
   const {data:ks}=await sb.rpc('ds_khoa');
-  $('#nd').innerHTML=`<button class="sec" id="lui">← Quay lại</button><div class="card" style="margin-top:10px"><label>Tiêu đề</label><input id="tt"><label>Nội dung</label><textarea id="nd2" style="min-height:140px"></textarea>
-  <label>Nơi nhận</label><select id="pv"><option value="all">Toàn viện</option><option value="chon">Chọn khoa/phòng…</option></select>
-  <div id="ks" style="display:none">${(ks||[]).map(k=>`<label style="font-weight:400;margin:6px 0"><input type="checkbox" value="${k.id}" style="width:auto"> ${esc(k.ten)}</label>`).join('')}</div>
-  <label style="font-weight:400"><input id="kh" type="checkbox" style="width:auto"> Khẩn (nhắc lại sớm)</label>
-  <button class="full" id="ph"><i class="ic" data-i="loa"></i> Phát thông báo</button><p class="mut" id="loi"></p></div>`;
+  const pv=cu?(await sb.from('thong_bao_pham_vi').select('khoa_phong_id').eq('thong_bao_id',cu.id)).data||[]:[];
+  const chon=new Set(pv.map(x=>x.khoa_phong_id)), toanCu=cu?cu.toan_vien:true;
+  const nutChu=TUPHAT?'Phát thông báo':'Gửi trưởng bộ phận duyệt';
+  $('#nd').innerHTML=`<button class="sec" id="lui">← Quay lại</button><div class="card" style="margin-top:10px"><label>Tiêu đề</label><input id="tt" value="${cu?esc(cu.tieu_de):''}"><label>Nội dung</label><textarea id="nd2" style="min-height:140px">${cu?esc(cu.noi_dung):''}</textarea>
+  <label>Nơi nhận</label><select id="pv"><option value="all"${toanCu?' selected':''}>Toàn viện</option><option value="chon"${toanCu?'':' selected'}>Chọn khoa/phòng…</option></select>
+  <div id="ks" style="display:${toanCu?'none':'block'}">${(ks||[]).map(k=>`<label style="font-weight:400;margin:6px 0"><input type="checkbox" value="${k.id}" style="width:auto"${chon.has(k.id)?' checked':''}> ${esc(k.ten)}</label>`).join('')}</div>
+  <label style="font-weight:400"><input id="kh" type="checkbox" style="width:auto"${cu&&cu.khan?' checked':''}> Khẩn (nhắc lại sớm)</label>
+  ${TUPHAT?'':'<div class="mut">Tin sẽ chuyển cho trưởng bộ phận xem trước; duyệt xong app mới gửi đi.</div>'}
+  <button class="full" id="ph"><i class="ic" data-i="loa"></i> ${nutChu}</button><p class="mut" id="loi"></p></div>`;
   $('#lui').onclick=dsTB;$('#pv').onchange=()=>$('#ks').style.display=$('#pv').value==='chon'?'block':'none';
   $('#ph').onclick=async()=>{
     const toan=$('#pv').value==='all', ids=[...document.querySelectorAll('#ks input:checked')].map(x=>x.value);
     ban($('#ph'));
-    const {error}=await sb.rpc('phat_thong_bao',{p_tieu_de:$('#tt').value,p_noi_dung:$('#nd2').value,p_khan:$('#kh').checked,p_nhac_gio:$('#kh').checked?2:24,p_toan_vien:toan,p_khoa:ids});
+    const {error}=await sb.rpc('phat_thong_bao',{p_tieu_de:$('#tt').value,p_noi_dung:$('#nd2').value,p_khan:$('#kh').checked,p_nhac_gio:$('#kh').checked?2:24,p_toan_vien:toan,p_khoa:ids,p_sua_id:cu?cu.id:null});
     ban($('#ph'),false);if(error)return $('#loi').textContent=error.message;
-    toast('Đã phát thông báo');dsTB();
+    toast(TUPHAT?'Đã phát thông báo':'Đã gửi trưởng bộ phận duyệt');dsTB();
   };
 }
 // ---- thông báo đẩy ----
@@ -1082,7 +1114,7 @@ async function khoiDong(){
   // về trong câu truy vấn thì cả viện mất đường đăng nhập, mà đó là hỏng nặng hơn nhiều.
   if(data.hoat_dong===false){await sb.auth.signOut();me=null;manHinhDangNhap();
     const e=$('#loi');if(e)e.textContent='Tài khoản này đã bị khoá. Liên hệ Phòng Tổ chức Hành chính.';return}
-  me=data;await napDanhBa();PHAT=!!(await sb.rpc('duoc_phat')).data;me.phai_doi_mat_khau?manHinhDoiMK():khung();dongBoPush(true);
+  me=data;await napDanhBa();PHAT=!!(await sb.rpc('duoc_phat')).data;TUPHAT=!!(await sb.rpc('tu_phat_duoc')).data;me.phai_doi_mat_khau?manHinhDoiMK():khung();dongBoPush(true);
 }
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 khoiDong().then(()=>{if(me&&location.search){const u=location.search;history.replaceState(null,'',location.pathname);diDen(u)}});

@@ -1912,3 +1912,16 @@ Chữa: tách phần tra bảng kia ra hai hàm SECURITY DEFINER `la_ben_doi()` 
 **Kiểm thử đêm** `kiem_thu_pq` tăng từ 4 lên 8 mục, thêm: P5 hai bảng đổi trực không trỏ vòng, P6 hàm nội bộ đã khoá, P7 lịch công tác giới hạn theo thành phần, P8 mọi bảng đều bật RLS.
 
 **Cần anh Linh quyết — quyền phát thông báo đang theo KHOA, không theo người.** `duoc_phat()` cho phép bất kỳ ai thuộc khoa có cờ `duoc_phat_thong_bao`. Hiện 4 đơn vị bật cờ (BGĐ, KHTH, TCHC, TCKT) nghĩa là **17 nhân viên thường** phát được thông báo toàn viện và tạo lịch công tác. Không sửa vội vì chị Lê Thanh Thảo (nhân viên TCHC) đang tạo phần lớn lịch — siết theo chức vụ là chặn luôn chị. Đề xuất: thêm cờ **theo từng người** trong màn Người dùng & phân quyền, giống `nhap_tc` / `duoc_xep_lich`.
+
+## v184 — Thông báo: nhân viên soạn, trưởng bộ phận kiểm duyệt rồi mới phát
+
+Anh Linh chốt 08/12: giữ nguyên 4 đơn vị được phát (BGĐ, KHTH, TCHC, TCKT), nhưng **nhân viên thường chỉ soạn**; tin phải qua trưởng bộ phận duyệt. **Trưởng khoa, BGĐ, TCHC và quản trị phát thẳng.**
+
+**Luồng.** Nhân viên bấm "Gửi trưởng bộ phận duyệt" → tin lưu ở trạng thái `cho_duyet`, **chưa có người nhận nào** nên không ai nhận được gì; app nhắn riêng cho người duyệt. Người duyệt mở tin, bấm *Duyệt và phát* (lúc này mới sinh danh sách người nhận và bắn thông báo) hoặc *Trả lại* kèm ý kiến. Tin bị trả lại quay về tác giả, sửa trên chính tin đó rồi gửi lại.
+
+**Ai duyệt cho ai.** Trưởng khoa duyệt tin của người trong khoa mình; BGĐ/TCHC/quản trị duyệt được tất cả. Không ai tự duyệt tin của chính mình.
+**Đường lui bắt buộc:** PHÒNG TCKT hiện **không có trưởng khoa nào** (6 người đều là nhân viên). Nếu không có đường lui thì tin của TCKT nằm chết không ai duyệt, nên `ds_nguoi_duyet()` tự chuyển lên BGĐ và TCHC khi khoa không có trưởng.
+
+**Kỹ thuật.** `thong_bao` thêm `trang_thai` (`cho_duyet`/`da_phat`/`tra_lai`), `nguoi_duyet`, `duyet_luc`, `y_kien_duyet`; dữ liệu cũ mặc định `da_phat`. Hàm mới `tu_phat_duoc()`, `duyet_duoc_tin_cua()`, `ds_nguoi_duyet()`, `duyet_thong_bao()`. `phat_thong_bao()` thêm `p_sua_id` để soạn lại tin bị trả về trên chính tin đó, không đẻ tin mới. Chính sách xem của `thong_bao` mở thêm cho người duyệt đọc tin chưa phát.
+
+**Đã chạy thử trọn vòng trên dữ liệu thật:** chị Lê Thanh Thảo (nhân viên TCHC) soạn → trạng thái `cho_duyet`, 0 người nhận, người duyệt được chỉ đúng là chị Nguyễn Thị Kim Chi (trưởng phòng TCHC); chị Hồ Kim Ngân không đọc được tin đang chờ; chị Kim Chi duyệt → `da_phat`, sinh 95 người nhận.
