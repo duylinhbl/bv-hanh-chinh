@@ -46,8 +46,13 @@ function hop(tieu,dong,nut){
 const tag=s=>`<span class="tag ${s==='da_dong'?'grn':s==='cho_xac_nhan'?'amb':''}">${TT[s]||s}</span>`;
 
 // ---- hàng đợi offline (IndexedDB) ----
-const idb=new Promise((res,rej)=>{const r=indexedDB.open('bv',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'ma_khach'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-const qop=async(m,f)=>{const db=await idb;return new Promise((res,rej)=>{const t=db.transaction('q',m),s=t.objectStore('q'),r=f(s);t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)})};
+// Safari trên iPhone đóng kết nối IndexedDB khi app bị treo nền một lúc. Giữ MỘT kết nối
+// cho cả phiên là không đủ: lần dùng sau nổ "The database connection is closing.".
+// Nên mở lại rồi thử LẠI MỘT LẦN — mất hàng đợi offline là mất cập nhật của anh em ngoài hiện trường.
+const moIdb=()=>new Promise((res,rej)=>{const r=indexedDB.open('bv',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'ma_khach'});r.onsuccess=()=>{const db=r.result;db.onclose=()=>{idb=moIdb()};res(db)};r.onerror=()=>rej(r.error)});
+let idb=moIdb();
+const qop1=async(m,f)=>{const db=await idb;return new Promise((res,rej)=>{const t=db.transaction('q',m),s=t.objectStore('q'),r=f(s);t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)})};
+const qop=async(m,f)=>{try{return await qop1(m,f)}catch(e){idb=moIdb();return await qop1(m,f)}};
 const qAdd=o=>qop('readwrite',s=>s.put(o)), qAll=()=>qop('readonly',s=>s.getAll()), qDel=k=>qop('readwrite',s=>s.delete(k));
 async function guiMot(o){
   let path=null;
@@ -105,10 +110,11 @@ function manHinhDangNhap(){
   $('#mk').onkeydown=e=>{if(e.key==='Enter')$('#vao').click()};
   $('#sdt').onkeydown=e=>{if(e.key==='Enter')$('#mk').focus()};
   $('#vao').onclick=async()=>{
-    ban($('#vao'));$('#loi').textContent='';
+    const loi=$('#loi');                       // giữ sẵn: màn hình có thể vẽ lại trong lúc chờ mạng
+    ban($('#vao'));if(loi)loi.textContent='';
     const {error}=await sb.auth.signInWithPassword({email:email($('#sdt').value),password:$('#mk').value});
     ban($('#vao'),false);
-    if(error)$('#loi').textContent='Sai số điện thoại hoặc mật khẩu';else khoiDong();
+    if(error){if(loi)loi.textContent='Sai số điện thoại hoặc mật khẩu'}else khoiDong();
   };
 }
 function manHinhDoiMK(){
@@ -117,10 +123,17 @@ function manHinhDoiMK(){
   <label>Nhập lại</label><input id="m2" type="password" autocomplete="new-password">
   <button class="full" id="luu">Lưu</button><p class="mut" id="loi"></p></div>`;
   $('#luu').onclick=async()=>{
-    const a=$('#m1').value;if(a.length<8)return $('#loi').textContent='Ít nhất 8 ký tự';
-    if(a!==$('#m2').value)return $('#loi').textContent='Hai mật khẩu chưa khớp';
-    const {error}=await sb.auth.updateUser({password:a});if(error)return $('#loi').textContent=error.message;
-    const r=await sb.rpc('doi_mat_khau_xong');if(r.error)return $('#loi').textContent=r.error.message;
+    // Chụp cả ô nhập lẫn chỗ hiện lỗi TRƯỚC mọi await: đổi mật khẩu xong là khung() vẽ lại
+    // cả màn, nên lần bấm thứ hai quay lại thì #loi đã không còn. Khoá nút luôn cho khỏi bấm đôi.
+    const nut=$('#luu'),loi=$('#loi'),a=$('#m1').value,b=$('#m2').value;
+    const noi=m=>{if(loi)loi.textContent=m};
+    if(a.length<8)return noi('Ít nhất 8 ký tự');
+    if(a!==b)return noi('Hai mật khẩu chưa khớp');
+    ban(nut);
+    const {error}=await sb.auth.updateUser({password:a});
+    if(error){ban(nut,false);return noi(error.message)}
+    const r=await sb.rpc('doi_mat_khau_xong');
+    if(r.error){ban(nut,false);return noi(r.error.message)}
     me.phai_doi_mat_khau=false;toast('Đã đổi mật khẩu');khung();
   };
 }
@@ -299,6 +312,8 @@ async function bangNam(pv,nam){
   let q=sb.from('viec').select('*').neq('trang_thai','huy').order('han',{nullsFirst:false}).limit(500);
   if(pv==='toi')q=q.eq('nguoi_nhan',me.id);
   let {data,error}=await q;
+  // Đổi tab trong lúc chờ mạng thì khung cũ đã bị thay, #bnam cũ rụng khỏi trang: vẽ tiếp là vô ích.
+  if(!o.isConnected)return;
   if(error)return o.innerHTML='<p class="mut">Lỗi: '+esc(error.message)+'</p>';
   if(pv==='giao')data=locTuGiao(data);
   const namCua=v=>new Date(v.han||v.tao_luc).getFullYear();
@@ -308,7 +323,7 @@ async function bangNam(pv,nam){
   o.innerHTML=`<div class="muc"><b>Việc trong năm</b><span class="mut">${ds.length} việc${mo?', '+mo+' đang mở':''}</span>
     <select id="nnam" aria-label="Chọn năm">${nams.map(y=>`<option value="${y}" ${y===n?'selected':''}>${y}</option>`).join('')}</select></div>
     ${ds.length?`<div class="ds"><table class="tb tb-nam"><thead><tr><th>STT</th><th>Nội dung</th><th>Đến hạn</th><th>Tình trạng</th></tr></thead><tbody>${ds.map((v,i)=>`<tr data-id="${v.id}"><td>${i+1}</td><td>${esc(v.tieu_de)}${pv==='giao'?`<div class="mut">${esc(ten(v.nguoi_nhan))}</div>`:''}</td><td class="han${qua(v)?' qua':''}">${v.han?dmy(new Date(v.han)):'chưa có'}</td><td class="mut">${esc(nhanGon(v))}</td></tr>`).join('')}</tbody></table></div>`:'<div class="ds"><div class="ds-trong">Năm này chưa có việc nào.</div></div>'}`;
-  $('#nnam').onchange=()=>bangNam(pv,+$('#nnam').value);
+  const nsel=o.querySelector('#nnam');if(nsel)nsel.onchange=()=>bangNam(pv,+nsel.value);
   o.querySelectorAll('tr[data-id]').forEach(r=>r.onclick=()=>chiTiet(r.dataset.id));
 }
 const gan=()=>document.querySelectorAll('.card[data-id],.vr[data-id]').forEach(c=>c.onclick=()=>chiTiet(c.dataset.id));
