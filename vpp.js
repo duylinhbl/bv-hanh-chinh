@@ -157,7 +157,11 @@ function veDon(){
     <p style="margin-top:12px"><b>Tổng cộng: ${tien(tongDon())}</b></p>
     ${cg?`<p class="mut">${cg} món chưa có giá</p>`:''}
     ${suaDuoc()
-      ? (laTruongKhoa()?'<button class="full" id="vgui">Gửi</button>':'')
+      ? (laTruongKhoa()
+          ? `<button class="full" id="vgui">${don&&don.trang_thai==='tra_lai'?'Gửi lại':'Gửi'}</button>`
+          // Không phải trưởng khoa thì không có nút Gửi. Trước đây chỗ này trống trơn,
+          // người dùng sửa xong không hiểu vì sao không gửi được.
+          : '<p class="mut">Sửa xong rồi nhờ trưởng khoa bấm Gửi — chỉ trưởng khoa nộp đơn được.</p>')
       : `<button class="sec full" id="vin"><i class="ic" data-i="in"></i> In</button>
          ${don&&don.trang_thai==='da_gui'&&laTruongKhoa()
             ? '<button class="sec full" id="vthu">Sửa lại</button>'
@@ -546,7 +550,11 @@ async function veGia(kyId){
   if(!$('#nd'))return;
   if(!ks||!ks.length)return n.innerHTML=luiQT()+khung('<p class="mut">Chưa có kỳ nào.</p>');
   bg.ky=(kyId&&ks.find(k=>k.id===kyId))||bg.ky&&ks.find(k=>k.id===bg.ky.id)||ks[0];
-  const {data,error}=await sb.rpc('vpp_bang_gia',{p_ky:bg.ky.id});
+  if(!dm.dvt.length){
+    const {data:dv}=await sb.from('vpp_dvt').select('dvt').order('dvt');
+    dm.dvt=(dv||[]).map(x=>x.dvt);
+  }
+  const {data,error}=await sb.rpc('vpp_bang_gia',{p_ky:bg.ky.id,p_ca:!!bg.caNgung});
   if(!$('#nd'))return;
   if(error)return n.innerHTML=luiQT()+khung('<p class="mut">Lỗi: '+esc(error.message)+'</p>');
   bg.ds=data||[];
@@ -554,7 +562,7 @@ async function veGia(kyId){
   const doi=bg.ds.filter(x=>x.nguon==='sua').length;
   const trong=bg.ds.filter(x=>!Number(x.don_gia)).length;
   n.innerHTML=luiQT()+khung(`
-    <h3>Bảng giá ${esc(thangVN(bg.ky.thang))}</h3>
+    <h3>Danh mục và giá ${esc(thangVN(bg.ky.thang))}</h3>
     <label for="gky">Kỳ</label>
     <select id="gky">${ks.map(k=>`<option value="${k.id}"${k.id===bg.ky.id?' selected':''}>${thangVN(k.thang)}</option>`).join('')}</select>
     <label for="gq">Tìm tên hàng</label>
@@ -563,8 +571,19 @@ async function veGia(kyId){
     <select id="gnhom"><option value="">Tất cả</option>
       ${Object.entries(NHOM).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
     <label class="oto"><input type="checkbox" id="gdoi"${bg.chiDoi?' checked':''}> Chỉ hiện món đã đổi giá kỳ này</label>
+    <label class="oto"><input type="checkbox" id="gngung"${bg.caNgung?' checked':''}> Hiện cả món đã ngừng dùng</label>
     <p class="mut">Đã sửa <b>${doi}</b> món${trong?` · <b>${trong}</b> món chưa có giá`:''}</p>
-  `)+'<div id="gkq"></div>';
+  `)+khung(`<h3>Thêm món vào danh mục</h3>
+    <label for="dten">Tên hàng</label><input id="dten" autocomplete="off">
+    <div class="hai">
+      <div><label for="dn2">Nhóm</label><select id="dn2">
+        ${Object.entries(NHOM).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+      <div><label for="dd2">Đơn vị tính</label><select id="dd2">
+        ${dm.dvt.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div>
+      <div><label for="dg2">Đơn giá</label><input id="dg2" type="number" inputmode="decimal" min="0" step="any" value=""></div>
+    </div>
+    <button class="full" id="dthem">Thêm vào danh mục</button>
+    <div id="dbao"></div>`)+'<div id="gkq"></div>';
   $('#vluiq').onclick=()=>A().veTab('tk');
   $('#gky').onchange=e=>veGia(e.target.value);
   let hen=null;
@@ -572,6 +591,8 @@ async function veGia(kyId){
   $('#gnhom').value=bg.nhom;
   $('#gnhom').onchange=e=>{bg.nhom=e.target.value;veBangGia()};
   $('#gdoi').onchange=e=>{bg.chiDoi=e.target.checked;veBangGia()};
+  $('#gngung').onchange=e=>{bg.caNgung=e.target.checked;veGia(bg.ky.id)};
+  $('#dthem').onclick=()=>themMon(false);
   veBangGia();
 }
 
@@ -585,19 +606,22 @@ function veBangGia(){
   if(!ds.length)return o.innerHTML=khung('<p class="mut">Không có món nào khớp.</p>');
   const GHG=150, cat=ds.length>GHG;
   o.innerHTML=khung(`<div class="cuon"><table class="tb tb-vpp"><thead><tr>
-      <th>Tên hàng</th><th>ĐVT</th><th class="num">Giá kỳ trước</th><th class="num">Giá kỳ này</th><th class="num">Chênh</th></tr></thead><tbody>
+      <th>Tên hàng</th><th>ĐVT</th><th class="num">Giá kỳ trước</th><th class="num">Giá kỳ này</th><th class="num">Chênh</th><th></th></tr></thead><tbody>
     ${ds.slice(0,GHG).map(x=>{
       const g=Number(x.don_gia), t=x.gia_truoc==null?null:Number(x.gia_truoc);
       const ch=(t!=null&&g&&g!==t)?g-t:null;
-      return `<tr><td>${esc(x.ten)}<div class="mut">${x.nhom} · ${esc(x.ma)}</div></td>
+      return `<tr${x.dang_dung===false?' class="mo"':''}><td>${esc(x.ten)}<div class="mut">${x.nhom} · ${esc(x.ma)}${x.dang_dung===false?' · ngừng dùng':''}</div></td>
         <td>${esc(x.dvt)}</td>
         <td class="num mut">${t?tien(t):'—'}</td>
         <td class="num"><input class="sl" type="number" inputmode="decimal" min="0" step="any"
             value="${g||''}" data-gia="${esc(x.ma)}" aria-label="Đơn giá ${esc(x.ten)}"></td>
-        <td class="num ${ch&&ch>0?'do':''}">${ch==null?'':(ch>0?'+':'')+ch.toLocaleString('vi-VN')}</td></tr>`;
+        <td class="num ${ch&&ch>0?'do':''}">${ch==null?'':(ch>0?'+':'')+ch.toLocaleString('vi-VN')}</td>
+        <td><button class="lnk" data-tat="${esc(x.ma)}" data-dd="${x.dang_dung===false?0:1}"
+            aria-label="${x.dang_dung===false?'Dùng lại':'Ngừng dùng'} ${esc(x.ten)}">${x.dang_dung===false?'<i class="ic" data-i="chay"></i>':'<i class="ic" data-i="tam-dung"></i>'}</button></td></tr>`;
     }).join('')}
     </tbody></table></div>${cat?`<p class="mut">Hiện ${GHG}/${ds.length} món. Gõ tên để thu hẹp.</p>`:''}`);
   o.querySelectorAll('[data-gia]').forEach(i=>i.onchange=()=>luuGia(i.dataset.gia,i.value,i));
+  o.querySelectorAll('[data-tat]').forEach(b=>b.onclick=()=>tatMon(b.dataset.tat,b.dataset.dd==='1'));
 }
 
 async function luuGia(ma,v,o){
@@ -766,61 +790,10 @@ function raGiay(h){
 // ================================================================
 let dm={q:'',nhom:'',dvt:[],ds:[]};
 
-async function veDM(){
-  const n=$('#nd'); n.innerHTML='<p class="mut">Đang tải…</p>';
-  const sb=A().sb;
-  if(!dm.dvt.length){
-    const {data}=await sb.from('vpp_dvt').select('dvt').order('dvt');
-    dm.dvt=(data||[]).map(x=>x.dvt);
-  }
-  if(!$('#nd'))return;
-  n.innerHTML=khung(`<h3>Danh mục vật tư</h3>
-    <label for="dq">Tìm</label>
-    <input id="dq" placeholder="Tên hàng hoặc mã" autocomplete="off" value="${esc(dm.q)}">
-    <label for="dnhom">Nhóm</label>
-    <select id="dnhom"><option value="">Tất cả</option>
-      ${Object.entries(NHOM).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
-  `)+khung(`<h3>Thêm món</h3>
-    <label for="dten">Tên hàng</label><input id="dten" autocomplete="off">
-    <div class="hai">
-      <div><label for="dn2">Nhóm</label><select id="dn2">
-        ${Object.entries(NHOM).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
-      <div><label for="dd2">Đơn vị tính</label><select id="dd2">
-        ${dm.dvt.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div>
-      <div><label for="dg2">Đơn giá</label><input id="dg2" type="number" inputmode="decimal" min="0" step="any" value=""></div>
-    </div>
-    <button class="full" id="dthem">Thêm vào danh mục</button>
-    <div id="dbao"></div>`)+'<div id="dkq"></div>';
-  $('#dnhom').value=dm.nhom;
-  let hen=null;
-  $('#dq').oninput=()=>{clearTimeout(hen);hen=setTimeout(()=>{dm.q=$('#dq').value;timDM()},250)};
-  $('#dnhom').onchange=e=>{dm.nhom=e.target.value;timDM()};
-  $('#dthem').onclick=()=>themMon(false);
-  timDM();
-}
+// Màn "Danh mục" và "Bảng giá theo kỳ" đã gộp làm một (anh Linh 08/12): danh mục
+// vốn đã có giá, tách hai chỗ thì sửa giá một nơi, bật/tắt món một nơi khác.
+// Giữ tên cũ để nút nào còn gọi VPP.dm() vẫn chạy.
 
-async function timDM(){
-  const o=$('#dkq'); if(!o)return;
-  let q=A().sb.from('vpp_danh_muc').select('ma,ten,nhom,dvt,gia_mua,ban_lai,dang_dung').order('ten').limit(120);
-  const k=kd(dm.q);
-  if(k)q=q.or(`kd.ilike.%${k}%,ma.ilike.%${dm.q.trim()}%`);
-  if(dm.nhom)q=q.eq('nhom',dm.nhom);
-  const {data,error}=await q;
-  if(!$('#dkq'))return;
-  if(error)return o.innerHTML=khung('<p class="mut">Lỗi: '+esc(error.message)+'</p>');
-  if(!data.length)return o.innerHTML=khung('<p class="mut">Không tìm thấy</p>');
-  o.innerHTML=khung(`<div class="cuon"><table class="tb tb-vpp"><thead><tr>
-      <th>Tên hàng</th><th>Nhóm</th><th>ĐVT</th><th class="num">Đơn giá</th><th></th></tr></thead><tbody>
-    ${data.map(x=>`<tr${x.dang_dung?'':' class="mo"'}>
-      <td>${esc(x.ten)}<div class="mut">${esc(x.ma)}${x.ban_lai?' · bán lại':''}${x.dang_dung?'':' · ngừng dùng'}</div></td>
-      <td>${x.nhom}</td><td>${esc(x.dvt)}</td>
-      <td class="num">${Number(x.gia_mua)?tien(x.gia_mua):'<span class="mut">—</span>'}</td>
-      <td><button class="lnk" data-tat="${esc(x.ma)}" data-dd="${x.dang_dung?1:0}"
-          aria-label="${x.dang_dung?'Ngừng dùng':'Dùng lại'} ${esc(x.ten)}">${x.dang_dung?'<i class="ic" data-i="tam-dung"></i> ':'<i class="ic" data-i="chay"></i> '}</button></td>
-    </tr>`).join('')}</tbody></table></div>
-    ${data.length>=120?'<p class="mut">120/120+ món</p>':''}`);
-  o.querySelectorAll('[data-tat]').forEach(b=>b.onclick=()=>tatMon(b.dataset.tat,b.dataset.dd==='1'));
-}
 
 async function themMon(ep){
   const ten=$('#dten').value.trim();
@@ -841,15 +814,15 @@ async function themMon(ep){
   bao.innerHTML='';
   $('#dten').value=''; $('#dg2').value='';
   A().toast('Đã thêm, mã '+data);
-  timDM();
+  veGia(bg.ky&&bg.ky.id);
 }
 
 async function tatMon(ma,dang){
   const {error}=await A().sb.from('vpp_danh_muc').update({dang_dung:!dang}).eq('ma',ma);
   if(error)return A().toast('Không đổi được: '+error.message);
   A().toast(dang?'Đã ngừng dùng':'Đã dùng lại');
-  timDM();
+  veGia(bg.ky&&bg.ky.id);
 }
 
-window.VPP={ve, qt:veQT, gia:veGia, dm:veDM, laTCHC, docSo};
+window.VPP={ve, qt:veQT, gia:veGia, dm:veGia, laTCHC, docSo};
 })();

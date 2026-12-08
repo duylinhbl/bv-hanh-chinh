@@ -1996,3 +1996,18 @@ Mỗi lần sửa ghi một dòng `nhat_ky` (`vpp_sua_sl` / `vpp_bo_mon`) kèm s
 Sửa xong nạp lại `vpp_tinh_hinh` để cột chi phí và cảnh báo vượt định mức khớp số mới.
 
 Đã thử trên dữ liệu thật: chị Thảo qua được chốt chặn quyền, chỉ vướng chốt trạng thái ("Đơn đang ở tra_lai, khoa còn sửa được nên phòng chưa sửa thay"); chị Hồ Kim Ngân bị chặn ngay ở chốt quyền.
+
+## v191 — Gộp "Danh mục" và "Bảng giá theo kỳ"; làm rõ chỗ gửi lại đơn
+
+**Gộp hai màn.** Danh mục vốn đã có giá, mà tách hai chỗ thì sửa giá một nơi, bật/tắt món một nơi khác. Nay còn **một màn "Danh mục và giá"**: chọn kỳ ở đầu, rồi trên cùng một bảng có tên hàng, ĐVT, **giá kỳ trước**, **giá kỳ này** (gõ sửa tại chỗ), chênh lệch, và nút ngừng dùng / dùng lại. Form thêm món nằm ngay trên bảng. Thêm bộ lọc *"Hiện cả món đã ngừng dùng"*.
+- Giữ phân biệt quan trọng: `vpp_danh_muc.gia_mua` là giá đứng của món, còn `vpp_bao_gia(ky_id, ma, don_gia)` là giá **của riêng tháng đó** — đây mới là con số đi vào tờ trình. Gộp màn chứ không gộp dữ liệu.
+- `vpp_bang_gia()` thêm cột `dang_dung` và tham số `p_ca` để xem cả món đã ngừng.
+- Màn Tôi còn một nút thay vì hai. `VPP.dm()` giữ lại, trỏ vào màn gộp.
+
+**Chuyện "trả lại xong không gửi lại được".** Dựng lại trên khung thử với đúng tình huống (đơn `tra_lai`, kỳ mở, người dùng TCHC) thì **nút Gửi vẫn hiện** — mã không hỏng. Nguyên nhân thật gần như chắc là máy anh Linh còn giữ bản cũ v186 trở về trước: lúc đó `nap()` bám kỳ **mới nhất theo tháng** là 01/2027 đang khoá, nên `kyMo()` sai → không có nút Gửi. v187 đã sửa (ưu tiên kỳ đang mở).
+
+Dù vậy chỗ này vẫn im lặng khó hiểu nên đã làm rõ:
+- Đơn bị trả lại thì nút ghi **"Gửi lại"** thay vì "Gửi".
+- **Không phải trưởng khoa** thì trước đây chỗ đó trống trơn — sửa xong không hiểu sao không gửi được. Nay ghi rõ: *"Sửa xong rồi nhờ trưởng khoa bấm Gửi — chỉ trưởng khoa nộp đơn được."*
+
+**Ghi nhớ về khung thử:** `vpp.js` đọc `window.BVAPP`, không phải `window.A`. Giả lập nhầm `window.A` thì `me` rỗng, `laTruongKhoa()` trả false và sinh ra "lỗi" không có thật — đã mất một lúc vì chuyện này.

@@ -78,6 +78,22 @@ kiem(/Khoa đăng ký \$\{d\.so_luong_khoa\}, phòng sửa còn \$\{d\.so_luong\
 kiem(/const \{data:th\}=await sb\.rpc\('vpp_tinh_hinh',\{p_ky:qt\.ky\.id\}\);\s*\n\s*qt\.hang=th\|\|\[\]; veDS\(\); xemDon\(id,tenKhoa\);/.test(js),
   'sửa xong nạp lại tình hình để chi phí và cảnh báo vượt định mức khớp số mới');
 
+// Gộp màn Danh mục và Bảng giá (anh Linh 08/12).
+kiem(/Danh mục và giá \$\{esc\(thangVN/.test(js) && !/veDM|timDM/.test(js),
+  'chỉ còn MỘT màn danh mục kèm giá, không còn màn danh mục riêng');
+kiem(/dm:veGia/.test(js), 'lối gọi cũ VPP.dm() vẫn chạy, trỏ vào màn gộp');
+kiem(/Danh mục và giá vật tư/.test(app) && !/Bảng giá theo kỳ/.test(app) && !/vppd/.test(app),
+  'màn Tôi chỉ còn một nút thay vì hai nút Danh mục và Bảng giá');
+kiem(/rpc\('vpp_bang_gia',\{p_ky:bg\.ky\.id,p_ca:!!bg\.caNgung\}\)/.test(js)
+  && /id="gngung"/.test(js),
+  'xem được cả món đã ngừng dùng ngay trên màn gộp');
+kiem(/data-tat="\$\{esc\(x\.ma\)\}"/.test(js) && /id="dthem"/.test(js),
+  'bật/tắt món và thêm món mới nằm luôn trên màn gộp');
+kiem(/don&&don\.trang_thai==='tra_lai'\?'Gửi lại':'Gửi'/.test(js),
+  'đơn bị trả lại thì nút ghi "Gửi lại" cho rõ');
+kiem(/Sửa xong rồi nhờ trưởng khoa bấm Gửi/.test(js),
+  'không phải trưởng khoa thì nói rõ vì sao không có nút Gửi, không để trống trơn');
+
 console.log('Đặt văn phòng phẩm');
 
 // ---------- nghiệp vụ anh Linh đã chốt ----------
@@ -92,7 +108,8 @@ kiem(!/data-them/.test(js.split('veQT()')[0].split('function veChon')[1] || '') 
 kiem(/laTruongKhoa\(\)/.test(js) && /vgui/.test(js),
   'chỉ trưởng khoa mới thấy nút gửi đơn');
 kiem(/id="vin"><i class="ic" data-i="in"><\/i> In<\/button>/.test(js), 'nút in chỉ một chữ In');
-kiem(/id="vgui">Gửi<\/button>/.test(js), 'nút gửi chỉ một chữ Gửi');
+kiem(/id="vgui">\$\{don&&don\.trang_thai==='tra_lai'\?'Gửi lại':'Gửi'\}<\/button>/.test(js),
+  'nút gửi chỉ một chữ Gửi, đơn bị trả lại thì ghi Gửi lại');
 
 // Không có kho: không được có chữ tồn kho / nhập kho trong nghiệp vụ mới
 kiem(!/ton_kho|tồn kho|nhap_kho|nhập kho/i.test(js), 'không dựng mô-đun kho trong app');
@@ -255,7 +272,8 @@ kiem(/if\(tab==='vt'&&!\(me\.la_quan_tri\|\|me\.nhap_tc/.test(app),
 kiem(/<span>Vật tư<\/span>/.test(app), 'tên menu là Vật tư, không phải "đặt văn phòng phẩm"');
 kiem(!/Đặt văn phòng phẩm<\/button>/.test(app), 'bỏ nút cũ trong tab Tôi');
 kiem(/Vật tư \$\{esc\(thangVN\(ky\.thang\)\)\}/.test(js), 'tiêu đề màn ghi rõ tháng');
-kiem(/id="vppd"/.test(app) && /window\.VPP\.dm\(\)/.test(app), 'có menu Danh mục vật tư');
+kiem(/id="vppg"/.test(app) && /window\.VPP\.gia\(\)/.test(app),
+  'có menu Danh mục và giá vật tư (đã gộp hai menu cũ làm một)');
 kiem(/me\.nhap_tc\)\?'<button class="sec full" id="vppq"/.test(app),
   'Thảo (nhap_tc) thấy quản lý kỳ, bảng giá và danh mục');
 
@@ -301,7 +319,7 @@ kiem(/const vuot=hm!==null&&t>hm/.test(js), 'bên khoa cũng tính vượt theo 
 kiem(/coVuotNhom/.test(js), 'dùng chung một hàm xét vượt cho mọi chỗ');
 
 // nút In chỉ hiện sau khi gửi, không nằm kế nút Gửi
-kiem(/suaDuoc\(\)\s*\?\s*\(laTruongKhoa\(\)\?'<button class="full" id="vgui">Gửi<\/button>':''\)/.test(js)
+kiem(/suaDuoc\(\)\s*\n\s*\? \(laTruongKhoa\(\)/.test(js)
   && /:\s*`<button class="sec full" id="vin"><i class="ic" data-i="in"><\/i> In<\/button>/.test(js),
   'đang nhập thì chỉ có nút Gửi, gửi xong mới có nút In');
 
