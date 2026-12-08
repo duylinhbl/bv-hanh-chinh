@@ -116,6 +116,9 @@ kiem(/background:var\(--ruy-bang\) right top\/300px 96px no-repeat,\s*\n\s*var\(
   kiem(!!m && /viewBox="0 0 300 96"/.test(m[0])
     && /fill="%23C9D2CC"/.test(m[0]) && /fill="%237CC242"/.test(m[0]) && /fill="%2300923F"/.test(m[0]),
     'mảng góc: dải bạc chéo ở dưới, nêm xanh lá non, nêm xanh logo ôm sát góc — như thiệp mời'); }
+{ const m = /--ruy-bang:url\('[^']*'\)/.exec(css);
+  kiem(!!m && /C214,60 136,33 100,0/.test(m[0]) && /C236,42 178,25 146,0/.test(m[0]),
+    'rìa mảng góc PHÌNH RA phía ngoài (điểm điều khiển nằm dưới dây cung) — lật ngược thành lõm là mảng hoá lưỡi dao ép mép trên'); }
 { const m = /--chan-song:url\('[^']*'\)/.exec(css);
   kiem(!!m && /viewBox="0 0 120 24"/.test(m[0]) && /fill="%23006A2E"/.test(m[0]),
     'dải sóng ở chân cao cố định 24px, ba sắc xanh, lớp đậm nằm trước'); }

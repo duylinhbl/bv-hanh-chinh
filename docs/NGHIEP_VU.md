@@ -1861,3 +1861,8 @@ Toàn bộ **568 mục, tất cả đạt**.
 - v178 làm góc trên bên phải thành **ba sọc mảnh song song** — sai hẳn mẫu. Thiệp dùng **một mảng xanh đặc ôm góc** (xanh logo ở trong, viền xanh lá non ở ngoài) và **một dải bạc chéo riêng** chạy bên dưới nó.
 - Mảng góc rộng cố định 300px, neo mép phải.
 - Nhãn phiên bản giờ luôn nằm trong mảng xanh nên đổi lại thành chữ trắng. (Bản sọc trước đó thì ngược lại — chỗ đó là nền trắng. Ghi lại để khỏi đổi nhầm lần nữa.)
+
+## v180 — Lật lại đường cong mảng góc
+
+- v179 vẽ rìa mảng góc **lõm vào**, nên mảng xanh thành một lưỡi dao ép sát mép trên. Thiệp thì rìa **phình ra** phía ngoài (điểm điều khiển nằm dưới dây cung).
+- Đã khoá bằng kiểm thử: hai đoạn cong `C214,60 136,33 100,0` và `C236,42 178,25 146,0` phải còn nguyên.
