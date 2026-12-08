@@ -195,7 +195,14 @@ const chuKy=(m,stack)=>{
   return (String(m).replace(/^(promise|js): /,'').slice(0,90)+(noi?' @'+noi:'')).slice(0,120);
 };
 const PHIEN_BAN=(((document.querySelector('script[src*="app.js"]')||{}).src||'').split('v=')[1])||null;
+// Hai thứ KHÔNG phải lỗi của app, chặn ngay ở cửa cho đỡ ngập bảng loi_app:
+//  - zaloJSV2: trình duyệt trong Zalo tự chèn script của nó vào trang mình.
+//  - "Script error." rỗng: lỗi từ script khác miền (supabase-js trên CDN), trình duyệt
+//    giấu nội dung nên chi tiết chỉ còn ":0" — ghi vào cũng không tra ra được gì.
+//    Chỉ bỏ khi KHÔNG có vết mã nào; nếu sau này có vết thật thì vẫn ghi.
+const boQua=(m,ct)=>/zaloJSV2/.test(m)||(/^js: Script error\.?$/.test(m)&&!/\.js:\d/.test(ct||''));
 const ghiLoi=(m,ct)=>{try{
+  if(boQua(String(m),String(ct||'')))return;
   const k=chuKy(m,ct);
   if(ghiLoi.last===k)return; ghiLoi.last=k;            // khỏi dội trong cùng một phiên
   sb.rpc('ghi_loi',{p_chu_ky:k,p_thong_diep:String(m).slice(0,300),p_chi_tiet:String(ct||'').slice(0,1500),
