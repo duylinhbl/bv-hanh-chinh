@@ -294,4 +294,19 @@ kiem(!/hienTuGiao|tgtoggle|Hiện ra<\/a>/.test(app),
 kiem(/const locTuGiao=d=>\(d\|\|\[\]\)\.filter/.test(app),
   'màn Giao luôn lọc việc tự giao của người khác, không có cờ bật tắt');
 
+// ---- Văn phong: app nói với người dùng, không phải Claude nói với anh Linh (v199) ----
+// Anh Linh 08/12: "coi lại văn phong câu từ sao cho giống phần mềm người làm,
+// chú thích nhiều quá là ra cái máy ko ah".
+const boComment = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
+const MOD = ['app.js','kh.js','lich.js','ct.js','nd.js','thuoc.js','tracuu.js','tc.js','vpp.js'];
+const xung = MOD.filter(f => /\b(bồ|tui)\b/i.test(boComment(doc(f))));
+kiem(xung.length === 0, 'không xưng "bồ"/"tui" trong chữ hiện ra cho người dùng' +
+  (xung.length ? ' — còn ở ' + xung.join(', ') : ''));
+kiem(!/Đã đọc, đã hiểu/.test(app), 'nút xác nhận thông báo chỉ ghi "Đã đọc"');
+kiem(/>Hạn<\/label>|Hạn<\/label>/.test(app) && !/app sẽ nhắc trước 3 ngày/.test(app),
+  'ô Hạn không kèm chú thích mô tả cách app nhắc');
+kiem(!/\(quyết định các bước phải làm/.test(app), 'ô Loại việc không kèm chú thích');
+kiem(!/app sẽ nhắn cho từng người/.test(doc('ct.js')), 'ô Thành phần không kèm chú thích');
+kiem(!/ai đăng nhập cũng xem được/.test(doc('ct.js')), 'ô Toàn viện không kèm chú thích');
+
 ket('giao_dien_chuan');

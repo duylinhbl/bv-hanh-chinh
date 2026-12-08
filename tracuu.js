@@ -41,7 +41,7 @@ async function ve(){
   const n=$('#nd'); n.innerHTML='<p class="mut">Đang tải…</p>';
   await tai();
   n.innerHTML=`<div class="card"><h3>Tra cứu chuyên môn</h3>
-    <p class="mut">Các danh mục dùng chung của bệnh viện. Mỗi danh mục ghi rõ nguồn và ngày cập nhật.</p></div>`
+    <p class="mut">Các danh mục dùng chung của bệnh viện.</p></div>`
     + NHANH.map(the).join('');
   n.querySelectorAll('[data-nh]').forEach(el=>{
     const nh=NHANH.find(x=>x.ma===el.dataset.nh);

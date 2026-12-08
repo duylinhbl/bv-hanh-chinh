@@ -106,7 +106,7 @@ async function chiTiet(id){
   <div class="card">
     <h3>Mã thanh toán bảo hiểm ICD-10</h3>
     ${bangIcd(ds||[],ten)}
-    <p class="mut" style="margin-top:10px">Danh sách này do khoa Dược / phòng KHTH của bệnh viện gắn, dùng để <b>tham khảo khi kê đơn và thanh toán BHYT</b>. Không thay thế chỉ định của bác sĩ điều trị.</p>
+    <p class="mut" style="margin-top:10px">Do khoa Dược và phòng KHTH gắn. Không thay thế chỉ định của bác sĩ điều trị.</p>
     ${quyen?`<button class="sec" id="tgan" style="margin-top:6px">Gắn mã ICD-10</button>`:''}
   </div>
   <div id="tform"></div>`;
@@ -133,7 +133,7 @@ async function formGan(t){
   const {count}=await A().sb.from('icd10').select('ma',{count:'exact',head:true});
   if(!count){
     o.innerHTML=`<div class="card"><h3>Gắn mã ICD-10</h3>
-      <p class="xacnhan">Chưa nạp danh mục mã ICD-10 nên chưa chọn mã được. Nạp danh mục theo TT 06/2026 rồi mới gắn — để người gắn <b>chọn</b> mã thay vì gõ tay, tránh sai mã.</p></div>`;
+      <p class="xacnhan">Chưa nạp danh mục mã ICD-10 theo TT 06/2026 nên chưa gắn mã được.</p></div>`;
     o.scrollIntoView({behavior:'smooth',block:'nearest'}); return;
   }
   o.innerHTML=`<div class="card"><h3>Gắn mã ICD-10 cho ${esc(t.ten)}</h3>

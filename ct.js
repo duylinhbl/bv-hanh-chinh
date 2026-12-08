@@ -113,16 +113,16 @@ async function form(e){
     ${amb.map((a,i)=>`<div class="card" style="margin:8px 0"><div class="mut">Có nhiều người tên "${esc(a.tok)}", chọn đúng người:</div>${a.ids.map(id=>{const p=PL.find(x=>x.id===id);return `<button class="sec" data-pick="${i}|${id}" style="margin:4px 4px 0 0">${esc(p.ho_ten)} · ${esc((p.khoa||'').replace(/^(KHOA|PHÒNG) /,''))}${p.nam_sinh?' · '+p.nam_sinh:''}</button>`}).join('')}</div>`).join('')}
     ${thieu.length?`<div class="banner">Không tìm thấy: ${thieu.map(esc).join(', ')}. Thêm tay ở phần Thành phần bên dưới.</div>`:''}`}
     <label>Ngày</label><input id="ng" type="date" value="${e?e.ngay:chon}">
-    <label>Giờ (ví dụ 8h-9h30, 14h; để trống nếu cả ngày)</label><input id="gio" placeholder="8h-9h" value="${e&&(e.gio_bd||e.gio_kt)?gioTxt(e).replace('đến ','-'):''}">
+    <label>Giờ</label><input id="gio" placeholder="8h-9h" value="${e&&(e.gio_bd||e.gio_kt)?gioTxt(e).replace('đến ','-'):''}">
     <label>Nội dung</label><textarea id="nd2">${e?esc(e.noi_dung):''}</textarea><label>Địa điểm</label><input id="dd" value="${e?esc(e.dia_diem||''):''}">
-    <label>Thành phần tham dự (app sẽ nhắn cho từng người)</label>
-    <div class="mut">Khoa/phòng (cả khoa xem được lịch; chỉ nhắn trưởng khoa và ĐD trưởng):</div>
+    <label>Thành phần tham dự</label>
+    <div class="mut">Khoa/phòng — nhắn trưởng khoa và ĐD trưởng:</div>
     <div id="kchips" style="margin:4px 0">${[...kh].map(i=>{const k=(ks||[]).find(x=>x.id===i);const l=(LD||[]).filter(x=>x.khoa_id===i).map(x=>x.ho_ten).join(', ');return `<span class="tag" data-xk="${i}" style="margin:2px;padding:4px 10px">${esc(k?k.ten:'?')}${l?' → '+esc(l):''} ✕</span>`}).join('')||'<span class="mut">Chưa chọn</span>'}</div>
     <input id="timk" placeholder="Gõ tên khoa/phòng để thêm…"><div id="kqk"></div>
     <div class="mut" style="margin-top:8px">Từng người:</div><div id="chips" style="margin:4px 0">${[...sel].map(i=>`<span class="tag" data-x="${i}" style="margin:2px;padding:4px 10px">${esc((ten[i]||{}).ho_ten||'?')} ✕</span>`).join('')||'<span class="mut">Chưa chọn</span>'}</div>
     <input id="tim" placeholder="Gõ tên để thêm…"><div id="kq"></div>
-    <label style="font-weight:400;margin-top:10px"><input id="rt" type="checkbox" style="width:auto" ${e&&e.toan_vien?'checked':''}> Toàn viện (ai đăng nhập cũng xem được)</label>
-    <div class="mut">Để trống: chỉ thành phần ghi ở trên, người tạo và BGĐ/TCHC xem được lịch này.</div>
+    <label style="font-weight:400;margin-top:10px"><input id="rt" type="checkbox" style="width:auto" ${e&&e.toan_vien?'checked':''}> Toàn viện</label>
+    <div class="mut"></div>
     <button class="full" id="luu">${sua?'<i class="ic" data-i="luu"></i> Lưu và nhắn người liên quan':'<i class="ic" data-i="luu"></i> Tạo lịch và nhắn thành phần'}</button>${sua?'<button class="full dng" id="huy"><i class="ic" data-i="loi"></i> Hủy lịch này</button>':''}<p class="mut" id="loi"></p></div>`;
     $('#lui').onclick=dung;
     if($('#pt'))$('#pt').onclick=()=>{

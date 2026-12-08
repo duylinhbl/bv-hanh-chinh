@@ -120,8 +120,8 @@ async function formDoi(key){
    <div class="mut">Ca của bạn: <b>${TH[pd(ng).getDay()]} ${dm(ng)} · ${esc(vtn[vt]||'')}</b></div>
    <label>Đổi với ai</label><input id="nq" placeholder="Gõ tên để lọc…" autocomplete="off"><select id="nb"></select>
    <label>Ca của người đó mà bạn sẽ nhận lại</label><select id="cb"></select>
-   <label>Lý do (không bắt buộc)</label><textarea id="ld"></textarea>
-   <div class="mut" style="margin-top:8px">Sau khi người kia đồng ý, yêu cầu gửi trưởng khoa, điều dưỡng trưởng khoa và Ban Giám đốc duyệt, cuối cùng KHTH xác nhận thì lịch mới được đổi.</div>
+   <label>Lý do</label><textarea id="ld"></textarea>
+   <div class="mut" style="margin-top:8px">Người kia đồng ý xong, KHTH xác nhận là lịch đổi.</div>
    <button class="full" id="gd"><i class="ic" data-i="gui"></i> Gửi đề nghị đổi trực</button><p class="mut" id="loi"></p></div>`;
   const dien=q=>{const x=fx(q),l=ds.filter(p=>!x||fx(p.ho_ten+' '+(p.khoa||'')).includes(x)).slice(0,60);
     $('#nb').innerHTML=l.map(p=>`<option value="${p.id}">${esc(p.ho_ten)}${p.khoa?' · '+esc(p.khoa.replace(/^(KHOA|PHÒNG) /,'')):''}${p.nam_sinh?' · '+p.nam_sinh:''}</option>`).join('')||'<option value="">Không có ai khớp</option>';
@@ -191,7 +191,7 @@ async function soan(ky){
     q('#nd').innerHTML=`<button class="sec" id="lui">← Quay lại</button>
     <div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)} ${ky.trang_thai==='nhap'?'<span class="tag amb">Nháp</span>':'<span class="tag grn">Đã công bố</span>'}</h3>
     <div class="row"><button class="sec" id="cp"><i class="ic" data-i="bang"></i> Sao chép từ kỳ trước</button><button class="sec" id="in"><i class="ic" data-i="in"></i> In</button></div>
-    <label style="font-weight:400;margin-top:8px"><input id="ta" type="checkbox" style="width:auto" ${tatca?'checked':''}> Hiện toàn bộ nhân sự (bỏ lọc theo khoa)</label></div>
+    <label style="font-weight:400;margin-top:8px"><input id="ta" type="checkbox" style="width:auto" ${tatca?'checked':''}> Hiện toàn bộ nhân sự</label></div>
     ${dsNgay.map(n=>{const cb=pd(n).getDay()===0||pd(n).getDay()===6;
       return `<div class="card ngay" data-n="${n}"><h3>${TH[pd(n).getDay()]} ${dm(n)}<span class="loisl"></span></h3>${VT.filter(v=>v.nhom==='truc'||(cb&&v.nhom==='cbvc')).map(v=>`<label>${esc(v.ten)}</label>`+(NHOM[v.id]?`<select data-g="${n}|${v.id}" style="margin-bottom:4px">${nhomOpt(v,n)}</select>`:'')+Array.from({length:v.so_nguoi},(_,i)=>`<select data-k="${n}|${v.id}|${i}" style="margin-bottom:4px">${opt(v,m[`${n}|${v.id}|${i}`])}</select>`).join('')).join('')}</div>`}).join('')}
     <div class="card"><button class="full" id="luu">Lưu</button>${ky.trang_thai==='nhap'?'<button class="full" id="cb"><i class="ic" data-i="loa"></i> Công bố lịch</button>':''}<p class="mut" id="loi"></p></div>`;
@@ -221,7 +221,7 @@ async function soan(ky){
       if(!data||!data[0])return toast('Chưa có kỳ trước');
       const src=await taiKy(data[0]),off=Math.round((pd(ky.tu_ngay)-pd(data[0].tu_ngay))/864e5);
       m={};for(const [k,v] of Object.entries(src)){const [n,vt,tt]=k.split('|'),nn=add(n,off);if(nn<=ky.den_ngay&&!(PM[v]&&PM[v].khong_truc))m[`${nn}|${vt}|${tt}`]=v}
-      dung();toast('Đã chép, bồ kiểm tra lại rồi Lưu');
+      dung();toast('Đã chép, kiểm tra lại rồi Lưu');
     };
     const dsCa=mm=>{const r={};for(const [k,v] of Object.entries(mm)){if(!v)continue;const [n,vt]=k.split('|');(r[v]=r[v]||new Set()).add(n+'|'+vt)}return r};
     const sv=async()=>{$('#loi').textContent='';try{await luu(ky,m);

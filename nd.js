@@ -20,7 +20,7 @@ const CO=[
   ['la_quan_tri','Quản trị','Phân quyền, xoá được mọi mục, xem sức khỏe hệ thống'],
   ['nhap_tc','Nhập chi phí','Nhập phiếu đề nghị thanh toán, quản lý vật tư'],
   ['duoc_xep_lich','Xếp lịch trực','Lập và công bố lịch trực'],
-  ['duoc_nop_don','Nộp đơn vật tư','Thay khoa gửi đơn vật tư lên phòng — trưởng khoa vốn đã có quyền này'],
+  ['duoc_nop_don','Nộp đơn vật tư','Gửi đơn vật tư thay khoa'],
   ['khong_truc','Không xếp trực','Nghỉ phép, thai sản, hợp đồng — bỏ khỏi lịch trực'],
 ];
 
@@ -137,7 +137,7 @@ function moNguoi(id,giuChoCu){
     r=>khoeMatKhau(n.ho_ten,r.mat_khau));
   if($('#ndkhoa2'))$('#ndkhoa2').onclick=()=>{
     const dong=n.hoat_dong;
-    if(dong&&!confirm('Khoá tài khoản '+n.ho_ten+'? Người này sẽ không đăng nhập được nữa. Việc và lịch sử vẫn giữ nguyên.'))return;
+    if(dong&&!confirm('Khoá tài khoản '+n.ho_ten+'? Người này sẽ không đăng nhập được nữa.'))return;
     goi('khoa',{nguoi_id:n.id,khoa:dong},async()=>{A().toast(dong?'Đã khoá':'Đã mở lại');await nap();ve()});
   };
 }
@@ -161,7 +161,7 @@ function formThem(){
     <label for="ndtcv">Chức vụ</label>
     <input id="ndtcv" placeholder="để trống cũng được">
     <button class="full" id="ndtluu">Tạo tài khoản</button>
-    <p class="mut">Máy tự đặt một mật khẩu tạm và hiện ra một lần. Người nhận bắt buộc đổi ngay lần đăng nhập đầu.</p>
+    <p class="mut">Mật khẩu tạm hiện một lần, người nhận phải đổi khi đăng nhập.</p>
     <div id="ndbao"></div>
   </div>`;
   $('#ndct').scrollIntoView({behavior:'smooth',block:'start'});
@@ -189,7 +189,7 @@ function khoeMatKhau(ten,mk){
   el.innerHTML=`<div class="luu-mk"><b>Mật khẩu tạm của ${esc(ten)}</b>
     <div class="mk">${esc(mk)}</div>
     <button class="sec" id="ndchep">Sao chép</button>
-    <p>Báo lại cho người này, họ phải đổi ngay lần đăng nhập đầu. Đóng màn là không xem lại được.</p></div>`;
+    <p>Đọc cho người này. Đóng là không xem lại được.</p></div>`;
   $('#ndchep').onclick=async()=>{
     try{await navigator.clipboard.writeText(mk);A().toast('Đã sao chép')}
     catch(e){const r=document.createRange();r.selectNode(el.querySelector('.mk'));
