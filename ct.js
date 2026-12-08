@@ -67,6 +67,8 @@ async function dung(){
   if(error)throw error;
   const ids=(ev||[]).map(e=>e.id);
   const tp={};if(ids.length){const {data}=await A().sb.from('lich_cong_tac_tp').select('lich_id,nguoi_id').in('lich_id',ids).limit(5000);(data||[]).forEach(r=>(tp[r.lich_id]=tp[r.lich_id]||[]).push(r.nguoi_id))}
+  // Khoa được chọn: cần tải lại để khi SỬA lịch không bị mất danh sách khoa đã ghi.
+  const tk={};if(ids.length){const {data}=await A().sb.from('lich_cong_tac_khoa').select('lich_id,khoa_id').in('lich_id',ids).limit(5000);(data||[]).forEach(r=>(tk[r.lich_id]=tk[r.lich_id]||[]).push(r.khoa_id))}
   const co={};(ev||[]).forEach(e=>{if(!e.huy)co[e.ngay]=(co[e.ngay]||0)+1});
   const hom=iso(new Date());
   let grid='';for(let d=start;d<=end;d=add(d,1)){const x=pd(d),ngoai=x.getMonth()!==view.m,t=monday(chon)===monday(d);
@@ -74,12 +76,12 @@ async function dung(){
   const tuan=Array.from({length:7},(_,i)=>add(monday(chon),i));
   const mine=A().me.id;
   const the=e=>{const ps=tp[e.id]||[],toi=ps.includes(mine),qt=A().me.la_quan_tri;return `<div class="card" data-ex="${e.id}" style="cursor:pointer;${toi?'border-color:var(--pri);border-width:2px;':''}${e.huy?'opacity:.55;':''}">
-    <div style="${e.huy?'text-decoration:line-through':''}"><b>${gioTxt(e)}</b> · ${esc(ngan(e.noi_dung,60))} ${e.huy?'<span class="tag red">Đã hủy</span>':toi?'<span class="tag grn">Có tên bạn</span>':''}${e.rieng_tu?'<span class="tag">Riêng</span>':''}</div>
+    <div style="${e.huy?'text-decoration:line-through':''}"><b>${gioTxt(e)}</b> · ${esc(ngan(e.noi_dung,60))} ${e.huy?'<span class="tag red">Đã hủy</span>':toi?'<span class="tag grn">Có tên bạn</span>':''}${e.toan_vien?'<span class="tag">Toàn viện</span>':''}</div>
     <div class="ct" id="ct-${e.id}" style="display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:8px">
       <div style="white-space:pre-wrap">${esc(e.noi_dung)}</div>${e.dia_diem?`<div class="mut" style="white-space:pre-wrap"><i class="ic" data-i="vi-tri"></i> ${esc(e.dia_diem)}</div>`:''}
       <div class="mut"><i class="ic" data-i="nguoi"></i> ${ps.length?ps.map(i=>esc((ten[i]||{}).ho_ten||'?')).join(', '):'—'}</div>
       ${(e.nguoi_tao===mine||qt)?`<div class="row" style="margin-top:6px">${!e.huy?`<button class="sec" data-sua="${e.id}"><i class="ic" data-i="soan"></i> Sửa</button>`:''}<button class="sec dng" data-xoa="${e.id}" style="margin-left:6px"><i class="ic" data-i="xoa"></i> Xóa</button></div>`:''}</div></div>`};
-  const emap=Object.fromEntries((ev||[]).map(e=>[e.id,{...e,tp:tp[e.id]||[]}]));
+  const emap=Object.fromEntries((ev||[]).map(e=>[e.id,{...e,tp:tp[e.id]||[],khoa:tk[e.id]||[]}]));
   A().$('#nd').innerHTML=`<div class="ctwrap"><div class="ctl"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="sec" id="pv">‹</button><b>Tháng ${view.m+1}/${view.y}</b><button class="sec" id="nx">›</button></div>
    <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px"><div class="mut">T2</div><div class="mut">T3</div><div class="mut">T4</div><div class="mut">T5</div><div class="mut">T6</div><div class="mut">T7</div><div class="mut">CN</div>${grid}</div></div><div id="ctdet" class="card ctdet"></div></div>
    <div class="ctr"><div class="row" style="justify-content:space-between;margin:4px 0 8px"><b>Tuần ${dm(tuan[0])} – ${dm(tuan[6])}</b>${quyen?'<button id="them"><i class="ic" data-i="them"></i> Thêm lịch</button>':''}</div>
@@ -104,7 +106,7 @@ async function form(e){
   const [{data:ks},{data:PL},{data:LD}]=await Promise.all([A().sb.rpc('ds_khoa'),A().sb.rpc('ds_nguoi_truc'),A().sb.rpc('ds_lanh_dao')]);
   const khoa=(ks||[]).map(k=>{const b=f(k.ten).replace(/^(khoa|phong) /,'');return{id:k.id,al:[b,f(k.ten),...(b==='ban giam doc'?['bgd','ban giam doc']:[]),...(b==='kham benh'?['kb']:[])]}});
   let amb=[],thieu=[],ghi='';
-  const sua=!!e;let sel=new Set(e?e.tp:[]),kh=new Set();
+  const sua=!!e;let sel=new Set(e?e.tp:[]),kh=new Set(e&&e.khoa?e.khoa:[]);
   const ui=()=>{
     $('#nd').innerHTML=`<button class="sec" id="lui">← Quay lại</button><div class="card" style="margin-top:10px">
     ${sua?'':`<label>Dán nhanh (app tự tách ngày, giờ, địa điểm, thành phần)</label><textarea id="dan" placeholder="Ví dụ: Họp giao ban 8h-9h ngày 12/11 tại phòng họp. Thành phần: BS Quốc, DS Thành, KHTH"></textarea><button class="sec" id="pt" style="margin-top:6px"><i class="ic" data-i="ai"></i> Phân tích</button>${ghi?`<div class="mut" style="margin-top:6px">${esc(ghi)}</div>`:''}
@@ -114,12 +116,13 @@ async function form(e){
     <label>Giờ (ví dụ 8h-9h30, 14h; để trống nếu cả ngày)</label><input id="gio" placeholder="8h-9h" value="${e&&(e.gio_bd||e.gio_kt)?gioTxt(e).replace('đến ','-'):''}">
     <label>Nội dung</label><textarea id="nd2">${e?esc(e.noi_dung):''}</textarea><label>Địa điểm</label><input id="dd" value="${e?esc(e.dia_diem||''):''}">
     <label>Thành phần tham dự (app sẽ nhắn cho từng người)</label>
-    <div class="mut">Khoa/phòng (chỉ nhắn trưởng khoa và ĐD trưởng):</div>
+    <div class="mut">Khoa/phòng (cả khoa xem được lịch; chỉ nhắn trưởng khoa và ĐD trưởng):</div>
     <div id="kchips" style="margin:4px 0">${[...kh].map(i=>{const k=(ks||[]).find(x=>x.id===i);const l=(LD||[]).filter(x=>x.khoa_id===i).map(x=>x.ho_ten).join(', ');return `<span class="tag" data-xk="${i}" style="margin:2px;padding:4px 10px">${esc(k?k.ten:'?')}${l?' → '+esc(l):''} ✕</span>`}).join('')||'<span class="mut">Chưa chọn</span>'}</div>
     <input id="timk" placeholder="Gõ tên khoa/phòng để thêm…"><div id="kqk"></div>
     <div class="mut" style="margin-top:8px">Từng người:</div><div id="chips" style="margin:4px 0">${[...sel].map(i=>`<span class="tag" data-x="${i}" style="margin:2px;padding:4px 10px">${esc((ten[i]||{}).ho_ten||'?')} ✕</span>`).join('')||'<span class="mut">Chưa chọn</span>'}</div>
     <input id="tim" placeholder="Gõ tên để thêm…"><div id="kq"></div>
-    <label style="font-weight:400;margin-top:10px"><input id="rt" type="checkbox" style="width:auto" ${e&&e.rieng_tu?'checked':''}> Lịch riêng (chỉ thành phần mới thấy)</label>
+    <label style="font-weight:400;margin-top:10px"><input id="rt" type="checkbox" style="width:auto" ${e&&e.toan_vien?'checked':''}> Toàn viện (ai đăng nhập cũng xem được)</label>
+    <div class="mut">Để trống: chỉ thành phần ghi ở trên, người tạo và BGĐ/TCHC xem được lịch này.</div>
     <button class="full" id="luu">${sua?'<i class="ic" data-i="luu"></i> Lưu và nhắn người liên quan':'<i class="ic" data-i="luu"></i> Tạo lịch và nhắn thành phần'}</button>${sua?'<button class="full dng" id="huy"><i class="ic" data-i="loi"></i> Hủy lịch này</button>':''}<p class="mut" id="loi"></p></div>`;
     $('#lui').onclick=dung;
     if($('#pt'))$('#pt').onclick=()=>{
@@ -144,13 +147,13 @@ async function form(e){
       document.querySelectorAll('[data-a]').forEach(c=>c.onclick=()=>{sel.add(c.dataset.a);keep();ui()})};
     const gui=async huy=>{
       keep();$('#loi').textContent='';
-      const {error}=await A().sb.rpc('luu_lich_cong_tac',{p_id:sua?e.id:null,p_ngay:$('#ng').value,p_gio_bd:gioParse($('#gio').value).bd,p_gio_kt:gioParse($('#gio').value).kt,p_noi_dung:$('#nd2').value,p_dia_diem:$('#dd').value,p_nguoi:[...sel],p_khoa:[...kh],p_rieng:$('#rt').checked,p_huy:!!huy});
+      const {error}=await A().sb.rpc('luu_lich_cong_tac',{p_id:sua?e.id:null,p_ngay:$('#ng').value,p_gio_bd:gioParse($('#gio').value).bd,p_gio_kt:gioParse($('#gio').value).kt,p_noi_dung:$('#nd2').value,p_dia_diem:$('#dd').value,p_nguoi:[...sel],p_khoa:[...kh],p_rieng:false,p_toan_vien:$('#rt').checked,p_huy:!!huy});
       if(error)return $('#loi').textContent=error.message;
       chon=$('#ng').value;toast(huy?'Đã hủy lịch, đã báo thành phần':'Đã lưu, đã nhắn thành phần');ve();
     };
     $('#luu').onclick=()=>gui(false);if($('#huy'))$('#huy').onclick=()=>{if(confirm('Hủy lịch này và báo cho thành phần?'))gui(true)};
   };
-  const keep=()=>{const v=id=>$(id)?$(id).value:'';e=e?{...e,ngay:v('#ng')||e.ngay,gio_bd:gioParse(v('#gio')).bd,gio_kt:gioParse(v('#gio')).kt,noi_dung:v('#nd2'),dia_diem:v('#dd'),rieng_tu:$('#rt')?$('#rt').checked:e.rieng_tu}:{id:null,ngay:v('#ng')||chon,gio_bd:gioParse(v('#gio')).bd,gio_kt:gioParse(v('#gio')).kt,noi_dung:v('#nd2'),dia_diem:v('#dd'),rieng_tu:$('#rt')?$('#rt').checked:false,tp:[]};e.tp=[...sel]};
+  const keep=()=>{const v=id=>$(id)?$(id).value:'';e=e?{...e,ngay:v('#ng')||e.ngay,gio_bd:gioParse(v('#gio')).bd,gio_kt:gioParse(v('#gio')).kt,noi_dung:v('#nd2'),dia_diem:v('#dd'),toan_vien:$('#rt')?$('#rt').checked:e.toan_vien}:{id:null,ngay:v('#ng')||chon,gio_bd:gioParse(v('#gio')).bd,gio_kt:gioParse(v('#gio')).kt,noi_dung:v('#nd2'),dia_diem:v('#dd'),toan_vien:$('#rt')?$('#rt').checked:false,tp:[],khoa:[]};e.tp=[...sel];e.khoa=[...kh]};
   if(!e)e=null;ui();
 }
 window.LICHCT={ve};

@@ -1873,3 +1873,24 @@ Toàn bộ **568 mục, tất cả đạt**.
 - Số đo: rìa ngoài mảng xanh chạm mép trên ở **68%** bề ngang, xuống **45%** chiều cao ở **97%**; đường đi xấp xỉ `y = x^1.5` — men mép trên ở bên trái rồi **dốc dần** khi sang phải. Rìa trong (xanh đậm) chạm mép trên ở 74%, xuống 35% ở mép phải.
 - Dải bạc phải nằm **gọn quanh góc**, không kéo một vệt phẳng suốt bề ngang — kéo dài ra thì banner thành kẻ sọc, không còn là mảng góc.
 - Toạ độ đã khoá trong kiểm thử.
+
+## v182 — Lịch công tác: chỉ thành phần mới xem được
+
+**Lỗi.** Hồ Kim Ngân (PHÒNG TCKT) xem được lịch của Lê Thanh Thảo (PHÒNG TCHC). Nguyên nhân: `xem_lich_ct()` cho mọi người xem mọi lịch **trừ khi** người tạo tick ô "Lịch riêng". Cả 15 lịch đang có đều không tick, trong đó 10 lịch do chị Thảo tạo.
+
+Đã thử đăng nhập giả làm chị Ngân để khoanh vùng: Việc = 0 dòng, VPP = 0 dòng, `nguoi_dung` = 1 dòng (chính chị). Chỉ Lịch công tác hở.
+
+**Quy tắc mới (anh Linh chốt).** Một lịch chỉ hiện với:
+- người tạo;
+- người có tên trong thành phần;
+- **cả khoa** nếu khoa đó được chọn vào thành phần (trước đây chọn khoa chỉ thêm trưởng khoa và BGĐ khoa đó vào danh sách nhắn tin, nhân viên thường không xem được);
+- BGĐ và TCHC (vai trò toàn viện, giữ như cũ);
+- hoặc lịch được tick **"Toàn viện"**.
+
+**Thay đổi kỹ thuật.**
+- Thêm cột `lich_cong_tac.toan_vien`, bảng `lich_cong_tac_khoa(lich_id, khoa_id)` + RLS.
+- Viết lại `xem_lich_ct()`; cột `rieng_tu` không còn chi phối quyền xem.
+- `luu_lich_cong_tac()` nhận thêm `p_toan_vien` và lưu danh sách khoa. Việc nhắn tin giữ nguyên: chỉ trưởng khoa + BGĐ của khoa được chọn mới nhận chuông.
+- `ct.js`: ô tick đổi từ "Lịch riêng" thành "Toàn viện", mặc định tắt; tải lại danh sách khoa khi sửa lịch (không tải thì sửa một chữ là mất quyền xem của cả khoa).
+
+**Hệ quả cần biết.** 4 lịch không ghi thành phần — "Tiêm vaccine toàn viện", "Tập huấn Bệnh án điện tử", 2 hội nghị Đảng ủy — nay chỉ người tạo và BGĐ/TCHC xem được. Muốn ai cũng thấy thì mở lịch đó ra tick "Toàn viện".
