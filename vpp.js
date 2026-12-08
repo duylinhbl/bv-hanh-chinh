@@ -123,7 +123,10 @@ function veTong(){
   if(!co.length)return o.hidden=true;
   o.hidden=false;
   o.innerHTML=co.map(n=>{
-    const t=tongNhom(n), hm=(n in hanMuc)?hanMuc[n]:null, vuot=hm!==null&&t>hm;
+    // Định mức 0 hoặc chưa có dòng nào = CHƯA ĐẶT định mức, không phải định mức bằng 0.
+    // Trước đây hiện "108.900 đ / 0 đ" và tô đỏ, nhìn như khoa tiêu lố trong khi chỉ là
+    // phòng chưa nhập định mức cho nhóm đó.
+    const t=tongNhom(n), hm=Number(hanMuc[n])>0?Number(hanMuc[n]):null, vuot=hm!==null&&t>hm;
     return `<span class="${vuot?'vuot':''}"><b>${NHOM[n]}</b> ${tien(t)}${hm!==null?' / '+tien(hm):''}</span>`;
   }).join('')+`<span class="tong-cong"><b>Cộng</b> ${tien(tongDon())}</span>`;
 }
@@ -137,7 +140,7 @@ function veDon(){
   let h='';
   for(const nh of ['VPP','DCHC','BM']){
     const ds=dong.filter(d=>d.nhom===nh); if(!ds.length)continue;
-    const t=tongNhom(nh), hm=(nh in hanMuc)?hanMuc[nh]:null;
+    const t=tongNhom(nh), hm=Number(hanMuc[nh])>0?Number(hanMuc[nh]):null;
     const vuot=hm!==null&&t>hm;
     h+=`<h4 style="margin:14px 0 6px">${NHOM[nh]}</h4>
       <div class="cuon"><table class="tb tb-vpp tb-don"><thead><tr><th>Tên hàng</th><th>ĐVT</th><th class="num">SL</th><th class="num">Thành tiền</th><th></th></tr></thead><tbody>`;

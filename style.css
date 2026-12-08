@@ -669,7 +669,9 @@ i.ic[data-i=y-te]{--d:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org
 @media(max-width:860px){
   body.ban-phim nav{display:none}
   body.ban-phim{padding-bottom:16px}
-  body.ban-phim .thanh-tong{position:static;bottom:auto;box-shadow:none}
+  /* Giấu hẳn, không chỉ thả về dòng thường: để sticky là nó đè lên hàng trong đơn,
+     để static thì vẫn chen vào giữa trang. Đang gõ số thì không cần thanh tổng. */
+  body.ban-phim .thanh-tong{display:none}
 }
 
 /* Ô sửa số lượng của phòng TCHC trong màn duyệt đơn khoa. */

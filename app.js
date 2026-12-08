@@ -133,7 +133,7 @@ function khung(){
   // đúng thứ bác sĩ và điều dưỡng cần hằng ngày.
   // Tra cứu từ điển dữ liệu y tế (tc.js, bảng tu_dien_*) vẫn còn nguyên nhưng KHÔNG gắn vào menu:
   // nội dung đó thuộc mảng y tế - CNTT. Muốn mở lại thì trỏ 'tc' sang window.TRACUU.ve.
-  app.innerHTML=`<header><div class="hdr-top"><img class="lg" src="logo.png" alt="" width="42" height="42"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v193</small></div><div class="hdr-chao" id="chao"></div></header>
+  app.innerHTML=`<header><div class="hdr-top"><img class="lg" src="logo.png" alt="" width="42" height="42"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v194</small></div><div class="hdr-chao" id="chao"></div></header>
   <main id="nd"></main>
   <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button><button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
@@ -1061,15 +1061,27 @@ function diDen(u){
 // Cách xử: lúc bàn phím mở thì giấu thanh điều hướng và thả thanh tổng về dòng
 // bình thường — màn hình thành một trang cuộn thẳng, không còn gì bập bềnh.
 (function banPhim(){
-  const vv=window.visualViewport; if(!vv)return;
-  let dang=false;
-  const do2=()=>{
-    const che=Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-    const mo=che>120;                    // ngưỡng 120px: tránh nhầm với thanh địa chỉ trình duyệt
-    if(mo===dang)return; dang=mo;
-    document.body.classList.toggle('ban-phim',mo);
+  // Cách cũ chỉ đo visualViewport: KHÔNG ăn trên Android. Android (và PWA cài vào máy)
+  // thu nhỏ luôn khung trang khi bàn phím bật, nên innerHeight cũng co theo và
+  // hiệu số innerHeight − vv.height ≈ 0 — không bao giờ vượt ngưỡng.
+  // Nay lấy mốc chính là CON TRỎ đang nằm trong ô nhập; visualViewport chỉ là dấu phụ
+  // cho trường hợp bàn phím đóng mà con trỏ vẫn còn trong ô.
+  const vv=window.visualViewport;
+  let dang=false, hen=null;
+  const oNhap=e=>e&&/^(INPUT|TEXTAREA)$/.test(e.tagName)
+    && !/^(checkbox|radio|button|submit|file)$/.test(e.type||'');
+  const dat=mo=>{ if(mo===dang)return; dang=mo; document.body.classList.toggle('ban-phim',mo) };
+  const xet=()=>{
+    const co=oNhap(document.activeElement);
+    const che=vv?Math.max(0, window.innerHeight - vv.height - vv.offsetTop):0;
+    dat(co || che>120);
   };
-  vv.addEventListener('resize',do2); vv.addEventListener('scroll',do2);
+  // Chờ một nhịp rồi mới xét: chuyển từ ô này sang ô kia có một khoảnh khắc không ô nào
+  // được chọn, xét ngay là thanh điều hướng chớp tắt.
+  const hoan=()=>{clearTimeout(hen);hen=setTimeout(xet,80)};
+  document.addEventListener('focusin',hoan,true);
+  document.addEventListener('focusout',hoan,true);
+  if(vv){vv.addEventListener('resize',hoan); vv.addEventListener('scroll',hoan)}
 })();
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.dongbo&&me)dongBoPush(true);if(e.data&&e.data.di&&me)diDen(e.data.di)});
 let TC=false;

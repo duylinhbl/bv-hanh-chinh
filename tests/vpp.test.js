@@ -51,14 +51,19 @@ kiem(/if\(vuot\)h\+=`<p class="canhbao nang">Vượt định mức /.test(js)
   'vượt định mức và đơn bị trả lại dùng đỏ gạch — nền xanh ô-liu của .canhbao đọc ra "mọi thứ ổn"');
 
 // Bàn phím ảo (08/12): bật lên là thanh điều hướng và thanh tổng nhảy loạn.
-kiem(/visualViewport/.test(app) && /classList\.toggle\('ban-phim',mo\)/.test(app),
-  'app nhận biết bàn phím ảo mở bằng visualViewport, không đoán theo focus');
-kiem(/const che=Math\.max\(0, window\.innerHeight - vv\.height - vv\.offsetTop\);/.test(app)
-  && /che>120/.test(app),
-  'đo phần bị che, có ngưỡng 120px để không nhầm với thanh địa chỉ trình duyệt');
+// Android (và PWA cài vào máy) thu nhỏ luôn khung trang khi bàn phím bật, nên
+// innerHeight co theo và hiệu số visualViewport luôn ≈ 0. Chỉ đo viewport là KHÔNG ăn.
+kiem(/const oNhap=e=>e&&\/\^\(INPUT\|TEXTAREA\)\$\/\.test\(e\.tagName\)/.test(app)
+  && /dat\(co \|\| che>120\)/.test(app),
+  'nhận biết bàn phím lấy mốc chính là con trỏ trong ô nhập, visualViewport chỉ là dấu phụ');
+kiem(/document\.addEventListener\('focusin',hoan,true\)/.test(app)
+  && /document\.addEventListener\('focusout',hoan,true\)/.test(app),
+  'bắt focusin và focusout ở tầng bắt (capture) để nghe được cả ô nằm sâu trong màn');
+kiem(/setTimeout\(xet,80\)/.test(app),
+  'chờ một nhịp rồi mới xét — nhảy từ ô này sang ô kia không làm thanh điều hướng chớp tắt');
 kiem(/@media\(max-width:860px\)\{\s*\n\s*body\.ban-phim nav\{display:none\}/.test(css)
-  && /body\.ban-phim \.thanh-tong\{position:static/.test(css),
-  'bàn phím mở thì giấu thanh điều hướng và thả thanh tổng về dòng thường — chỉ trên khổ điện thoại');
+  && /body\.ban-phim \.thanh-tong\{display:none\}/.test(css),
+  'bàn phím mở thì GIẤU HẲN thanh tổng — để dính đáy là nó đè lên hàng trong đơn');
 kiem(/o\.querySelectorAll\('\[data-cong\],\[data-bot\],\[data-bo\]'\)\.forEach\(b=>b\.onmousedown=e=>e\.preventDefault\(\)\);/.test(js),
   'nút +/− không cướp con trỏ khỏi ô đang gõ — cướp là bàn phím đóng rồi mở lại, giật một nhịp');
 kiem(/<button type="button" class="sec dem-n" data-bot=/.test(js),
@@ -93,6 +98,10 @@ kiem(/don&&don\.trang_thai==='tra_lai'\?'Gửi lại':'Gửi'/.test(js),
   'đơn bị trả lại thì nút ghi "Gửi lại" cho rõ');
 kiem(!/Sửa xong rồi nhờ trưởng khoa bấm Gửi/.test(js),
   'không chú thích dài dòng trong màn hình: không phải trưởng khoa thì đơn giản là không có nút Gửi');
+
+kiem(/const t=tongNhom\(n\), hm=Number\(hanMuc\[n\]\)>0\?Number\(hanMuc\[n\]\):null/.test(js)
+  && /const t=tongNhom\(nh\), hm=Number\(hanMuc\[nh\]\)>0\?Number\(hanMuc\[nh\]\):null/.test(js),
+  'định mức 0 hoặc chưa có = CHƯA ĐẶT: không hiện "/ 0 đ" và không tô đỏ oan');
 
 console.log('Đặt văn phòng phẩm');
 

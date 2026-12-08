@@ -2029,3 +2029,15 @@ Nộp đơn vật tư và làm trưởng khoa là hai chuyện khác nhau. PHÒN
 - Anh Linh chỉ định 08/12: **Lưu Văn Huy** (P.KHTH), **Đinh Thị Thu Hiền** (TCKT), **Lê Thanh Thảo** (P.TCHC).
 
 Sau khi bật, **cả 12 khoa/phòng đều có người nộp được đơn** — trước đó TCKT trống hoàn toàn.
+
+## v194 — Bàn phím trên Android: cách nhận biết cũ không ăn
+
+Ảnh anh Linh gửi (Android, chế độ tối, bàn phím đang mở) cho thấy thanh tổng **vẫn dính đáy và đè lên dòng đầu của đơn**.
+
+**Vì sao v189 không ăn.** Cách cũ đo `innerHeight − visualViewport.height`. Trên iOS bàn phím chỉ co vùng nhìn thấy nên hiệu số này lớn. Nhưng **Android — và PWA đã cài vào máy — thu nhỏ luôn khung trang**, `innerHeight` co theo, hiệu số ≈ 0, không bao giờ vượt ngưỡng 120px. Tui viết cách đo chỉ đúng cho một loại máy rồi tưởng xong.
+
+**Cách mới.** Mốc chính là **con trỏ đang nằm trong ô nhập** (`focusin`/`focusout` bắt ở tầng capture để nghe được cả ô nằm sâu trong màn); `visualViewport` chỉ còn là dấu phụ. Chờ 80ms rồi mới xét, để nhảy từ ô này sang ô kia không làm thanh điều hướng chớp tắt. Đã thử cả hai kiểu máy trong khung thử.
+
+**Thanh tổng lúc bàn phím mở: giấu hẳn.** v189 để `position:static`, nhưng nó vẫn chen vào giữa trang. Đang gõ số thì không cần thanh tổng.
+
+**Sửa kèm — định mức 0 bị tô đỏ oan.** Ảnh cho thấy "Biểu mẫu 108.900 đ / 0 đ" màu đỏ. Định mức bằng 0 hoặc chưa có dòng nào nghĩa là **chưa đặt định mức**, không phải định mức bằng không. Nay không hiện "/ 0 đ" và không tô đỏ nữa — áp cho cả thanh tổng lẫn bảng đơn.
