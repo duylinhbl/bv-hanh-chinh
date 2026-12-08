@@ -625,3 +625,40 @@ i.ic[data-i=xem]{--d:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/
 i.ic[data-i=xoa]{--d:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>')}
 i.ic[data-i=xong]{--d:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>')}
 i.ic[data-i=y-te]{--d:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v6a6 6 0 0 0 12 0V2"/><path d="M6 2h3M15 2h3"/><circle cx="18" cy="16" r="3"/><path d="M12 14v-1"/></svg>')}
+
+/* ===== Đặt vật tư: chọn hàng và gõ số lượng ngay tại chỗ (v188) =====
+   Trên điện thoại hai khối vốn xếp "Hàng đã chọn" trên, "Chọn hàng" dưới, nên mỗi
+   món phải cuộn lên sửa số rồi cuộn xuống tìm món kế — 20 món là 40 lần cuộn.
+   Nay đảo lại: tìm hàng ở trên, đơn ở dưới, số lượng gõ ngay trên dòng danh mục. */
+@media(max-width:860px){
+  .hai-vt{flex-direction:column}
+  .hai-vt>#vchon{order:1}
+  .hai-vt>#vdon{order:2}
+}
+.dem{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.dem .dem-n{min-width:34px;padding:8px 0;font-size:17px;line-height:1;font-weight:700}
+.dem .dem-o{width:68px;padding:8px 6px;margin:0;text-align:center;font-weight:700}
+.dem .dem-x{min-width:34px;padding:8px 0;color:var(--red);border-color:var(--line)}
+.dem .dem-x:active{background:var(--red);color:#fff}
+
+/* Thanh tổng dính đáy màn hình, nằm trên thanh điều hướng. */
+/* Thanh điều hướng dưới cao 86px + vạch cảm ứng; thanh tổng phải nằm TRÊN nó,
+   không thì bị che hoàn toàn. */
+.thanh-tong{position:sticky;bottom:calc(94px + env(safe-area-inset-bottom,0px));z-index:4;
+  display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-top:14px;
+  padding:10px 14px;border:1px solid var(--vien-trong);border-radius:var(--rad);
+  background:var(--card);box-shadow:var(--sh);font-size:13px;color:var(--mut)}
+.thanh-tong b{color:var(--pri2);font-weight:700}
+.thanh-tong .vuot,.thanh-tong .vuot b{color:var(--red)}
+.thanh-tong .tong-cong{margin-left:auto}
+.thanh-tong .tong-cong b{color:var(--tx)}
+@media(min-width:861px){.thanh-tong{bottom:14px}}
+
+/* Cảnh báo NẶNG: vượt định mức, đơn bị trả lại, lỗi nhập liệu.
+   .canhbao nền xanh nhạt chữ xanh ô-liu đọc ra "mọi thứ ổn" — sai hẳn ý với một
+   cảnh báo vượt tiền. Loại này dùng đỏ gạch, đúng màu dành cho thứ cần phản ứng. */
+.canhbao.nang{background:var(--red-nhat);color:var(--red);font-weight:500}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .canhbao.nang{background:#3A221E;color:#F0A89A}
+}
+:root[data-theme="dark"] .canhbao.nang{background:#3A221E;color:#F0A89A}

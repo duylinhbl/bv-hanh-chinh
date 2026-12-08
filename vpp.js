@@ -92,12 +92,12 @@ async function ve(){
       ? (ky.han_dang_ky?`<p class="mut">Hạn đăng ký: <b>${esc(ngay(ky.han_dang_ky))}</b></p>`:'')
       : `<p class="canhbao">Kỳ này đã chốt${ky.khoa_luc?' lúc '+esc(ngay(ky.khoa_luc)):''}, không đăng ký hay sửa được nữa. Cần bổ sung thì báo phòng Tổ chức Hành chính.</p>`}
     ${don&&don.trang_thai==='tra_lai'&&don.ly_do_tra
-       ?`<p class="canhbao">Phòng trả lại: ${esc(don.ly_do_tra)}</p>`:''}
-  `)+`<div class="hai">
+       ?`<p class="canhbao nang">Phòng trả lại: ${esc(don.ly_do_tra)}</p>`:''}
+  `)+`<div class="hai hai-vt">
       <div id="vdon"></div>
       <div id="vchon"></div>
-    </div>`;
-  veDon(); veChon();
+    </div><div id="vtong" class="thanh-tong" hidden></div>`;
+  veDon(); veChon(); veTong();
 }
 
 const khung=h=>`<div class="card">${h}</div>`;
@@ -108,6 +108,19 @@ const nhanTT=()=>{
            da_duyet:'<span class="tag grn">Phòng đã duyệt</span>',
            tra_lai:'<span class="tag red">Phòng trả lại</span>'})[don.trang_thai]||'';
 };
+
+// Thanh tổng dính đáy: đang chọn hàng vẫn thấy mình tiêu tới đâu so với định mức.
+// Không có thanh này thì phải cuộn về bảng đơn mới biết, mà biết thì đã chọn xong rồi.
+function veTong(){
+  const o=$('#vtong'); if(!o)return;
+  const co=['VPP','DCHC','BM'].filter(n=>dong.some(d=>d.nhom===n));
+  if(!co.length)return o.hidden=true;
+  o.hidden=false;
+  o.innerHTML=co.map(n=>{
+    const t=tongNhom(n), hm=(n in hanMuc)?hanMuc[n]:null, vuot=hm!==null&&t>hm;
+    return `<span class="${vuot?'vuot':''}"><b>${NHOM[n]}</b> ${tien(t)}${hm!==null?' / '+tien(hm):''}</span>`;
+  }).join('')+`<span class="tong-cong"><b>Cộng</b> ${tien(tongDon())}</span>`;
+}
 
 function veDon(){
   const o=$('#vdon'); if(!o)return;
@@ -134,7 +147,7 @@ function veDon(){
       <td class="num ${vuot?'do':''}"><b>${tien(t)}</b></td><td></td></tr>`;
     h+=`<tr><td colspan="3" class="mut">Định mức tháng</td><td class="num mut">${hm!==null?tien(hm):'chưa đặt'}</td><td></td></tr>`;
     h+=`</tfoot></table></div>`;
-    if(vuot)h+=`<p class="canhbao">Vượt định mức ${tien(t-hm)}</p>`;
+    if(vuot)h+=`<p class="canhbao nang">Vượt định mức ${tien(t-hm)}</p>`;
   }
   const cg=dong.filter(d=>!d.don_gia).length;
   o.innerHTML=khung(`<h3>Hàng đã chọn <span class="mut">(${dong.length} món)</span></h3>${h}
@@ -192,14 +205,37 @@ async function timHang(){
   if(!$('#vkq'))return;
   if(error)return o.innerHTML='<p class="mut">Lỗi: '+esc(error.message)+'</p>';
   if(!data.length)return o.innerHTML='<p class="mut">Không tìm thấy</p>';
-  const daCo=new Set(dong.map(d=>d.ma));
+  // Món đã chọn thì ngay tại dòng này hiện ô số lượng, không bắt cuộn ngược lên
+  // bảng "Hàng đã chọn" để sửa. Món chưa chọn vẫn chỉ có nút Thêm, nên danh sách
+  // 329 dòng không biến thành 329 ô nhập bỏ trống.
+  const daCo=Object.fromEntries(dong.map(d=>[d.ma,d.so_luong]));
   o.innerHTML=`<div class="cuon"><table class="tb tb-vpp"><tbody>${data.map(d=>`<tr>
       <td>${esc(d.ten)}<div class="mut">${NHOM[d.nhom]} · ${esc(d.dvt)}</div></td>
-      <td class="num">${daCo.has(d.ma)
-        ?'<span class="mut">đã chọn</span>'
+      <td class="num">${d.ma in daCo ? oSL(d.ma, daCo[d.ma], d.ten)
         :`<button class="sec" data-them="${esc(d.ma)}">Thêm</button>`}</td></tr>`).join('')}</tbody></table></div>
     ${data.length>=GH?`<p class="mut">${GH}/${GH}+ món</p>`:''}`;
   o.querySelectorAll('[data-them]').forEach(b=>b.onclick=()=>themDong(b.dataset.them,b));
+  ganOSL(o);
+}
+
+// Ô số lượng dùng chung cho danh mục: − [số] + , và một nút bỏ món.
+const oSL=(ma,sl,ten)=>`<span class="dem" data-ma="${esc(ma)}">
+  <button class="sec dem-n" data-bot="${esc(ma)}" aria-label="Bớt ${esc(ten)}">−</button>
+  <input class="dem-o" type="number" inputmode="decimal" min="0.01" step="any" value="${sl}"
+         data-osl="${esc(ma)}" aria-label="Số lượng ${esc(ten)}">
+  <button class="sec dem-n" data-cong="${esc(ma)}" aria-label="Thêm ${esc(ten)}">+</button>
+  <button class="sec dem-x" data-bo="${esc(ma)}" aria-label="Bỏ ${esc(ten)} khỏi đơn"><i class="ic" data-i="xoa"></i></button></span>`;
+
+function ganOSL(o){
+  const lam=(ma,sl)=>sl>0?doiSL(ma,sl):boDong(ma);
+  o.querySelectorAll('[data-osl]').forEach(i=>{
+    i.onchange=()=>lam(i.dataset.osl,Number(String(i.value).replace(',','.')));
+    i.onkeydown=e=>{if(e.key==='Enter')i.blur()};
+  });
+  const so=ma=>{const d=dong.find(x=>x.ma===ma);return d?d.so_luong:0};
+  o.querySelectorAll('[data-cong]').forEach(b=>b.onclick=()=>lam(b.dataset.cong,so(b.dataset.cong)+1));
+  o.querySelectorAll('[data-bot]').forEach(b=>b.onclick=()=>lam(b.dataset.bot,so(b.dataset.bot)-1));
+  o.querySelectorAll('[data-bo]').forEach(b=>b.onclick=()=>boDong(b.dataset.bo));
 }
 
 // ---------------------------------------------------------------- ghi
@@ -223,7 +259,9 @@ async function themDong(ma,nut){
     const {data:g}=await sb.from('vpp_bao_gia').select('don_gia').eq('ky_id',ky.id).eq('ma',ma).maybeSingle();
     dong.push({ma,so_luong:1,ghi_chu:'',ten:d?.ten||ma,nhom:d?.nhom||'',dvt:d?.dvt||'',don_gia:Number(g?.don_gia||0)});
     dong.sort((a,b)=>a.nhom.localeCompare(b.nhom)||a.ten.localeCompare(b.ten,'vi'));
-    veDon(); timHang();
+    veDon(); veTong(); await timHang();
+    // Thêm xong là con trỏ nhảy ngay vào ô số lượng của món đó, gõ số được luôn.
+    const i=document.querySelector(`[data-osl="${ma}"]`); if(i){i.focus();i.select()}
   }catch(e){ A().toast('Không thêm được: '+(e.message||e)) }
   finally{ ban&&ban(nut,false) }
 }
@@ -235,14 +273,17 @@ async function doiSL(ma,v){
                     .eq('dang_ky_id',don.id).eq('ma',ma);
   if(error)return A().toast('Không lưu được: '+error.message);
   const d=dong.find(x=>x.ma===ma); if(d)d.so_luong=sl;
-  veDon();
+  // Chỉ sửa đúng ô vừa đổi, không vẽ lại cả danh mục: vẽ lại là mất chỗ đang gõ
+  // và tốn thêm một vòng hỏi máy chủ cho mỗi lần bấm +/−.
+  const i=document.querySelector(`[data-osl="${ma}"]`); if(i&&Number(i.value)!==sl)i.value=sl;
+  veDon(); veTong();
 }
 
 async function boDong(ma){
   const {error}=await A().sb.from('vpp_dang_ky_ct').delete().eq('dang_ky_id',don.id).eq('ma',ma);
   if(error)return A().toast('Không bỏ được: '+error.message);
   dong=dong.filter(x=>x.ma!==ma);
-  veDon(); timHang();
+  veDon(); veTong(); timHang();
 }
 
 async function thuHoi(){
@@ -330,7 +371,7 @@ async function veQT(){
     <label for="qky">Chọn kỳ</label>
     <select id="qky">${ks.map(k=>`<option value="${k.id}"${k.id===qt.ky.id?' selected':''}>${thangVN(k.thang)}</option>`).join('')}</select>
     <p class="mut">${duyet} khoa đã duyệt · ${cho} chờ duyệt · ${chua} chưa gửi · tạm tính <b>${tien(tong)}</b></p>
-    ${coVuot?`<p class="canhbao">${Object.entries(vuotN).map(([n,v])=>
+    ${coVuot?`<p class="canhbao nang">${Object.entries(vuotN).map(([n,v])=>
         `<b>${n}</b>: ${v.so} khoa vượt ${tien(v.tien)}`).join('<br>')}</p>`:''}
     ${qt.ky.trang_thai==='mo'
       ? (cho?`<p class="canhbao">Còn ${cho} đơn chờ duyệt, khoá kỳ thì mấy đơn đó không vào bảng tổng hợp.</p>`:'')
@@ -386,7 +427,7 @@ async function xemDon(id,tenKhoa){
       const v=[['vpp','VPP'],['dchc','DCHC'],['bm','BM']]
         .filter(([k])=>coVuotNhom(h,k))
         .map(([k,n])=>`${n} vượt ${tien(Number(h['chi_'+k])-Number(h['hm_'+k]))}`);
-      return v.length?`<p class="canhbao">${v.join(' · ')}</p>`:''})()}
+      return v.length?`<p class="canhbao nang">${v.join(' · ')}</p>`:''})()}
     <div class="cuon"><table class="tb tb-vpp"><thead><tr><th>Tên hàng</th><th>Nhóm</th><th>ĐVT</th><th class="num">SL</th><th class="num">Thành tiền</th></tr></thead><tbody>
     ${ds.map(x=>`<tr><td>${esc(x.ten)}</td><td>${x.nhom}</td><td>${esc(x.dvt)}</td>
       <td class="num">${x.sl}</td><td class="num">${x.gia?tien(x.sl*x.gia):'<span class="mut">—</span>'}</td></tr>`).join('')}
@@ -759,9 +800,9 @@ async function themMon(ep){
   ban&&ban(nut,false);
   if(error){
     if(/trùng tên/.test(error.message)){
-      bao.innerHTML=`<p class="canhbao">${esc(error.message)}</p><button class="sec" id="dep">Vẫn thêm</button>`;
+      bao.innerHTML=`<p class="canhbao nang">${esc(error.message)}</p><button class="sec" id="dep">Vẫn thêm</button>`;
       $('#dep').onclick=()=>themMon(true);
-    } else bao.innerHTML=`<p class="canhbao">${esc(error.message)}</p>`;
+    } else bao.innerHTML=`<p class="canhbao nang">${esc(error.message)}</p>`;
     return;
   }
   bao.innerHTML='';

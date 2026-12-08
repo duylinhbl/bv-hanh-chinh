@@ -23,6 +23,33 @@ kiem(/const kyMo=\(\)=>!!ky&&ky\.trang_thai==='mo';/.test(js)
 kiem(/Kỳ này đã chốt/.test(js) && /không đăng ký hay sửa được nữa/.test(js),
   'màn hình nói rõ kỳ đã chốt và phải làm gì, không để người dùng tự đoán');
 
+// Gõ số lượng ngay trên dòng danh mục + thanh tổng dính đáy (v188).
+kiem(/const oSL=\(ma,sl,ten\)=>/.test(js) && /d\.ma in daCo \? oSL\(d\.ma, daCo\[d\.ma\], d\.ten\)/.test(js),
+  'món đã chọn hiện ô số lượng ngay tại dòng danh mục, không bắt cuộn ngược lên bảng đơn');
+kiem(/:`<button class="sec" data-them="\$\{esc\(d\.ma\)\}">Thêm<\/button>`/.test(js),
+  'món CHƯA chọn vẫn chỉ có nút Thêm — 329 dòng không biến thành 329 ô nhập bỏ trống');
+kiem(/data-bot=|data-cong=/.test(js) && /data-bo="\$\{esc\(ma\)\}"/.test(js),
+  'ô số lượng có nút bớt, thêm và bỏ món');
+kiem(/const i=document\.querySelector\(`\[data-osl="\$\{ma\}"\]`\); if\(i\)\{i\.focus\(\);i\.select\(\)\}/.test(js),
+  'thêm xong con trỏ nhảy vào ô số lượng của đúng món vừa thêm');
+kiem(/if\(i&&Number\(i\.value\)!==sl\)i\.value=sl;/.test(js) && !/veDon\(\); veTong\(\); timHang\(\);[\s\S]{0,40}doiSL/.test(js),
+  'đổi số lượng chỉ sửa đúng ô đó, không vẽ lại cả danh mục (vẽ lại là mất chỗ đang gõ)');
+kiem(/const lam=\(ma,sl\)=>sl>0\?doiSL\(ma,sl\):boDong\(ma\);/.test(js),
+  'bớt về 0 thì bỏ món khỏi đơn, không báo lỗi "số lượng phải lớn hơn 0"');
+kiem(/function veTong\(\)/.test(js) && /id="vtong" class="thanh-tong"/.test(js),
+  'có thanh tổng dính đáy để vừa chọn vừa thấy đã tiêu tới đâu');
+kiem(/veTong[\s\S]{0,900}vuot\?'vuot':''/.test(js) && /\.thanh-tong \.vuot/.test(css),
+  'thanh tổng tô đỏ nhóm vượt định mức');
+kiem(/\.hai-vt>#vchon\{order:1\}/.test(css) && /\.hai-vt>#vdon\{order:2\}/.test(css),
+  'trên điện thoại: khối Chọn hàng lên trên, Hàng đã chọn xuống dưới');
+kiem(/\.thanh-tong\{position:sticky;bottom:calc\(94px \+ env\(safe-area-inset-bottom/.test(css),
+  'thanh tổng nằm trên thanh điều hướng (cao 86px) và vạch cảm ứng, không bị che');
+
+kiem(/if\(vuot\)h\+=`<p class="canhbao nang">Vượt định mức /.test(js)
+  && /\?`<p class="canhbao nang">Phòng trả lại: /.test(js)
+  && /\.canhbao\.nang\{background:var\(--red-nhat\);color:var\(--red\)/.test(css),
+  'vượt định mức và đơn bị trả lại dùng đỏ gạch — nền xanh ô-liu của .canhbao đọc ra "mọi thứ ổn"');
+
 console.log('Đặt văn phòng phẩm');
 
 // ---------- nghiệp vụ anh Linh đã chốt ----------

@@ -1950,3 +1950,21 @@ Anh Linh chốt 08/12: **chỉ 4 đơn vị có cờ `duoc_phat_thong_bao` (BGĐ
 ## v187 — Chọn kỳ: ưu tiên kỳ đang mở, không phải kỳ mới nhất
 
 v186 cho `nap()` lấy kỳ mới nhất theo tháng. Nhưng kỳ 01/2027 (đã khoá) mới hơn kỳ 12/2026, nên mở kỳ 12/2026 xong app vẫn bám vào 01/2027 và không khoa nào đăng ký được. Nay: **ưu tiên kỳ đang mở; không có kỳ mở nào thì lấy kỳ mới nhất để xem lại.**
+
+## v188 — Đặt vật tư: gõ số lượng ngay trên dòng danh mục
+
+**Chỗ mệt thật sự** không phải thiếu ô số lượng, mà là phải cuộn. Trên điện thoại hai khối xếp dọc "Hàng đã chọn" trên, "Chọn hàng" dưới: mỗi món là cuộn xuống tìm → bấm Thêm → món rơi lên khối trên với số lượng 1 → cuộn ngược lên sửa số → cuộn xuống tìm món kế. Đăng ký 20 món là 40 lần cuộn.
+
+**Không làm:** gắn ô số lượng vào mọi dòng danh mục. 329 dòng, 95% ô bỏ trống, dễ gõ số xong quên bấm Thêm, và lúc gõ không thấy tổng tiền so với định mức.
+
+**Đã làm:**
+- Món **đã chọn** hiện ô số lượng ngay tại dòng danh mục: `−` `[số]` `+` và nút bỏ món. Món **chưa chọn** vẫn chỉ có nút Thêm, nên danh sách không biến thành 329 ô nhập.
+- Thêm xong **con trỏ nhảy thẳng vào ô số lượng** của đúng món đó, gõ số được ngay.
+- Bớt về 0 thì bỏ món khỏi đơn, không báo lỗi "số lượng phải lớn hơn 0".
+- Đổi số lượng chỉ sửa đúng ô đó, **không vẽ lại cả danh mục** — vẽ lại là mất chỗ đang gõ và tốn thêm một vòng hỏi máy chủ cho mỗi lần bấm.
+- **Điện thoại đảo thứ tự:** Chọn hàng lên trên, Hàng đã chọn xuống dưới.
+- **Thanh tổng dính đáy** hiện tổng từng nhóm so với định mức và tổng cộng, nhóm vượt tô đỏ. Phải đặt `bottom: 94px + safe-area` vì thanh điều hướng cao 86px — lần đầu để `bottom: 4px` thì thanh tổng nằm lọt dưới thanh điều hướng, không ai thấy.
+
+Thao tác nay còn: tìm → bấm → gõ số → tìm món kế, không cuộn lần nào.
+
+**Sửa kèm:** cảnh báo *Vượt định mức* và *Phòng trả lại* trước đây dùng `.canhbao` nền xanh nhạt chữ xanh ô-liu — đọc ra "mọi thứ ổn", sai hẳn ý. Thêm `.canhbao.nang` màu đỏ gạch cho loại cảnh báo cần phản ứng.
