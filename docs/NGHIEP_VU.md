@@ -2058,3 +2058,20 @@ Anh Linh báo "bà con la làng", bấm `+` phải chờ gần 1s. Nguyên nhân
 Đo trong khung thử với mạng giả lập 600ms mỗi lượt: bấm một cái **số đổi sau 45ms** (trước là >600ms); bấm thêm 4 cái liền tay → số lên đúng 15, chỉ **1 lượt ghi**.
 
 **Lỗi của v193 vá kèm:** bật cờ *Nộp đơn vật tư* cho anh Lưu Văn Huy và chị Đinh Thị Thu Hiền nhưng quên mở cửa vào màn — điều kiện hiện tab Vật tư chưa tính cờ này nên hai người vẫn không thấy tab.
+
+## v196 — Mở app chậm: ba thủ phạm
+
+Anh Linh báo "ae la làng load chậm lắm". Đo rồi mới sửa, không đoán.
+
+**1. Service worker hỏi mạng TRƯỚC cho mọi tệp — và còn `cache:'no-store'`.** Nghĩa là mỗi lần mở app tải lại trọn **333KB** mã nguồn cộng thư viện Supabase, bỏ qua cả bộ nhớ đệm của trình duyệt; kho đệm chỉ dùng khi mất mạng. Đây là thủ phạm nặng nhất.
+- Nay **tệp tĩnh lấy từ đệm trước**, chỉ hỏi mạng khi đệm không có. An toàn vì mỗi bản có kho đệm riêng (`bv-v196`) và mọi tệp mang số `?v=`.
+- Riêng `index.html` vẫn hỏi mạng trước — nó chỉ 1KB và mang số phiên bản, cũ là kẹt bản cũ mãi mãi.
+- **Bẫy đã vấp:** kho đệm lưu `app.js` nhưng trang gọi `app.js?v=196` — khác địa chỉ nên `caches.match` **trượt hết**. Sửa bằng `{ignoreSearch:true}`. Trước khi tìm ra chỗ này, bật đệm xong đo vẫn thấy tải y như cũ.
+
+**2. Chín tệp js chặn việc dựng trang.** Thêm `defer` cho tất cả. Font Google cũng đang chặn lần vẽ đầu — chuyển sang nạp không chặn, và bỏ nét 900 của Roboto (không chỗ nào dùng mà vẫn tải).
+
+**3. Bốn câu hỏi máy chủ lúc khởi động xếp hàng nối đuôi:** hồ sơ của mình → danh bạ → phạm vi phát → quyền tự phát. Trên 4G là bốn lượt đi về trước khi thấy gì. Nay bắn cùng lúc — chúng không cần nhau, chỉ cần phiên đăng nhập.
+
+**Đo trong khung thử (máy chủ tĩnh + service worker thật):**
+- Lần mở đầu: 13 tệp, 206KB từ mạng.
+- Lần mở sau: **0 tệp, 0KB từ mạng** — cả 12 tệp js/css lấy từ đệm. Tổng thời gian lấy tệp 188ms, trước là ~500ms và tải lại toàn bộ.

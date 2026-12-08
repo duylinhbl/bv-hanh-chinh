@@ -5,11 +5,11 @@ const app=fs.readFileSync(d+'app.js','utf8');
 let dat=0,loi=0;
 const kiem=(ok,ten)=>{ok?(dat++,console.log('  ✓ '+ten)):(loi++,console.log('  ✗ '+ten))};
 
-kiem(/TUPHAT=!!\(await sb\.rpc\('tu_phat_duoc'\)\)\.data/.test(app),
+kiem(/sb\.rpc\('tu_phat_duoc'\)/.test(app) && /TUPHAT=!!\(tp&&tp\.data\)/.test(app),
   'app hỏi máy chủ xem mình phát thẳng được hay phải qua duyệt — không tự suy từ vai trò');
 // Phạm vi phát (anh Linh chốt 08/12): chỉ 4 đơn vị có cờ mới phát toàn viện,
 // trưởng khoa chỉ gửi trong khoa mình.
-kiem(/PHATPV=\(await sb\.rpc\('pham_vi_phat'\)\)\.data\|\|'khong';PHAT=PHATPV!=='khong'/.test(app),
+kiem(/sb\.rpc\('pham_vi_phat'\)/.test(app) && /PHATPV=\(pv&&pv\.data\)\|\|'khong'; PHAT=PHATPV!=='khong'/.test(app),
   'phạm vi phát do máy chủ trả lời, app không tự suy từ vai trò');
 kiem(/const chiKhoa=PHATPV==='khoa'/.test(app),
   'app biết trường hợp chỉ gửi được trong khoa mình');

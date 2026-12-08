@@ -61,7 +61,7 @@ kiem(/ghiNhatKy\('them_nguoi'/.test(fn) && /ghiNhatKy\('dat_lai_mat_khau'/.test(
   'mọi thao tác phân quyền đều vào nhật ký');
 
 // ---------- nạp được tệp ----------
-kiem(/<script src="nd\.js\?v=\d+"><\/script>/.test(idx), 'index.html nạp nd.js');
+kiem(/<script defer src="nd\.js\?v=\d+"><\/script>/.test(idx), 'index.html nạp nd.js');
 kiem(/'nd\.js'/.test(sw), 'service worker giữ nd.js trong bộ nhớ đệm');
 kiem(/window\.ND=\{ve:veMan\}/.test(js), 'nd.js đăng ký window.ND');
 kiem(/\.oq\{display:grid/.test(css), 'có kiểu cho ô tích quyền');
