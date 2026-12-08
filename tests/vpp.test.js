@@ -30,7 +30,7 @@ kiem(/:`<button class="sec" data-them="\$\{esc\(d\.ma\)\}">Thêm<\/button>`/.tes
   'món CHƯA chọn vẫn chỉ có nút Thêm — 329 dòng không biến thành 329 ô nhập bỏ trống');
 kiem(/data-bot=|data-cong=/.test(js) && /data-bo="\$\{esc\(ma\)\}"/.test(js),
   'ô số lượng có nút bớt, thêm và bỏ món');
-kiem(/const i=document\.querySelector\(`\[data-osl="\$\{ma\}"\]`\); if\(i\)\{i\.focus\(\);i\.select\(\)\}/.test(js),
+kiem(/const i=td\.querySelector\('\[data-osl\]'\); if\(i\)\{i\.focus\(\);i\.select\(\)\}/.test(js),
   'thêm xong con trỏ nhảy vào ô số lượng của đúng món vừa thêm');
 kiem(/if\(i&&Number\(i\.value\)!==sl\)i\.value=sl;/.test(js) && !/veDon\(\); veTong\(\); timHang\(\);[\s\S]{0,40}doiSL/.test(js),
   'đổi số lượng chỉ sửa đúng ô đó, không vẽ lại cả danh mục (vẽ lại là mất chỗ đang gõ)');
@@ -102,6 +102,26 @@ kiem(!/Sửa xong rồi nhờ trưởng khoa bấm Gửi/.test(js),
 kiem(/const t=tongNhom\(n\), hm=Number\(hanMuc\[n\]\)>0\?Number\(hanMuc\[n\]\):null/.test(js)
   && /const t=tongNhom\(nh\), hm=Number\(hanMuc\[nh\]\)>0\?Number\(hanMuc\[nh\]\):null/.test(js),
   'định mức 0 hoặc chưa có = CHƯA ĐẶT: không hiện "/ 0 đ" và không tô đỏ oan');
+
+// Tốc độ (08/12 — "nhấn 1 cái chờ gần 1s"). Mỗi lần bấm +/− trước đây phải chờ máy
+// chủ trả lời rồi mới đổi số trên màn.
+kiem(/const choGhi=\{\}/.test(js) && /henGhi=setTimeout\(ghiSL,400\)/.test(js),
+  'đổi số ngay trên màn, gom các lần bấm rồi mới ghi xuống máy chủ một lượt');
+kiem(/if\(error\)\{\s*\n\s*const d=dong\.find\(x=>x\.ma===ma\); if\(d\)d\.so_luong=v\.cu;/.test(js),
+  'ghi hỏng thì trả số về như cũ và báo, không để màn hình nói dối');
+kiem(/await ghiSL\(\);\s*\/\/ số lượng còn đang chờ ghi/.test(js),
+  'gửi đơn thì ghi nốt số đang chờ trước đã');
+kiem(/addEventListener\('pagehide'/.test(js) && /addEventListener\('visibilitychange'/.test(js),
+  'tắt app hay chuyển sang app khác cũng ghi nốt, không mất con số vừa gõ');
+kiem(/if\(tab!=='vt'&&window\.VPP&&window\.VPP\.ghiNot\)window\.VPP\.ghiNot\(\);/.test(app),
+  'rời màn Vật tư cũng ghi nốt');
+kiem(/don_gia:Number\(giaKy\[ma\]\|\|0\)/.test(js) && !/from\('vpp_danh_muc'\)\.select\('ten,nhom,dvt'\)/.test(js),
+  'thêm món không hỏi lại máy chủ tên và giá — lấy từ dòng vừa bấm và bảng giá nạp sẵn');
+kiem(/data-ten="\$\{esc\(d\.ten\)\}" data-nhom=/.test(js),
+  'dòng danh mục mang sẵn tên, nhóm, ĐVT để thêm món khỏi phải tra lại');
+
+kiem(/if\(dangThem\[ma\]\)\{try\{await dangThem\[ma\]\}catch\(_\)\{ continue \}\}/.test(js),
+  'chờ câu thêm món xong rồi mới ghi số lượng — ghi trước thì UPDATE không khớp dòng nào và số kẹt ở 1');
 
 console.log('Đặt văn phòng phẩm');
 
@@ -280,7 +300,7 @@ kiem(/raGiay/.test(js), 'hai mẫu in dùng chung một hàm mở hộp in');
 kiem(/data-t="vt"/.test(app), 'menu Vật tư nằm trên thanh điều hướng, không chôn trong tab Tôi');
 kiem(/const vt=me\.la_quan_tri\|\|me\.nhap_tc\|\|\['truong_khoa','tchc','bgd'\]\.includes\(me\.vai_tro\)/.test(app),
   'chỉ trưởng khoa (gồm điều dưỡng trưởng), TCHC, BGĐ, quản trị thấy menu');
-kiem(/if\(tab==='vt'&&!\(me\.la_quan_tri\|\|me\.nhap_tc/.test(app),
+kiem(/if\(tab==='vt'&&!\(me\.la_quan_tri\|\|me\.nhap_tc\|\|me\.duoc_nop_don/.test(app),
   'vào thẳng bằng #vt mà không đủ quyền thì bị đẩy về màn Việc');
 kiem(/<span>Vật tư<\/span>/.test(app), 'tên menu là Vật tư, không phải "đặt văn phòng phẩm"');
 kiem(!/Đặt văn phòng phẩm<\/button>/.test(app), 'bỏ nút cũ trong tab Tôi');

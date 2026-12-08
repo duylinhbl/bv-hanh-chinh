@@ -22,6 +22,7 @@ let ky=null,          // kỳ đang mở
     don=null,         // đơn của khoa mình trong kỳ đó
     dong=[],          // [{ma,ten,nhom,dvt,so_luong,don_gia}]
     hanMuc={},        // {VPP:số, DCHC:số, BM:số}
+    giaKy={},         // {mã: đơn giá của kỳ} — nạp một lần, khỏi hỏi lại mỗi lần thêm món
     tim={q:'',nhom:''},
     toKhoa=null;
 
@@ -59,11 +60,18 @@ async function nap(){
       .select('ma,so_luong,so_luong_khoa,ghi_chu,vpp_danh_muc(ten,nhom,dvt)').eq('dang_ky_id',don.id);
     const {data:bg}=await sb.from('vpp_bao_gia').select('ma,don_gia').eq('ky_id',ky.id);
     const gia=Object.fromEntries((bg||[]).map(x=>[x.ma,Number(x.don_gia)]));
+    giaKy=gia;
     dong=(ct||[]).map(x=>({ma:x.ma,so_luong:Number(x.so_luong),
       so_luong_khoa:x.so_luong_khoa==null?null:Number(x.so_luong_khoa),ghi_chu:x.ghi_chu||'',
       ten:x.vpp_danh_muc?.ten||x.ma,nhom:x.vpp_danh_muc?.nhom||'',dvt:x.vpp_danh_muc?.dvt||'',
       don_gia:gia[x.ma]||0}))
       .sort((a,b)=>a.nhom.localeCompare(b.nhom)||a.ten.localeCompare(b.ten,'vi'));
+  }
+  // Bảng giá của kỳ nạp MỘT lần ở đây. Trước đây mỗi lần thêm một món lại hỏi máy chủ
+  // hai câu (tên món, giá món) — thêm 10 món là 20 lượt đi về thừa.
+  if(!don){
+    const {data:bg2}=await sb.from('vpp_bao_gia').select('ma,don_gia').eq('ky_id',ky.id);
+    giaKy=Object.fromEntries((bg2||[]).map(x=>[x.ma,Number(x.don_gia)]));
   }
   const {data:vk}=await sb.from('vpp_khoa').select('to_so,khoi,khoa_phong(ten)')
                     .eq('khoa_phong_id',me.khoa_phong_id).maybeSingle();
@@ -220,7 +228,8 @@ async function timHang(){
   // bảng "Hàng đã chọn" để sửa. Món chưa chọn vẫn chỉ có nút Thêm, nên danh sách
   // 329 dòng không biến thành 329 ô nhập bỏ trống.
   const daCo=Object.fromEntries(dong.map(d=>[d.ma,d.so_luong]));
-  o.innerHTML=`<div class="cuon"><table class="tb tb-vpp"><tbody>${data.map(d=>`<tr>
+  o.innerHTML=`<div class="cuon"><table class="tb tb-vpp"><tbody>${data.map(d=>`<tr
+      data-ten="${esc(d.ten)}" data-nhom="${esc(d.nhom)}" data-dvt="${esc(d.dvt)}">
       <td>${esc(d.ten)}<div class="mut">${NHOM[d.nhom]} · ${esc(d.dvt)}</div></td>
       <td class="num">${d.ma in daCo ? oSL(d.ma, daCo[d.ma], d.ten)
         :`<button class="sec" data-them="${esc(d.ma)}">Thêm</button>`}</td></tr>`).join('')}</tbody></table></div>
@@ -263,41 +272,86 @@ async function bacDon(){                 // tạo đơn nếu chưa có
 }
 
 async function themDong(ma,nut){
-  const sb=A().sb, ban=A().ban;
-  try{
-    ban&&ban(nut,true);
+  const sb=A().sb;
+  // Tên, nhóm, ĐVT lấy ngay từ dòng vừa bấm; giá lấy từ bảng giá đã nạp sẵn.
+  // Trước đây hỏi máy chủ thêm hai câu nữa cho mỗi món.
+  const tr=nut&&nut.closest('tr'), m=(tr&&tr.dataset)||{};
+  if(dong.some(x=>x.ma===ma))return;
+  dong.push({ma,so_luong:1,ghi_chu:'',ten:m.ten||ma,nhom:m.nhom||'',dvt:m.dvt||'',
+             don_gia:Number(giaKy[ma]||0),so_luong_khoa:null});
+  dong.sort((a,b)=>a.nhom.localeCompare(b.nhom)||a.ten.localeCompare(b.ten,'vi'));
+  veDon(); veTong();
+  // Đổi ngay ô bấm thành ô số lượng, không vẽ lại cả bảng kết quả tìm.
+  if(tr){const td=tr.querySelector('td:last-child');
+    if(td){td.innerHTML=oSL(ma,1,m.ten||ma); ganOSL(tr);
+      const i=td.querySelector('[data-osl]'); if(i){i.focus();i.select()}}}
+  const viec=(async()=>{
     await bacDon();
     const {error}=await sb.from('vpp_dang_ky_ct').insert({dang_ky_id:don.id,ma,so_luong:1});
     if(error)throw error;
-    const {data:d}=await sb.from('vpp_danh_muc').select('ten,nhom,dvt').eq('ma',ma).single();
-    const {data:g}=await sb.from('vpp_bao_gia').select('don_gia').eq('ky_id',ky.id).eq('ma',ma).maybeSingle();
-    dong.push({ma,so_luong:1,ghi_chu:'',ten:d?.ten||ma,nhom:d?.nhom||'',dvt:d?.dvt||'',don_gia:Number(g?.don_gia||0)});
-    dong.sort((a,b)=>a.nhom.localeCompare(b.nhom)||a.ten.localeCompare(b.ten,'vi'));
-    veDon(); veTong(); await timHang();
-    // Thêm xong là con trỏ nhảy ngay vào ô số lượng của món đó, gõ số được luôn.
-    const i=document.querySelector(`[data-osl="${ma}"]`); if(i){i.focus();i.select()}
-  }catch(e){ A().toast('Không thêm được: '+(e.message||e)) }
-  finally{ ban&&ban(nut,false) }
+  })();
+  dangThem[ma]=viec;
+  try{ await viec }
+  catch(e){
+    delete choGhi[ma];
+    dong=dong.filter(x=>x.ma!==ma); veDon(); veTong(); timHang();
+    A().toast('Không thêm được: '+(e.message||e));
+  }
+  finally{ delete dangThem[ma] }
 }
 
-async function doiSL(ma,v){
+// Bấm + hay − mà phải CHỜ máy chủ trả lời rồi mới đổi số thì mỗi cái bấm mất gần
+// một giây trên mạng 4G. Nay đổi ngay trên màn hình, ghi xuống máy chủ sau 400ms;
+// bấm liên tiếp 5 cái chỉ tốn MỘT lượt ghi. Ghi hỏng thì trả số về như cũ và báo.
+const choGhi={};          // {mã: {sl: số mới, cu: số trước khi sửa}}
+const dangThem={};        // {mã: lời hứa của câu INSERT đang chạy}
+let henGhi=null;
+function doiSL(ma,v){
   const sl=Number(String(v).replace(',','.'));
   if(!(sl>0))return A().toast('Số lượng phải lớn hơn 0');
-  const {error}=await A().sb.from('vpp_dang_ky_ct').update({so_luong:sl})
-                    .eq('dang_ky_id',don.id).eq('ma',ma);
-  if(error)return A().toast('Không lưu được: '+error.message);
-  const d=dong.find(x=>x.ma===ma); if(d)d.so_luong=sl;
-  // Chỉ sửa đúng ô vừa đổi, không vẽ lại cả danh mục: vẽ lại là mất chỗ đang gõ
-  // và tốn thêm một vòng hỏi máy chủ cho mỗi lần bấm +/−.
+  const d=dong.find(x=>x.ma===ma); if(!d)return;
+  if(d.so_luong===sl)return;
+  if(!choGhi[ma])choGhi[ma]={cu:d.so_luong};
+  choGhi[ma].sl=sl;
+  d.so_luong=sl;
   const i=document.querySelector(`[data-osl="${ma}"]`); if(i&&Number(i.value)!==sl)i.value=sl;
   veDon(); veTong();
+  clearTimeout(henGhi); henGhi=setTimeout(ghiSL,400);
+}
+
+async function ghiSL(){
+  clearTimeout(henGhi); henGhi=null;
+  const viec=Object.entries(choGhi); if(!viec.length)return;
+  viec.forEach(([ma])=>delete choGhi[ma]);
+  if(!don)return;
+  const sb=A().sb;
+  for(const [ma,v] of viec){
+    // Thêm món chạy ngầm. Nếu câu INSERT chưa xong mà đã UPDATE thì UPDATE không
+    // khớp dòng nào, lặng lẽ không làm gì, và số lượng kẹt lại ở 1. Chờ nó xong đã.
+    if(dangThem[ma]){try{await dangThem[ma]}catch(_){ continue }}
+    const {error}=await sb.from('vpp_dang_ky_ct').update({so_luong:v.sl})
+                      .eq('dang_ky_id',don.id).eq('ma',ma);
+    if(error){
+      const d=dong.find(x=>x.ma===ma); if(d)d.so_luong=v.cu;
+      const i=document.querySelector(`[data-osl="${ma}"]`); if(i)i.value=v.cu;
+      A().toast('Không lưu được số lượng: '+error.message);
+      veDon(); veTong();
+    }
+  }
 }
 
 async function boDong(ma){
-  const {error}=await A().sb.from('vpp_dang_ky_ct').delete().eq('dang_ky_id',don.id).eq('ma',ma);
-  if(error)return A().toast('Không bỏ được: '+error.message);
+  const cu=dong.find(x=>x.ma===ma); if(!cu)return;
+  delete choGhi[ma];                       // bỏ rồi thì khỏi ghi số lượng nữa
   dong=dong.filter(x=>x.ma!==ma);
-  veDon(); veTong(); timHang();
+  veDon(); veTong();
+  // Dòng trong bảng tìm trả về nút Thêm, không phải hỏi lại máy chủ cả bảng.
+  const o=document.querySelector(`[data-ma="${ma}"]`), td=o&&o.closest('td');
+  if(td){td.innerHTML=`<button class="sec" data-them="${esc(ma)}">Thêm</button>`;
+    const b=td.querySelector('[data-them]'); if(b)b.onclick=()=>themDong(ma,b);}
+  const {error}=await A().sb.from('vpp_dang_ky_ct').delete().eq('dang_ky_id',don.id).eq('ma',ma);
+  if(error){dong.push(cu);dong.sort((a,b)=>a.nhom.localeCompare(b.nhom)||a.ten.localeCompare(b.ten,'vi'));
+    veDon(); veTong(); timHang(); A().toast('Không bỏ được: '+error.message)}
 }
 
 async function thuHoi(){
@@ -316,6 +370,7 @@ async function guiDon(){
   const nut=$('#vgui'), ban=A().ban;
   try{
     ban&&ban(nut,true);
+    await ghiSL();        // số lượng còn đang chờ ghi thì ghi xong rồi mới gửi
     const {error}=await A().sb.from('vpp_dang_ky')
       .update({trang_thai:'da_gui',nguoi_gui:A().me.id,gui_luc:new Date().toISOString(),ly_do_tra:null})
       .eq('id',don.id);
@@ -828,5 +883,9 @@ async function tatMon(ma,dang){
   veGia(bg.ky&&bg.ky.id);
 }
 
-window.VPP={ve, qt:veQT, gia:veGia, dm:veGia, laTCHC, docSo};
+// Rời màn hay tắt app lúc còn số chờ ghi thì ghi nốt, không để mất con số vừa gõ.
+addEventListener('pagehide',()=>{if(Object.keys(choGhi).length)ghiSL()});
+addEventListener('visibilitychange',()=>{if(document.hidden&&Object.keys(choGhi).length)ghiSL()});
+
+window.VPP={ve, qt:veQT, gia:veGia, dm:veGia, laTCHC, docSo, ghiNot:ghiSL};
 })();

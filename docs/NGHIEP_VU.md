@@ -2041,3 +2041,20 @@ Sau khi bật, **cả 12 khoa/phòng đều có người nộp được đơn** 
 **Thanh tổng lúc bàn phím mở: giấu hẳn.** v189 để `position:static`, nhưng nó vẫn chen vào giữa trang. Đang gõ số thì không cần thanh tổng.
 
 **Sửa kèm — định mức 0 bị tô đỏ oan.** Ảnh cho thấy "Biểu mẫu 108.900 đ / 0 đ" màu đỏ. Định mức bằng 0 hoặc chưa có dòng nào nghĩa là **chưa đặt định mức**, không phải định mức bằng không. Nay không hiện "/ 0 đ" và không tô đỏ nữa — áp cho cả thanh tổng lẫn bảng đơn.
+
+## v195 — Bấm một cái chờ gần một giây
+
+Anh Linh báo "bà con la làng", bấm `+` phải chờ gần 1s. Nguyên nhân: mỗi lần bấm đều **chờ máy chủ trả lời xong rồi mới đổi số trên màn**. Trên 4G một lượt đi về là 400–700ms.
+
+**Đổi ngay, ghi sau.**
+- Bấm `+`/`−` hay gõ số: đổi ngay trên màn và tính lại tổng, rồi **gom 400ms** mới ghi xuống máy chủ một lượt. Bấm liên tiếp 5 cái chỉ tốn **một** lượt ghi thay vì năm.
+- Ghi hỏng thì trả số về như cũ và báo — màn hình không được nói dối.
+- Ghi nốt số đang chờ khi: bấm Gửi đơn, rời màn Vật tư, chuyển sang app khác, tắt app.
+
+**Thêm món bớt ba lượt đi về.** Trước đây mỗi món là: tạo đơn (nếu chưa có) → chèn dòng → hỏi tên/nhóm/ĐVT → hỏi giá → tải lại cả bảng kết quả tìm. Nay tên/nhóm/ĐVT lấy từ chính dòng vừa bấm (gắn sẵn vào `<tr>`), giá lấy từ bảng giá **nạp một lần** lúc mở màn, và chỉ ô vừa bấm đổi thành ô số lượng chứ không vẽ lại cả bảng. Bỏ món cũng vậy.
+
+**Một cái bẫy phải vá kèm:** thêm món chạy ngầm, nếu câu ghi số lượng chạy trước khi câu chèn dòng xong thì nó không khớp dòng nào, **lặng lẽ không làm gì**, và số lượng kẹt ở 1. Nay ghi số lượng phải chờ câu chèn của đúng món đó xong.
+
+Đo trong khung thử với mạng giả lập 600ms mỗi lượt: bấm một cái **số đổi sau 45ms** (trước là >600ms); bấm thêm 4 cái liền tay → số lên đúng 15, chỉ **1 lượt ghi**.
+
+**Lỗi của v193 vá kèm:** bật cờ *Nộp đơn vật tư* cho anh Lưu Văn Huy và chị Đinh Thị Thu Hiền nhưng quên mở cửa vào màn — điều kiện hiện tab Vật tư chưa tính cờ này nên hai người vẫn không thấy tab.
