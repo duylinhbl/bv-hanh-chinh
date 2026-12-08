@@ -5,10 +5,10 @@
    nền TRẮNG · xanh logo #00923F, đậm hơn #007A35 · xanh lá non #7CC242 · than #263238 · xám #D5DBD7.
    KHÔNG vàng + xanh rêu (giống BIDV). KHÔNG đỏ chói: việc quá hạn dùng màu than.
    --red giữ tên biến cho khỏi phải sửa 40 chỗ, nhưng giá trị nay là màu than. */
-:root{color-scheme:light dark;--bg:#fff;--card:#fff;--tx:#12261F;--mut:#5A6F64;--logo:#00923F;--pri:#007A35;--pri2:#006A2E;--xanhnon:#7CC242;--than:#263238;--soft:#F2F8F4;--gold:#7CC242;--line:#D5DBD7;--line2:#CDE5D5;--non-nhat:#F4FAEC;--cho:#546E7A;--red:#9A3324;--red-nhat:#FAEFEC;--amb:#3E6B14;--grn:#007A35;--pri-tx:#fff;--hd-a:#006A2E;--hd-b:#00A347;--sh:0 1px 2px rgba(38,50,56,.05),0 6px 16px -6px rgba(38,50,56,.10);--sh2:0 2px 4px rgba(38,50,56,.06),0 12px 28px -10px rgba(38,50,56,.16);--vien-trong:#EAEFEC;--hd:#007A35;--rad:14px;--rad-nho:8px}
+:root{color-scheme:light dark;--bg:#fff;--card:#fff;--tx:#12261F;--mut:#5A6F64;--logo:#00923F;--pri:#007A35;--pri2:#006A2E;--xanhnon:#7CC242;--than:#263238;--soft:#F2F8F4;--gold:#7CC242;--line:#D5DBD7;--line2:#CDE5D5;--non-nhat:#F4FAEC;--cho:#546E7A;--red:#9A3324;--red-nhat:#FAEFEC;--amb:#3E6B14;--grn:#007A35;--pri-tx:#fff;--hd-a:#006A2E;--hd-b:#00A347;--sh:0 1px 2px rgba(38,50,56,.05),0 6px 16px -6px rgba(38,50,56,.10);--sh2:0 2px 4px rgba(38,50,56,.06),0 12px 28px -10px rgba(38,50,56,.16);--vien-trong:#EAEFEC;--hd:#007A35;--hd-nen:#fff;--hd-tx:#006A2E;--rad:14px;--rad-nho:8px}
 /* Nền tối dựng trên màu THAN #263238 của bộ quy tắc, không phải xanh rêu —
    vì nền sáng phải trắng, mà xanh rêu đậm chính là cái bị chê giống BIDV. */
-@media (prefers-color-scheme:dark){:root{--bg:#11181B;--card:#263238;--tx:#ECEFF1;--mut:#A7B4B9;--line:#3A484E;--line2:#3A484E;--logo:#4FC46F;--pri:#4FC46F;--pri2:#7CC242;--xanhnon:#7CC242;--than:#ECEFF1;--pri-tx:#12261F;--soft:#2F3C42;--non-nhat:#2E3D22;--cho:#90A4AE;--red:#E59187;--red-nhat:#3A2A27;--amb:#7CC242;--grn:#4FC46F;--sh:0 1px 2px rgba(0,0,0,.30),0 6px 16px -6px rgba(0,0,0,.45);--sh2:0 2px 6px rgba(0,0,0,.35),0 14px 32px -10px rgba(0,0,0,.55);--vien-trong:#33424A;--hd-a:#063E20;--hd-b:#0A7A3C;--hd:#0A5F30}}
+@media (prefers-color-scheme:dark){:root{--bg:#11181B;--card:#263238;--tx:#ECEFF1;--mut:#A7B4B9;--line:#3A484E;--line2:#3A484E;--logo:#4FC46F;--pri:#4FC46F;--pri2:#7CC242;--xanhnon:#7CC242;--than:#ECEFF1;--pri-tx:#12261F;--soft:#2F3C42;--non-nhat:#2E3D22;--cho:#90A4AE;--red:#E59187;--red-nhat:#3A2A27;--amb:#7CC242;--grn:#4FC46F;--sh:0 1px 2px rgba(0,0,0,.30),0 6px 16px -6px rgba(0,0,0,.45);--sh2:0 2px 6px rgba(0,0,0,.35),0 14px 32px -10px rgba(0,0,0,.55);--vien-trong:#33424A;--hd-a:#063E20;--hd-b:#0A7A3C;--hd:#0A5F30;--hd-nen:#263238;--hd-tx:#ECEFF1}}
 /* ===== Giao diện v62: gọn, rõ thứ bậc, ưu tiên nội dung; giữ nguyên bảng màu xanh lá ===== */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
@@ -27,29 +27,36 @@ h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
 /* Banner là MỘT khối duy nhất: chuyển sắc + mảng cung ở góc, rồi lấy mặt nạ cắt
    chân thành dải sóng. Nhờ vậy màu chảy liền từ thân xuống sóng, không lộ bậc —
    trước đây sóng là một lớp riêng tô màu phẳng nên chỗ giáp nhau lòi ra vệt ngang. */
-/* Banner dựng theo mẫu anh Linh gửi (07/12): nền TRẮNG, các dải ruy-băng xanh lượn
-   chồng lớp ở mép dưới và mép trái, chữ nằm trên nền trắng. Màu lấy bộ xanh bệnh viện,
-   không dùng xanh ngọc như mẫu. Các dải lồng nhau nên không cắt nhau.
-   Chân banner vẫn cắt lượn sóng bằng mặt nạ, nên ruy-băng chảy liền vào đường sóng. */
-header{  --cat-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M0,0 H120 V1 C107,3 98,11 78,12 C60,13 34,11 0,11 Z" fill="black"/></svg>');
-  --lop-a:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M120,-7 C106,-4 97,6 76,7 C56,8 32,6 0,6 L0,14 L120,14 Z" fill="white" fill-opacity="0.12"/></svg>');
-  --cao-song:14px;
+/* Banner (08/12, anh Linh chốt trên AgentGrid): nền TRẮNG, sóng xanh chạy từ trái sang
+   phải rồi dâng lên đỡ logo ở mé phải.
+   Hai điều đã học và phải giữ:
+   1. Nước bên trái phải LẶNG (ba lớp chụm làm một dải phẳng). Cho cả ba lớp cùng
+      nhấp nhô suốt chiều ngang thì ra ba sợi mảnh ngoe nguẩy - "con lăn quăn".
+   2. Ba lớp chỉ tách ra ở đoạn dâng, tạo hình nêm: mỏng và yên ở trái, dày và cao ở
+      phải. Đó là cái cho ra cảm giác sóng ĐANG LÊN, không phải sóng rút.
+   Ảnh sóng rộng cố định 1200px và neo theo MÉP PHẢI, nên đỉnh sóng luôn nằm đúng
+   dưới logo dù màn rộng hay hẹp. Màn rộng hơn 1200px thì mé trái ảnh hết, nên phải
+   có thêm một dải xanh đậm 11px chạy hết bề ngang nằm dưới - đúng bằng bề dày đoạn
+   nước lặng ở đầu ảnh, nên nối liền không thấy mối. */
+header{--song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 118" preserveAspectRatio="none"><path d="M0,118 V107 C300,107 520,106 680,104 C790,102 840,94 902,86 C982,76 1032,62 1092,48 C1118,42 1140,36 1158,36 C1176,36 1190,40 1200,44 V118 Z" fill="%237CC242" fill-opacity="0.55"/><path d="M0,118 V107 C300,107 520,106 684,104 C794,102 846,99 906,92 C986,83 1036,74 1096,62 C1120,57 1142,52 1160,52 C1178,52 1190,56 1200,59 V118 Z" fill="%2300923F"/><path d="M0,118 V107 C300,107 520,107 688,105 C798,104 850,103 910,99 C990,94 1042,87 1100,78 C1124,74 1144,70 1162,70 C1180,70 1191,73 1200,76 V118 Z" fill="%23006A2E"/></svg>');
   position:sticky;top:0;z-index:5;
-  background:var(--lop-a) left bottom/100% var(--cao-song) no-repeat,linear-gradient(118deg,var(--hd-a) 0%,var(--hd-b) 100%);
-  -webkit-mask:linear-gradient(#000,#000) top left/100% calc(100% - var(--cao-song)) no-repeat,var(--cat-song) bottom left/100% var(--cao-song) no-repeat;
-  mask:linear-gradient(#000,#000) top left/100% calc(100% - var(--cao-song)) no-repeat,var(--cat-song) bottom left/100% var(--cao-song) no-repeat;
-  filter:drop-shadow(0 3px 8px rgba(0,60,28,.26));
-  color:#fff;padding:calc(9px + env(safe-area-inset-top)) 16px 20px;display:block;min-height:74px}
-header .hdr-top{display:flex;gap:12px;align-items:center;position:relative;z-index:1}
+  background:var(--song) right bottom/1200px 118px no-repeat,
+    linear-gradient(#006A2E,#006A2E) left bottom/100% 11px no-repeat,var(--hd-nen);
+  color:var(--tx);padding:calc(10px + env(safe-area-inset-top)) 20px 0 16px;
+  display:block;min-height:118px}
+header .hdr-top{display:flex;gap:12px;align-items:flex-start;position:relative;z-index:1}
 header .hdr-chao{display:none}
-/* Khung tròn ôm logo - anh Linh yêu cầu 07/12 (khác quy tắc cũ "không đặt logo trong
-   vòng tròn"; anh chốt lại theo mẫu banner mới). */
-header .lg{width:36px;height:36px;flex:none;object-fit:contain;border-radius:50%;
-  background:#fff;border:2.5px solid rgba(255,255,255,.85);padding:5px;
-  box-shadow:0 2px 10px rgba(0,50,24,.30)}
-header .ten{flex:1;min-width:0;font-weight:700;font-size:15px;color:#fff;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header .ten small{display:block;font-weight:400;opacity:.85;color:#fff;font-size:12px;overflow:hidden;text-overflow:ellipsis}
-header .hdr-top>small{font-size:11px;color:#fff;opacity:.85;font-weight:600}
+/* Logo trong khung tròn trắng, có bóng đổ xuống mặt sóng nên nó nổi lên khỏi sóng
+   chứ không dính vào (anh Linh yêu cầu 07/12, khác quy tắc cũ "không đặt logo trong
+   vòng tròn"). order: đẩy logo sang phải mà không phải sửa app.js. */
+header .lg{order:3;width:48px;height:48px;flex:none;object-fit:contain;border-radius:50%;
+  background:#fff;border:3px solid #fff;padding:5px;
+  box-shadow:0 8px 16px -4px rgba(0,60,28,.5),0 0 0 1px rgba(0,106,46,.12)}
+header .ten{order:1;flex:1;min-width:0;padding-top:8px;font-weight:700;font-size:15.5px;
+  color:var(--hd-tx);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .ten small{display:block;margin-top:3px;font-weight:400;font-size:12.5px;
+  color:var(--mut);overflow:hidden;text-overflow:ellipsis}
+header .hdr-top>small{order:2;padding-top:14px;font-size:11px;color:var(--mut);font-weight:600;white-space:nowrap}
 main{padding:16px;max-width:680px;margin:0 auto}
 
 /* Đầu màn Việc: lời chào để trần cho thoáng, rồi dải 3 con số mảnh.
@@ -216,7 +223,7 @@ nav button #dem{position:absolute;top:2px;left:50%;margin-left:4px;min-width:16p
 @media (min-width:900px){
  main:has(.ctwrap){max-width:1160px}
  .ctwrap{display:grid;grid-template-columns:390px 1fr;gap:20px;align-items:start}
- .ctl{position:sticky;top:104px}
+ .ctl{position:sticky;top:124px}
  .ctdet{display:block}
  .ctr .card[data-ex]{padding:12px 16px}
 }
@@ -225,10 +232,8 @@ nav button #dem{position:absolute;top:2px;left:50%;margin-left:4px;min-width:16p
 /* Màn hình máy tính: thanh điều hướng chuyển sang cột bên trái */
 @media (min-width:900px){
  body{padding-bottom:0;padding-left:96px}
- header{margin-left:-96px;padding-left:calc(96px + 16px);min-height:78px;
-  --cao-song:16px;
-  --cat-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 16" preserveAspectRatio="none"><path d="M0,0 H120 V1 C112,4 106,13 94,14 C80,15 58,12 0,12 Z" fill="black"/></svg>')}
- nav{top:78px;bottom:0;right:auto;width:96px;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 4px;border-top:0;border-right:1px solid var(--line)}
+ header{margin-left:-96px;padding-left:calc(96px + 16px)}
+ nav{top:118px;bottom:0;right:auto;width:96px;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 4px;border-top:0;border-right:1px solid var(--line)}
  nav button{flex:none;padding:6px 2px}
  nav button[data-t=moi] i{margin-top:0}
  #toast{bottom:24px}

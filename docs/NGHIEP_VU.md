@@ -1829,3 +1829,13 @@ Toàn bộ **568 mục, tất cả đạt**.
 - Sóng 38px (v174) làm banner dày 108px, gần gấp đôi bản cũ, nên lấn vào chữ. Nay về dáng v137 anh Linh chọn: **chân gần phẳng, chỉ cong nhẹ lên ở mé phải**, sóng cao 14px (máy tính 16px), chỉ một lớp sóng mờ trắng 12%.
 - Banner cao 74px (máy tính 78px), logo 36px. Cột điều hướng máy tính dời lên `top:78px`.
 - Kiểm thử `giao_dien_chuan` 107 mục, khoá: chiều cao banner, cỡ logo, dáng đường cắt, chỉ một lớp sóng.
+
+## v177 — Banner nền trắng, sóng xanh nâng logo (chốt trên AgentGrid)
+
+- Dựng thử trên AgentGrid (`app.agentgrid.io/artifacts/gN9xVYxZrYGKhDw5hFgurg`) rồi mới mang về app.
+- **Nền banner trắng** (chế độ tối: `#263238`), sóng xanh ba lớp chạy từ trái sang phải rồi dâng lên đỡ logo ở mé phải. Logo chuyển sang bên phải bằng `order` nên không phải sửa `app.js`.
+- Hai điều đã học, đã khoá bằng kiểm thử:
+  1. **Nước bên trái phải lặng** — cả ba lớp cùng bắt đầu ở `y=107`, chụm làm một dải phẳng. Cho ba lớp cùng nhấp nhô suốt chiều ngang thì ra ba sợi mảnh ngoe nguẩy, anh Linh gọi là "con lăn quăn".
+  2. **Ba lớp chỉ tách ra ở đoạn dâng** (đỉnh dồn về `x≈1160`), tạo hình nêm: mỏng và yên ở trái, dày và cao ở phải. Đó là cái cho ra cảm giác sóng ĐANG LÊN. Sóng cao dần về bên trái thì mắt đọc ra sóng rút.
+- Ảnh sóng rộng cố định 1200px, neo **mép phải**, nên đỉnh luôn nằm đúng dưới logo ở mọi bề rộng. Thêm dải xanh đậm 11px chạy hết bề ngang nằm dưới, đúng bằng bề dày đoạn nước lặng, để màn rộng hơn 1200px không hở mé trái.
+- Banner 118px, logo 48px. Cột điều hướng máy tính dời xuống `top:118px`.
