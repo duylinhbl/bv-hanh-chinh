@@ -31,21 +31,20 @@ h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
    chồng lớp ở mép dưới và mép trái, chữ nằm trên nền trắng. Màu lấy bộ xanh bệnh viện,
    không dùng xanh ngọc như mẫu. Các dải lồng nhau nên không cắt nhau.
    Chân banner vẫn cắt lượn sóng bằng mặt nạ, nên ruy-băng chảy liền vào đường sóng. */
-header{  --cat-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 38" preserveAspectRatio="none"><path d="M0,0 H120 V12 C101,17 89,35 70,35 C57,35 54,15 40,15 C26,15 12,24 0,29 Z" fill="black"/></svg>');
-  --lop-a:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 38" preserveAspectRatio="none"><path d="M0,19 C16,15 28,4 45,5 C59,6 62,22 75,23 C93,24 105,6 120,2 L120,38 L0,38 Z" fill="white" fill-opacity="0.13"/></svg>');
-  --lop-b:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 38" preserveAspectRatio="none"><path d="M0,10 C19,5 31,-5 50,-3 C64,-1 67,15 82,16 C99,17 109,-2 120,-7 L120,38 L0,38 Z" fill="white" fill-opacity="0.09"/></svg>');
-  --cao-song:38px;
+header{  --cat-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M0,0 H120 V1 C107,3 98,11 78,12 C60,13 34,11 0,11 Z" fill="black"/></svg>');
+  --lop-a:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 14" preserveAspectRatio="none"><path d="M120,-7 C106,-4 97,6 76,7 C56,8 32,6 0,6 L0,14 L120,14 Z" fill="white" fill-opacity="0.12"/></svg>');
+  --cao-song:14px;
   position:sticky;top:0;z-index:5;
-  background:var(--lop-b) left bottom/100% var(--cao-song) no-repeat,var(--lop-a) left bottom/100% var(--cao-song) no-repeat,linear-gradient(118deg,var(--hd-a) 0%,var(--hd-b) 100%);
+  background:var(--lop-a) left bottom/100% var(--cao-song) no-repeat,linear-gradient(118deg,var(--hd-a) 0%,var(--hd-b) 100%);
   -webkit-mask:linear-gradient(#000,#000) top left/100% calc(100% - var(--cao-song)) no-repeat,var(--cat-song) bottom left/100% var(--cao-song) no-repeat;
   mask:linear-gradient(#000,#000) top left/100% calc(100% - var(--cao-song)) no-repeat,var(--cat-song) bottom left/100% var(--cao-song) no-repeat;
-  filter:drop-shadow(0 4px 10px rgba(0,60,28,.30));
-  color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 44px;display:block;min-height:108px}
+  filter:drop-shadow(0 3px 8px rgba(0,60,28,.26));
+  color:#fff;padding:calc(9px + env(safe-area-inset-top)) 16px 20px;display:block;min-height:74px}
 header .hdr-top{display:flex;gap:12px;align-items:center;position:relative;z-index:1}
 header .hdr-chao{display:none}
 /* Khung tròn ôm logo - anh Linh yêu cầu 07/12 (khác quy tắc cũ "không đặt logo trong
    vòng tròn"; anh chốt lại theo mẫu banner mới). */
-header .lg{width:42px;height:42px;flex:none;object-fit:contain;border-radius:50%;
+header .lg{width:36px;height:36px;flex:none;object-fit:contain;border-radius:50%;
   background:#fff;border:2.5px solid rgba(255,255,255,.85);padding:5px;
   box-shadow:0 2px 10px rgba(0,50,24,.30)}
 header .ten{flex:1;min-width:0;font-weight:700;font-size:15px;color:#fff;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -226,10 +225,10 @@ nav button #dem{position:absolute;top:2px;left:50%;margin-left:4px;min-width:16p
 /* Màn hình máy tính: thanh điều hướng chuyển sang cột bên trái */
 @media (min-width:900px){
  body{padding-bottom:0;padding-left:96px}
- header{margin-left:-96px;padding-left:calc(96px + 16px);min-height:116px;
-  --cao-song:46px;
-  --cat-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 46" preserveAspectRatio="none"><path d="M0,0 H120 V18 C112,38 105,45 95,44 C83,43 81,22 69,22 C57,22 55,40 43,43 C32,46 29,24 18,24 C11,24 5,30 0,35 Z" fill="black"/></svg>')}
- nav{top:116px;bottom:0;right:auto;width:96px;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 4px;border-top:0;border-right:1px solid var(--line)}
+ header{margin-left:-96px;padding-left:calc(96px + 16px);min-height:78px;
+  --cao-song:16px;
+  --cat-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 16" preserveAspectRatio="none"><path d="M0,0 H120 V1 C112,4 106,13 94,14 C80,15 58,12 0,12 Z" fill="black"/></svg>')}
+ nav{top:78px;bottom:0;right:auto;width:96px;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px 4px;border-top:0;border-right:1px solid var(--line)}
  nav button{flex:none;padding:6px 2px}
  nav button[data-t=moi] i{margin-top:0}
  #toast{bottom:24px}

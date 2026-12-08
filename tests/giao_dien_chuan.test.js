@@ -112,18 +112,18 @@ kiem(!/#0B4A36|#0b4a36|#0B6B4B|#0b6b4b/.test(css), 'KHÔNG còn xanh rêu của 
     'logo ở màn đăng nhập vẫn không nằm trong vòng tròn'); }
 kiem(/mask:linear-gradient\(#000,#000\) top left\/100% calc\(100% - var\(--cao-song\)\) no-repeat,var\(--cat-song\) bottom left\/100% var\(--cao-song\) no-repeat/.test(css),
   'chân banner lượn sóng, cắt bằng mặt nạ ngay trên thân nên màu chảy liền, không lộ bậc');
-kiem(/--cao-song:38px/.test(css) && /viewBox="0 0 120 38"/.test(css),
-  'sóng cao cố định 38px: màn rộng bao nhiêu sóng vẫn giữ nguyên độ cong, không bị kéo bẹt');
-kiem(/--lop-a:url/.test(css) && /--lop-b:url/.test(css)
-  && /var\(--lop-b\) left bottom\/100% var\(--cao-song\) no-repeat,var\(--lop-a\) left bottom\/100% var\(--cao-song\) no-repeat/.test(css),
-  'sóng biển: hai lớp sóng mờ chồng lên nhau phía trên đường cắt, không phải một gợn đơn kiểu mặt hồ');
-{ const m = /--cat-song:url\([^)]*M0,0 H120 V12 C101,17 89,35 70,35 C54?7?,35 54,15 40,15/.test(css);
-  kiem(m, 'mặt sóng lệch: dốc một bên, thoải một bên — dáng sóng biển, không đối xứng kiểu gợn hồ'); }
-kiem(/ nav\{top:116px/.test(css),
+kiem(/--cao-song:14px/.test(css) && /viewBox="0 0 120 14"/.test(css),
+  'sóng cao cố định 14px: màn rộng bao nhiêu sóng vẫn giữ nguyên độ cong, không bị kéo bẹt');
+kiem(/--lop-a:url/.test(css) && !/--lop-b/.test(css)
+  && /background:var\(--lop-a\) left bottom\/100% var\(--cao-song\) no-repeat/.test(css),
+  'chỉ một lớp sóng mờ: banner mỏng nên nhiều lớp sẽ rối và lấn vào chữ');
+kiem(/--cat-song:url\([^)]*M0,0 H120 V1 C107,3 98,11 78,12 C60,13 34,11 0,11 Z/.test(css),
+  'chân banner gần phẳng, chỉ cong nhẹ ở mé phải (dáng v137 anh Linh chọn 08/12)');
+kiem(/ nav\{top:78px/.test(css),
   'màn máy tính: cột điều hướng bắt đầu dưới banner, không khoét một mảng trắng vào góc banner');
-{ const m = /@media \(min-width:900px\)\{\n body\{padding-bottom:0[\s\S]*?\n nav\{top:116px/.exec(css);
-  kiem(!!m && /--cao-song:46px/.test(m[0]) && /viewBox="0 0 120 46"/.test(m[0]),
-    'hai thiết kế tách riêng: điện thoại một ngọn sóng 38px, máy tính nhiều ngọn 46px'); }
+{ const m = /@media \(min-width:900px\)\{\n body\{padding-bottom:0[\s\S]*?\n nav\{top:78px/.exec(css);
+  kiem(!!m && /--cao-song:16px/.test(m[0]) && /viewBox="0 0 120 16"/.test(m[0]),
+    'hai thiết kế tách riêng: điện thoại sóng 14px, máy tính 16px cong gọn hơn về mé phải'); }
 kiem(!/header::after/.test(css) && !/header::before/.test(css),
   'banner là một khối duy nhất: không còn lớp sóng riêng tô màu phẳng gây lộ bậc');
 // v132 — anh Linh: "1 màu xám tẻ nhạt lắm trời". Đưa màu vào các mốc chính.
@@ -150,7 +150,8 @@ kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
 // Dải lượn đặc, phân tầng rõ (theo ảnh mẫu anh Linh gửi 07/12), neo ở nửa dưới banner.
 // Thanh đầu trang là thanh đầu trang, KHÔNG phải banner quảng cáo: gọn, im lặng,
 // để nội dung nổi lên. Dải xanh ở chân chỉ là một đường viền mảnh.
-kiem(/min-height:108px/.test(css), 'thanh đầu trang gọn (108px gồm 38px sóng), không choán màn');
+kiem(/min-height:74px/.test(css) && /header \.lg\{width:36px/.test(css),
+  'thanh đầu trang mỏng (74px, logo 36px) — banner dày là lấn vào chữ');
 // Nút nổi khối: chuyển sắc + vạch sáng mép trên + bóng xanh dưới.
 kiem(/^button\{[\s\S]*?background:linear-gradient\(180deg,var\(--logo\) 0%,var\(--pri\) 55%,var\(--pri2\) 100%\)/m.test(css),
   'nút chuyển sắc giữa ba sắc xanh, không phải mảng màu phẳng');
@@ -162,8 +163,8 @@ kiem(/\.sec\{[^}]*border:1\.5px solid var\(--pri\)/.test(css), 'nút phụ có v
 kiem(!/\bbutton\s*\n\s*\.sec\{/.test(css),
   'bộ chọn .sec không bị vỡ thành bộ chọn con — vỡ là nút phụ biến thành nút chính');
 // Quay về bản v136 anh Linh đã khen: nền xanh chuyển sắc, mảng cung ở góc, chân lượn sóng.
-kiem(/background:var\(--lop-b\)[\s\S]{0,160}linear-gradient\(118deg,var\(--hd-a\) 0%,var\(--hd-b\) 100%\)/.test(css),
-  'banner nền xanh chuyển sắc, chỉ còn các lớp sóng — không còn mảng cung ở góc');
+kiem(/background:var\(--lop-a\)[\s\S]{0,120}linear-gradient\(118deg,var\(--hd-a\) 0%,var\(--hd-b\) 100%\)/.test(css),
+  'banner nền xanh chuyển sắc, chỉ còn lớp sóng — không còn mảng cung ở góc');
 kiem(!/--cung/.test(css),
   'đã bỏ mảng cung góc trên bên phải (anh Linh yêu cầu 07/12) — banner chỉ còn nền xanh và sóng');
 kiem(/max-width:1200px/.test(css), 'màn máy tính ghìm bề ngang để khoảng trống thành lề có chủ ý');

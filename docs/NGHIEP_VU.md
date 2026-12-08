@@ -1823,3 +1823,9 @@ Toàn bộ **568 mục, tất cả đạt**.
 
 - Anh Linh yêu cầu bỏ (07/12). Banner nay chỉ còn nền xanh chuyển sắc và các lớp sóng ở chân.
 - Kiểm thử khoá luôn điều này: `--cung` không được quay lại trong `style.css`.
+
+## v176 — Banner mỏng trở lại theo dáng v137
+
+- Sóng 38px (v174) làm banner dày 108px, gần gấp đôi bản cũ, nên lấn vào chữ. Nay về dáng v137 anh Linh chọn: **chân gần phẳng, chỉ cong nhẹ lên ở mé phải**, sóng cao 14px (máy tính 16px), chỉ một lớp sóng mờ trắng 12%.
+- Banner cao 74px (máy tính 78px), logo 36px. Cột điều hướng máy tính dời lên `top:78px`.
+- Kiểm thử `giao_dien_chuan` 107 mục, khoá: chiều cao banner, cỡ logo, dáng đường cắt, chỉ một lớp sóng.
