@@ -28,16 +28,19 @@ h1,h2,h3{letter-spacing:-.01em;text-wrap:balance}
    chân thành dải sóng. Nhờ vậy màu chảy liền từ thân xuống sóng, không lộ bậc —
    trước đây sóng là một lớp riêng tô màu phẳng nên chỗ giáp nhau lòi ra vệt ngang. */
 /* Banner dựng theo thiệp mời Hội nghị NLĐ 2027 anh Linh gửi (08/12):
-   nền TRẮNG, dải ruy-băng xanh quét từ mép trên xuống mép phải, chân là dải sóng
-   xanh ba sắc. Logo để bên TRÁI như trên thiệp.
-   - Ruy-băng rộng cố định 420px neo MÉP PHẢI: màn rộng bao nhiêu nó cũng giữ nguyên
-     độ cong, chỉ dời theo mép. Kéo giãn theo bề ngang là bẹt ngay.
+   nền TRẮNG, logo bên TRÁI, góc trên bên PHẢI là MỘT MẢNG xanh ôm góc (xanh logo ở
+   trong, viền xanh lá non ở ngoài) và MỘT dải bạc chéo chạy dưới nó. Chân banner là
+   dải sóng xanh ba sắc.
+   Lưu ý đã vấp: làm thành ba sọc mảnh song song là sai hẳn mẫu — thiệp dùng một
+   mảng đặc ôm góc, không phải sọc.
+   - Mảng góc rộng cố định 300px neo MÉP PHẢI: màn rộng bao nhiêu nó cũng giữ nguyên
+     hình, chỉ dời theo mép. Kéo giãn theo bề ngang là bẹt ngay.
    - Dải chân cao cố định 24px, giãn ngang: đây là dải nền nên giãn thì vẫn đẹp, và
      nó cũng là đường ngăn giữa banner với nội dung. */
-header{--ruy-bang:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" preserveAspectRatio="none"><path d="M86,0 C190,4 300,14 420,34 L420,44 C300,24 196,8 106,0 Z" fill="%23C9D2CC" fill-opacity="0.55"/><path d="M122,0 C214,6 316,20 420,44 L420,54 C320,32 222,14 144,0 Z" fill="%237CC242"/><path d="M156,0 C240,8 330,24 420,54 L420,64 C336,40 248,20 180,0 Z" fill="%2300923F"/></svg>');
+header{--ruy-bang:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 96" preserveAspectRatio="none"><path d="M40,0 L300,52 L300,68 L6,8 Z" fill="%23C9D2CC" fill-opacity="0.6"/><path d="M132,0 L300,0 L300,64 C236,53 180,28 132,0 Z" fill="%237CC242"/><path d="M168,0 L300,0 L300,46 C246,37 200,20 168,0 Z" fill="%2300923F"/></svg>');
   --chan-song:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 24" preserveAspectRatio="none"><path d="M0,24 V10 C18,6 34,12 56,12 C78,12 96,6 120,8 V24 Z" fill="%237CC242"/><path d="M0,24 V15 C20,12 36,17 58,17 C80,17 98,12 120,14 V24 Z" fill="%2300923F"/><path d="M0,24 V19 C22,17 38,21 60,21 C82,21 100,18 120,19 V24 Z" fill="%23006A2E"/></svg>');
   position:sticky;top:0;z-index:5;
-  background:var(--ruy-bang) right top/420px 96px no-repeat,
+  background:var(--ruy-bang) right top/300px 96px no-repeat,
     var(--chan-song) left bottom/100% 24px no-repeat,var(--hd-nen);
   color:var(--tx);padding:calc(14px + env(safe-area-inset-top)) 16px 0;
   display:block;min-height:96px}
@@ -48,9 +51,9 @@ header .ten{flex:1;min-width:0;padding-top:3px;font-weight:700;font-size:15.5px;
   color:var(--hd-tx);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header .ten small{display:block;margin-top:2px;font-weight:400;font-size:12.5px;
   color:var(--mut);overflow:hidden;text-overflow:ellipsis}
-/* Nhãn phiên bản nằm ở hàng trên cùng bên phải, PHÍA TRÊN dải ruy-băng (ruy-băng bắt
-   đầu từ y=34), nên để chữ xám trên nền trắng. Để chữ trắng là mất hút. */
-header .hdr-top>small{padding-top:4px;font-size:11px;color:var(--mut);font-weight:600;white-space:nowrap}
+/* Nhãn phiên bản nằm ở góc trên bên phải, tức là LUÔN đè lên mảng xanh ôm góc, nên
+   phải là chữ trắng. (Bản ruy-băng sọc trước đó thì ngược lại: chỗ đó là nền trắng.) */
+header .hdr-top>small{padding-top:4px;font-size:11px;color:#fff;font-weight:700;white-space:nowrap}
 main{padding:16px;max-width:680px;margin:0 auto}
 
 /* Đầu màn Việc: lời chào để trần cho thoáng, rồi dải 3 con số mảnh.

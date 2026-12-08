@@ -1855,3 +1855,9 @@ Toàn bộ **568 mục, tất cả đạt**.
 - Kiểm thử quét toàn bộ mã nguồn, không cho một emoji nào quay lại.
 
 **Nút Xoá.** Từ nút đặc màu đỏ đổi thành nút viền: đỏ gạch chỉ nằm ở chữ và đường viền, bấm vào mới đổi sang nền đỏ. Hành động nguy hiểm không được nổi ngang hành động thường.
+
+## v179 — Sửa mảng góc banner cho đúng thiệp mời
+
+- v178 làm góc trên bên phải thành **ba sọc mảnh song song** — sai hẳn mẫu. Thiệp dùng **một mảng xanh đặc ôm góc** (xanh logo ở trong, viền xanh lá non ở ngoài) và **một dải bạc chéo riêng** chạy bên dưới nó.
+- Mảng góc rộng cố định 300px, neo mép phải.
+- Nhãn phiên bản giờ luôn nằm trong mảng xanh nên đổi lại thành chữ trắng. (Bản sọc trước đó thì ngược lại — chỗ đó là nền trắng. Ghi lại để khỏi đổi nhầm lần nữa.)

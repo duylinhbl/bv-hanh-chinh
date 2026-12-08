@@ -110,23 +110,23 @@ kiem(!/#0B4A36|#0b4a36|#0B6B4B|#0b6b4b/.test(css), 'KHÔNG còn xanh rêu của 
 { const m = /\.login \.lg\{([^}]*)\}/.exec(css);
   kiem(!!m && !/border-radius/.test(m[1]),
     'logo ở màn đăng nhập vẫn không nằm trong vòng tròn'); }
-kiem(/background:var\(--ruy-bang\) right top\/420px 96px no-repeat,\s*\n\s*var\(--chan-song\) left bottom\/100% 24px no-repeat,var\(--hd-nen\)/.test(css),
+kiem(/background:var\(--ruy-bang\) right top\/300px 96px no-repeat,\s*\n\s*var\(--chan-song\) left bottom\/100% 24px no-repeat,var\(--hd-nen\)/.test(css),
   'banner theo thiệp mời: nền trắng, ruy-băng neo mép phải, dải sóng ở chân chạy hết bề ngang');
 { const m = /--ruy-bang:url\('[^']*'\)/.exec(css);
-  kiem(!!m && /viewBox="0 0 420 96"/.test(m[0])
+  kiem(!!m && /viewBox="0 0 300 96"/.test(m[0])
     && /fill="%23C9D2CC"/.test(m[0]) && /fill="%237CC242"/.test(m[0]) && /fill="%2300923F"/.test(m[0]),
-    'ruy-băng ba dải: xám bạc, xanh lá non, xanh logo — đúng thứ tự trên thiệp mời'); }
+    'mảng góc: dải bạc chéo ở dưới, nêm xanh lá non, nêm xanh logo ôm sát góc — như thiệp mời'); }
 { const m = /--chan-song:url\('[^']*'\)/.exec(css);
   kiem(!!m && /viewBox="0 0 120 24"/.test(m[0]) && /fill="%23006A2E"/.test(m[0]),
     'dải sóng ở chân cao cố định 24px, ba sắc xanh, lớp đậm nằm trước'); }
-kiem(/--ruy-bang\) right top\/420px/.test(css),
-  'ruy-băng rộng cố định 420px neo mép phải — kéo giãn theo bề ngang là bẹt ngay');
+kiem(/--ruy-bang\) right top\/300px/.test(css),
+  'mảng góc rộng cố định 300px neo mép phải — kéo giãn theo bề ngang là bẹt ngay');
 kiem(/ nav\{top:96px/.test(css),
   'màn máy tính: cột điều hướng bắt đầu dưới banner, không khoét một mảng trắng vào góc banner');
 kiem(/header \.lg\{width:44px;height:44px;flex:none;object-fit:contain\}/.test(css),
   'logo để bên trái, không khung tròn — như trên thiệp mời');
-kiem(/header \.hdr-top>small\{[^}]*color:var\(--mut\)/.test(css),
-  'nhãn phiên bản nằm phía trên ruy-băng, trên nền trắng — để chữ trắng là mất hút');
+kiem(/header \.hdr-top>small\{[^}]*color:#fff/.test(css),
+  'nhãn phiên bản nằm trong mảng xanh ôm góc nên phải là chữ trắng');
 kiem(/min-height:96px/.test(css), 'banner 96px: ruy-băng ở trên, dải sóng ở chân, chữ ở giữa nền trắng');
 kiem(!/header::after/.test(css) && !/header::before/.test(css),
   'banner là một khối duy nhất: không còn lớp sóng riêng tô màu phẳng gây lộ bậc');
