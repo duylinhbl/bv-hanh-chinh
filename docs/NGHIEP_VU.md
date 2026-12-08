@@ -1936,3 +1936,13 @@ Anh Linh chốt 08/12: **chỉ 4 đơn vị có cờ `duoc_phat_thong_bao` (BGĐ
 - Lưu ý: `duoc_phat()` giữ nguyên cho **lịch công tác**, không nới cho trưởng khoa — phát thông báo và ghi lịch công tác nay là hai quyền khác nhau.
 
 Đã thử ở máy chủ: trưởng khoa Khoa Nội ép toàn viện → bị từ chối; chọn Khoa Sản → bị ép về Khoa Nội.
+
+## v186 — Chốt kỳ xong thì màn Vật tư trắng trơn
+
+**Hiện tượng.** Anh Linh báo "vật tư không lên được".
+
+**Nguyên nhân — không phải phân quyền.** Kỳ 01/2027 là kỳ duy nhất trong bảng, và chị Lê Thanh Thảo đã **chốt (khoá) lúc 08:51 ngày 07/12**. Hàm `nap()` của `vpp.js` chỉ lấy kỳ có `trang_thai='mo'`, không tìm thấy kỳ nào nên trả về sớm và màn hình in "Chưa có kỳ nào đang mở" — nhìn y như app hỏng. Khoa cũng không xem lại được đơn đã gửi.
+
+**Sửa.** `nap()` lấy **kỳ mới nhất bất kể trạng thái**. Thêm `kyMo()`; `suaDuoc()` nay đòi kỳ phải đang mở, nên kỳ đã chốt thì không sửa được đơn kể cả đơn còn đang nhập dở. Kỳ đã chốt vẫn hiện đầy đủ ở chế độ chỉ xem, kèm dòng: "Kỳ này đã chốt lúc …, không đăng ký hay sửa được nữa. Cần bổ sung thì báo phòng Tổ chức Hành chính."
+
+**Bài học ghi lại:** trạng thái "không có dữ liệu" và "dữ liệu bị khoá" phải nói khác nhau. Gộp làm một là người dùng tưởng hỏng.

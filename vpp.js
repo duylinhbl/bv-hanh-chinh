@@ -26,12 +26,17 @@ let ky=null,          // kỳ đang mở
     toKhoa=null;
 
 const laTruongKhoa=()=>{const m=A().me;return !!m&&(m.la_quan_tri||m.vai_tro==='truong_khoa'||m.vai_tro==='tchc'||m.vai_tro==='bgd')};
-const suaDuoc=()=>don&&['nhap','tra_lai'].includes(don.trang_thai);
+// Kỳ đã chốt thì không ai sửa đơn được nữa, kể cả đơn còn đang nhập dở.
+const kyMo=()=>!!ky&&ky.trang_thai==='mo';
+const suaDuoc=()=>kyMo()&&don&&['nhap','tra_lai'].includes(don.trang_thai);
 
 // ---------------------------------------------------------------- tải
 async function nap(){
   const sb=A().sb, me=A().me;
-  const {data:k}=await sb.from('vpp_ky').select('*').eq('trang_thai','mo')
+  // Lấy kỳ MỚI NHẤT bất kể trạng thái. Trước đây chỉ lấy kỳ 'mo', nên vừa chốt kỳ
+  // là cả màn Vật tư trắng trơn — khoa không xem lại được đơn đã gửi, mà nhìn vào
+  // thì tưởng app hỏng. Kỳ đã chốt nay vẫn hiện, chỉ là chỉ xem.
+  const {data:k}=await sb.from('vpp_ky').select('*')
                     .order('thang',{ascending:false}).limit(1).maybeSingle();
   ky=k||null;
   don=null; dong=[]; hanMuc={};
@@ -73,14 +78,16 @@ async function ve(){
   if(!A().me.khoa_phong_id)
     return n.innerHTML=khung('<h3>Vật tư dùng trong tháng</h3><p class="mut">Tài khoản chưa gắn khoa/phòng. Báo phòng Tổ chức Hành chính.</p>');
   if(!ky)
-    return n.innerHTML=khung('<h3>Vật tư dùng trong tháng</h3><p class="mut">Chưa có kỳ nào đang mở.</p>');
+    return n.innerHTML=khung('<h3>Vật tư dùng trong tháng</h3><p class="mut">Chưa có kỳ đăng ký nào.</p>');
 
   n.innerHTML=khung(`
     <div class="row" style="justify-content:space-between;align-items:baseline">
       <h3 style="margin:0">Vật tư ${esc(thangVN(ky.thang))}</h3>
       ${nhanTT()}
     </div>
-    ${ky.han_dang_ky?`<p class="mut">Hạn đăng ký: <b>${esc(ngay(ky.han_dang_ky))}</b></p>`:''}
+    ${kyMo()
+      ? (ky.han_dang_ky?`<p class="mut">Hạn đăng ký: <b>${esc(ngay(ky.han_dang_ky))}</b></p>`:'')
+      : `<p class="canhbao">Kỳ này đã chốt${ky.khoa_luc?' lúc '+esc(ngay(ky.khoa_luc)):''}, không đăng ký hay sửa được nữa. Cần bổ sung thì báo phòng Tổ chức Hành chính.</p>`}
     ${don&&don.trang_thai==='tra_lai'&&don.ly_do_tra
        ?`<p class="canhbao">Phòng trả lại: ${esc(don.ly_do_tra)}</p>`:''}
   `)+`<div class="hai">
