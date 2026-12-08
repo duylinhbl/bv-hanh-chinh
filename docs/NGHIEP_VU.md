@@ -2075,3 +2075,9 @@ Anh Linh báo "ae la làng load chậm lắm". Đo rồi mới sửa, không đo
 **Đo trong khung thử (máy chủ tĩnh + service worker thật):**
 - Lần mở đầu: 13 tệp, 206KB từ mạng.
 - Lần mở sau: **0 tệp, 0KB từ mạng** — cả 12 tệp js/css lấy từ đệm. Tổng thời gian lấy tệp 188ms, trước là ~500ms và tải lại toàn bộ.
+
+### 08/12 — Thêm người nộp đơn vật tư
+
+Chị **Nguyễn Thị Phượng** (Khoa Nội) — anh Linh cho biết chị là **phụ trách điều dưỡng trưởng Khoa Nội** — đã bật cờ *Nộp đơn vật tư*. Khoa Nội nay có hai người nộp được: BS Nguyễn Đắc Lộc (trưởng khoa) và chị Phượng.
+
+Chức vụ của chị trong hệ thống vẫn đang ghi là "Điều dưỡng", chưa đổi — chức vụ còn đi vào các danh sách nhân sự và báo cáo nên chờ anh Linh quyết.
