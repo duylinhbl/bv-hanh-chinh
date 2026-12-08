@@ -320,8 +320,8 @@ kiem(!/href="(?!data:)[^"]*\.(png|jpe?g|svg)"/.test(svgIcon),
 kiem(/href="data:image\/png;base64,/.test(svgIcon), 'icon.svg nhúng sẵn logo');
 kiem(mani.icons.some(i => i.purpose === 'maskable'),
   'manifest có icon maskable để Android cắt tròn không mất logo');
-kiem(mani.icons[0].type === 'image/png',
-  'manifest để PNG trước SVG — Android chọn tệp đầu khớp cỡ');
+kiem(mani.icons.every(i => i.type === 'image/png'),
+  'manifest chỉ khai icon PNG — Chrome trên Android chọn SVG là hỏng');
 kiem(mani.icons.filter(i => i.type === 'image/png')
        .every(i => /icon(-maskable)?-(192|512)\.png/.test(i.src)),
   'mọi icon PNG khai trong manifest đều có thật trong repo');
