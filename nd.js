@@ -20,6 +20,7 @@ const CO=[
   ['la_quan_tri','Quản trị','Phân quyền, xoá được mọi mục, xem sức khỏe hệ thống'],
   ['nhap_tc','Nhập chi phí','Nhập phiếu đề nghị thanh toán, quản lý vật tư'],
   ['duoc_xep_lich','Xếp lịch trực','Lập và công bố lịch trực'],
+  ['duoc_nop_don','Nộp đơn vật tư','Thay khoa gửi đơn vật tư lên phòng — trưởng khoa vốn đã có quyền này'],
   ['khong_truc','Không xếp trực','Nghỉ phép, thai sản, hợp đồng — bỏ khỏi lịch trực'],
 ];
 
@@ -30,7 +31,7 @@ const toi=()=>A().me;
 
 async function nap(){
   const [a,b]=await Promise.all([
-    sb().from('nguoi_dung').select('id,ho_ten,ten_goi,so_dien_thoai,chuc_vu,vai_tro,la_quan_tri,nhap_tc,duoc_xep_lich,khong_truc,hoat_dong,auth_id,khoa_phong_id').order('ho_ten'),
+    sb().from('nguoi_dung').select('id,ho_ten,ten_goi,so_dien_thoai,chuc_vu,vai_tro,la_quan_tri,nhap_tc,duoc_xep_lich,duoc_nop_don,khong_truc,hoat_dong,auth_id,khoa_phong_id').order('ho_ten'),
     sb().rpc('ds_khoa'),
   ]);
   ds=a.data||[]; khoa=b.data||[];
@@ -50,6 +51,7 @@ const nhan=n=>{
   if(n.la_quan_tri)t.push('<span class="tag">Quản trị</span>');
   if(n.nhap_tc)t.push('<span class="tag">Nhập chi phí</span>');
   if(n.duoc_xep_lich)t.push('<span class="tag">Xếp lịch trực</span>');
+  if(n.duoc_nop_don)t.push('<span class="tag">Nộp đơn vật tư</span>');
   if(n.khong_truc)t.push('<span class="tag">Không trực</span>');
   if(!n.hoat_dong)t.push('<span class="tag red">Đã khoá</span>');
   if(!n.auth_id)t.push('<span class="tag amb">Chưa có tài khoản</span>');

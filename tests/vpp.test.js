@@ -105,8 +105,12 @@ kiem(!/data-them/.test(js.split('veQT()')[0].split('function veChon')[1] || '') 
   kiem(!/vpp_them_mon|themMon|dthem|Thêm món/.test(than),
     'màn của khoa KHÔNG có đường thêm món mới vào danh mục');
 }
-kiem(/laTruongKhoa\(\)/.test(js) && /vgui/.test(js),
-  'chỉ trưởng khoa mới thấy nút gửi đơn');
+kiem(/duocNopDon\(\)/.test(js) && /vgui/.test(js) && !/laTruongKhoa/.test(js),
+  'nút gửi đơn chỉ hiện với người được nộp đơn');
+// Cờ nộp đơn riêng (anh Linh chỉ định 08/12: Lưu Văn Huy KHTH, Đinh Thị Thu Hiền
+// TCKT, Lê Thanh Thảo TCHC). TCKT và BGĐ không có ai mang vai trò truong_khoa.
+kiem(/m\.la_quan_tri\|\|m\.duoc_nop_don\|\|\['truong_khoa','tchc','bgd'\]\.includes\(m\.vai_tro\)/.test(js),
+  'quyền nộp đơn: trưởng khoa mặc nhiên có, ngoài ra bật riêng bằng cờ duoc_nop_don');
 kiem(/id="vin"><i class="ic" data-i="in"><\/i> In<\/button>/.test(js), 'nút in chỉ một chữ In');
 kiem(/id="vgui">\$\{don&&don\.trang_thai==='tra_lai'\?'Gửi lại':'Gửi'\}<\/button>/.test(js),
   'nút gửi chỉ một chữ Gửi, đơn bị trả lại thì ghi Gửi lại');
@@ -319,7 +323,7 @@ kiem(/const vuot=hm!==null&&t>hm/.test(js), 'bên khoa cũng tính vượt theo 
 kiem(/coVuotNhom/.test(js), 'dùng chung một hàm xét vượt cho mọi chỗ');
 
 // nút In chỉ hiện sau khi gửi, không nằm kế nút Gửi
-kiem(/suaDuoc\(\)\s*\n\s*\? \(laTruongKhoa\(\)\?/.test(js)
+kiem(/suaDuoc\(\)\s*\n\s*\? \(duocNopDon\(\)\?/.test(js)
   && /:\s*`<button class="sec full" id="vin"><i class="ic" data-i="in"><\/i> In<\/button>/.test(js),
   'đang nhập thì chỉ có nút Gửi, gửi xong mới có nút In');
 
@@ -327,8 +331,8 @@ kiem(/suaDuoc\(\)\s*\n\s*\? \(laTruongKhoa\(\)\?/.test(js)
 // ---------- lỡ gửi nhầm thì sửa thế nào (anh Linh hỏi 06/12) ----------
 kiem(/vpp_thu_hoi/.test(js), 'khoa tự thu hồi đơn qua RPC, không nới RLS');
 kiem(/id="vthu">Sửa lại<\/button>/.test(js), 'đơn đã gửi thì có nút Sửa lại');
-kiem(/don\.trang_thai==='da_gui'&&laTruongKhoa\(\)/.test(js),
-  'chỉ hiện nút Sửa lại khi đơn ở trạng thái đã gửi, và chỉ cho trưởng khoa');
+kiem(/don\.trang_thai==='da_gui'&&duocNopDon\(\)/.test(js),
+  'chỉ hiện nút Sửa lại khi đơn ở trạng thái đã gửi, và chỉ cho người được nộp đơn');
 kiem(/da_duyet[\s\S]{0,120}nhờ phòng trả lại đơn/.test(js),
   'phòng đã duyệt thì nói rõ phải nhờ phòng trả lại');
 kiem(/Đã thu hồi, sửa xong nhớ gửi lại/.test(js), 'thu hồi xong nhắc gửi lại');

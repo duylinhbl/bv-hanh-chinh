@@ -2019,3 +2019,13 @@ v191 thêm dòng "Sửa xong rồi nhờ trưởng khoa bấm Gửi…" cho ngư
 **Kiểm lại ai nộp đơn được (08/12).** Điều dưỡng trưởng khoa **đã nộp được sẵn** vì trong hệ thống họ đang để vai trò `truong_khoa`: chị Nguyễn Thu Hương (HSCC), chị Huỳnh Ngọc Như Anh (Khám bệnh), chị Dư Ngọc Diệu Anh (Ngoại), chị Nguyễn Thị Long (Nhi), chị Nguyễn Thị Kim Chi (TCHC). Khoa Ngoại, Nhi, Khám bệnh, HSCC có cả bác sĩ trưởng khoa lẫn điều dưỡng trưởng, cả hai đều nộp được.
 
 **Lỗ hổng thật:** **PHÒNG TCKT** (6 người) và **BAN GIÁM ĐỐC** không có ai mang vai trò `truong_khoa`, nên **không ai nộp được đơn vật tư của hai đơn vị này**.
+
+## v193 — Cờ "Nộp đơn vật tư" theo từng người
+
+Nộp đơn vật tư và làm trưởng khoa là hai chuyện khác nhau. PHÒNG TCKT và BAN GIÁM ĐỐC không có ai mang vai trò `truong_khoa` nên không ai nộp được đơn; mà phong một người làm trưởng khoa chỉ để nộp đơn thì kéo theo cả đống quyền khác (duyệt đổi trực, xem hồ sơ cả khoa…).
+
+- Thêm cờ `nguoi_dung.duoc_nop_don`, bật/tắt từng người trong màn **Người dùng & phân quyền**, cạnh *Nhập chi phí* và *Xếp lịch trực*.
+- `laTruongKhoa()` đổi tên thành `duocNopDon()`: trưởng khoa (gồm điều dưỡng trưởng, vì họ đang để vai trò `truong_khoa`), TCHC, BGĐ, quản trị mặc nhiên có quyền; ngoài ra ai được bật cờ.
+- Anh Linh chỉ định 08/12: **Lưu Văn Huy** (P.KHTH), **Đinh Thị Thu Hiền** (TCKT), **Lê Thanh Thảo** (P.TCHC).
+
+Sau khi bật, **cả 12 khoa/phòng đều có người nộp được đơn** — trước đó TCKT trống hoàn toàn.
