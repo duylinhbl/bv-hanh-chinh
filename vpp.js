@@ -33,12 +33,15 @@ const suaDuoc=()=>kyMo()&&don&&['nhap','tra_lai'].includes(don.trang_thai);
 // ---------------------------------------------------------------- tải
 async function nap(){
   const sb=A().sb, me=A().me;
-  // Lấy kỳ MỚI NHẤT bất kể trạng thái. Trước đây chỉ lấy kỳ 'mo', nên vừa chốt kỳ
-  // là cả màn Vật tư trắng trơn — khoa không xem lại được đơn đã gửi, mà nhìn vào
-  // thì tưởng app hỏng. Kỳ đã chốt nay vẫn hiện, chỉ là chỉ xem.
-  const {data:k}=await sb.from('vpp_ky').select('*')
-                    .order('thang',{ascending:false}).limit(1).maybeSingle();
-  ky=k||null;
+  // Ưu tiên kỳ ĐANG MỞ; không có kỳ mở nào thì lấy kỳ mới nhất để xem lại.
+  // Hai điều đã vấp:
+  // 1. Chỉ lấy kỳ 'mo' -> vừa chốt kỳ là cả màn Vật tư trắng trơn, khoa không xem
+  //    lại được đơn đã gửi mà nhìn vào thì tưởng app hỏng.
+  // 2. Chỉ lấy kỳ mới nhất theo tháng -> mở kỳ 12/2026 trong khi đã có kỳ 01/2027
+  //    bị khoá thì app vẫn bám vào 01/2027, mở kỳ xong vẫn không ai đăng ký được.
+  const {data:ks}=await sb.from('vpp_ky').select('*')
+                    .order('thang',{ascending:false}).limit(24);
+  ky=(ks||[]).find(x=>x.trang_thai==='mo')||(ks||[])[0]||null;
   don=null; dong=[]; hanMuc={};
   if(!ky||!me.khoa_phong_id)return;
 

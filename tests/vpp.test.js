@@ -14,9 +14,9 @@ const css = G('style.css');
 
 // Kỳ đã chốt: màn Vật tư vẫn phải hiện, chỉ là chỉ xem (08/12 — chốt kỳ 01/2027 xong
 // thì cả màn trắng trơn, khoa tưởng app hỏng).
-kiem(/\.from\('vpp_ky'\)\.select\('\*'\)\s*\n?\s*\.order\('thang',\{ascending:false\}\)\.limit\(1\)\.maybeSingle\(\)/.test(js)
+kiem(/ky=\(ks\|\|\[\]\)\.find\(x=>x\.trang_thai==='mo'\)\|\|\(ks\|\|\[\]\)\[0\]\|\|null;/.test(js)
   && !/eq\('trang_thai','mo'\)/.test(js),
-  'lấy kỳ mới nhất bất kể trạng thái — lọc sẵn kỳ "mo" là vừa chốt kỳ màn hình trắng');
+  'ưu tiên kỳ đang mở, không có thì lấy kỳ mới nhất — lọc sẵn "mo" là vừa chốt kỳ màn hình trắng, mà chỉ lấy kỳ mới nhất theo tháng thì mở kỳ cũ hơn sẽ không ai thấy');
 kiem(/const kyMo=\(\)=>!!ky&&ky\.trang_thai==='mo';/.test(js)
   && /const suaDuoc=\(\)=>kyMo\(\)&&don&&\['nhap','tra_lai'\]\.includes\(don\.trang_thai\);/.test(js),
   'kỳ đã chốt thì không sửa được đơn, kể cả đơn còn đang nhập dở');

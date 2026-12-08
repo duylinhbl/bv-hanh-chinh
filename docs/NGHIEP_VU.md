@@ -1946,3 +1946,7 @@ Anh Linh chốt 08/12: **chỉ 4 đơn vị có cờ `duoc_phat_thong_bao` (BGĐ
 **Sửa.** `nap()` lấy **kỳ mới nhất bất kể trạng thái**. Thêm `kyMo()`; `suaDuoc()` nay đòi kỳ phải đang mở, nên kỳ đã chốt thì không sửa được đơn kể cả đơn còn đang nhập dở. Kỳ đã chốt vẫn hiện đầy đủ ở chế độ chỉ xem, kèm dòng: "Kỳ này đã chốt lúc …, không đăng ký hay sửa được nữa. Cần bổ sung thì báo phòng Tổ chức Hành chính."
 
 **Bài học ghi lại:** trạng thái "không có dữ liệu" và "dữ liệu bị khoá" phải nói khác nhau. Gộp làm một là người dùng tưởng hỏng.
+
+## v187 — Chọn kỳ: ưu tiên kỳ đang mở, không phải kỳ mới nhất
+
+v186 cho `nap()` lấy kỳ mới nhất theo tháng. Nhưng kỳ 01/2027 (đã khoá) mới hơn kỳ 12/2026, nên mở kỳ 12/2026 xong app vẫn bám vào 01/2027 và không khoa nào đăng ký được. Nay: **ưu tiên kỳ đang mở; không có kỳ mở nào thì lấy kỳ mới nhất để xem lại.**
