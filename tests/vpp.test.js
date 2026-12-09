@@ -80,8 +80,9 @@ kiem(/Khoa đăng ký \$\{x\.slKhoa\} /.test(js),
   'màn duyệt hiện con số khoa đăng ký ban đầu bên cạnh con số đã sửa');
 kiem(/Khoa đăng ký \$\{d\.so_luong_khoa\}, phòng sửa còn \$\{d\.so_luong\}/.test(js),
   'khoa cũng thấy phòng đã sửa số của mình — không để tới lúc nhận hàng mới biết');
-kiem(/const \{data:th\}=await sb\.rpc\('vpp_tinh_hinh',\{p_ky:qt\.ky\.id\}\);\s*\n\s*qt\.hang=th\|\|\[\]; veDS\(\); xemDon\(id,tenKhoa\);/.test(js),
-  'sửa xong nạp lại tình hình để chi phí và cảnh báo vượt định mức khớp số mới');
+kiem(/const \{data:th\}=await sb\.rpc\('vpp_tinh_hinh',\{p_ky:qt\.ky\.id\}\);\s*\n\s*qt\.hang=th\|\|\[\]; veDS\(\); veXemDon\(id,tenKhoa\);/.test(js),
+  'sửa xong nạp lại tình hình để chi phí và cảnh báo vượt định mức khớp số mới '+
+  '(gọi hàm vẽ, không đẩy thêm bước lịch sử)');
 
 // Gộp màn Danh mục và Bảng giá (anh Linh 08/12).
 kiem(/Danh mục và giá \$\{esc\(thangVN/.test(js) && !/veDM|timDM/.test(js),

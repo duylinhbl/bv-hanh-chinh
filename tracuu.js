@@ -10,6 +10,8 @@
 // (bảng tra_cuu_nguon). Danh mục chuyên môn mà không ghi nguồn thì không ai dám dùng.
 (()=>{
 const A=()=>window.BVAPP,$=s=>document.querySelector(s);
+const moMan=f=>{const a=A();return a&&a.moMan?a.moMan(f):f()};
+
 const esc=s=>A().esc(s);
 const kd=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'')
   .replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/\s+/g,' ').trim();
@@ -20,7 +22,7 @@ let st={q:'',bc:false};    // trạng thái màn ICD
 
 const NHANH=[
   {ma:'icd10', ten:'ICD-10', mo:'Mã bệnh chuẩn — tra theo mã hoặc tên bệnh, gõ không dấu cũng ra',
-   bieu:'M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z M6.5 12h11', mo_man:()=>veIcd()},
+   bieu:'M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z M6.5 12h11', mo_man:()=>moMan(()=>veIcd())},
   {ma:'thuoc', ten:'Thuốc & BHYT', mo:'Thuốc bệnh viện đang dùng, kèm mã ICD-10 thanh toán bảo hiểm',
    bieu:'M4 12h16 M12 4v16', mo_man:()=>window.TRATHUOC.ve()},
   {ma:'phac_do', ten:'Phác đồ điều trị', mo:'Phác đồ của bệnh viện', cho:'phòng KHTH'},

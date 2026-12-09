@@ -8,6 +8,8 @@
 // (anh Linh chốt 06/12: "chứ không phải họ muốn nhập gì nhập đâu")
 (()=>{
 const A=()=>window.BVAPP, $=s=>document.querySelector(s);
+const moMan=f=>{const a=A();return a&&a.moMan?a.moMan(f):f()};
+
 const esc=s=>A().esc(s);
 const kd=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'')
             .replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/\s+/g,' ').trim();
@@ -479,7 +481,8 @@ function veDS(){
   o.querySelectorAll('[data-don]').forEach(tr=>tr.onclick=()=>xemDon(tr.dataset.don,tr.dataset.khoa));
 }
 
-async function xemDon(id,tenKhoa){
+function xemDon(id,tenKhoa){ return moMan(()=>veXemDon(id,tenKhoa)) }
+async function veXemDon(id,tenKhoa){
   const o=$('#qth'); if(!o)return;
   o.innerHTML=khung('<p class="mut">Đang tải đơn…</p>');
   const sb=A().sb;
@@ -531,7 +534,7 @@ async function xemDon(id,tenKhoa){
       A().toast('Đã sửa số lượng');
       // Nạp lại tình hình để cột chi phí và cảnh báo vượt định mức khớp số mới.
       const {data:th}=await sb.rpc('vpp_tinh_hinh',{p_ky:qt.ky.id});
-      qt.hang=th||[]; veDS(); xemDon(id,tenKhoa);
+      qt.hang=th||[]; veDS(); veXemDon(id,tenKhoa);
     };
   });
   if($('#qduyet'))$('#qduyet').onclick=()=>chotDon(id,'da_duyet');
