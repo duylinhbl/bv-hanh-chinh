@@ -95,6 +95,37 @@ Deno.serve(async (req) => {
       return tra({ ok: true, mat_khau: mk });
     }
 
+    // ---------- đổi số điện thoại ----------
+    // Số điện thoại cũng LÀ tên đăng nhập (<sđt>@bv.local), nên phải đổi ở cả hai nơi;
+    // sửa mỗi hồ sơ thì người ta vẫn đăng nhập bằng số cũ, danh bạ một đằng đăng nhập một nẻo.
+    if (act === 'doi_sdt') {
+      const sdt = String(b.so_dien_thoai || '').replace(/\D/g, '');
+      if (sdt.length < 9 || sdt.length > 11) return tra({ loi: 'Số điện thoại phải có 9-11 chữ số' }, 400);
+      const { data: ng } = await sv.from('nguoi_dung')
+        .select('id,ho_ten,auth_id,so_dien_thoai').eq('id', b.nguoi_id as string).maybeSingle();
+      if (!ng) return tra({ loi: 'Không tìm thấy người này' }, 404);
+      if (ng.so_dien_thoai === sdt) return tra({ loi: 'Số mới trùng số đang dùng' }, 400);
+
+      const { data: trung } = await sv.from('nguoi_dung')
+        .select('ho_ten').eq('so_dien_thoai', sdt).maybeSingle();
+      if (trung) return tra({ loi: 'Số này đã có tài khoản: ' + trung.ho_ten }, 409);
+
+      // Đổi tên đăng nhập TRƯỚC: hỏng thì hồ sơ chưa đụng tới, số cũ vẫn đăng nhập được.
+      if (ng.auth_id) {
+        const { error } = await sv.auth.admin.updateUserById(ng.auth_id, { email: email(sdt), email_confirm: true });
+        if (error) return tra({ loi: 'Không đổi được tên đăng nhập: ' + error.message }, 400);
+      }
+      const { error: eHs } = await sv.from('nguoi_dung').update({ so_dien_thoai: sdt }).eq('id', ng.id);
+      if (eHs) {   // trả tên đăng nhập về số cũ, không để hai nơi lệch nhau
+        if (ng.auth_id) {
+          await sv.auth.admin.updateUserById(ng.auth_id, { email: email(ng.so_dien_thoai), email_confirm: true });
+        }
+        return tra({ loi: 'Không lưu được hồ sơ: ' + eHs.message }, 400);
+      }
+      await ghiNhatKy('doi_so_dien_thoai', ng.ho_ten + ': ' + ng.so_dien_thoai + ' → ' + sdt, ng.id);
+      return tra({ ok: true, so_dien_thoai: sdt, co_tk: !!ng.auth_id });
+    }
+
     // ---------- khoá / mở tài khoản ----------
     if (act === 'khoa') {
       const khoa = b.khoa === true;

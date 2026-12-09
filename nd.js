@@ -114,6 +114,11 @@ function moNguoi(id,giuChoCu){
 
     <button class="full" id="ndluu">Lưu</button>
     <div class="muc"><b>Tài khoản đăng nhập</b></div>
+    <label for="ndsdt">Số điện thoại — cũng là tên đăng nhập</label>
+    <div class="row">
+      <input id="ndsdt" type="tel" inputmode="numeric" autocomplete="off" value="${esc(n.so_dien_thoai||'')}">
+      <button class="sec" id="ndlusdt">Đổi số</button>
+    </div>
     <button class="sec full" id="ndmk">Đặt lại mật khẩu</button>
     ${minh?'<p class="mut">Không khoá được tài khoản của chính mình.</p>'
       :`<button class="sec full" id="ndkhoa2">${n.hoat_dong?'Khoá tài khoản':'Mở lại tài khoản'}</button>`}
@@ -132,6 +137,18 @@ function moNguoi(id,giuChoCu){
     if(error)return A().toast(loiVN(error.message));
     A().toast('Đã lưu');
     await nap(); ve();
+  };
+  // Đổi số điện thoại phải đi qua máy chủ: số này cũng là tên đăng nhập, sửa mỗi hồ sơ
+  // thì người ta vẫn phải đăng nhập bằng số cũ.
+  $('#ndlusdt').onclick=()=>{
+    const moi=($('#ndsdt').value||'').replace(/\D/g,'');
+    if(moi===(n.so_dien_thoai||''))return A().toast('Số không đổi');
+    if(moi.length<9||moi.length>11)return A().toast('Số điện thoại phải có 9-11 chữ số');
+    if(!confirm(n.ho_ten+' sẽ đăng nhập bằng số '+moi+' kể từ bây giờ. Đổi?'))return;
+    goi('doi_sdt',{nguoi_id:n.id,so_dien_thoai:moi},async r=>{
+      A().toast(r.co_tk?'Đã đổi số và tên đăng nhập':'Đã đổi số (người này chưa có tài khoản)');
+      await nap(); ve();
+    });
   };
   $('#ndmk').onclick=()=>goi('mat_khau',{nguoi_id:n.id},
     r=>khoeMatKhau(n.ho_ten,r.mat_khau));

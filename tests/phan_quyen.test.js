@@ -67,4 +67,20 @@ kiem(/window\.ND=\{ve:veMan\}/.test(js), 'nd.js đăng ký window.ND');
 kiem(/\.oq\{display:grid/.test(css), 'có kiểu cho ô tích quyền');
 kiem(/\.luu-mk \.mk\{/.test(css), 'có kiểu cho khung mật khẩu tạm');
 
+// ---- Đổi số điện thoại (v208) ----
+// Số điện thoại cũng LÀ tên đăng nhập (<sđt>@bv.local). Trước đây màn phân quyền không
+// đổi được, phải nhờ người gõ SQL — đúng thứ màn này sinh ra để khỏi phải nhờ.
+
+kiem(/id="ndsdt"/.test(js) && /id="ndlusdt"/.test(js), 'màn phân quyền có ô số điện thoại và nút Đổi số');
+kiem(/goi\('doi_sdt',\{nguoi_id:n\.id,so_dien_thoai:moi\}/.test(js),
+  'đổi số đi qua Edge Function, không ghi thẳng vào bảng');
+kiem(/confirm\(n\.ho_ten\+' sẽ đăng nhập bằng số '/.test(js), 'hỏi lại trước khi đổi, nói rõ hệ quả');
+kiem(/act === 'doi_sdt'/.test(fn), 'Edge Function có việc doi_sdt');
+kiem(/updateUserById\(ng\.auth_id, \{ email: email\(sdt\), email_confirm: true \}\)/.test(fn),
+  'đổi luôn tên đăng nhập, không chỉ sửa hồ sơ');
+kiem(/Số này đã có tài khoản/.test(fn), 'chặn trùng số với người khác');
+kiem(/email: email\(ng\.so_dien_thoai\)/.test(fn),
+  'lưu hồ sơ hỏng thì trả tên đăng nhập về số cũ, không để hai nơi lệch nhau');
+kiem(/doi_so_dien_thoai/.test(fn), 'ghi nhật ký kèm số cũ và số mới');
+
 ket('phan_quyen');
