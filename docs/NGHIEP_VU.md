@@ -2150,3 +2150,10 @@ Anh Linh: "Vẫn load chậm… GPS chỉ bật khi nhân viên bấm hoàn tấ
 4. **Thu gọn mã:** tools/thu_gon.sh (esbuild, giữ tên biến, có .map). JS lúc mở nhỏ ~15%, CSS ~22% (gzip app.js 47→39 KB).
 
 Kiểm thử: tests/v211.test.js (tĩnh, so bản thu gọn với nguồn), tests/v211_trinh_duyet.test.js (Chromium, chạy trên CI). Sửa mã nguồn xong phải chạy tools/bump.sh (hoặc thu_gon.sh) để làm lại *.min.js.
+
+## v212 — Sửa màn Lịch trắng của v211 (11/12/2026)
+
+**Lỗi:** v211 vẽ app ngay từ bản lưu, trước khi các tệp `defer` (lich.min.js, ct.min.js) chạy. Ai mở app thẳng vào tab Lịch (#ct) thì `window.LICHCT` chưa có → màn trắng, loi_app #36.
+**Sửa:** chỉ mở app sau DOMContentLoaded (lúc mọi tệp defer đã chạy); tab Lịch/Lịch trực tự tải mã nếu thiếu.
+**Kiểm thử mới:** tests/v212_trinh_duyet.test.js — nạp đúng thứ tự thẻ script như index.html, mở thẳng vào từng tab có bản lưu, bấm qua mọi tab (2 vai trò); chạy máy chủ thật, cài v210 cho service worker giữ rồi đưa bản mới: máy nhận bản mới sau 1 lần mở lại, không tải lại vòng.
+**Chậm còn lại (đo cả ngày 11/12):** lượt hỏi đầu tiên sau khi để yên ≥15 giây mất 0,5–1 giây (có lúc 1,7–3,2 giây) ở tầng cổng Supabase; các lượt liền sau 45–150 ms. CSDL tự chạy 4–45 ms. Thử "giữ ấm" bằng lượt hỏi định kỳ từ máy chủ: không làm nhanh lượt đầu của người khác → không dùng.
