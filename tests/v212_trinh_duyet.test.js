@@ -56,10 +56,10 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
       kiem(loi.length === 0 && nd.trim().length > 0, `${vai}: mở app thẳng vào tab ${t} có bản lưu → hiện nội dung, không lỗi` + (loi.length ? ': ' + loi.join(' | ') : ''));
       if (t === 'lt' || t === 'ct') {
         const g = await p.evaluate(() => GOI), ham = t === 'lt' ? 'rpc:lich_truc_mo' : 'rpc:lich_ct_mo';
-        const le = t === 'lt' ? ['from:lich_truc', 'from:lich_truc_ky', 'from:doi_truc', 'from:vi_tri_truc'] : ['from:lich_cong_tac', 'from:lich_cong_tac_tp', 'from:danh_ba'];
-        if (gop) kiem(g.includes(ham) && !le.some(x => g.includes(x)), `${vai}: tab ${t} mở bằng 1 lượt ${ham.slice(4)}, không hỏi lẻ`);
+        const le = t === 'lt' ? ['from:lich_truc', 'from:lich_truc_ky', 'from:doi_truc', 'from:vi_tri_truc'] : ['from:lich_cong_tac', 'from:lich_cong_tac_tp', 'from:lich_cong_tac_khoa'];
+        if (gop) kiem(g.includes(ham) && !le.some(x => g.includes(x)), `${vai}: tab ${t} mở bằng 1 lượt ${ham.slice(4)}, không hỏi lẻ` + (le.some(x => g.includes(x)) ? ' — có: ' + g.filter(x => le.includes(x)).join(',') : ''));
         else kiem(g.includes(ham) && g.includes(le[0]), `${vai}: máy chủ chưa có ${ham.slice(4)} thì lùi về hỏi lẻ, vẫn hiện`);
-        if (t === 'lt' && gop) kiem(/Trực chính/.test(nd), 'Lịch trực vẽ đúng dữ liệu từ hàm gộp');
+        if (t === 'lt' && gop) kiem(/Trực chính/.test(nd), 'Lịch trực vẽ đúng dữ liệu từ hàm gộp' + (/Trực chính/.test(nd) ? '' : ' — đang hiện: ' + nd.replace(/\s+/g, ' ').slice(0, 200)));
       }
       if (t === 'toi') { // rồi bấm qua mọi tab, kể cả các màn tải khi cần (tra cứu, vật tư) và nút +
         for (const t2 of ['giao', 'ct', 'lt', 'tc', 'vt', 'tb', 'tk', 'moi', 'toi']) {
