@@ -2157,3 +2157,12 @@ Kiểm thử: tests/v211.test.js (tĩnh, so bản thu gọn với nguồn), test
 **Sửa:** chỉ mở app sau DOMContentLoaded (lúc mọi tệp defer đã chạy); tab Lịch/Lịch trực tự tải mã nếu thiếu.
 **Kiểm thử mới:** tests/v212_trinh_duyet.test.js — nạp đúng thứ tự thẻ script như index.html, mở thẳng vào từng tab có bản lưu, bấm qua mọi tab (2 vai trò); chạy máy chủ thật, cài v210 cho service worker giữ rồi đưa bản mới: máy nhận bản mới sau 1 lần mở lại, không tải lại vòng.
 **Chậm còn lại (đo cả ngày 11/12):** lượt hỏi đầu tiên sau khi để yên ≥15 giây mất 0,5–1 giây (có lúc 1,7–3,2 giây) ở tầng cổng Supabase; các lượt liền sau 45–150 ms. CSDL tự chạy 4–45 ms. Thử "giữ ấm" bằng lượt hỏi định kỳ từ máy chủ: không làm nhanh lượt đầu của người khác → không dùng.
+
+## v213 — Gom lượt hỏi máy chủ ở các màn còn chậm (11/12/2026)
+- Lý do: mỗi lượt hỏi đầu tiên sau ~15 giây rảnh tốn 0,5–1 giây ở cổng Supabase (DB chỉ 4–45 ms). Màn nào hỏi nhiều đợt nối đuôi thì chậm cộng dồn.
+- Hàm mới trên máy chủ (SECURITY INVOKER, chỉ authenticated): `lich_truc_mo(p_tu)` trả người, vị trí, cấm, được xếp, nhóm, ca của tôi, kỳ, đổi trực, chờ duyệt; `lich_ct_mo(p_tu,p_den)` trả quyền, sự kiện, thành phần, khoa.
+- Lịch trực: 4 đợt → 1. Lịch công tác: 4 đợt → 1 (tên người lấy từ danh bạ lưu trên máy). Vật tư: 6 đợt nối đuôi → 3. Tài khoản: 2 lời gọi chạy song song.
+- Hàm lỗi hoặc chưa có thì app tự lùi về cách hỏi cũ.
+- Thông báo và chi tiết việc đã là 1 đợt song song, giữ nguyên.
+- Kiểm: so khớp 96 người với cách cũ, kiem_thu 25/25, bài mở từng tab trên trình duyệt thật (cả máy đang giữ bản cũ) qua CI.
+- Lùi bản: đưa main về c05f097 (v212); hai hàm mới để lại không hại.
