@@ -65,4 +65,21 @@ kiem(/\(laNhan\|\|opts\.length\|\|phMo\)&&!B/.test(vct)&&/B&&\(duocLam\|\|phMo\)
 kiem(!/phMo[^;]*opts\.push/.test(vct),'người phối hợp không có lựa chọn đổi trạng thái');
 kiem(/const viecPH=/.test(app)&&/viecPH\(\)\]\)/.test(app),'tab Tôi liệt kê cả việc phối hợp');
 kiem(/error\?\[\]:/.test(app),'chưa có bảng phối hợp thì app vẫn chạy (trả rỗng)');
+
+console.log('5. Quản trị tự lo người dùng (v209c)');
+const nd=fs.readFileSync(d+'nd.js','utf8'),ef=fs.readFileSync(d+'supabase/functions/quan-tri-nd/index.ts','utf8'),c9=fs.readFileSync(d+'supabase/sql/v209c_nguoi_dung.sql','utf8');
+kiem(/if \(!toi\?\.la_quan_tri \|\| !toi\.hoat_dong\)/.test(ef),'Edge Function: chỉ quản trị đang hoạt động gọi được');
+kiem(/act === 'tao_tk'/.test(ef)&&/\.is\('auth_id', null\)\.select\('id'\)/.test(ef),'tạo tài khoản cho hồ sơ có sẵn, không gắn đè tài khoản đã có');
+kiem(/deleteUser\(au\.user\.id\)[\s\S]{0,120}Không gắn được tài khoản/.test(ef),'gắn hỏng thì xoá tài khoản vừa tạo, không để tài khoản mồ côi');
+kiem(/ghiNhatKy\('tao_tai_khoan'/.test(ef),'ghi nhật ký ai tạo tài khoản cho ai');
+kiem(/ma: 'trung_ten'/.test(ef)&&/b\.van_tao !== true/.test(ef),'thêm người trùng tên hồ sơ chưa có tài khoản thì hỏi lại, không sinh người thứ hai');
+kiem(!/SERVICE_ROLE/.test(nd)&&!/service_role/i.test(nd),'khoá service role không lộ ra app');
+kiem(/id="ndht"/.test(nd)&&/ho_ten:ht/.test(nd),'sửa được họ tên');
+kiem(/id="ndtk"/.test(nd)&&/goi\('tao_tk'/.test(nd),'nút Tạo tài khoản đăng nhập cho người chưa có');
+kiem(/n\.auth_id\?'<button class="sec full" id="ndmk">/.test(nd),'Đặt lại mật khẩu chỉ hiện với người đã có tài khoản');
+kiem(/error\.context\.json\(\)/.test(nd),'hiện đúng lý do máy chủ trả về, không còn "non-2xx status code"');
+kiem(/id="ndctk"/.test(nd),'lọc nhanh người chưa có tài khoản');
+kiem(!/so_dien_thoai\s*:/.test((nd.match(/const sua=\{[^}]*\}/)||[''])[0]),'màn sửa không ghi thẳng số điện thoại');
+kiem(/current_user in \('authenticated','anon'\)/.test(c9)&&/new\.auth_id is distinct from old\.auth_id or new\.so_dien_thoai is distinct from old\.so_dien_thoai/.test(c9),'máy chủ chặn sửa thẳng số điện thoại/auth_id từ app');
+kiem(/kiem_thu_pq_p13/.test(c9)&&/tr_chan_mat_quan_tri/.test(c9),'kiểm thử đêm P13 canh cả chốt "còn ít nhất 1 quản trị"');
 ket('v209');

@@ -24,7 +24,7 @@ const CO=[
   ['khong_truc','Không xếp trực','Nghỉ phép, thai sản, hợp đồng — bỏ khỏi lịch trực'],
 ];
 
-let ds=[], khoa=[], loc='', locKhoa='', dangMo=null;
+let ds=[], khoa=[], loc='', locKhoa='', chuaTK=false, dangMo=null;
 
 const sb=()=>A().sb;
 const toi=()=>A().me;
@@ -42,7 +42,7 @@ const tenKhoa=id=>(khoa.find(k=>k.id===id)||{}).ten||'';
 function loc1(){
   const q=kd(loc);
   return ds.filter(n=>
-    (!locKhoa || n.khoa_phong_id===locKhoa) &&
+    (!locKhoa || n.khoa_phong_id===locKhoa) && (!chuaTK || (!n.auth_id && n.hoat_dong)) &&
     (!q || kd(n.ho_ten).includes(q) || (n.so_dien_thoai||'').includes(loc.replace(/\D/g,'')||'\u0000')));
 }
 
@@ -59,7 +59,7 @@ const nhan=n=>{
 };
 
 function ve(){
-  const l=loc1(), qt=ds.filter(n=>n.la_quan_tri&&n.hoat_dong).length;
+  const l=loc1(), qt=ds.filter(n=>n.la_quan_tri&&n.hoat_dong).length, ctk=ds.filter(n=>!n.auth_id&&n.hoat_dong).length;
   $('#nd').innerHTML=`<div class="card">
     <h3>Người dùng &amp; phân quyền</h3>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
@@ -69,6 +69,7 @@ function ve(){
         ${khoa.map(k=>`<option value="${k.id}" ${k.id===locKhoa?'selected':''}>${esc(k.ten)}</option>`).join('')}
       </select>
     </div>
+    ${ctk||chuaTK?`<label class="oq" style="margin-top:8px"><input type="checkbox" id="ndctk" ${chuaTK?'checked':''}><span><b>Chỉ người chưa có tài khoản (${ctk})</b><em>Bấm vào từng người, chọn "Tạo tài khoản đăng nhập"</em></span></label>`:''}
     <div class="muc"><b>${l.length} người</b><span class="mut">${qt} quản trị đang hoạt động</span></div>
     <div class="ds">${l.length?l.map(n=>`<div class="vr${n.hoat_dong?'':' da_dong'}" data-nd="${n.id}"><i></i>
       <div class="n"><h3>${esc(n.ho_ten)}</h3>
@@ -82,6 +83,7 @@ function ve(){
 
   $('#ndtim').oninput=e=>{loc=e.target.value;const v=$('#ndtim');ve();const el=$('#ndtim');el.focus();el.setSelectionRange(v.selectionStart,v.selectionStart)};
   $('#ndkhoa').onchange=e=>{locKhoa=e.target.value;ve()};
+  if($('#ndctk'))$('#ndctk').onchange=e=>{chuaTK=e.target.checked;ve()};
   $('#ndthem').onclick=()=>formThem();
   document.querySelectorAll('[data-nd]').forEach(el=>el.onclick=()=>moNguoi(el.dataset.nd));
   if(dangMo)moNguoi(dangMo,true);
@@ -96,6 +98,9 @@ function moNguoi(id,giuChoCu){
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>${esc(n.ho_ten)}</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <div class="mut">${esc(n.so_dien_thoai||'chưa có số')}${n.chuc_vu?' · '+esc(n.chuc_vu):''}</div>
+
+    <label for="ndht">Họ tên</label>
+    <input id="ndht" value="${esc(n.ho_ten||'')}" autocomplete="off">
 
     <label for="ndvai">Vai trò</label>
     <select id="ndvai">${Object.entries(VAI).map(([k,t])=>
@@ -119,7 +124,8 @@ function moNguoi(id,giuChoCu){
       <input id="ndsdt" type="tel" inputmode="numeric" autocomplete="off" value="${esc(n.so_dien_thoai||'')}">
       <button class="sec" id="ndlusdt">Đổi số</button>
     </div>
-    <button class="sec full" id="ndmk">Đặt lại mật khẩu</button>
+    ${n.auth_id?'<button class="sec full" id="ndmk">Đặt lại mật khẩu</button>'
+      :`<button class="full" id="ndtk">Tạo tài khoản đăng nhập</button><p class="mut">${n.so_dien_thoai?'Đăng nhập bằng số '+esc(n.so_dien_thoai)+'. Mật khẩu tạm hiện một lần.':'Nhập số điện thoại ở trên và bấm Đổi số trước.'}</p>`}
     ${minh?'<p class="mut">Không khoá được tài khoản của chính mình.</p>'
       :`<button class="sec full" id="ndkhoa2">${n.hoat_dong?'Khoá tài khoản':'Mở lại tài khoản'}</button>`}
     <div id="ndbao"></div>
@@ -129,7 +135,9 @@ function moNguoi(id,giuChoCu){
   $('#ndxong').onclick=()=>{dangMo=null;$('#ndkhung').innerHTML=''};
   $('#ndluu').onclick=async()=>{
     const b=$('#ndluu');A().ban(b,true);
-    const sua={vai_tro:$('#ndvai').value, khoa_phong_id:$('#ndkp').value||null,
+    const ht=$('#ndht').value.trim().replace(/\s+/g,' ');
+    if(ht.length<2){A().ban(b,false);return A().toast('Họ tên quá ngắn')}
+    const sua={ho_ten:ht, vai_tro:$('#ndvai').value, khoa_phong_id:$('#ndkp').value||null,
       chuc_vu:$('#ndcv').value.trim()||null};
     CO.forEach(([k])=>sua[k]=$('#nd_'+k).checked);
     const {error}=await sb().from('nguoi_dung').update(sua).eq('id',n.id);
@@ -150,8 +158,11 @@ function moNguoi(id,giuChoCu){
       await nap(); ve();
     });
   };
-  $('#ndmk').onclick=()=>goi('mat_khau',{nguoi_id:n.id},
+  if($('#ndmk'))$('#ndmk').onclick=()=>goi('mat_khau',{nguoi_id:n.id},
     r=>khoeMatKhau(n.ho_ten,r.mat_khau));
+  // v209c: hồ sơ có sẵn (nhập từ danh sách nhân sự) chưa có tài khoản đăng nhập.
+  if($('#ndtk'))$('#ndtk').onclick=()=>goi('tao_tk',{nguoi_id:n.id},async r=>{
+    await nap(); ve(); khoeMatKhau(n.ho_ten,r.mat_khau)});
   if($('#ndkhoa2'))$('#ndkhoa2').onclick=()=>{
     const dong=n.hoat_dong;
     if(dong&&!confirm('Khoá tài khoản '+n.ho_ten+'? Người này sẽ không đăng nhập được nữa.'))return;
@@ -192,9 +203,16 @@ function formThem(){
 
 // ---------- gọi Edge Function ----------
 async function goi(action,than,xong){
-  const nut=$('#ndtluu')||$('#ndmk'); if(nut)A().ban(nut,true);
-  const {data,error}=await sb().functions.invoke('quan-tri-nd',{body:{action,...than}});
-  if(nut)A().ban(nut,false);
+  const nut=$('#ndtluu')||$('#ndtk')||$('#ndmk'); if(nut)A().ban(nut,true);
+  let {data,error}=await sb().functions.invoke('quan-tri-nd',{body:{action,...than}});
+  // Máy chủ trả 4xx kèm lý do tiếng Việt trong thân; supabase-js để thân đó ở error.context.
+  // Trước v209c app chỉ hiện "non-2xx status code", người dùng không biết vì sao.
+  if(error&&error.context&&typeof error.context.json==='function'){try{data=await error.context.json()}catch(e){}}
+  if(nut&&nut.isConnected)A().ban(nut,false);
+  if(data&&data.ma==='trung_ten'&&!than.van_tao){
+    if(confirm(data.loi+'\n\nBấm OK nếu đây là người KHÁC trùng tên và vẫn muốn tạo mới.'))return goi(action,{...than,van_tao:true},xong);
+    dangMo=data.id;loc='';locKhoa='';chuaTK=false;return ve();
+  }
   const loi=(data&&data.loi)||(error&&error.message);
   if(loi||!data||!data.ok)return A().toast(loiVN(loi||'Không làm được, thử lại'));
   xong(data);

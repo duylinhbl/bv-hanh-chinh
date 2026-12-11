@@ -1,4 +1,5 @@
-// Quản trị người dùng: tạo tài khoản đăng nhập, đặt lại mật khẩu, khoá/mở đăng nhập.
+// Quản trị người dùng: thêm người, tạo tài khoản cho hồ sơ có sẵn, đặt lại mật khẩu,
+// đổi số điện thoại, khoá/mở đăng nhập.
 // Ba việc này cần khoá service role nên không làm thẳng từ app được.
 // Mọi thứ còn lại (vai trò, các cờ quyền, khoa, chức vụ) app ghi thẳng vào bảng,
 // RLS đã chỉ cho quản trị ghi - xem policy nd_sua_u.
@@ -60,6 +61,15 @@ Deno.serve(async (req) => {
         .select('ho_ten').eq('so_dien_thoai', sdt).maybeSingle();
       if (trung) return tra({ loi: 'Số điện thoại này đã có tài khoản: ' + trung.ho_ten }, 409);
 
+      // v209c: hồ sơ cùng tên đã có sẵn mà CHƯA có tài khoản (nhập từ danh sách nhân sự) thì
+      // tạo tài khoản cho hồ sơ đó, đừng sinh thêm người thứ hai trùng tên.
+      if (b.van_tao !== true) {
+        const { data: cung } = await sv.from('nguoi_dung')
+          .select('id,ho_ten').is('auth_id', null).eq('hoat_dong', true).ilike('ho_ten', ho_ten);
+        if (cung && cung.length) return tra({ loi: 'Đã có hồ sơ ' + cung[0].ho_ten +
+          ' nhưng chưa có tài khoản. Mở hồ sơ đó và bấm "Tạo tài khoản đăng nhập".', ma: 'trung_ten', id: cung[0].id }, 409);
+      }
+
       const mk = matKhauTam();
       const { data: au, error: eAu } = await sv.auth.admin.createUser({
         email: email(sdt), password: mk, email_confirm: true,
@@ -79,6 +89,35 @@ Deno.serve(async (req) => {
       }
       await ghiNhatKy('them_nguoi', ho_ten + ' (' + sdt + ')', nd.id);
       return tra({ ok: true, id: nd.id, mat_khau: mk });
+    }
+
+    // ---------- tạo tài khoản cho hồ sơ CÓ SẴN (v209c) ----------
+    // Hồ sơ nhập từ danh sách nhân sự chưa có tài khoản đăng nhập (kiem_thu_pq P4 báo đỏ).
+    // Trước đây phải chạy hàm SQL tao_tai_khoan bằng tay.
+    if (act === 'tao_tk') {
+      const { data: ng } = await sv.from('nguoi_dung')
+        .select('id,ho_ten,auth_id,so_dien_thoai,hoat_dong').eq('id', b.nguoi_id as string).maybeSingle();
+      if (!ng) return tra({ loi: 'Không tìm thấy người này' }, 404);
+      if (ng.auth_id) return tra({ loi: 'Người này đã có tài khoản, dùng "Đặt lại mật khẩu"' }, 409);
+      if (!ng.hoat_dong) return tra({ loi: 'Tài khoản đang khoá, mở lại trước' }, 400);
+      const sdt = String(ng.so_dien_thoai || '').replace(/\D/g, '');
+      if (sdt.length < 9 || sdt.length > 11) return tra({ loi: 'Nhập số điện thoại cho người này trước (bấm Đổi số)' }, 400);
+
+      const mk = matKhauTam();
+      const { data: au, error: eAu } = await sv.auth.admin.createUser({
+        email: email(sdt), password: mk, email_confirm: true,
+      });
+      if (eAu || !au?.user) return tra({ loi: 'Không tạo được tài khoản đăng nhập: ' + (eAu?.message || '') }, 400);
+      // auth_id is null: hai quản trị bấm cùng lúc thì chỉ một lần gắn được.
+      const { data: gan, error: eG } = await sv.from('nguoi_dung')
+        .update({ auth_id: au.user.id, phai_doi_mat_khau: true })
+        .eq('id', ng.id).is('auth_id', null).select('id');
+      if (eG || !gan?.length) {
+        await sv.auth.admin.deleteUser(au.user.id);
+        return tra({ loi: 'Không gắn được tài khoản vào hồ sơ: ' + (eG?.message || 'đã có người tạo trước') }, 409);
+      }
+      await ghiNhatKy('tao_tai_khoan', ng.ho_ten + ' (' + sdt + ')', ng.id);
+      return tra({ ok: true, mat_khau: mk });
     }
 
     // ---------- đặt lại mật khẩu ----------

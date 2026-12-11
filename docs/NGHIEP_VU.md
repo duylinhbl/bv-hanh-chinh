@@ -2117,6 +2117,8 @@ Anh Linh: *"rất là lag sau khi nhấn 1-2 việc, đọc thông báo load kh�
 
 Nhân tiện vá 2 bài đỏ có sẵn của `kiem_thu()`: A2 (anon còn quyền ghi `lich_cong_tac_khoa`) và A7 (2 khoá ngoại thiếu index).
 
-**Thứ tự đưa lên:** chạy `v209_quyen_vat_tu.sql` rồi `v209b_phoi_hop.sql`, chạy `kiem_thu()` và `kiem_thu_pq()`, rồi mới đẩy nhánh lên main.
+**Quản trị tự lo người dùng (v209c, anh Linh xin 11/12).** Màn *Người dùng & phân quyền* (tab Tôi, chỉ quản trị) đã có từ v208: thêm người, sửa vai trò/khoa/chức vụ/cờ, đổi số, đặt lại mật khẩu, khoá. Bổ sung: sửa **họ tên**; nút **Tạo tài khoản đăng nhập** cho hồ sơ có sẵn mà chưa có tài khoản (vd. Nguyễn Thị Kim Hằng) và lọc nhanh những người này; thêm người trùng tên một hồ sơ chưa có tài khoản thì hỏi lại thay vì sinh người thứ hai; lỗi từ máy chủ hiện đúng lý do. Máy chủ: Edge Function `quan-tri-nd` (service role, chỉ quản trị đang hoạt động gọi được) thêm việc `tao_tk`, ghi nhật ký `tao_tai_khoan`; trigger mới `tr_chan_sua_dang_nhap` cấm app sửa thẳng `so_dien_thoai`/`auth_id` (phải qua Edge Function để số đăng nhập và tài khoản luôn khớp); chốt "luôn còn ít nhất 1 quản trị" giữ nguyên. Kiểm thử đêm thêm P13. Chị Lê Thanh Thảo (quản trị từ 10/12) đã thử bằng quyền của chị trong giao dịch hoàn tác: thấy 97 người, sửa được, Edge Function nhận.
 
-Kiểm thử: `tests/v209.test.js` (48 mục). Bài kiểm thử giao diện chạy trình duyệt (playwright) chưa chạy được trong môi trường này.
+**Thứ tự đưa lên:** chạy `v209_quyen_vat_tu.sql`, `v209b_phoi_hop.sql`, `v209c_nguoi_dung.sql`, đưa lại Edge Function `quan-tri-nd`, chạy `kiem_thu()` và `kiem_thu_pq()`, rồi mới đẩy nhánh lên main.
+
+Kiểm thử: `tests/v209.test.js` (62 mục). Bài kiểm thử giao diện chạy trình duyệt (playwright) chưa chạy được trong môi trường này.
