@@ -11,21 +11,25 @@ const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const defers = [...idx.matchAll(/<script defer src="([^"?]+)/g)].map(m => m[1]).filter(f => !/supabase|config/.test(f));
 const LOAI = { js: 'application/javascript; charset=utf-8', css: 'text/css; charset=utf-8', html: 'text/html; charset=utf-8', json: 'application/json', png: 'image/png', svg: 'image/svg+xml' };
 const vt = n => ({ id: 'v' + n, tieu_de: 'Việc ' + n, han: new Date(Date.now() + 864e5).toISOString(), trang_thai: 'moi', nguoi_nhan: 'u1', nguoi_giao: 'u2' });
-const gia = (me) => `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'z'};
+const gia = (me, gop) => `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'z'};window.GOI=[];const GOP=${gop?'true':'false'};
   const KD={me:${JSON.stringify(me)},viec:[${JSON.stringify(vt(1))}],ph:[],dem:2};
-  const q=()=>{const st={};const p=new Proxy(function(){},{get(_,k){
+  const q=t=>{GOI.push('from:'+t);const st={};const p=new Proxy(function(){},{get(_,k){
     if(k==='then')return res=>res({data:st.single?null:[],error:null,count:0});
     if(k==='single'||k==='maybeSingle')return()=>{st.single=true;return p};return()=>p}});return p};
-  window.supabase={createClient:()=>({from:q,rpc:async n=>n==='khoi_dong'?{data:KD,error:null}:{data:n==='ds_nguoi_truc'?[]:null,error:null},
+  window.supabase={createClient:()=>({from:q,rpc:async n=>{GOI.push('rpc:'+n);if(n==='khoi_dong')return{data:KD,error:null};
+      if(GOP&&n==='lich_truc_mo')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử'}],vi_tri:[{id:1,ten:'Trực chính'}],cam:[],duoc_xep:true,nhom:[],mine:[{ngay:'2099-01-02',vi_tri_id:1,thu_tu:1}],ky:[],doi:[],doi_duyet:[]},error:null};
+      if(GOP&&n==='lich_ct_mo')return{data:{quyen:true,ev:[],tp:[],tk:[]},error:null};
+      if(!GOP&&/_mo$/.test(n))return{data:null,error:{message:'chưa có hàm'}};
+      return{data:n==='ds_nguoi_truc'?[]:null,error:null}},
     functions:{invoke:async()=>({data:{}})},channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){},
     auth:{getSession:async()=>{await new Promise(r=>setTimeout(r,800));return{data:{session:{user:{id:'a1'}}},error:null}},signOut:async()=>{},onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}},
     storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:'about:blank'}}),createSignedUrls:async()=>({data:[]}),upload:async()=>({})})}})};`;
 
-async function moTab(b, me, hash) {
+async function moTab(b, me, hash, gop) {
   const p = await b.newPage({ viewport: { width: 400, height: 800 } }); const loi = [];
   p.on('pageerror', e => { if (!/ServiceWorker|sw\.js/i.test(e.message)) loi.push(e.message.slice(0, 120)) });
   const html = `<!doctype html><html><head><link rel="stylesheet" href="style.min.css"></head><body><div id="app"></div><div id="toast"></div>
-    <script>${gia(me)}</script>${defers.map(f => `<script defer src="${f}?v=${BAN}"></script>`).join('')}</body></html>`;
+    <script>${gia(me, gop)}</script>${defers.map(f => `<script defer src="${f}?v=${BAN}"></script>`).join('')}</body></html>`;
   await p.route('https://app.test/**', r => { const u = new URL(r.request().url()); const f = u.pathname.slice(1);
     if (!f) return r.fulfill({ contentType: 'text/html', body: html });
     const fp = path.join(root, f); return fs.existsSync(fp) ? r.fulfill({ contentType: LOAI[f.split('.').pop()] || 'text/plain', body: fs.readFileSync(fp) }) : r.fulfill({ status: 404, body: '' }) });
@@ -45,10 +49,18 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
   for (const vai of ['nhan_vien', 'quan_tri']) {
     const me = { id: 'u1', ho_ten: 'Nguyễn Văn Thử', auth_id: 'a1', vai_tro: vai, hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null };
     for (const t of ['ct', 'lt', 'toi']) {
-      const { p, loi } = await moTab(b, me, t);
+      const gop = vai === 'quan_tri'; // quản trị: máy chủ có hàm gộp mới; nhân viên: máy chủ chưa có → lùi về cách cũ
+      const { p, loi } = await moTab(b, me, t, gop);
       await p.waitForTimeout(1500);
       const nd = (await p.textContent('#nd').catch(() => '')) || '';
       kiem(loi.length === 0 && nd.trim().length > 0, `${vai}: mở app thẳng vào tab ${t} có bản lưu → hiện nội dung, không lỗi` + (loi.length ? ': ' + loi.join(' | ') : ''));
+      if (t === 'lt' || t === 'ct') {
+        const g = await p.evaluate(() => GOI), ham = t === 'lt' ? 'rpc:lich_truc_mo' : 'rpc:lich_ct_mo';
+        const le = t === 'lt' ? ['from:lich_truc', 'from:lich_truc_ky', 'from:doi_truc', 'from:vi_tri_truc'] : ['from:lich_cong_tac', 'from:lich_cong_tac_tp', 'from:danh_ba'];
+        if (gop) kiem(g.includes(ham) && !le.some(x => g.includes(x)), `${vai}: tab ${t} mở bằng 1 lượt ${ham.slice(4)}, không hỏi lẻ`);
+        else kiem(g.includes(ham) && g.includes(le[0]), `${vai}: máy chủ chưa có ${ham.slice(4)} thì lùi về hỏi lẻ, vẫn hiện`);
+        if (t === 'lt' && gop) kiem(/Trực chính/.test(nd), 'Lịch trực vẽ đúng dữ liệu từ hàm gộp');
+      }
       if (t === 'toi') { // rồi bấm qua mọi tab, kể cả các màn tải khi cần (tra cứu, vật tư) và nút +
         for (const t2 of ['giao', 'ct', 'lt', 'tc', 'vt', 'tb', 'tk', 'moi', 'toi']) {
           await p.evaluate(x => window.BVAPP.veTab(x), t2); await p.waitForTimeout(700);

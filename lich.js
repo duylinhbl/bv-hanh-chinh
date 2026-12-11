@@ -12,8 +12,12 @@ const idTen=t=>(P.find(p=>p.ho_ten===t)||{}).id;
 
 async function nap(){
   const [a,b,c,d,e]=await Promise.all([A().sb.rpc('ds_nguoi_truc'),A().sb.from('vi_tri_truc').select('*').order('id'),A().sb.from('cam_truc_chung').select('a,b'),A().sb.rpc('duoc_xep'),A().sb.from('nhom_truc').select('*').order('thu_tu')]);
-  NHOM={};(e.data||[]).forEach(g=>(NHOM[g.vi_tri_id]=NHOM[g.vi_tri_id]||[]).push(g));
-  P=a.data||[];PM={};P.forEach(p=>PM[p.id]=p);VT=b.data||[];CAM=c.data||[];duocXep=!!d.data;
+  apNap({nguoi:a.data,vi_tri:b.data,cam:c.data,duoc_xep:d.data,nhom:e.data});
+}
+// v213: dùng chung cho nap() (hỏi lẻ) và lich_truc_mo (1 lượt)
+function apNap(o){
+  NHOM={};(o.nhom||[]).forEach(g=>(NHOM[g.vi_tri_id]=NHOM[g.vi_tri_id]||[]).push(g));
+  P=o.nguoi||[];PM={};P.forEach(p=>PM[p.id]=p);VT=o.vi_tri||[];CAM=o.cam||[];duocXep=!!o.duoc_xep;
   const last=p=>p.ho_ten.trim().split(/\s+/);const cnt={};
   P.filter(p=>!p.khong_truc).forEach(p=>{const k=last(p).slice(-1)[0];cnt[k]=(cnt[k]||0)+1});
   P.forEach(p=>{const w=last(p),k=w.slice(-1)[0];NAME[p.id]=p.ten_goi||(cnt[k]>1&&!p.khong_truc?w.slice(-2).join(' '):k)});
@@ -56,13 +60,19 @@ async function ve(){
   const {$:q,esc,fmt}=A();
   q('#nd').innerHTML='Đang tải…';
   try{
-    await nap();
     const today=iso(new Date());
-    const [mine,ks]=await Promise.all([
+    // v213: 1 lượt lich_truc_mo thay cho 4 đợt hỏi nối đuôi; lỗi thì lùi về cách cũ
+    let o=null;try{const r=await A().sb.rpc('lich_truc_mo',{p_tu:today});if(!r.error&&r.data&&r.data.nguoi)o=r.data}catch(_){}
+    let mine,ks,dts,dds;
+    if(o){apNap(o);mine={data:o.mine};ks={data:o.ky};dts=o.doi||[];dds=o.doi_duyet||[]}
+    else{
+    await nap();
+    [mine,ks]=await Promise.all([
       A().sb.from('lich_truc').select('ngay,vi_tri_id,thu_tu').eq('nguoi_id',A().me.id).gte('ngay',today).order('ngay').limit(40),
       A().sb.from('lich_truc_ky').select('*').order('tu_ngay',{ascending:false}).limit(12)]);
-    const dts=(await A().sb.from('doi_truc').select('*').gte('tao_luc',new Date(Date.now()-45*864e5).toISOString()).order('tao_luc',{ascending:false}).limit(40)).data||[];
-    const dds=dts.length?((await A().sb.from('doi_truc_duyet').select('*').in('doi_id',dts.map(x=>x.id))).data||[]):[];
+    dts=(await A().sb.from('doi_truc').select('*').gte('tao_luc',new Date(Date.now()-45*864e5).toISOString()).order('tao_luc',{ascending:false}).limit(40)).data||[];
+    dds=dts.length?((await A().sb.from('doi_truc_duyet').select('*').in('doi_id',dts.map(x=>x.id))).data||[]):[];
+    }
     const vtn=Object.fromEntries(VT.map(v=>[v.id,v.ten]));
     q('#nd').innerHTML=doiHtml(dts,dds,vtn)+`<div class="luoi l2"><div class="card"><h3>Ca trực sắp tới của tôi</h3>${(mine.data||[]).map(r=>`<div class="row" style="justify-content:space-between;padding:4px 0"><b>${TH[pd(r.ngay).getDay()]} ${dm(r.ngay)}</b><span>${esc(vtn[r.vi_tri_id]||'')} ${r.ngay>today?`<button class="sec" style="padding:4px 10px;font-size:13px" data-dt="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}"><i class="ic" data-i="lam-moi"></i> Đổi trực</button>`:''}</span></div>`).join('')||'<p class="mut">Chưa có ca nào được công bố.</p>'}</div>
     <div class="card"><h3>Lịch trực toàn viện</h3>${(ks.data||[]).map(k=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span>${dm(k.tu_ngay)} – ${dm(k.den_ngay)} ${k.trang_thai==='nhap'?'<span class="tag amb">Nháp</span>':'<span class="tag grn">Đã công bố</span>'}</span><span><button class="sec" data-xem="${k.id}"><i class="ic" data-i="xem"></i> Xem</button> ${duocXep?`<button data-sua="${k.id}"><i class="ic" data-i="soan"></i> Sửa</button>`:''} ${A().me.la_quan_tri?`<button class="dng" data-xoa="${k.id}"><i class="ic" data-i="xoa"></i> Xóa</button>`:''}</span></div>`).join('')||'<p class="mut">Chưa có kỳ lịch.</p>'}

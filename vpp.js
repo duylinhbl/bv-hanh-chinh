@@ -55,35 +55,28 @@ async function nap(){
   don=null; dong=[]; hanMuc={};
   if(!ky||!me.khoa_phong_id)return;
 
-  const {data:d}=await sb.from('vpp_dang_ky').select('*')
-                    .eq('ky_id',ky.id).eq('khoa_phong_id',me.khoa_phong_id).maybeSingle();
+  // v213: 4 câu sau chỉ cần kỳ + khoa nên hỏi CÙNG LÚC (trước nối đuôi 5 đợt, mỗi đợt đầu sau lúc để yên ~0,7 giây)
+  const nam=new Date(ky.thang).getFullYear();
+  const [{data:d},{data:bg},{data:vk},{data:hm}]=await Promise.all([
+    sb.from('vpp_dang_ky').select('*').eq('ky_id',ky.id).eq('khoa_phong_id',me.khoa_phong_id).maybeSingle(),
+    sb.from('vpp_bao_gia').select('ma,don_gia').eq('ky_id',ky.id),
+    sb.from('vpp_khoa').select('to_so,khoi,khoa_phong(ten)').eq('khoa_phong_id',me.khoa_phong_id).maybeSingle(),
+    sb.from('vpp_han_muc').select('nhom,so_tien_thang').eq('nam',nam).eq('khoa_phong_id',me.khoa_phong_id)]);
   don=d||null;
-
+  // Bảng giá của kỳ nạp MỘT lần ở đây. Trước đây mỗi lần thêm một món lại hỏi máy chủ
+  // hai câu (tên món, giá món) — thêm 10 món là 20 lượt đi về thừa.
+  const gia=Object.fromEntries((bg||[]).map(x=>[x.ma,Number(x.don_gia)]));
+  giaKy=gia;
   if(don){
     const {data:ct}=await sb.from('vpp_dang_ky_ct')
       .select('ma,so_luong,so_luong_khoa,ghi_chu,vpp_danh_muc(ten,nhom,dvt)').eq('dang_ky_id',don.id);
-    const {data:bg}=await sb.from('vpp_bao_gia').select('ma,don_gia').eq('ky_id',ky.id);
-    const gia=Object.fromEntries((bg||[]).map(x=>[x.ma,Number(x.don_gia)]));
-    giaKy=gia;
     dong=(ct||[]).map(x=>({ma:x.ma,so_luong:Number(x.so_luong),
       so_luong_khoa:x.so_luong_khoa==null?null:Number(x.so_luong_khoa),ghi_chu:x.ghi_chu||'',
       ten:x.vpp_danh_muc?.ten||x.ma,nhom:x.vpp_danh_muc?.nhom||'',dvt:x.vpp_danh_muc?.dvt||'',
       don_gia:gia[x.ma]||0}))
       .sort((a,b)=>a.nhom.localeCompare(b.nhom)||a.ten.localeCompare(b.ten,'vi'));
   }
-  // Bảng giá của kỳ nạp MỘT lần ở đây. Trước đây mỗi lần thêm một món lại hỏi máy chủ
-  // hai câu (tên món, giá món) — thêm 10 món là 20 lượt đi về thừa.
-  if(!don){
-    const {data:bg2}=await sb.from('vpp_bao_gia').select('ma,don_gia').eq('ky_id',ky.id);
-    giaKy=Object.fromEntries((bg2||[]).map(x=>[x.ma,Number(x.don_gia)]));
-  }
-  const {data:vk}=await sb.from('vpp_khoa').select('to_so,khoi,khoa_phong(ten)')
-                    .eq('khoa_phong_id',me.khoa_phong_id).maybeSingle();
   toKhoa=vk?{to_so:vk.to_so,khoi:vk.khoi,ten:vk.khoa_phong?.ten||''}:null;
-
-  const nam=new Date(ky.thang).getFullYear();
-  const {data:hm}=await sb.from('vpp_han_muc').select('nhom,so_tien_thang')
-                    .eq('nam',nam).eq('khoa_phong_id',me.khoa_phong_id);
   (hm||[]).forEach(x=>hanMuc[x.nhom]=Number(x.so_tien_thang));
 }
 

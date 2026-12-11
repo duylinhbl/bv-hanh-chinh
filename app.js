@@ -1,6 +1,6 @@
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='212';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='213';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 const sb=supabase.createClient(BV.URL,BV.KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 let me=null, tab='toi', DB={}, PHAT=false, TUPHAT=false, PHATPV='khong';
 const TRA_CUU=true;    // bật/tắt menu Tra cứu (xem ghi chú ở hàm dựng thanh điều hướng)
@@ -1319,8 +1319,7 @@ async function suckhoe(){
 }
 
 async function taiKhoan(){
-  TC=!!(await sb.rpc('xem_tai_chinh')).data;
-  const st=await pushTrangThai();
+  const [tcr,st]=await Promise.all([sb.rpc('xem_tai_chinh'),pushTrangThai()]);TC=!!(tcr&&tcr.data);
   $('#nd').innerHTML=`<div class="luoi"><div class="card"><h3>${esc(me.ho_ten)}</h3><div class="mut">${esc(me.chuc_vu||'')}<br>${esc(me.so_dien_thoai)}</div></div>
   <div class="card"><h3>Thông báo trên máy này</h3><div class="mut">${{bat:'Đang bật',tat:'Chưa bật',chan:'Đang bị chặn',ios:'Cần thêm app vào Màn hình chính',khong:'Máy không hỗ trợ'}[st]}</div>${st==='tat'?'<button class="full" id="bp"><i class="ic" data-i="chuong"></i> Bật thông báo</button>':st==='bat'?'<button class="sec full" id="tp"><i class="ic" data-i="tat-chuong"></i> Tắt thông báo trên máy này</button>':''}</div>
   ${(me.vai_tro==='tchc'||me.vai_tro==='bgd'||me.la_quan_tri)?'<div class="card" id="cpb"><h3>Ai chưa bật thông báo</h3><div class="mut">Đang tải…</div></div>':''}

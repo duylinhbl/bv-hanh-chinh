@@ -2,5 +2,5 @@
 # Chạy toàn bộ kiểm thử phía app. Dùng: tests/chay_tat_ca.sh
 cd "$(dirname "$0")/.."; ok=1
 tools/kiemtra.sh || ok=0
-for t in phan_quyen doc_so ghi_sheet dat_muc_a tai_ho_so gui_bao_cao giao_dien tro_ly nut_back ds_viec quy_trinh soan_vb bang_phu_luc bao_cao_tuan tra_cuu tra_thuoc tra_cuu_menu giao_dien_chuan vpp v209 v210 v211 v211_trinh_duyet v212_trinh_duyet; do node tests/$t.test.js || ok=0; done
+for t in phan_quyen doc_so ghi_sheet dat_muc_a tai_ho_so gui_bao_cao giao_dien tro_ly nut_back ds_viec quy_trinh soan_vb bang_phu_luc bao_cao_tuan tra_cuu tra_thuoc tra_cuu_menu giao_dien_chuan vpp v209 v210 v211 v211_trinh_duyet v212_trinh_duyet v213; do node tests/$t.test.js || ok=0; done
 [ $ok = 1 ] && echo "=== TẤT CẢ ĐẠT ===" || { echo "=== CÓ LỖI, ĐỪNG ĐẨY LÊN ==="; exit 1; }

@@ -56,19 +56,32 @@ async function nap(){
   const [d,q]=await Promise.all([A().sb.from('danh_ba').select('id,ho_ten,chuc_vu').order('ho_ten'),A().sb.rpc('duoc_phat')]);
   ten={};(d.data||[]).forEach(p=>ten[p.id]=p);quyen=!!q.data||!!A().me.la_quan_tri;
 }
+// v213: danh bạ lấy từ bản app đã lưu trên máy (cùng cột), quyền đi kèm lich_ct_mo → mở màn chỉ 1 lượt hỏi
+async function napTen(){let c=null;try{c=JSON.parse(localStorage.getItem('bv_danhba_v1')||'null')}catch(_){}
+  if(c&&c.length){ten={};c.forEach(p=>ten[p.id]=p);return true}return false}
+async function tai(start,end){
+  try{const r=await A().sb.rpc('lich_ct_mo',{p_tu:start,p_den:end});
+    if(!r.error&&r.data&&r.data.ev){const o=r.data;quyen=!!o.quyen||!!A().me.la_quan_tri;const tp={},tk={};
+      (o.tp||[]).forEach(x=>(tp[x.lich_id]=tp[x.lich_id]||[]).push(x.nguoi_id));(o.tk||[]).forEach(x=>(tk[x.lich_id]=tk[x.lich_id]||[]).push(x.khoa_id));
+      return {ev:o.ev,tp,tk,moi:true}}}catch(_){}
+  return null}
 async function ve(){
   const n=pd(chon);view={y:n.getFullYear(),m:n.getMonth()};
   A().$('#nd').innerHTML='Đang tải…';
-  try{await nap();await dung()}catch(e){A().$('#nd').innerHTML='<p class="mut">Lỗi: '+A().esc(e.message||e)+'</p>'}
+  try{const coTen=await napTen();if(!coTen)await nap();await dung()}catch(e){A().$('#nd').innerHTML='<p class="mut">Lỗi: '+A().esc(e.message||e)+'</p>'}
 }
 async function dung(){
   const {esc}=A(),first=new Date(view.y,view.m,1),start=monday(iso(first)),last=new Date(view.y,view.m+1,0),end=add(monday(iso(last)),6);
-  const {data:ev,error}=await A().sb.from('lich_cong_tac').select('*').gte('ngay',start).lte('ngay',end).order('ngay').order('gio_bd');
-  if(error)throw error;
+  const dl=await tai(start,end);let ev,tp,tk;
+  if(dl){({ev,tp,tk}=dl)}else{
+  if(!('_q' in tai)){tai._q=1;const q=await A().sb.rpc('duoc_phat');quyen=!!q.data||!!A().me.la_quan_tri}
+  const r0=await A().sb.from('lich_cong_tac').select('*').gte('ngay',start).lte('ngay',end).order('ngay').order('gio_bd');
+  if(r0.error)throw r0.error;ev=r0.data;
   const ids=(ev||[]).map(e=>e.id);
-  const tp={};if(ids.length){const {data}=await A().sb.from('lich_cong_tac_tp').select('lich_id,nguoi_id').in('lich_id',ids).limit(5000);(data||[]).forEach(r=>(tp[r.lich_id]=tp[r.lich_id]||[]).push(r.nguoi_id))}
+  tp={};if(ids.length){const {data}=await A().sb.from('lich_cong_tac_tp').select('lich_id,nguoi_id').in('lich_id',ids).limit(5000);(data||[]).forEach(r=>(tp[r.lich_id]=tp[r.lich_id]||[]).push(r.nguoi_id))}
   // Khoa được chọn: cần tải lại để khi SỬA lịch không bị mất danh sách khoa đã ghi.
-  const tk={};if(ids.length){const {data}=await A().sb.from('lich_cong_tac_khoa').select('lich_id,khoa_id').in('lich_id',ids).limit(5000);(data||[]).forEach(r=>(tk[r.lich_id]=tk[r.lich_id]||[]).push(r.khoa_id))}
+  tk={};if(ids.length){const {data}=await A().sb.from('lich_cong_tac_khoa').select('lich_id,khoa_id').in('lich_id',ids).limit(5000);(data||[]).forEach(r=>(tk[r.lich_id]=tk[r.lich_id]||[]).push(r.khoa_id))}
+  }
   const co={};(ev||[]).forEach(e=>{if(!e.huy)co[e.ngay]=(co[e.ngay]||0)+1});
   const hom=iso(new Date());
   let grid='';for(let d=start;d<=end;d=add(d,1)){const x=pd(d),ngoai=x.getMonth()!==view.m,t=monday(chon)===monday(d);
