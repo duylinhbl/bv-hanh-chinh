@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>BV Hành chính</title>
-<link rel="stylesheet" href="style.min.css?v=213">
+<link rel="stylesheet" href="style.min.css?v=214">
 <meta name="theme-color" content="#007A35" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#20292D" media="(prefers-color-scheme: dark)">
 </head>
@@ -31,17 +31,17 @@
 <div id="toast" role="status"></div>
 <!-- supabase-js 2.45.4 tự host trong kho (xem docs/THU_VIEN_NGOAI.md): cùng miền nên lỗi hiện đủ nội dung
      thay vì "Script error.", lại không phụ thuộc CDN khi mạng viện chậm. -->
-<script defer src="supabase.js?v=213"></script>
-<script defer src="config.js?v=213"></script>
+<script defer src="supabase.js?v=214"></script>
+<script defer src="config.js?v=214"></script>
 <!-- v211: chạy bản đã thu gọn (*.min.js, sinh từ mã nguồn bằng tools/thu_gon.sh, kèm .map để tra lỗi). -->
-<script defer src="app.min.js?v=213"></script>
+<script defer src="app.min.js?v=214"></script>
 <!-- v210: kh, tra cứu/thuốc, vật tư, người dùng chỉ tải khi mở tới (xem nap() trong app.js); service worker vẫn giữ sẵn trong máy. -->
-<script defer src="lich.min.js?v=213"></script>
-<script defer src="ct.min.js?v=213"></script>
+<script defer src="lich.min.js?v=214"></script>
+<script defer src="ct.min.js?v=214"></script>
 <!-- v211: tự kiểm phiên bản. Trang này luôn mới (hỏi máy chủ mỗi lần), nhưng mã app có thể bị service worker cũ
      trả bản cũ. Mã chạy không khớp số bản dưới đây thì xoá kho đệm, hỏi bản service worker mới và tải lại MỘT lần
      (sessionStorage chặn vòng lặp khi mất mạng). -->
-<script>document.addEventListener('DOMContentLoaded',function(){var B='213';
+<script>document.addEventListener('DOMContentLoaded',function(){var B='214';
   if(window.APPV===B||!('caches'in window))return;
   try{if(sessionStorage.getItem('bv_nap')===B)return;sessionStorage.setItem('bv_nap',B)}catch(e){return}
   var xong=function(){location.reload()};setTimeout(xong,4000);

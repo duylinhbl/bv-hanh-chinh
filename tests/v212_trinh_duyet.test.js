@@ -19,6 +19,7 @@ const gia = (me, gop) => `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'
   window.supabase={createClient:()=>({from:q,rpc:async n=>{GOI.push('rpc:'+n);if(n==='khoi_dong')return{data:KD,error:null};
       if(GOP&&n==='lich_truc_mo')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử'}],vi_tri:[{id:1,ten:'Trực chính'}],cam:[],duoc_xep:true,nhom:[],mine:[{ngay:'2099-01-02',vi_tri_id:1,thu_tu:1}],ky:[],doi:[],doi_duyet:[]},error:null};
       if(GOP&&n==='lich_ct_mo')return{data:{quyen:true,ev:[],tp:[],tk:[]},error:null};
+      if(GOP&&n==='lich_ct_form')return{data:{khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'}],nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử'}],lanh_dao:[]},error:null};
       if(!GOP&&/_mo$/.test(n))return{data:null,error:{message:'chưa có hàm'}};
       return{data:n==='ds_nguoi_truc'?[]:null,error:null}},
     functions:{invoke:async()=>({data:{}})},channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){},
@@ -59,6 +60,13 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
         const le = t === 'lt' ? ['from:lich_truc', 'from:lich_truc_ky', 'from:doi_truc', 'from:vi_tri_truc'] : ['from:lich_cong_tac', 'from:lich_cong_tac_tp', 'from:lich_cong_tac_khoa'];
         if (gop) kiem(g.includes(ham) && !le.some(x => g.includes(x)), `${vai}: tab ${t} mở bằng 1 lượt ${ham.slice(4)}, không hỏi lẻ` + (le.some(x => g.includes(x)) ? ' — có: ' + g.filter(x => le.includes(x)).join(',') : ''));
         else kiem(g.includes(ham) && g.includes(le[0]), `${vai}: máy chủ chưa có ${ham.slice(4)} thì lùi về hỏi lẻ, vẫn hiện`);
+        if (t === 'ct' && gop) { // v214: form Lịch công tác 1 lượt lich_ct_form, mở lại không hỏi nữa
+          for (let i = 0; i < 2; i++) { await p.click('#them'); await p.waitForSelector('#nd2', { timeout: 3000 }).catch(() => {}); if (!i) await p.click('#lui'); await p.waitForTimeout(300); }
+          const g2 = await p.evaluate(() => GOI);
+          kiem(loi.length === 0 && await p.$('#nd2') && g2.filter(x => x === 'rpc:lich_ct_form').length === 1 && !g2.includes('rpc:ds_khoa'), `${vai}: form Lịch công tác mở bằng 1 lượt lich_ct_form, mở lại không hỏi nữa` + (loi.length ? ': ' + loi.join(' | ') : ''));
+        }
+        if (t === 'lt' && gop) { await p.click('#moiky').catch(() => {}); await p.waitForSelector('#tu', { timeout: 3000 }).catch(() => {});
+          kiem(loi.length === 0 && !!(await p.$('#tu')), `${vai}: Lịch trực bấm "Tạo kỳ lịch mới" mở được form`); await p.goto('https://app.test/#lt'); await p.waitForTimeout(1200); }
         if (t === 'lt' && gop) kiem(/Trực chính/.test(nd), 'Lịch trực vẽ đúng dữ liệu từ hàm gộp' + (/Trực chính/.test(nd) ? '' : ' — đang hiện: ' + nd.replace(/\s+/g, ' ').slice(0, 200)));
       }
       if (t === 'toi') { // rồi bấm qua mọi tab, kể cả các màn tải khi cần (tra cứu, vật tư) và nút +

@@ -1,0 +1,25 @@
+# Kiến trúc 3 lớp (từ v214)
+
+Mỗi màn hình là một thư mục trong `src/`, gồm đúng 3 tệp. Lớp trên chỉ gọi lớp ngay dưới nó.
+
+```
+giao_dien.js   vẽ màn hình, bắt thao tác            → chỉ import nghiep_vu.js + chung/khung.js + chung/ngay.js
+    ↓
+nghiep_vu.js   luật, lọc, ghép, kiểm tra, phân quyền → chỉ import du_lieu.js + chung/phien.js + chung/ngay.js
+    ↓
+du_lieu.js     hỏi/ghi máy chủ (Supabase)           → chỉ import chung/may_chu.js
+    ↓
+Máy chủ: RLS + hàm SQL (lớp nghiệp vụ cuối cùng, quyết định quyền)
+```
+
+Quy ước:
+- Chỉ `du_lieu.js` được gọi `.from(` / `.rpc(`. Mỗi hàm trả dữ liệu sạch, lỗi thì `throw`.
+- `nghiep_vu.js` không đụng `document`/`window`/HTML: chạy được bằng node, kiểm thử không cần trình duyệt.
+- `giao_dien.js` không biết bảng hay hàm SQL nào; chỉ đặt `window.<TÊN_MÀN>={ve}` để app.js mở màn.
+- Mỗi màn mở bằng ít lượt hỏi nhất (ưu tiên 1 hàm gộp phía máy chủ); ghi nhiều bảng thì dùng 1 hàm SQL (1 giao dịch).
+- `tools/thu_gon.sh` đóng gói 3 lớp thành 1 tệp (`lich.js`, `ct.js`…) rồi thu gọn: trình duyệt chỉ tải 1 tệp/màn.
+  Tệp đóng gói là TỰ SINH, sửa trong `src/`.
+- `tests/lop.test.js` chặn mọi tệp vi phạm quy ước trên.
+
+Đã tách: Lịch trực (`src/lich_truc`), Lịch công tác (`src/lich_ct`).
+Còn lại (làm dần): Việc, Thông báo, Vật tư, Tài khoản/Người dùng, Kế hoạch, Tra cứu.

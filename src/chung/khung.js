@@ -1,0 +1,10 @@
+// Tiện ích giao diện dùng chung (hộp thoại, thông báo nhỏ, thoát HTML). Chỉ giao_dien.js import tệp này.
+// Tạm mượn từ app.js qua BVAPP; khi tách app.js sẽ chuyển hẳn về đây.
+const B = () => window.BVAPP;
+export const $ = s => document.querySelector(s);
+export const $$ = s => document.querySelectorAll(s);
+export const esc = s => B().esc(s);
+export const toast = m => B().toast(m);
+export const hop = (tieu, dong, nut) => B().hop(tieu, dong, nut);
+export const khung = () => document.querySelector('#nd');
+export const baoLoi = e => '<p class="mut">Lỗi: ' + esc((e && e.message) || e) + '</p>';

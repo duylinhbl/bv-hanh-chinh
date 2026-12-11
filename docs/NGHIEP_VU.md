@@ -2166,3 +2166,9 @@ Kiểm thử: tests/v211.test.js (tĩnh, so bản thu gọn với nguồn), test
 - Thông báo và chi tiết việc đã là 1 đợt song song, giữ nguyên.
 - Kiểm: so khớp 96 người với cách cũ, kiem_thu 25/25, bài mở từng tab trên trình duyệt thật (cả máy đang giữ bản cũ) qua CI.
 - Lùi bản: đưa main về c05f097 (v212); hai hàm mới để lại không hại.
+
+## v214 — Hai màn Lịch tách 3 lớp (11/12/2026)
+- Mã nguồn hai màn nay ở `src/lich_truc/` và `src/lich_ct/`, mỗi màn 3 tệp: `giao_dien.js` (vẽ, bắt sự kiện) → `nghiep_vu.js` (luật xếp trực, đổi trực, dán nhanh; không đụng màn hình) → `du_lieu.js` (chỗ DUY NHẤT gọi Supabase). Luật ghi ở `src/KIEN_TRUC.md`.
+- `lich.js`, `ct.js` là bản GỘP tự sinh từ `src/` (tools/thu_gon.sh). Đừng sửa tay; tests/lop.test.js bắt nếu lệch.
+- Máy chủ (migration v214_lich_3_lop, quyền người gọi, khách không gọi được): `luu_lich_truc` lưu cả kỳ trong 1 giao dịch (trước: xóa rồi chèn nhiều lượt, đứt mạng giữa chừng là mất lịch), chặn ca ngoài kỳ; `xoa_ky_truc` xóa ca + kỳ cùng lúc (2→1); `lich_ct_form` lấy khoa + người + lãnh đạo cho form Lịch công tác (3→1, giữ 10 phút).
+- Kiểm: tests/lich_nghiep_vu.test.js (52 bài, chạy bằng node với máy chủ giả), tests/lop.test.js (chặn giao diện gọi thẳng máy chủ), trình duyệt: mở form Lịch công tác, tạo kỳ Lịch trực.

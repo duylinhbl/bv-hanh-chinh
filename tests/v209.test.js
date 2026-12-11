@@ -3,7 +3,7 @@
 // Đo trước khi sửa: máy chủ trả lời 3–5ms (EXPLAIN ANALYZE dưới quyền người dùng thật),
 // nên chậm nằm ở app: số lượt đi về, GPS chờ, và các màn tải muộn đè lên nhau.
 const fs=require('fs'),d=__dirname+'/../';
-const app=fs.readFileSync(d+'app.js','utf8'),ct=fs.readFileSync(d+'ct.js','utf8'),vpp=fs.readFileSync(d+'vpp.js','utf8');
+const app=fs.readFileSync(d+'app.js','utf8'),ct=fs.readFileSync(d+'ct.js','utf8'),vpp=fs.readFileSync(d+'vpp.js','utf8'),ctg=fs.readFileSync(d+'src/lich_ct/giao_dien.js','utf8');
 const sql=fs.readFileSync(d+'supabase/sql/v209_quyen_vat_tu.sql','utf8');
 const {kiem,ket}=require('./lib.js');
 const than=(src,ten)=>{const i=src.indexOf(ten);if(i<0)return '';const j=src.indexOf('\nasync function ',i+10),k=src.indexOf('\nfunction ',i+10);
@@ -29,8 +29,8 @@ kiem(/const quayLai=\(\)=>manCon\.length\?history\.back\(\):ve\(\)/.test(app)&&!
 console.log('2. Lỗi trong loi_app v208');
 kiem(/if\(!v\)\{/.test(vct),'#30 app.js:880 — việc không tải được (null) thì báo, không nổ');
 kiem(/const st=\$\('#st'\),gc=\$\('#gc'\)/.test(gcn)&&gcn.indexOf("$('#st')")<gcn.search(/await Promise\.all|await viTri/),'#29 app.js:953 — đọc ô nhập TRƯỚC mọi await');
-kiem(/const ngay=\$\('#ng'\)\.value/.test(ct)&&/chon=ngay;/.test(ct),'#33 ct.js:152 — lưu lịch không đọc lại ô sau await');
-kiem(/nut\.some\(b=>b\.disabled\)\)return;nut\.forEach\(b=>b\.disabled=true\)/.test(ct),'#33 kèm — khoá nút Lưu lịch, bấm 2 lần không tạo 2 lịch / nhắn 2 lần');
+kiem(/const ngay = \$\('#ng'\)\.value/.test(ctg)&&/chon = ngay;/.test(ctg),'#33 ct.js:152 — lưu lịch không đọc lại ô sau await');
+kiem(/nut\.some\(b => b\.disabled\)\) return; nut\.forEach\(b => b\.disabled = true\)/.test(ctg),'#33 kèm — khoá nút Lưu lịch, bấm 2 lần không tạo 2 lịch / nhắn 2 lần');
 kiem(/zaloJSV2\|isReCreate/.test(app),'#31 isReCreate do trình duyệt Zalo chèn — bỏ qua, không ghi lỗi');
 kiem(/idbHong=true/.test(app)&&/const qMem=new Map\(\)/.test(app),'#26 IndexedDB hỏng — chuyển sang hàng đợi tạm trong bộ nhớ');
 kiem(/p\.catch\(\(\)=>\{\}\)/.test(app)&&!/let idb=moIdb\(\);/.test(app),'#26 lỗi mở kho không còn thành unhandledrejection xoá trắng màn');

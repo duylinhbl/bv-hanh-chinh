@@ -1,0 +1,61 @@
+// LỚP DỮ LIỆU — Lịch trực. Chỉ tệp này hỏi/ghi máy chủ cho màn Lịch trực.
+// Mỗi hàm = 1 lượt hỏi (trừ đường lùi khi hàm gộp lỗi). Lỗi thì ném ra.
+import { mayChu, lay } from '../chung/may_chu.js';
+const sb = () => mayChu();
+
+// Mở màn: 1 lượt lich_truc_mo (người, vị trí, cặp cấm, quyền xếp, nhóm, ca của tôi, kỳ, đổi trực).
+// Hàm gộp lỗi thì lùi về cách hỏi lẻ cũ để màn vẫn mở được.
+export async function moManHinh(hom, toiId) {
+  try {
+    const r = await sb().rpc('lich_truc_mo', { p_tu: hom });
+    if (!r.error && r.data && r.data.nguoi) return r.data;
+  } catch (_) { /* lùi về cách cũ */ }
+  const [a, b, c, d, e, mine, ky] = await Promise.all([
+    sb().rpc('ds_nguoi_truc'), sb().from('vi_tri_truc').select('*').order('id'),
+    sb().from('cam_truc_chung').select('a,b'), sb().rpc('duoc_xep'),
+    sb().from('nhom_truc').select('*').order('thu_tu'),
+    sb().from('lich_truc').select('ngay,vi_tri_id,thu_tu').eq('nguoi_id', toiId).gte('ngay', hom).order('ngay').limit(40),
+    sb().from('lich_truc_ky').select('*').order('tu_ngay', { ascending: false }).limit(12)]);
+  const doi = lay(await sb().from('doi_truc').select('*')
+    .gte('tao_luc', new Date(Date.now() - 45 * 864e5).toISOString()).order('tao_luc', { ascending: false }).limit(40)) || [];
+  const doi_duyet = doi.length ? (lay(await sb().from('doi_truc_duyet').select('*').in('doi_id', doi.map(x => x.id))) || []) : [];
+  return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi, doi_duyet };
+}
+
+// Các ca trong 1 kỳ.
+export async function caTrongKy(tu, den) {
+  return lay(await sb().from('lich_truc').select('ngay,vi_tri_id,thu_tu,nguoi_id').gte('ngay', tu).lte('ngay', den).limit(5000)) || [];
+}
+// Lưu cả kỳ: 1 lượt, 1 giao dịch phía máy chủ (xóa + chèn cùng lúc, lỗi thì không mất gì).
+export async function luuCa(tu, den, hang) {
+  return lay(await sb().rpc('luu_lich_truc', { p_tu: tu, p_den: den, p_hang: hang }));
+}
+export async function kyLienTruoc(tu) {
+  return (lay(await sb().from('lich_truc_ky').select('*').lt('tu_ngay', tu).order('tu_ngay', { ascending: false }).limit(1)) || [])[0] || null;
+}
+export async function taoKy(tu, den) {
+  return lay(await sb().from('lich_truc_ky').insert({ tu_ngay: tu, den_ngay: den }).select().single());
+}
+export async function xoaKy(kyId) { return lay(await sb().rpc('xoa_ky_truc', { p_ky: kyId })); }
+export async function congBo(kyId) { return lay(await sb().rpc('cong_bo_lich_truc', { p_ky: kyId })); }
+export async function baoDieuChinh(ids, tu, den) {
+  return lay(await sb().rpc('bao_dieu_chinh_truc', { p_nguoi: ids, p_tu: tu, p_den: den }));
+}
+// Nhật ký học thói quen xếp lịch: không chặn người dùng, lỗi thì bỏ qua.
+export function ghiNhatKy(nguoiLuu, duLieu) {
+  try { sb().from('nhat_ky_hoc').insert({ loai: 'lich_truc', nguoi_luu: nguoiLuu, du_lieu: duLieu }).then(() => {}, () => {}); } catch (_) {}
+}
+// Ca sắp tới của 1 người (để chọn ca nhận lại khi đổi trực).
+export async function caSapToi(nguoiId, hom) {
+  return lay(await sb().from('lich_truc').select('ngay,vi_tri_id,thu_tu').eq('nguoi_id', nguoiId).gt('ngay', hom).order('ngay').limit(30)) || [];
+}
+export async function taoDoi(p) { return lay(await sb().rpc('tao_doi_truc', p)); }
+// Trả lời / duyệt / hủy 1 yêu cầu đổi trực. buoc: b (người kia), d (trưởng khoa/BGĐ), k (KHTH), h (hủy).
+export async function xuLyDoi(buoc, id, dongY, yKien) {
+  const goi = { b: 'tra_loi_doi_b', d: 'duyet_doi_truc', k: 'khth_duyet_doi' }[buoc];
+  if (buoc === 'h') return lay(await sb().rpc('huy_doi_truc', { p_id: id }));
+  if (!goi) throw new Error('Bước không hợp lệ');
+  const p = { p_id: id, p_dong_y: dongY };
+  if (!dongY) p.p_y_kien = yKien;
+  return lay(await sb().rpc(goi, p));
+}

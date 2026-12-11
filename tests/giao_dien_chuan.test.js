@@ -269,7 +269,7 @@ kiem(/querySelectorAll\('\.card\[data-id\],\.vr\[data-id\]'\)/.test(app),
 // ---- Cảnh báo quy tắc trực: POPUP, không phải dòng chữ đỏ (v197) ----
 // Anh Linh 08/12: "cảnh báo các cặp đôi ko trực với nhau thì hiện popup ra luôn
 // chứ ko ghi 1 dòng chữ đỏ, chả ai xem cả".
-const lich = doc('lich.js');
+const lich = doc('lich.js'), lichSrc = doc('src/lich_truc/giao_dien.js');
 kiem(/function hop\(tieu,dong,nut\)/.test(app), 'có hàm hop() dựng hộp thoại chặn dùng chung');
 kiem(/BVAPP=\{[^}]*\bhop\b/.test(app), 'hàm hop() xuất qua BVAPP cho các mô-đun dùng');
 kiem(/role="alertdialog"/.test(app) && /aria-modal="true"/.test(app),
@@ -278,11 +278,11 @@ kiem(/e\.key==='Escape'/.test(app), 'bấm Escape đóng được hộp thoại'
 kiem(/\.hopnen\{position:fixed/.test(css), 'hộp thoại nằm giữa màn, che nền');
 kiem(/@media \(prefers-reduced-motion:reduce\)\{\.hopnen\{animation:none\}\}/.test(css),
   'tôn trọng chế độ giảm chuyển động');
-kiem(/const baoNgay=async\(n,cu\)=>/.test(lich) && /A\(\)\.hop\(`Sai quy tắc trực/.test(lich),
+kiem(/const baoNgay = async \(n, cu\) =>/.test(lichSrc) && /await hop\(`Sai quy tắc trực/.test(lichSrc),
   'chọn sai là popup hiện ngay tại ngày đó');
 kiem(!/class="cb" style="color:var\(--red\)/.test(lich),
   'đã bỏ dòng chữ đỏ dưới thẻ ngày');
-kiem(!/confirm\(`Còn \$\{co\} ngày có cảnh báo/.test(lich) && /A\(\)\.hop\(`Còn \$\{xau\.length\} ngày sai quy tắc/.test(lich),
+kiem(!/confirm\(`Còn \$\{co\} ngày có cảnh báo/.test(lich) && /await hop\(`Còn \$\{xau\.length\} ngày sai quy tắc/.test(lichSrc),
   'công bố lịch cũng cảnh báo bằng popup, liệt kê từng ngày sai');
 kiem(/\.ngay\.coloi\{border-color:var\(--red\)/.test(css) && /\.loisl:empty\{display:none\}/.test(css),
   'thẻ ngày còn sai chỉ có viền đỏ và số lỗi, không viết thành câu');
