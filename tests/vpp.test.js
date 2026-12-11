@@ -209,8 +209,8 @@ kiem(/prefers-color-scheme:dark[\s\S]{0,400}canhbao/.test(css),
   'khối cảnh báo có màu cho nền tối');
 
 // ---------- đăng ký mô-đun ----------
-kiem(/'vpp\.js'/.test(sw), 'sw.js có vpp.js trong danh sách cache');
-kiem(/mo\(\['vpp\.js'\]/.test(fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8')) && /'vpp\.js'/.test(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')), 'app nạp vpp.js khi mở Vật tư, service worker giữ sẵn');
+kiem(/'vpp\.min\.js'/.test(sw), 'sw.js có vpp.js (bản thu gọn, v211) trong danh sách cache');
+kiem(/mo\(\['vpp\.js'\]/.test(fs.readFileSync(path.join(__dirname,'..','app.js'),'utf8')) && /'vpp\.min\.js'/.test(fs.readFileSync(path.join(__dirname,'..','sw.js'),'utf8')), 'app nạp vpp.js khi mở Vật tư, service worker giữ sẵn');
 kiem(/window\.VPP\.ve\(\)/.test(app), 'app.js mở được màn đăng ký');
 kiem(/window\.VPP\.qt\(\)/.test(app), 'app.js mở được màn quản lý kỳ');
 kiem(/window\.VPP\.gia\(\)/.test(app), 'app.js mở được bảng giá');

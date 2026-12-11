@@ -2139,3 +2139,14 @@ Anh Linh: "Vẫn load chậm… GPS chỉ bật khi nhân viên bấm hoàn tấ
 **Thay đổi:** bỏ kênh realtime; tin mới báo qua push → service worker nhắn trang đếm lại; quay lại app đếm tối đa 1 lần/30 giây. Quyền phát tin tính trên máy từ hồ sơ (khớp hàm pham_vi_phat/tu_phat_duoc; RLS vẫn chặn khi ghi). Đăng ký push 6 giờ/lần thay vì mỗi lần mở. Không đổi CSDL.
 
 **Việc có thể làm tiếp (cần anh đồng ý):** bỏ thong_bao_nguoi_nhan khỏi publication realtime sau khi v210 chạy ổn; giãn cron nhac_lich_ct (đang mỗi phút).
+
+## v211 — Mở app nhanh hơn, máy nào cũng nhận đúng bản mới (11/12/2026, nhánh toi-uu/v211)
+
+**Vì sao:** sau v210 nhật ký máy chủ vẫn thấy máy chạy mã cũ (SW cũ trả app.js cũ cho cả địa chỉ ?v= mới, có máy phải tải lại ~4 lần); lúc mở app chờ 3 lượt hỏi nối nhau (~2,5–3 giây khi mạng lạnh); mã chưa thu gọn.
+
+1. **Bản mới tới máy chắc chắn:** sw.js chỉ đọc bộ đệm của chính phiên bản mình, tải trang luôn hỏi mạng trước (no-cache), cài bằng cache:'reload'. index.html tự kiểm: nếu mã chạy khác bản của trang thì xoá bộ đệm, cập nhật SW, tải lại (mỗi phiên 1 lần). Có bản mới thì tải lại khi app bị ẩn; quay lại sau ≥30 phút thì hỏi bản mới.
+2. **Mở app 1 lượt:** hàm `khoi_dong()` (security invoker, chịu RLS) trả hồ sơ + việc của tôi + việc phối hợp + số tin chưa đọc. App vẽ ngay từ bản lưu trên máy (chỉ khi đúng người đăng nhập), rồi cập nhật theo máy chủ. Đăng xuất / bị khoá / mất phiên đều xoá bản lưu.
+3. **Phần miễn phí ở tầng mạng:** preconnect tới máy chủ, bớt lượt hỏi. Không nâng gói Supabase (tốn tiền, cần anh duyệt riêng).
+4. **Thu gọn mã:** tools/thu_gon.sh (esbuild, giữ tên biến, có .map). JS lúc mở nhỏ ~15%, CSS ~22% (gzip app.js 47→39 KB).
+
+Kiểm thử: tests/v211.test.js (tĩnh, so bản thu gọn với nguồn), tests/v211_trinh_duyet.test.js (Chromium, chạy trên CI). Sửa mã nguồn xong phải chạy tools/bump.sh (hoặc thu_gon.sh) để làm lại *.min.js.

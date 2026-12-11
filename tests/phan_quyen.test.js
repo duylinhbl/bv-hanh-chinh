@@ -30,7 +30,7 @@ kiem(/trigger chan_mat_quan_tri/.test(fn),
   'ghi rõ chốt chặn quản trị cuối cùng nằm ở CSDL, không phải ở giao diện');
 
 // ---------- tài khoản bị khoá thì không vào được app ----------
-kiem(/if\(data\.hoat_dong===false\)\{await sb\.auth\.signOut\(\)/.test(app),
+kiem(/if\(k\.me\.hoat_dong===false\)\{await sb\.auth\.signOut\(\)/.test(app)&&/c\.me\.hoat_dong!==false/.test(app),
   'tài khoản đã khoá thì bị đẩy ra ngay lúc đăng nhập');
 
 // ---------- mật khẩu ----------
@@ -62,7 +62,7 @@ kiem(/ghiNhatKy\('them_nguoi'/.test(fn) && /ghiNhatKy\('dat_lai_mat_khau'/.test(
 
 // ---------- nạp được tệp ----------
 kiem(/mo\(\['nd\.js'\],\(\)=>window\.ND\.ve\(\)\)/.test(G('app.js')), 'app nạp nd.js khi mở màn Người dùng');
-kiem(/'nd\.js'/.test(sw), 'service worker giữ nd.js trong bộ nhớ đệm');
+kiem(/'nd\.min\.js'/.test(sw), 'service worker giữ nd.js (bản thu gọn, v211) trong bộ nhớ đệm');
 kiem(/window\.ND=\{ve:veMan\}/.test(js), 'nd.js đăng ký window.ND');
 kiem(/\.oq\{display:grid/.test(css), 'có kiểu cho ô tích quyền');
 kiem(/\.luu-mk \.mk\{/.test(css), 'có kiểu cho khung mật khẩu tạm');

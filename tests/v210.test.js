@@ -42,8 +42,9 @@ kiem(/luot!==LUOT\)return;\s*\(data\|\|\[\]\)\.forEach/.test(vct),'rời màn r�
 
 console.log('5. Mã màn ít dùng chỉ tải khi mở');
 ['kh.js','tc.js','thuoc.js','tracuu.js','vpp.js','nd.js'].forEach(f=>kiem(!new RegExp('src="'+f.replace('.','\\.')).test(idx),'index.html không nạp sẵn '+f));
-['lich.js','ct.js','app.js','supabase.js'].forEach(f=>kiem(new RegExp('src="'+f.replace('.','\\.')+'\\?v=210"').test(idx),'index.html vẫn nạp '+f));
-['kh.js','thuoc.js','tracuu.js','vpp.js','nd.js'].forEach(f=>kiem(new RegExp("'"+f.replace('.','\\.')+"'").test(sw),'service worker giữ sẵn '+f));
+// v211: index nạp bản thu gọn *.min.js (supabase.js giữ nguyên tên) — xem v211.test.js
+['lich.min.js','ct.min.js','app.min.js','supabase.js'].forEach(f=>kiem(new RegExp('src="'+f.replace(/\./g,'\\.')+'\\?v=\\d+"').test(idx),'index.html vẫn nạp '+f));
+['kh','thuoc','tracuu','vpp','nd'].forEach(f=>kiem(sw.includes("'"+f+".min.js'"),'service worker giữ sẵn '+f+' (bản thu gọn)'));
 kiem(/delete NAP\[f\]/.test(app),'tải hỏng thì cho thử lại, không kẹt');
-kiem(/const V='bv-v210'/.test(sw)&&/ v210<\/small>/.test(app),'đổi số phiên bản để máy nhận bản mới');
+kiem(/const VS='\d+',V='bv-v'\+VS/.test(sw)&&/ v\$\{BAN\}<\/small>/.test(app),'đổi số phiên bản để máy nhận bản mới (v211: một hằng số mỗi tệp)');
 ket('v210');

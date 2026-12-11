@@ -1,5 +1,6 @@
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
+const BAN='211';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 const sb=supabase.createClient(BV.URL,BV.KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 let me=null, tab='toi', DB={}, PHAT=false, TUPHAT=false, PHATPV='khong';
 const TRA_CUU=true;    // bật/tắt menu Tra cứu (xem ghi chú ở hàm dựng thanh điều hướng)
@@ -11,6 +12,15 @@ async function napDanhBa(){const {data,error}=await sb.from('danh_ba').select('i
   if(!error&&data){datDB(data);try{localStorage.setItem(KDB,JSON.stringify(data))}catch(_){}}return data||[]}
 function danhBaNhanh(){let c=null;try{c=JSON.parse(localStorage.getItem(KDB)||'null')}catch(_){}
   if(c&&c.length){datDB(c);napDanhBa();return Promise.resolve(c)}return napDanhBa()}
+// v211: lần mở trước lưu hồ sơ + việc của tôi + số tin trên máy; mở app vẽ ngay từ đó (không chờ mạng)
+// rồi hỏi máy chủ MỘT lượt (hàm khoi_dong) và vẽ lại nếu có gì khác. Chỉ dùng khi đúng người đang đăng nhập;
+// đăng xuất thì xoá (máy dùng chung ở khoa).
+const KVC='bv_khoi_v1';
+const tokUid=()=>{try{const k=Object.keys(localStorage).find(x=>/^sb-.+-auth-token$/.test(x));const t=k&&JSON.parse(localStorage.getItem(k));return(t&&t.user&&t.user.id)||null}catch(_){return null}};
+const docKhoi=()=>{try{const c=JSON.parse(localStorage.getItem(KVC)||'null'),u=tokUid();return c&&u&&c.uid===u&&c.me?c:null}catch(_){return null}};
+const luuKhoi=o=>{try{const u=tokUid();if(!u)return;const c=docKhoi()||{};localStorage.setItem(KVC,JSON.stringify({...c,...o,uid:u}))}catch(_){}};
+const xoaKhoi=()=>{try{localStorage.removeItem(KVC);localStorage.removeItem(KDB)}catch(_){}};
+let SAN=null;   // dữ liệu có sẵn cho lần vẽ màn Việc kế tiếp {viec,ph,dem}; dùng một lần rồi bỏ
 const TT={moi:'Mới',dang_lam:'Đang làm',cho_xac_nhan:'Chờ xác nhận',da_dong:'Đã đóng',huy:'Hủy'};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=d=>d?new Date(d).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
@@ -199,7 +209,7 @@ function khung(){
   // đúng thứ bác sĩ và điều dưỡng cần hằng ngày.
   // Tra cứu từ điển dữ liệu y tế (tc.js, bảng tu_dien_*) vẫn còn nguyên nhưng KHÔNG gắn vào menu:
   // nội dung đó thuộc mảng y tế - CNTT. Muốn mở lại thì trỏ 'tc' sang window.TRACUU.ve.
-  app.innerHTML=`<header><div class="hdr-top"><img class="lg" src="logo.png" alt="" width="42" height="42"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v210</small></div><div class="hdr-chao" id="chao"></div></header>
+  app.innerHTML=`<header><div class="hdr-top"><img class="lg" src="logo.png" alt="" width="42" height="42"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v${BAN}</small></div><div class="hdr-chao" id="chao"></div></header>
   <main id="nd"></main>
   <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button><button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
@@ -207,7 +217,7 @@ function khung(){
   // v210: KHÔNG giữ kết nối realtime (websocket) suốt phiên nữa — trăm người mở app là trăm kết nối
   // treo trên máy chủ chỉ để đếm số tin chưa đọc. Tin mới đã có thông báo đẩy (push): service worker
   // nhận push thì nhắn trang tự đếm lại; quay lại app cũng đếm lại (tối đa 1 lần/30 giây).
-  ve();day();demTB();
+  const s=SAN;ve();SAN=null;day();s&&s.dem!=null?datDem(s.dem):demTB();
 }
 let demLuc=0;
 const demLai=()=>{if(!me||Date.now()-demLuc<30e3)return;demLuc=Date.now();demTB()};
@@ -224,11 +234,11 @@ document.addEventListener('pointerdown',e=>{
 },true);
 
 const chuKy=(m,stack)=>{
-  const dong=String(stack||'').split('\n').find(x=>/app\.js|kh\.js|lich\.js|ct\.js|thuoc\.js|tracuu\.js/.test(x))||'';
-  const noi=(dong.match(/(\w+\.js)[^:]*:(\d+)/)||[]).slice(1,3).join(':');
+  const dong=String(stack||'').split('\n').find(x=>/(app|kh|lich|ct|thuoc|tracuu|vpp|nd)(\.min)?\.js/.test(x))||'';
+  const noi=(dong.match(/(\w+(?:\.min)?\.js)[^:]*:(\d+)(?::(\d+))?/)||[]).slice(1,4).filter(Boolean).join(':');
   return (String(m).replace(/^(promise|js): /,'').slice(0,90)+(noi?' @'+noi:'')).slice(0,120);
 };
-const PHIEN_BAN=(((document.querySelector('script[src*="app.js"]')||{}).src||'').split('v=')[1])||null;
+const PHIEN_BAN=BAN;
 // Hai thứ KHÔNG phải lỗi của app, chặn ngay ở cửa cho đỡ ngập bảng loi_app:
 //  - zaloJSV2: trình duyệt trong Zalo tự chèn script của nó vào trang mình.
 //  - "Script error." rỗng: lỗi từ script khác miền (supabase-js trên CDN), trình duyệt
@@ -283,7 +293,9 @@ window.addEventListener('popstate',e=>{
 // v210: màn ít dùng (kế hoạch chi phí, tra cứu thuốc, vật tư, người dùng) chỉ tải mã khi mở tới.
 // Mã đã nằm sẵn trong bộ nhớ đệm của service worker nên lần mở đầu cũng gần như tức thì.
 const NAP={};
-const nap=f=>NAP[f]||(NAP[f]=new Promise((ok,no)=>{const t=document.createElement('script');t.src=f+'?v=210';
+// v211: bản đưa lên dùng tệp đã thu gọn (*.min.js, sinh bằng tools/thu_gon.sh); chạy thẳng mã nguồn thì MIN=''.
+const MIN=/\.min\.js/.test((document.querySelector('script[src*="app."]')||{}).src||'')?'.min.js':'.js';
+const nap=f=>NAP[f]||(NAP[f]=new Promise((ok,no)=>{const t=document.createElement('script');t.src=f.replace(/\.js$/,MIN)+'?v='+BAN;
   t.onload=ok;t.onerror=()=>{delete NAP[f];t.remove();no(new Error('Không tải được màn này, kiểm tra mạng rồi thử lại'))};document.head.appendChild(t)}));
 const mo=(fs,fn)=>{const l=LUOT;if(!fs.every(f=>NAP[f]&&NAP[f].xong)&&$('#nd'))$('#nd').innerHTML='Đang tải…';
   return fs.reduce((p,f)=>p.then(()=>nap(f).then(()=>{NAP[f].xong=1})),Promise.resolve()).then(()=>{if(l===LUOT)fn()}).catch(e=>toast(e.message))};
@@ -329,21 +341,26 @@ const ganChonXem=()=>document.querySelectorAll('[data-xem]').forEach(b=>b.onclic
 const chao=t=>{const e=document.getElementById('chao');if(e)e.textContent=t||'';return''};
 const dsThe=(ds,trong)=>ds.length?`<div class="ds">${ds.join('')}</div>`:`<div class="ds"><div class="ds-trong">${trong}</div></div>`;
 // v209b: việc mình được giao PHỐI HỢP (chủ trì là người khác). Bảng chưa có (chưa chạy migration) thì trả rỗng.
+const chuanPH=d=>(d||[]).filter(v=>v&&v.trang_thai!=='huy'&&v.nguoi_nhan!==me.id).map(v=>({...v,ph:true}));
 const viecPH=async()=>{const {data,error}=await sb.from('viec_phoi_hop').select('viec(*)').eq('nguoi_id',me.id);
-  return error?[]:(data||[]).map(x=>x.viec).filter(v=>v&&v.trang_thai!=='huy'&&v.nguoi_nhan!==me.id).map(v=>({...v,ph:true}))};
+  return error?[]:chuanPH((data||[]).map(x=>x.viec))};
 const thuHan=v=>v.han?Date.parse(v.han):9e15;
 async function dsToi(){
   $('#nd').innerHTML='Đang tải…';try{await dsToi2()}catch(e){$('#nd').innerHTML='<p class="mut">Lỗi: '+esc(e.message||e)+'</p>'}}
 async function dsToi2(){
   // v210: MỘT lượt lấy cả năm rồi lọc việc đang mở ngay trên máy; bảng năm dùng lại, không hỏi lại máy chủ.
-  const [{data:d0,error},ph]=await Promise.all([viecNam('toi'),viecPH()]);
+  // v211: dữ liệu có sẵn (bản lưu trên máy hoặc vừa lấy bằng khoi_dong) thì vẽ luôn, không hỏi mạng.
+  // Trạng thái thông báo đẩy hỏi SONG SONG với mạng, không nối đuôi sau.
+  const s=SAN;SAN=null;const pst=pushTrangThai();
+  const [{data:d0,error},ph]=s?[{data:s.viec},chuanPH(s.ph)]:await Promise.all([viecNam('toi'),viecPH()]);
   if(error)return $('#nd').textContent=error.message;
+  if(!s)luuKhoi({viec:d0,ph});
   const ca=gopPH(d0,ph),data=ca.filter(v=>!['da_dong','huy'].includes(v.trang_thai));
   const nay=new Date().toDateString(),kq=data.filter(qua).length,kh=data.filter(v=>v.han&&new Date(v.han).toDateString()===nay).length,gio=new Date().getHours(),ch=gio<11?'Chào buổi sáng':gio<14?'Chào buổi trưa':gio<18?'Chào buổi chiều':'Chào buổi tối';
   const kpi=`<div class="hero"><b>${ch}, ${esc((me.ho_ten||'').split(' ').slice(-1)[0])}</b></div>`
     +chonXem('toi')+daiSo([[kq,'QUÁ HẠN','r'],[kh,'HÔM NAY','a'],[data.length,'ĐANG MỞ','']]);
   const {sap,xa}=locGan(data,3);
-  $('#nd').innerHTML=`<div class="hai"><div>${await theBatPush()}${kpi}`
+  $('#nd').innerHTML=`<div class="hai"><div>${await theBatPush(pst)}${kpi}`
     +`<div class="muc"><b>Cần làm</b><span>${ghiLoc(sap.length,xa)}</span></div>`
     +dsThe(sap.map(v=>the({...v,ben:v.ph?'Phối hợp · chủ trì '+ten(v.nguoi_nhan):v.tu_giao?'Tự giao':'Giao bởi '+ten(v.nguoi_giao)})),'Không có việc nào tới hạn trong 3 ngày.')
     +`</div><div id="bnam"><p class="mut">Đang tải danh sách năm…</p></div></div>`;
@@ -1054,6 +1071,9 @@ async function guiCapNhat(id){
 
 async function demTB(){
   const {count}=await sb.from('thong_bao_nguoi_nhan').select('*',{count:'exact',head:true}).eq('nguoi_id',me.id).is('da_doc_luc',null);
+  datDem(count);
+}
+function datDem(count){
   const e=$('#dem');if(!e)return;e.textContent=count||'';e.style.display=count?'inline-block':'none';
   try{navigator.setAppBadge&&(count?navigator.setAppBadge(count):navigator.clearAppBadge())}catch(_){}
 }
@@ -1227,8 +1247,8 @@ async function dongBoPush(ep){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dongBoPush()});
 async function tatPush(){const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await sb.rpc('huy_dang_ky_push',{p_endpoint:sub.endpoint});await sub.unsubscribe()}}
-async function theBatPush(){
-  const st=await pushTrangThai();
+async function theBatPush(p){
+  const st=await (p||pushTrangThai());
   if(st==='bat')return'';
   const msg={ios:'Trên iPhone: bấm nút Chia sẻ → "Thêm vào Màn hình chính", rồi mở app từ biểu tượng đó để bật thông báo.',chan:'Thông báo đang bị chặn. Vào Cài đặt của trình duyệt/máy để cho phép lại.',khong:'Máy này chưa hỗ trợ thông báo đẩy.'}[st];
   return `<div class="banner">${msg?esc(msg):'<b>Bật thông báo</b> để máy báo ngay khi có việc, lịch trực, lịch họp.'}${st==='tat'?'<div><button id="bpush" style="margin-top:8px"><i class="ic" data-i="chuong"></i> Bật thông báo trên máy này</button></div>':''}</div>`;
@@ -1321,33 +1341,65 @@ async function taiKhoan(){
   if($('#vppg'))$('#vppg').onclick=()=>mo(['vpp.js'],()=>window.VPP.gia());
   if($('#lvds'))$('#lvds').onclick=dsLoaiViec;
   if($('#ndql'))$('#ndql').onclick=()=>mo(['nd.js'],()=>window.ND.ve());
-  $('#ra').onclick=async()=>{await sb.auth.signOut();me=null;manHinhDangNhap()};
+  $('#ra').onclick=async()=>{await sb.auth.signOut();xoaKhoi();me=null;manHinhDangNhap()};
 }
 
-async function khoiDong(){
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session)return manHinhDangNhap();
-  // Bốn câu này chỉ cần phiên đăng nhập, không cần nhau, nên bắn CÙNG LÚC:
-  // hồ sơ của mình, danh bạ, phạm vi phát thông báo, quyền tự phát.
-  // Xếp hàng lần lượt là bốn lượt đi về nối đuôi — gần một giây trắng màn trên 4G.
-  // v210: quyền phát tin tính luôn từ hồ sơ (kèm cờ của khoa), bớt hai lượt hỏi máy chủ.
-  // Máy chủ vẫn tự kiểm bằng pham_vi_phat()/tu_phat_duoc() khi ghi tin, ở đây chỉ để vẽ nút.
-  const [ho_so] = await Promise.all([
-    sb.from('nguoi_dung').select('*,khoa_phong(duoc_phat_thong_bao)').eq('auth_id',session.user.id).single(),
-    danhBaNhanh()]);
-  const {data,error}=ho_so;
-  if(error||!data){await sb.auth.signOut();return manHinhDangNhap()}
-  // So bằng ===false chứ không phải !data.hoat_dong: nếu vì lý do gì đó cột này không
-  // về trong câu truy vấn thì cả viện mất đường đăng nhập, mà đó là hỏng nặng hơn nhiều.
-  if(data.hoat_dong===false){await sb.auth.signOut();me=null;manHinhDangNhap();
-    const e=$('#loi');if(e)e.textContent='Tài khoản này đã bị khoá. Liên hệ Phòng Tổ chức Hành chính.';return}
-  me=data;
-  const kp=data.khoa_phong;delete me.khoa_phong;
+// Quyền phát tin tính từ hồ sơ (kèm cờ của khoa) — máy chủ vẫn tự kiểm bằng pham_vi_phat()/tu_phat_duoc()
+// khi ghi tin, ở đây chỉ để vẽ nút (v210).
+function apDung(data){
+  me={...data};const kp=me.khoa_phong;delete me.khoa_phong;
   PHATPV=me.la_quan_tri||['bgd','tchc'].includes(me.vai_tro)||(kp&&kp.duoc_phat_thong_bao)?'toan_vien'
         :me.vai_tro==='truong_khoa'&&me.khoa_phong_id?'khoa':'khong';
   PHAT=PHATPV!=='khong'; TUPHAT=!!(me.la_quan_tri||['truong_khoa','bgd','tchc'].includes(me.vai_tro));
-  me.phai_doi_mat_khau?manHinhDoiMK():khung();dongBoPush();
 }
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* v211 — mở app (nhật ký thật 11/12: v210 vẫn chờ 3 lượt nối đuôi, 1,3–3 giây):
+   1. Có bản lưu của đúng người này trên máy → vẽ màn Việc NGAY, chưa chờ mạng.
+   2. Hỏi máy chủ MỘT lượt khoi_dong(): hồ sơ + việc của tôi + việc phối hợp + số tin chưa đọc.
+      Hàm chạy bằng quyền người gọi nên RLS áp y như hỏi lẻ từng bảng.
+   3. Có gì khác bản lưu thì vẽ lại; hồ sơ/quyền đổi thì dựng lại cả khung.
+   Hàm khoi_dong lỗi (chưa có, mạng chập chờn) thì lùi về cách hỏi hồ sơ của v210. */
+async function khoiDong(){
+  const c=docKhoi(),dbc=(()=>{try{return JSON.parse(localStorage.getItem(KDB)||'null')}catch(_){return null}})();
+  let daVe=false;
+  if(c&&dbc&&dbc.length&&!c.me.phai_doi_mat_khau&&c.me.hoat_dong!==false){
+    datDB(dbc);apDung(c.me);SAN=c.viec?{viec:c.viec,ph:c.ph,dem:c.dem}:null;khung();daVe=true}
+  const {data:{session},error:se}=await sb.auth.getSession();
+  // Đang hiện bản lưu mà làm mới phiên lỗi vì mạng: giữ màn hiện tại, không đá ra màn đăng nhập.
+  if(!session&&se&&daVe)return toast('Mạng chậm, đang hiện dữ liệu đã lưu trên máy');
+  if(!session){me=null;SAN=null;xoaKhoi();return manHinhDangNhap()}
+  const dbp=daVe?null:danhBaNhanh();
+  const r=await sb.rpc('khoi_dong');
+  // Không có kết quả (lỗi, hoặc hàm trả rỗng) thì hỏi hồ sơ kiểu cũ cho chắc rồi mới quyết đăng xuất.
+  let k=r.error?null:r.data,loiMang=false;
+  if(!k||!k.me){const f=await sb.from('nguoi_dung').select('*,khoa_phong(duoc_phat_thong_bao)').eq('auth_id',session.user.id).maybeSingle();
+    if(f.error)loiMang=true;else k=f.data?{me:f.data}:null}
+  if(dbp)await dbp.catch(()=>{});else napDanhBa().catch(()=>{});
+  if(loiMang&&daVe)return toast('Mạng chậm, đang hiện dữ liệu đã lưu trên máy');
+  if(!k||!k.me){await sb.auth.signOut();xoaKhoi();me=null;return manHinhDangNhap()}
+  // So bằng ===false chứ không phải !hoat_dong: nếu vì lý do gì đó cột này không
+  // về trong câu truy vấn thì cả viện mất đường đăng nhập, mà đó là hỏng nặng hơn nhiều.
+  if(k.me.hoat_dong===false){await sb.auth.signOut();xoaKhoi();me=null;manHinhDangNhap();
+    const e=$('#loi');if(e)e.textContent='Tài khoản này đã bị khoá. Liên hệ Phòng Tổ chức Hành chính.';return}
+  const cu=daVe?JSON.stringify(me):null;
+  apDung(k.me);
+  const moi=k.viec?{viec:k.viec,ph:k.ph,dem:k.dem}:null;
+  if(moi)luuKhoi({me:k.me,...moi});else luuKhoi({me:k.me});
+  if(me.phai_doi_mat_khau){SAN=null;manHinhDoiMK()}
+  else if(!daVe||JSON.stringify(me)!==cu){SAN=moi;khung()}
+  else if(moi){datDem(moi.dem);
+    const khac=JSON.stringify([c.viec,c.ph])!==JSON.stringify([moi.viec,moi.ph]);
+    if(khac&&tab==='toi'&&!manCon.length&&$('#nd')){SAN=moi;dsToi2().catch(()=>{})}}
+  dongBoPush();
+}
+if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});
+  // v211: máy tính để mở app cả ngày thì không bao giờ tải lại trang, cứ chạy bản cũ (nhật ký 11/12: một máy
+  // vẫn bản cũ sau nhiều giờ). Quay lại app sau ≥30 phút thì hỏi xem có bản mới; bản mới đã nhận quyền điều khiển
+  // thì tải lại trang lúc người dùng rời app, và chỉ khi không đang mở dở màn con nào (không mất chữ đang gõ).
+  let hoiBan=Date.now(),coBanMoi=false;const coSW=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(coSW)coBanMoi=true});
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){if(coBanMoi&&!manCon.length&&['toi','giao','ct','lt','tb','tk'].includes(tab))location.reload();return}
+    if(Date.now()-hoiBan>30*60e3){hoiBan=Date.now();navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}});
+}
 khoiDong().then(()=>{if(me&&location.search){const u=location.search;history.replaceState(null,'',location.pathname);diDen(u)}});
 })();

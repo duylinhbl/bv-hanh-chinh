@@ -1,5 +1,11 @@
-const V='bv-v210',F=['./','index.html','app.js','lich.js','ct.js','kh.js','tc.js','thuoc.js','tracuu.js','vpp.js','nd.js','style.css','config.js','manifest.json','icon.svg','logo.png','icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png','supabase.js','591.supabase.js'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>Promise.all(F.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting())));
+// v211 (11/12/2026): sửa lỗi bản mới không tới máy. Nhật ký thật sau khi đưa v210 lên: một người mở app 4 lần mới
+// chạy được bản mới, có máy 1 giờ sau vẫn chạy bản cũ. Nguyên nhân: service worker CŨ tra kho đệm bằng ignoreSearch
+// trên MỌI kho, nên trang mới xin "app.js?v=210" lại được trả "app.js" của bản cũ. Nay:
+//  - Mỗi service worker chỉ tra kho CỦA NÓ, và tệp mang ?v= khác bản của nó thì đi thẳng mạng (không đệm).
+//  - Lúc cài, tải từng tệp bằng cache:'reload' (bỏ qua bộ nhớ đệm HTTP 10 phút của GitHub Pages).
+//  - Trang index.html tự kiểm: mã đang chạy không khớp số bản thì xoá kho đệm và tải lại một lần (xem index.html).
+const VS='211',V='bv-v'+VS,F=['./','index.html','app.min.js','lich.min.js','ct.min.js','kh.min.js','thuoc.min.js','tracuu.min.js','vpp.min.js','nd.min.js','style.min.css','config.js','manifest.json','icon.svg','logo.png','icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png','supabase.js','591.supabase.js'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>Promise.all(F.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>r.ok?c.put(u,r):null).catch(()=>{})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 // CHIẾN THUẬT LẤY TỆP (sửa 08/12 — "ae la làng load chậm lắm").
 // Bản cũ hỏi mạng TRƯỚC cho MỌI tệp, lại còn cache:'no-store' nên bỏ qua cả bộ nhớ
@@ -16,21 +22,22 @@ self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
   if(e.request.method!=='GET'||u.hostname.endsWith('supabase.co'))return;
   if(laTrang(e.request)){
-    e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(V).then(x=>x.put(e.request,c));return r})
-      .catch(()=>caches.match(e.request,{ignoreSearch:true}).then(r=>r||caches.match('./'))));
+    // Trang luôn hỏi máy chủ (cache:'no-cache' = hỏi lại kể cả khi bộ nhớ đệm HTTP còn hạn), mất mạng mới dùng bản lưu.
+    e.respondWith(fetch(e.request.url,{cache:'no-cache',credentials:'same-origin'}).then(r=>{
+      if(r.redirected)return fetch(e.request);
+      if(r.ok){const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}return r})
+      .catch(()=>caches.open(V).then(x=>x.match(e.request,{ignoreSearch:true}).then(r=>r||x.match('./')))));
     return;
   }
-  // Có trong đệm thì trả ngay và KHÔNG hỏi mạng nữa. Không cần hỏi: mỗi bản có một
-  // kho đệm riêng và mọi tệp đều mang số phiên bản ?v=, nên thứ nằm trong kho của bản
-  // này không bao giờ cũ. Tải ngầm lại cho "chắc" chỉ tốn thêm 68KB mỗi lần mở app,
-  // tranh băng thông với chính các câu hỏi dữ liệu.
-  // ignoreSearch: kho đệm lưu "app.js" còn trang gọi "app.js?v=195" — khác địa chỉ
-  // nên tra thẳng là TRƯỢT HẾT, đúng lỗi làm app vẫn tải lại toàn bộ mỗi lần mở.
-  // Bỏ qua phần ?v= là khớp; không sợ lấy nhầm bản cũ vì mỗi bản một kho đệm riêng.
-  e.respondWith(caches.match(e.request,{ignoreSearch:true}).then(co=>co||fetch(e.request).then(r=>{
-    if(r&&r.ok){const c=r.clone();caches.open(V).then(x=>x.put(e.request,c))}
+  if(u.origin!==location.origin)return;
+  // Tệp của bản khác (trang mới hơn service worker này) → lấy mạng, không lẫn với kho của bản này.
+  const v=u.searchParams.get('v');
+  if(v&&v!==VS){e.respondWith(fetch(e.request));return}
+  // Tệp của đúng bản này: kho của bản này trước (ignoreSearch vì kho lưu "app.min.js", trang gọi "app.min.js?v=211").
+  e.respondWith(caches.open(V).then(x=>x.match(e.request,{ignoreSearch:true}).then(co=>co||fetch(e.request).then(r=>{
+    if(r&&r.ok){const c=r.clone();x.put(e.request,c)}
     return r;
-  })));
+  }))));
 });
 
 // v210: app không còn giữ kết nối realtime; có push thì nhắn các cửa sổ đang mở tự đếm lại tin chưa đọc.
