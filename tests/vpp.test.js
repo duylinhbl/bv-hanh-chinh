@@ -139,8 +139,9 @@ kiem(/duocNopDon\(\)/.test(js) && /vgui/.test(js) && !/laTruongKhoa/.test(js),
   'nút gửi đơn chỉ hiện với người được nộp đơn');
 // Cờ nộp đơn riêng (anh Linh chỉ định 08/12: Lưu Văn Huy KHTH, Đinh Thị Thu Hiền
 // TCKT, Lê Thanh Thảo TCHC). TCKT và BGĐ không có ai mang vai trò truong_khoa.
-kiem(/m\.la_quan_tri\|\|m\.duoc_nop_don\|\|\['truong_khoa','tchc','bgd'\]\.includes\(m\.vai_tro\)/.test(js),
-  'quyền nộp đơn: trưởng khoa mặc nhiên có, ngoài ra bật riêng bằng cờ duoc_nop_don');
+// v209 (anh Linh 11/12): bỏ "trưởng khoa/BGĐ mặc nhiên" — chỉ người được bật cờ mới nộp.
+kiem(/return !!m&&!!\(m\.la_quan_tri\|\|m\.duoc_nop_don\)/.test(js),
+  'quyền nộp đơn: quản trị hoặc người được bật cờ duoc_nop_don (v209)');
 kiem(/id="vin"><i class="ic" data-i="in"><\/i> In<\/button>/.test(js), 'nút in chỉ một chữ In');
 kiem(/id="vgui">\$\{don&&don\.trang_thai==='tra_lai'\?'Gửi lại':'Gửi'\}<\/button>/.test(js),
   'nút gửi chỉ một chữ Gửi, đơn bị trả lại thì ghi Gửi lại');
@@ -299,9 +300,9 @@ kiem(/raGiay/.test(js), 'hai mẫu in dùng chung một hàm mở hộp in');
 
 // ---------- phân quyền và chỗ đặt menu (anh Linh chốt 06/12) ----------
 kiem(/data-t="vt"/.test(app), 'menu Vật tư nằm trên thanh điều hướng, không chôn trong tab Tôi');
-kiem(/const vt=me\.la_quan_tri\|\|me\.nhap_tc\|\|\['truong_khoa','tchc','bgd'\]\.includes\(me\.vai_tro\)/.test(app),
-  'chỉ trưởng khoa (gồm điều dưỡng trưởng), TCHC, BGĐ, quản trị thấy menu');
-kiem(/if\(tab==='vt'&&!\(me\.la_quan_tri\|\|me\.nhap_tc\|\|me\.duoc_nop_don/.test(app),
+kiem(/const vt=thayVatTu\(me\)/.test(app),
+  'chỉ quản trị, người nhập chi phí, người có cờ Nộp đơn vật tư thấy menu (v209)');
+kiem(/if\(tab==='vt'&&!thayVatTu\(me\)\)tab='toi'/.test(app),
   'vào thẳng bằng #vt mà không đủ quyền thì bị đẩy về màn Việc');
 kiem(/<span>Vật tư<\/span>/.test(app), 'tên menu là Vật tư, không phải "đặt văn phòng phẩm"');
 kiem(!/Đặt văn phòng phẩm<\/button>/.test(app), 'bỏ nút cũ trong tab Tôi');

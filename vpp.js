@@ -32,8 +32,10 @@ let ky=null,          // kỳ đang mở
 // đang để vai trò truong_khoa) mặc nhiên có quyền. Ngoài ra còn cờ duoc_nop_don bật
 // riêng cho từng người: PHÒNG TCKT và BAN GIÁM ĐỐC không có ai là truong_khoa, mà
 // phong một người làm trưởng khoa chỉ để nộp đơn thì kéo theo cả đống quyền khác.
+// v209: bỏ "trưởng khoa/BGĐ mặc nhiên" — chỉ quản trị và người được bật cờ duoc_nop_don.
+// Điều dưỡng trưởng nộp đơn thì bật cờ cho họ trong màn Người dùng & phân quyền.
 const duocNopDon=()=>{const m=A().me;
-  return !!m&&(m.la_quan_tri||m.duoc_nop_don||['truong_khoa','tchc','bgd'].includes(m.vai_tro))};
+  return !!m&&!!(m.la_quan_tri||m.duoc_nop_don)};
 // Kỳ đã chốt thì không ai sửa đơn được nữa, kể cả đơn còn đang nhập dở.
 const kyMo=()=>!!ky&&ky.trang_thai==='mo';
 const suaDuoc=()=>kyMo()&&don&&['nhap','tra_lai'].includes(don.trang_thai);

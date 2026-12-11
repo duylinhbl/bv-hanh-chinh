@@ -49,10 +49,23 @@ const tag=s=>`<span class="tag ${s==='da_dong'?'grn':s==='cho_xac_nhan'?'amb':''
 // Safari trên iPhone đóng kết nối IndexedDB khi app bị treo nền một lúc. Giữ MỘT kết nối
 // cho cả phiên là không đủ: lần dùng sau nổ "The database connection is closing.".
 // Nên mở lại rồi thử LẠI MỘT LẦN — mất hàng đợi offline là mất cập nhật của anh em ngoài hiện trường.
-const moIdb=()=>new Promise((res,rej)=>{const r=indexedDB.open('bv',1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'ma_khach'});r.onsuccess=()=>{const db=r.result;db.onclose=()=>{idb=moIdb()};res(db)};r.onerror=()=>rej(r.error)});
-let idb=moIdb();
-const qop1=async(m,f)=>{const db=await idb;return new Promise((res,rej)=>{const t=db.transaction('q',m),s=t.objectStore('q'),r=f(s);t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)})};
-const qop=async(m,f)=>{try{return await qop1(m,f)}catch(e){idb=moIdb();return await qop1(m,f)}};
+const moIdb=()=>new Promise((res,rej)=>{let r;try{r=indexedDB.open('bv',1)}catch(e){return rej(e)}
+  const tre=setTimeout(()=>rej(new Error('IndexedDB không phản hồi')),3000);   // có máy treo hẳn, không báo lỗi
+  r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'ma_khach'});
+  r.onsuccess=()=>{clearTimeout(tre);const db=r.result;db.onclose=()=>{idb=moIdbAnToan()};res(db)};r.onerror=()=>{clearTimeout(tre);rej(r.error)}});
+// .catch rỗng để lỗi mở kho không thành 'unhandledrejection' (cái đó xoá trắng màn đang xem);
+// nơi nào await idb vẫn nhận lỗi như thường.
+const moIdbAnToan=()=>{const p=moIdb();p.catch(()=>{});return p};
+let idb=moIdbAnToan();
+// ĐƯỜNG LUI (loi_app #26, v208): một máy Windows báo "Internal error opening backing store" —
+// kho IndexedDB của trình duyệt hỏng, mở lại cũng hỏng. Trước v209 mọi thao tác gửi đều nổ.
+// Nay hỏng hai lần liền thì chuyển sang hàng đợi trong bộ nhớ: vẫn gửi được khi có mạng,
+// chỉ mất khả năng giữ cập nhật qua lần tắt app khi đang mất mạng.
+const qMem=new Map();let idbHong=false;
+const qopMem=(m,f)=>{const s={put:o=>(qMem.set(o.ma_khach,o),{}),getAll:()=>({result:[...qMem.values()]}),delete:k=>(qMem.delete(k),{})};const r=f(s);return r&&r.result};
+const qop1=async(m,f)=>{if(idbHong)return qopMem(m,f);const db=await idb;return new Promise((res,rej)=>{const t=db.transaction('q',m),s=t.objectStore('q'),r=f(s);t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)})};
+const qop=async(m,f)=>{try{return await qop1(m,f)}catch(e){idb=moIdbAnToan();
+  try{return await qop1(m,f)}catch(e2){idbHong=true;console.warn('IndexedDB hỏng, dùng hàng đợi tạm',e2);return qopMem(m,f)}}};
 const qAdd=o=>qop('readwrite',s=>s.put(o)), qAll=()=>qop('readonly',s=>s.getAll()), qDel=k=>qop('readwrite',s=>s.delete(k));
 async function guiMot(o){
   let path=null;
@@ -161,10 +174,18 @@ new MutationObserver(()=>nutHoa()).observe(document.documentElement,{childList:t
 
 function ban(b,on=true){ if(!b)return b; b.disabled=!!on; if(on)b.setAttribute('aria-busy','true'); else b.removeAttribute('aria-busy'); return b }
 
+/* Ai thấy menu Vật tư — MỘT chỗ duy nhất cho cả nút trên thanh điều hướng lẫn cửa vào #vt
+   (v209, anh Linh 11/12: "chỉ những ai lên vật tư mới thấy menu vật tư, 2 PGĐ không cần thấy").
+   Trước đây nút và cửa dùng hai điều kiện khác nhau: nút thiếu duoc_nop_don nên chị Kim Chi
+   (vai trò nhân viên, có cờ) không thấy nút; còn BGĐ và mọi trưởng khoa (kể cả bác sĩ) đều thấy.
+   Nay chỉ còn: quản trị, người nhập chi phí (Thảo), và người được bật cờ "Nộp đơn vật tư".
+   Máy chủ chặn theo đúng luật này ở hàm duoc_len_vt() trong RLS các bảng vpp_dang_ky*. */
+const thayVatTu=m=>!!m&&!!(m.la_quan_tri||m.nhap_tc||m.duoc_nop_don);
+window.thayVatTu=thayVatTu;
 function khung(){
   const lanh=me.vai_tro!=='nhan_vien';
   // Ai thấy menu Vật tư: trưởng khoa (gồm điều dưỡng trưởng), TCHC, BGĐ, quản trị, người nhập TC.
-  const vt=me.la_quan_tri||me.nhap_tc||['truong_khoa','tchc','bgd'].includes(me.vai_tro);
+  const vt=thayVatTu(me);
   // Quá 6 nút thì nhãn chữ chen nhau không đọc nổi — bỏ chữ, chỉ còn biểu tượng.
   const soNut=6+(TRA_CUU?1:0)+(vt?1:0);
   const navCls=soNut>7?' class="gon"':'';
@@ -172,12 +193,16 @@ function khung(){
   // đúng thứ bác sĩ và điều dưỡng cần hằng ngày.
   // Tra cứu từ điển dữ liệu y tế (tc.js, bảng tu_dien_*) vẫn còn nguyên nhưng KHÔNG gắn vào menu:
   // nội dung đó thuộc mảng y tế - CNTT. Muốn mở lại thì trỏ 'tc' sang window.TRACUU.ve.
-  app.innerHTML=`<header><div class="hdr-top"><img class="lg" src="logo.png" alt="" width="42" height="42"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v208</small></div><div class="hdr-chao" id="chao"></div></header>
+  app.innerHTML=`<header><div class="hdr-top"><img class="lg" src="logo.png" alt="" width="42" height="42"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v209</small></div><div class="hdr-chao" id="chao"></div></header>
   <main id="nd"></main>
   <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button><button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
   const h=(location.hash||'').slice(1); if(h&&h!==tab&&['toi','giao','ct','lt','tc','vt','tb','moi','tk'].includes(h))tab=h;
-  ve();day();demTB();sb.channel('tb').on('postgres_changes',{event:'*',schema:'public',table:'thong_bao_nguoi_nhan',filter:'nguoi_id=eq.'+me.id},()=>{demTB();if(tab==='tb')dsTB();else toast('Có thông báo mới')}).subscribe();
+  ve();day();demTB();sb.channel('tb').on('postgres_changes',{event:'*',schema:'public',table:'thong_bao_nguoi_nhan',filter:'nguoi_id=eq.'+me.id},e=>{demTB();
+    // Chỉ tin MỚI mới báo. Chính mình bấm "Đã đọc" cũng sinh sự kiện UPDATE — trước v209 nó kéo
+    // người đang đọc chi tiết về danh sách và vẽ hai màn chồng nhau ("đọc thông báo load không nổi").
+    if(e&&e.eventType!=='INSERT')return;
+    if(tab==='tb'&&!manCon.length)dsTB();else toast('Có thông báo mới')}).subscribe();
 }
 // Ghi nhận lỗi: thiếu MÀN HÌNH và THAO TÁC thì nhìn log cũng không sửa được.
 // Nhớ nút/ô vừa chạm gần nhất để biết người dùng đang làm gì lúc nổ.
@@ -200,7 +225,7 @@ const PHIEN_BAN=(((document.querySelector('script[src*="app.js"]')||{}).src||'')
 //  - "Script error." rỗng: lỗi từ script khác miền (supabase-js trên CDN), trình duyệt
 //    giấu nội dung nên chi tiết chỉ còn ":0" — ghi vào cũng không tra ra được gì.
 //    Chỉ bỏ khi KHÔNG có vết mã nào; nếu sau này có vết thật thì vẫn ghi.
-const boQua=(m,ct)=>/\bzaloJSV2\b/.test(m+' '+ct)||(/^js: Script error\.?$/.test(m)&&!/\.js:\d/.test(ct||''));
+const boQua=(m,ct)=>/\b(zaloJSV2|isReCreate)\b/.test(m+' '+ct)||(/^js: Script error\.?$/.test(m)&&!/\.js:\d/.test(ct||''));
 const ghiLoi=(m,ct)=>{try{
   if(boQua(String(m),String(ct||'')))return;
   const k=chuKy(m,ct);
@@ -224,8 +249,11 @@ function doiTab(t,tuLichSu){
    một bước, nên Back đóng màn con và trả về đúng danh sách vừa rời. Hết màn con thì Back
    mới đổi tab như cũ. */
 let manCon=[];                         // chồng màn con đang mở trên tab hiện tại
+// LUOT tăng mỗi lần đổi màn. Màn nào tải xong mà LUOT đã khác (người dùng đã bấm sang chỗ khác)
+// thì bỏ, không đè lên màn mới — bấm nhanh 2 việc liền là trước v209 màn nhảy qua lại.
+let LUOT=0;
 function moMan(veMan){
-  manCon.push(veMan);
+  LUOT++;manCon.push(veMan);
   try{ history.pushState({tab,sau:manCon.length},'','#'+tab) }catch(e){}
   return veMan();
 }
@@ -244,13 +272,11 @@ window.addEventListener('popstate',e=>{
   if(sau>manCon.length){ manCon=[]; ve() }    // đi tới: không dựng lại được, về gốc tab
 });
 function ve(){
-  chao('');   // mỗi lần đổi màn thì xoá lời chào, màn nào cần sẽ tự đặt lại
+  LUOT++;chao('');   // mỗi lần đổi màn thì xoá lời chào, màn nào cần sẽ tự đặt lại
   // Màn Giao nay nằm trong màn Việc nên nút Việc vẫn sáng khi đang xem việc mình giao.
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===(tab==='giao'?'toi':tab)));
   if(tab==='tc'&&!TRA_CUU)tab='toi';
-  // duoc_nop_don phải có trong danh sách này: v193 bật cờ cho anh Lưu Văn Huy và chị
-  // Đinh Thị Thu Hiền nhưng quên mở cửa vào màn, hai người vẫn không thấy tab Vật tư.
-  if(tab==='vt'&&!(me.la_quan_tri||me.nhap_tc||me.duoc_nop_don||['truong_khoa','tchc','bgd'].includes(me.vai_tro)))tab='toi';
+  if(tab==='vt'&&!thayVatTu(me))tab='toi';
   if(tab==='giao'&&me.vai_tro==='nhan_vien')tab='toi';
   // Rời màn Vật tư lúc còn số lượng chờ ghi thì ghi nốt rồi hãy đi.
   if(tab!=='vt'&&window.VPP&&window.VPP.ghiNot)window.VPP.ghiNot();
@@ -870,14 +896,26 @@ async function bangVB(v,laGiao){
   };
 }
 function chiTiet(id){ return moMan(()=>veChiTiet(id)) }
+// Nút "← Quay lại" đi đúng đường lịch sử như phím Back, để chồng màn con không lệch.
+const quayLai=()=>manCon.length?history.back():ve();
 async function veChiTiet(id){
+  const luot=LUOT;
   const [{data:v},{data:cn}]=await Promise.all([
     sb.from('viec').select('*').eq('id',id).single(),
     sb.from('cap_nhat_hien_trang').select('*').eq('viec_id',id).order('gio_bam',{ascending:false})]);
-  const urls={},furls={};
-  for(const c of cn||[]){if(c.anh_path){const r=await sb.storage.from('anh').createSignedUrl(c.anh_path,3600);urls[c.id]=r.data?.signedUrl}
-    if(c.file_path)furls[c.id]=await linkTep(c.file_path,c.file_ten)}
-  const vurl=v.file_path?await linkTep(v.file_path,v.file_ten):null;
+  // v là null khi mạng rớt giữa chừng hoặc việc đã bị xoá/không còn quyền xem (loi_app #30, v208).
+  if(luot!==LUOT)return;
+  if(!v){if($('#nd'))$('#nd').innerHTML='<button class="sec" id="lui">← Quay lại</button><p class="mut" style="margin-top:10px">Không mở được việc này: mạng chập chờn, hoặc việc đã bị xoá/không còn quyền xem. Bấm Quay lại rồi thử lại.</p>';if($('#lui'))$('#lui').onclick=quayLai;return}
+  // Ký link ảnh MỘT lượt cho tất cả (createSignedUrls), link tệp chạy SONG SONG.
+  // Trước v209 mỗi ảnh/tệp chờ một lượt đi về nối đuôi: việc có 8 ảnh là 8 lượt × 0,5s trên 4G.
+  const urls={},furls={},ds=cn||[],anh=ds.filter(c=>c.anh_path);
+  const [ky,fl,vurl]=await Promise.all([
+    anh.length?sb.storage.from('anh').createSignedUrls(anh.map(c=>c.anh_path),3600):{data:[]},
+    Promise.all(ds.map(c=>c.file_path?linkTep(c.file_path,c.file_ten):null)),
+    v.file_path?linkTep(v.file_path,v.file_ten):null]);
+  (ky.data||[]).forEach((r,i)=>{if(r&&r.signedUrl)urls[anh[i].id]=r.signedUrl});
+  ds.forEach((c,i)=>{if(fl[i])furls[c.id]=fl[i]});
+  if(!$('#nd')||luot!==LUOT)return;
   const laNhan=v.nguoi_nhan===me.id, laGiao=v.nguoi_giao===me.id||me.vai_tro==='tchc'||me.vai_tro==='bgd';
   const B=dsBuoc(v),iB=B?buocDang(B):-1,duocLam=(laNhan||v.nguoi_giao===me.id)&&v.trang_thai!=='da_dong';
   const opts=[];if(laNhan&&!B){opts.push(['dang_lam','Đang làm'],['cho_xac_nhan','Báo hoàn thành (chờ xác nhận)'])}
@@ -904,7 +942,7 @@ async function veChiTiet(id){
     const nk=(cn||[]).filter(c=>c.nguoi_id!==me.id).length;
     $('#nd').insertAdjacentHTML('beforeend',`<button class="full dng" id="xoa" style="margin-top:10px"><i class="ic" data-i="xoa"></i> Xóa việc này${me.la_quan_tri&&v.nguoi_giao!==me.id?' (quản trị)':''}</button>`);
     $('#xoa').onclick=()=>xoaMuc('viec',id,'Xóa vĩnh viễn việc này cùng lịch sử cập nhật?'+(nk?'\n\nViệc này đã có '+nk+' cập nhật của người khác, xóa là mất luôn.':''),ve)}
-  $('#lui').onclick=ve;
+  $('#lui').onclick=quayLai;
   if(v.trang_thai!=='da_dong'&&(laNhan||v.nguoi_giao===me.id)&&!B){
     $('#nd').querySelector('.card').insertAdjacentHTML('beforeend','<button class="sec" id="tlmo" style="width:auto;margin-top:8px"><i class="ic" data-i="ai"></i> Soạn văn bản cùng AI</button>');
     $('#tlmo').onclick=()=>troLy(id)}
@@ -942,17 +980,21 @@ async function veChiTiet(id){
 }
 const nen=f=>new Promise(res=>{if(!f)return res(null);const i=new Image();i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>res(b),'image/jpeg',.8)};i.onerror=()=>res(null);i.src=URL.createObjectURL(f)});
 const viTri=()=>new Promise(res=>{if(!navigator.geolocation)return res({vi_tri_loi:'Máy không hỗ trợ định vị'});
-  const lay=(cao,tiep)=>navigator.geolocation.getCurrentPosition(p=>res({vi_do:p.coords.latitude,kinh_do:p.coords.longitude,do_chinh_xac:Math.round(p.coords.accuracy)}),e=>e.code!==1&&tiep?tiep():res({vi_tri_loi:e.code===1?'Chưa cho phép định vị (vào Cài đặt, bật Vị trí cho trình duyệt hoặc app)':e.code===3?'Hết thời gian chờ GPS':'Không xác định được vị trí'}),{enableHighAccuracy:cao,timeout:10000,maximumAge:0});
+  const lay=(cao,tiep)=>navigator.geolocation.getCurrentPosition(p=>res({vi_do:p.coords.latitude,kinh_do:p.coords.longitude,do_chinh_xac:Math.round(p.coords.accuracy)}),e=>e.code!==1&&tiep?tiep():res({vi_tri_loi:e.code===1?'Chưa cho phép định vị (vào Cài đặt, bật Vị trí cho trình duyệt hoặc app)':e.code===3?'Hết thời gian chờ GPS':'Không xác định được vị trí'}),{enableHighAccuracy:cao,timeout:cao?5000:3000,maximumAge:30000});
   lay(true,()=>lay(false,null))});
 async function guiCapNhat(id){
   const b=$('#gui');
   const f=$('#dk').files[0]||null,laAnh=!!f&&(/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f.name));
   const tep=laAnh?null:f,lt=kiemTep(tep);if(lt)return toast(lt);
-  b.disabled=true;
-  const gio=new Date().toISOString(), gps=await viTri(), anh=laAnh?await nen(f):null;
-  const o={ma_khach:uid(),viec_id:id,trang_thai:$('#st').value||null,ghi_chu:$('#gc').value.trim()||null,anh,tep,tep_ten:tep?tep.name:null,gio_bam:gio,...gps};
-  if(!o.ghi_chu&&!anh&&!tep&&!o.trang_thai){b.disabled=false;return toast('Chưa có nội dung')}
+  // Đọc ô nhập TRƯỚC mọi await: chờ GPS vài giây mà người dùng bấm Quay lại là ô biến mất,
+  // đọc .value của null thì nổ (loi_app #29, v208).
+  const st=$('#st'),gc=$('#gc'),trang_thai=(st&&st.value)||null,ghi_chu=(gc&&gc.value.trim())||null;
+  if(!ghi_chu&&!f&&!trang_thai)return toast('Chưa có nội dung');
+  ban(b);   // nút giữ nhãn, chỉ quay (quy tắc giao diện v130); GPS tối đa ~8 giây
+  const gio=new Date().toISOString(), [gps,anh]=await Promise.all([viTri(),laAnh?nen(f):null]);
+  const o={ma_khach:uid(),viec_id:id,trang_thai,ghi_chu,anh,tep,tep_ten:tep?tep.name:null,gio_bam:gio,...gps};
   await qAdd(o);await day();
+  if(b.isConnected)ban(b,false);
   toast((await qAll()).length?'Đã lưu, sẽ gửi khi có mạng':gps.vi_do?'Đã gửi (có vị trí)':'Đã gửi, nhưng KHÔNG có vị trí: '+(gps.vi_tri_loi||''));
   veChiTiet(id);
 }
@@ -963,12 +1005,14 @@ async function demTB(){
   try{navigator.setAppBadge&&(count?navigator.setAppBadge(count):navigator.clearAppBadge())}catch(_){}
 }
 async function dsTB(){
+  const luot=LUOT;
   $('#nd').innerHTML='Đang tải…';
   try{
     const [{data:tbs,error},{data:rc}]=await Promise.all([
       sb.from('thong_bao').select('*').order('tao_luc',{ascending:false}).limit(50),
       sb.from('thong_bao_nguoi_nhan').select('thong_bao_id,da_doc_luc').eq('nguoi_id',me.id)]);
     if(error)throw error;
+    if(luot!==LUOT||!$('#nd'))return;
     const doc={};(rc||[]).forEach(r=>doc[r.thong_bao_id]=r.da_doc_luc);
     // Tin chưa phát (chờ duyệt / bị trả lại) đưa lên đầu: người duyệt phải thấy ngay,
     // tác giả cũng phải thấy tin của mình đang nằm ở đâu.
@@ -1023,8 +1067,14 @@ function veNoiDungTB(s){
 
 function chiTietTB(id){ return moMan(()=>veChiTietTB(id)) }
 async function veChiTietTB(id){
-  const {data:t}=await sb.from('thong_bao').select('*').eq('id',id).single();
-  const {data:r}=await sb.from('thong_bao_nguoi_nhan').select('da_doc_luc').eq('thong_bao_id',id).eq('nguoi_id',me.id).maybeSingle();
+  const luot=LUOT;
+  // Ba câu không cần nhau: bắn CÙNG LÚC (trước v209 xếp hàng nối đuôi 3 lượt đi về).
+  const [{data:t},{data:r},thP]=await Promise.all([
+    sb.from('thong_bao').select('*').eq('id',id).single(),
+    sb.from('thong_bao_nguoi_nhan').select('da_doc_luc').eq('thong_bao_id',id).eq('nguoi_id',me.id).maybeSingle(),
+    sb.rpc('tinh_hinh_doc',{p_tb:id})]);
+  if(luot!==LUOT||!$('#nd'))return;
+  if(!t){$('#nd').innerHTML='<button class="sec" id="lui">← Quay lại</button><p class="mut" style="margin-top:10px">Không mở được thông báo này: mạng chập chờn hoặc tin đã bị xoá.</p>';$('#lui').onclick=()=>manCon.length?history.back():dsTB();return}
   $('#nd').innerHTML=`<button class="sec" id="lui">← Quay lại</button><div class="card tb-ct" style="margin-top:10px"><h3>${t.khan?'<i class="ic" data-i="cham"></i> ':''}${esc(tieuGon(t.tieu_de,t.noi_dung))}</h3><div class="mut">${esc(ten(t.nguoi_phat))} · ${fmt(t.tao_luc)}</div>${veNoiDungTB(t.noi_dung)}
   ${r&&!r.da_doc_luc?'<button id="doc" class="xacnhan"><i class="ic" data-i="xong"></i> Đã đọc</button>':r?`<div class="mut"><i class="ic" data-i="xong"></i> Bạn đã đọc lúc ${fmt(r.da_doc_luc)}</div>`:''}</div><div id="th"></div>`;
   const mt=$('#themtp'); if(mt)mt.onclick=e=>{e.preventDefault();mt.parentElement.querySelectorAll('.an').forEach(x=>x.classList.remove('an'));mt.remove()};
@@ -1051,9 +1101,13 @@ async function veChiTietTB(id){
     if($('#slai'))$('#slai').onclick=()=>formTB(t);
   }
   if(me.la_quan_tri||t.nguoi_phat===me.id){$('#nd').insertAdjacentHTML('beforeend',`<button class="full dng" id="xoa" style="margin-top:10px"><i class="ic" data-i="xoa"></i> Xóa thông báo này${me.la_quan_tri&&t.nguoi_phat!==me.id?' (quản trị)':''}</button>`);$('#xoa').onclick=()=>xoaMuc('thong_bao',id,'Xóa vĩnh viễn thông báo này, người nhận sẽ không còn thấy?',dsTB)}
-  $('#lui').onclick=dsTB;
-  if($('#doc'))$('#doc').onclick=async()=>{const {error}=await sb.from('thong_bao_nguoi_nhan').update({da_doc_luc:new Date().toISOString()}).eq('thong_bao_id',id).eq('nguoi_id',me.id);if(error)return toast('Lỗi: '+error.message);toast('Đã xác nhận');demTB();veChiTietTB(id)};
-  const {data:th}=await sb.rpc('tinh_hinh_doc',{p_tb:id});
+  $('#lui').onclick=()=>manCon.length?history.back():dsTB();
+  // "Đã đọc": đổi tại chỗ, không tải lại cả màn (trước v209: ghi → tải lại 3 câu → realtime kéo về danh sách).
+  if($('#doc'))$('#doc').onclick=async()=>{const b=$('#doc');ban(b);const luc=new Date().toISOString();
+    const {error}=await sb.from('thong_bao_nguoi_nhan').update({da_doc_luc:luc}).eq('thong_bao_id',id).eq('nguoi_id',me.id);
+    if(error){ban(b,false);return toast('Lỗi: '+error.message)}
+    if(b.isConnected)b.outerHTML=`<div class="mut"><i class="ic" data-i="xong"></i> Bạn đã đọc lúc ${fmt(luc)}</div>`;toast('Đã xác nhận');demTB()};
+  const th=thP&&thP.data;
   if(th&&th.length&&$('#th')){const d=th.filter(x=>x.da_doc_luc).length;
     $('#th').innerHTML=`<div class="card"><h3>Tình hình đọc: ${d}/${th.length}</h3>${th.map(x=>`<div class="row" style="justify-content:space-between"><span>${x.da_doc_luc?'<i class="ic" data-i="xong"></i> ':'<i class="ic" data-i="o-trong"></i> '} ${esc(x.ho_ten)} <span class="mut">${esc(x.khoa||'')}</span></span><span class="mut">${x.da_doc_luc?fmt(x.da_doc_luc):'chưa đọc'}</span></div>`).join('')}</div>`}
 }
@@ -1089,7 +1143,11 @@ const pushHoTro=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notifi
 async function pushTrangThai(){
   if(!pushHoTro())return /iphone|ipad/i.test(navigator.userAgent)?'ios':'khong';
   if(Notification.permission==='denied')return 'chan';
-  const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  // Có trình duyệt (trong Zalo, chế độ ẩn danh…) mà serviceWorker.ready không bao giờ xong:
+  // chờ nó là màn Việc treo "Đang tải…" mãi. Quá 2 giây thì coi như không hỗ trợ.
+  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),2000))]);
+  if(!reg)return 'khong';
+  const sub=await reg.pushManager.getSubscription();
   return sub&&Notification.permission==='granted'?'bat':'tat';
 }
 async function batPush(){

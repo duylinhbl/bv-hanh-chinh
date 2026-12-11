@@ -1,0 +1,47 @@
+// v209 (11/12/2026) — anh Linh: "rất lag sau khi nhấn 1-2 việc, đọc thông báo load không nổi",
+// "chỉ những ai lên vật tư mới thấy menu vật tư", và 5 lỗi trong loi_app bản v208.
+// Đo trước khi sửa: máy chủ trả lời 3–5ms (EXPLAIN ANALYZE dưới quyền người dùng thật),
+// nên chậm nằm ở app: số lượt đi về, GPS chờ, và các màn tải muộn đè lên nhau.
+const fs=require('fs'),d=__dirname+'/../';
+const app=fs.readFileSync(d+'app.js','utf8'),ct=fs.readFileSync(d+'ct.js','utf8'),vpp=fs.readFileSync(d+'vpp.js','utf8');
+const sql=fs.readFileSync(d+'supabase/sql/v209_quyen_vat_tu.sql','utf8');
+const {kiem,ket}=require('./lib.js');
+const than=(src,ten)=>{const i=src.indexOf(ten);if(i<0)return '';const j=src.indexOf('\nasync function ',i+10),k=src.indexOf('\nfunction ',i+10);
+  const e=[j,k].filter(x=>x>0);return src.slice(i,e.length?Math.min(...e):undefined)};
+const vct=than(app,'async function veChiTiet('),gcn=than(app,'async function guiCapNhat('),tb=than(app,'async function veChiTietTB(');
+
+console.log('1. Chậm khi mở việc / đọc thông báo');
+kiem(!/for\(const c of cn\|\|\[\]\)\{if\(c\.anh_path\)\{const r=await/.test(vct),'không còn ký link ảnh NỐI ĐUÔI từng cái (mỗi ảnh một lượt đi về)');
+kiem(/createSignedUrls\(/.test(vct),'ảnh ký một lượt cho tất cả (createSignedUrls)');
+kiem(/Promise\.all\(ds\.map\(c=>c\.file_path\?linkTep/.test(vct),'link tệp chạy song song');
+kiem(/timeout:cao\?5000:3000,maximumAge:30000/.test(app),'GPS chờ tối đa ~8 giây, không còn 2 × 10 giây');
+kiem(/Promise\.all\(\[viTri\(\),laAnh\?nen\(f\):null\]\)/.test(gcn),'lấy GPS và nén ảnh cùng lúc');
+kiem(/ban\(b\);/.test(gcn),'nút Gửi khoá và quay trong lúc gửi, người dùng không bấm lại');
+kiem(/let LUOT=0/.test(app)&&/function ve\(\)\{\n  LUOT\+\+/.test(app)&&/LUOT\+\+;manCon\.push/.test(app),'mỗi lần đổi màn tăng LUOT');
+kiem(/luot!==LUOT/.test(vct)&&/luot!==LUOT/.test(tb)&&/luot!==LUOT/.test(than(app,'async function dsTB(')),'màn tải muộn không đè lên màn mới (việc, thông báo, danh sách tin)');
+kiem(/eventType!=='INSERT'\)return/.test(app),'tự bấm "Đã đọc" không còn kéo người đang đọc về danh sách');
+kiem(/tab==='tb'&&!manCon\.length\)dsTB\(\)/.test(app),'tin mới chỉ vẽ lại danh sách khi đang ở danh sách');
+kiem(/Promise\.all\(\[\s*sb\.from\('thong_bao'\)/.test(tb)&&/tinh_hinh_doc/.test(tb.split('Promise.all')[1]||''),'chi tiết thông báo: 3 câu bắn cùng lúc');
+kiem(!/toast\('Đã xác nhận'\);demTB\(\);veChiTietTB\(id\)/.test(tb),'"Đã đọc" đổi tại chỗ, không tải lại cả màn');
+kiem(/Promise\.race\(\[navigator\.serviceWorker\.ready/.test(app),'serviceWorker.ready có hạn chờ — màn Việc không treo "Đang tải" trên trình duyệt Zalo');
+kiem(/const quayLai=\(\)=>manCon\.length\?history\.back\(\):ve\(\)/.test(app)&&!/\$\('#lui'\)\.onclick=ve;/.test(app),'nút Quay lại đi theo lịch sử, chồng màn con không lệch');
+
+console.log('2. Lỗi trong loi_app v208');
+kiem(/if\(!v\)\{/.test(vct),'#30 app.js:880 — việc không tải được (null) thì báo, không nổ');
+kiem(/const st=\$\('#st'\),gc=\$\('#gc'\)/.test(gcn)&&gcn.indexOf("$('#st')")<gcn.search(/await Promise\.all|await viTri/),'#29 app.js:953 — đọc ô nhập TRƯỚC mọi await');
+kiem(/const ngay=\$\('#ng'\)\.value/.test(ct)&&/chon=ngay;/.test(ct),'#33 ct.js:152 — lưu lịch không đọc lại ô sau await');
+kiem(/nut\.some\(b=>b\.disabled\)\)return;nut\.forEach\(b=>b\.disabled=true\)/.test(ct),'#33 kèm — khoá nút Lưu lịch, bấm 2 lần không tạo 2 lịch / nhắn 2 lần');
+kiem(/zaloJSV2\|isReCreate/.test(app),'#31 isReCreate do trình duyệt Zalo chèn — bỏ qua, không ghi lỗi');
+kiem(/idbHong=true/.test(app)&&/const qMem=new Map\(\)/.test(app),'#26 IndexedDB hỏng — chuyển sang hàng đợi tạm trong bộ nhớ');
+kiem(/p\.catch\(\(\)=>\{\}\)/.test(app)&&!/let idb=moIdb\(\);/.test(app),'#26 lỗi mở kho không còn thành unhandledrejection xoá trắng màn');
+kiem(/IndexedDB không phản hồi/.test(app),'#26 máy treo IndexedDB (không báo lỗi) cũng có hạn chờ 3 giây');
+
+console.log('3. Menu Vật tư chỉ cho người lên vật tư');
+kiem(/const thayVatTu=m=>!!m&&!!\(m\.la_quan_tri\|\|m\.nhap_tc\|\|m\.duoc_nop_don\)/.test(app),'một luật duy nhất: quản trị, người nhập chi phí, người có cờ Nộp đơn vật tư');
+kiem(/const vt=thayVatTu\(me\)/.test(app)&&/tab==='vt'&&!thayVatTu\(me\)/.test(app),'nút thanh điều hướng và cửa #vt dùng CÙNG luật');
+kiem(!/\['truong_khoa','tchc','bgd'\]\.includes\(me\.vai_tro\)/.test(app)&&!/'bgd'/.test(vpp),'BGĐ không còn mặc nhiên thấy / nộp vật tư');
+kiem(/return !!m&&!!\(m\.la_quan_tri\|\|m\.duoc_nop_don\)/.test(vpp),'nộp đơn: quản trị hoặc người có cờ');
+kiem(/function public\.duoc_len_vt\(\)/.test(sql)&&(sql.match(/duoc_len_vt\(\) and/g)||[]).length>=8,'máy chủ: mọi chính sách GHI đơn vật tư đòi duoc_len_vt()');
+kiem(/kiem_thu_pq_p11/.test(sql)&&/P11/.test(sql),'kiểm thử đêm có P11 canh chính sách này');
+kiem(/-- update public\.nguoi_dung set duoc_nop_don/.test(sql),'bật cờ cho điều dưỡng trưởng còn để chờ anh Linh chốt, chưa chạy');
+ket('v209');

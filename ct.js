@@ -147,9 +147,14 @@ async function form(e){
       document.querySelectorAll('[data-a]').forEach(c=>c.onclick=()=>{sel.add(c.dataset.a);keep();ui()})};
     const gui=async huy=>{
       keep();$('#loi').textContent='';
-      const {error}=await A().sb.rpc('luu_lich_cong_tac',{p_id:sua?e.id:null,p_ngay:$('#ng').value,p_gio_bd:gioParse($('#gio').value).bd,p_gio_kt:gioParse($('#gio').value).kt,p_noi_dung:$('#nd2').value,p_dia_diem:$('#dd').value,p_nguoi:[...sel],p_khoa:[...kh],p_rieng:false,p_toan_vien:$('#rt').checked,p_huy:!!huy});
-      if(error)return $('#loi').textContent=error.message;
-      chon=$('#ng').value;toast(huy?'Đã hủy lịch, đã báo thành phần':'Đã lưu, đã nhắn thành phần');ve();
+      // Đọc hết ô nhập TRƯỚC await và khoá nút trong lúc lưu (loi_app #33, v208): mạng chậm mà
+      // bấm 2 lần là tạo 2 lịch + nhắn thành phần 2 lần; rời màn giữa chừng thì $('#ng') là null.
+      const nut=[$('#luu'),$('#huy')].filter(Boolean);if(nut.some(b=>b.disabled))return;nut.forEach(b=>b.disabled=true);
+      const ngay=$('#ng').value,g=gioParse($('#gio').value);
+      const {error}=await A().sb.rpc('luu_lich_cong_tac',{p_id:sua?e.id:null,p_ngay:ngay,p_gio_bd:g.bd,p_gio_kt:g.kt,p_noi_dung:$('#nd2').value,p_dia_diem:$('#dd').value,p_nguoi:[...sel],p_khoa:[...kh],p_rieng:false,p_toan_vien:$('#rt').checked,p_huy:!!huy});
+      nut.forEach(b=>b.disabled=false);
+      if(error){if($('#loi'))$('#loi').textContent=error.message;else toast('Chưa lưu được: '+error.message);return}
+      chon=ngay;toast(huy?'Đã hủy lịch, đã báo thành phần':'Đã lưu, đã nhắn thành phần');ve();
     };
     $('#luu').onclick=()=>gui(false);if($('#huy'))$('#huy').onclick=()=>{if(confirm('Hủy lịch này và báo cho thành phần?'))gui(true)};
   };

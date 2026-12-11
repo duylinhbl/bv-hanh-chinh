@@ -2097,3 +2097,20 @@ Chức vụ của chị trong hệ thống vẫn đang ghi là "Điều dưỡng
 
 **Kiểm thử đêm** `kiem_thu_pq` thêm P9 (việc chỉ hai bên xem được) và P10 (cập nhật hiện trạng đi theo phạm vi của việc).
 Bẫy khi viết P9: chuỗi chính sách có đoạn `nd_hien_tai(id, auth_id, …, la_quan_tri, …)` — đó là **danh sách cột** của hàm chứ không phải phép kiểm quyền, tìm chữ `la_quan_tri` trong đó là báo lỗi oan.
+
+## v209 — Chậm khi bấm việc / đọc thông báo, quyền Vật tư, 5 lỗi loi_app (11/12/2026, CHƯA ĐƯA LÊN)
+
+Anh Linh: *"rất là lag sau khi nhấn 1-2 việc, đọc thông báo load không nổi… chỉ những ai lên vật tư mới thấy menu vật tư, 2 PGĐ không cần thấy"*.
+
+**Đo trước:** câu truy vấn nặng nhất (danh sách thông báo dưới RLS, quyền người dùng thật) chạy 5ms. Máy chủ không phải thủ phạm; chậm nằm ở app:
+1. Mở chi tiết việc ký link **từng ảnh nối đuôi** (8 ảnh = 8 lượt đi về). Nay ảnh ký một lượt (`createSignedUrls`), tệp chạy song song.
+2. Bấm Gửi cập nhật chờ GPS **tới 20 giây** (10s độ chính xác cao + 10s thường) trước khi làm gì. Nay tối đa ~8s, nhận vị trí vừa có trong 30s, nén ảnh cùng lúc.
+3. **Màn tải muộn đè màn mới**: bấm việc A rồi việc B, A về sau thì đè B. Nay mỗi lần đổi màn tăng `LUOT`, màn về muộn tự bỏ.
+4. **Tự bấm "Đã đọc" kéo mình về danh sách**: realtime bắt cả sự kiện UPDATE của chính mình → vẽ danh sách đè lên chi tiết đang đọc, song song với lần tải lại chi tiết. Nay chỉ tin MỚI (INSERT) mới báo; đang ở chi tiết thì chỉ toast. "Đã đọc" đổi tại chỗ. Chi tiết thông báo bắn 3 câu cùng lúc.
+5. `serviceWorker.ready` không bao giờ xong trên vài trình duyệt (trong Zalo) → màn Việc treo "Đang tải". Nay chờ tối đa 2s.
+
+**Vật tư:** một luật `thayVatTu()` = quản trị · người nhập chi phí · cờ *Nộp đơn vật tư*. Trước đây nút và cửa `#vt` dùng 2 điều kiện khác nhau (chị Kim Chi có cờ mà không thấy nút; BGĐ và mọi bác sĩ trưởng khoa đều thấy). **Lỗ hổng máy chủ:** chính sách ghi `vpp_dang_ky(_ct)` chỉ hỏi "cùng khoa" — thử trong giao dịch đã hoàn tác: nhân viên thường Khoa Nội và PGĐ đều TẠO ĐƯỢC đơn qua API. `supabase/sql/v209_quyen_vat_tu.sql` thêm `duoc_len_vt()` vào mọi chính sách ghi; thử lại: hai người đó bị chặn, chị Phượng (có cờ) vẫn ghi được. Kiểm thử đêm thêm P11. Danh sách điều dưỡng trưởng cần bật cờ: chờ anh Linh chốt.
+
+**loi_app v208:** #30 việc không tải được (null) → báo thay vì nổ; #29/#33 đọc ô nhập trước await (và khoá nút Lưu lịch — bấm 2 lần từng tạo 2 lịch, nhắn 2 lần); #31 `isReCreate` do Zalo chèn → bỏ qua; #26 IndexedDB hỏng → hàng đợi tạm trong bộ nhớ, lỗi mở kho không còn xoá trắng màn.
+
+Kiểm thử: `tests/v209.test.js` (29 mục). Bài kiểm thử giao diện chạy trình duyệt (playwright) chưa chạy được trong môi trường này.
