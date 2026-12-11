@@ -31,7 +31,7 @@ async function moTab(b, me, hash, gop) {
   const html = `<!doctype html><html><head><link rel="stylesheet" href="style.min.css"></head><body><div id="app"></div><div id="toast"></div>
     <script>${gia(me, gop)}</script>${defers.map(f => `<script defer src="${f}?v=${BAN}"></script>`).join('')}</body></html>`;
   await p.route('https://app.test/**', r => { const u = new URL(r.request().url()); const f = u.pathname.slice(1);
-    if (!f) return r.fulfill({ contentType: 'text/html', body: html });
+    if (!f) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
     const fp = path.join(root, f); return fs.existsSync(fp) ? r.fulfill({ contentType: LOAI[f.split('.').pop()] || 'text/plain', body: fs.readFileSync(fp) }) : r.fulfill({ status: 404, body: '' }) });
   await p.goto('https://app.test/');
   await p.evaluate(m => { localStorage.setItem('sb-x-auth-token', '{"user":{"id":"a1"}}'); localStorage.setItem('bv_danhba_v1', '[{"id":"u1","ho_ten":"Thử"},{"id":"u2","ho_ten":"Sếp"}]');
