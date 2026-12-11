@@ -70,8 +70,8 @@ do $$ declare d text; begin
   end if;
 end $$;
 
--- DỮ LIỆU — CHỜ ANH LINH CHỐT DANH SÁCH rồi mới chạy (bỏ dấu -- ở dưới).
+-- DỮ LIỆU — anh Linh chốt danh sách 11/12/2026 ("danh sách đúng"). Mỗi tên khớp đúng 1 người đang hoạt động.
 -- Sau v209 trưởng khoa KHÔNG còn mặc nhiên thấy Vật tư; ai lên vật tư phải được bật cờ.
--- update public.nguoi_dung set duoc_nop_don = true where ho_ten in (
---   'Nguyễn Thu Hương','Huỳnh Ngọc Như Anh','Dư Ngọc Diệu Anh','Nguyễn Thị Long',
---   'Ngô Thị Hải Yến','Nguyễn Kim Ngọc Diệp','Trần Thanh Nam');
+update public.nguoi_dung set duoc_nop_don = true where hoat_dong and ho_ten in (
+  'Nguyễn Thu Hương','Huỳnh Ngọc Như Anh','Dư Ngọc Diệu Anh','Nguyễn Thị Long',
+  'Ngô Thị Hải Yến','Nguyễn Kim Ngọc Diệp','Trần Thanh Nam');
