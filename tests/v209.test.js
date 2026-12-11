@@ -13,13 +13,13 @@ const vct=than(app,'async function veChiTiet('),gcn=than(app,'async function gui
 console.log('1. Chậm khi mở việc / đọc thông báo');
 kiem(!/for\(const c of cn\|\|\[\]\)\{if\(c\.anh_path\)\{const r=await/.test(vct),'không còn ký link ảnh NỐI ĐUÔI từng cái (mỗi ảnh một lượt đi về)');
 kiem(/createSignedUrls\(/.test(vct),'ảnh ký một lượt cho tất cả (createSignedUrls)');
-kiem(/Promise\.all\(ds\.map\(c=>c\.file_path\?linkTep/.test(vct),'link tệp chạy song song');
+kiem(/data-tai=/.test(vct)&&!/Promise\.all\(ds\.map\(c=>c\.file_path\?linkTep/.test(vct),'link tệp chỉ ký khi bấm Tải (v210 thay cho ký song song)');
 kiem(/timeout:cao\?5000:3000,maximumAge:30000/.test(app),'GPS chờ tối đa ~8 giây, không còn 2 × 10 giây');
-kiem(/Promise\.all\(\[viTri\(\),laAnh\?nen\(f\):null\]\)/.test(gcn),'lấy GPS và nén ảnh cùng lúc');
+kiem(/Promise\.all\(\[hoanTat\?viTri\(\):/.test(gcn),'lấy GPS (khi hoàn tất) và nén ảnh cùng lúc');
 kiem(/ban\(b\);/.test(gcn),'nút Gửi khoá và quay trong lúc gửi, người dùng không bấm lại');
 kiem(/let LUOT=0/.test(app)&&/function ve\(\)\{\n  LUOT\+\+/.test(app)&&/LUOT\+\+;manCon\.push/.test(app),'mỗi lần đổi màn tăng LUOT');
 kiem(/luot!==LUOT/.test(vct)&&/luot!==LUOT/.test(tb)&&/luot!==LUOT/.test(than(app,'async function dsTB(')),'màn tải muộn không đè lên màn mới (việc, thông báo, danh sách tin)');
-kiem(/eventType!=='INSERT'\)return/.test(app),'tự bấm "Đã đọc" không còn kéo người đang đọc về danh sách');
+kiem(!/postgres_changes/.test(app),'tự bấm "Đã đọc" không còn kéo người đang đọc về danh sách (v210 bỏ hẳn realtime)');
 kiem(/tab==='tb'&&!manCon\.length\)dsTB\(\)/.test(app),'tin mới chỉ vẽ lại danh sách khi đang ở danh sách');
 kiem(/Promise\.all\(\[\s*sb\.from\('thong_bao'\)/.test(tb)&&/tinh_hinh_doc/.test(tb.split('Promise.all')[1]||''),'chi tiết thông báo: 3 câu bắn cùng lúc');
 kiem(!/toast\('Đã xác nhận'\);demTB\(\);veChiTietTB\(id\)/.test(tb),'"Đã đọc" đổi tại chỗ, không tải lại cả màn');

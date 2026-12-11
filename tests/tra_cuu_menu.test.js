@@ -9,8 +9,8 @@ const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 kiem(/<span>Tra cứu<\/span>/.test(app), 'nút điều hướng đổi nhãn thành "Tra cứu" (không còn là "Thuốc")');
-kiem(/tc:\(\)=>window\.TRACUU\.ve\(\)/.test(app), "tab 'tc' mở menu Tra cứu");
-kiem(/tracuu\.js/.test(html) && /'tracuu\.js'/.test(sw), 'tracuu.js có trong index.html và trong danh sách cache của service worker');
+kiem(/tc:\(\)=>mo\(\['thuoc\.js','tracuu\.js'\],\(\)=>window\.TRACUU\.ve\(\)\)/.test(app), "tab 'tc' mở menu Tra cứu");
+kiem(/'tracuu\.js'/.test(app) && /'tracuu\.js'/.test(sw), 'tracuu.js được nạp khi mở Tra cứu và nằm trong cache của service worker');
 kiem(/id="tlen"/.test(fs.readFileSync(path.join(root, 'thuoc.js'), 'utf8')), 'màn Thuốc có nút quay về menu Tra cứu');
 
 const NGUON = [

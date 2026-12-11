@@ -2122,3 +2122,20 @@ Nhân tiện vá 2 bài đỏ có sẵn của `kiem_thu()`: A2 (anon còn quyề
 **Thứ tự đưa lên:** chạy `v209_quyen_vat_tu.sql`, `v209b_phoi_hop.sql`, `v209c_nguoi_dung.sql`, đưa lại Edge Function `quan-tri-nd`, chạy `kiem_thu()` và `kiem_thu_pq()`, rồi mới đẩy nhánh lên main.
 
 Kiểm thử: `tests/v209.test.js` (62 mục). Bài kiểm thử giao diện chạy trình duyệt (playwright) chưa chạy được trong môi trường này.
+
+## v210 — Tối ưu tốc độ cho cả trăm người dùng cùng lúc (11/12/2026, nhánh toi-uu/v210)
+Anh Linh: "Vẫn load chậm… GPS chỉ bật khi nhân viên bấm hoàn tất… cả trăm người ngậm session… tối ưu mức cao nhất".
+
+**Đo trước (nhật ký cổng Supabase 24 giờ):** mỗi lượt hỏi máy chủ mất 100–650 ms đi về, trong khi máy chủ tự chạy chỉ 7–31 ms (dữ liệu nhỏ: 49 việc, 40 cập nhật). Chậm do số lượt đi về và chờ, không do dữ liệu. Truy vấn nặng nhất của CSDL là realtime dò WAL (992.902 lần, ~5.000 giây từ 05/11).
+
+| Hạng mục | Trước | Sau |
+|---|---|---|
+| Mở app (lượt hỏi chặn) | ~11 lượt + 1 websocket giữ suốt phiên | 4 lượt (danh bạ lấy từ máy), 0 websocket |
+| Gửi cập nhật thường | chờ GPS tới ~8 giây | gửi ngay, GPS chỉ khi Báo hoàn thành / bước cuối |
+| Mở một việc | 3 truy vấn → ký ảnh → ký từng tệp rồi mới vẽ | 3 truy vấn → vẽ ngay; ảnh gắn sau, tệp ký khi bấm |
+| Mã JS nạp lúc mở | ~230 KB module | bớt ~111 KB (kh, tracuu, thuoc, vpp, nd tải khi mở) |
+| Màn Việc / Giao | 2 truy vấn trùng cho bảng năm | 1 truy vấn dùng chung |
+
+**Thay đổi:** bỏ kênh realtime; tin mới báo qua push → service worker nhắn trang đếm lại; quay lại app đếm tối đa 1 lần/30 giây. Quyền phát tin tính trên máy từ hồ sơ (khớp hàm pham_vi_phat/tu_phat_duoc; RLS vẫn chặn khi ghi). Đăng ký push 6 giờ/lần thay vì mỗi lần mở. Không đổi CSDL.
+
+**Việc có thể làm tiếp (cần anh đồng ý):** bỏ thong_bao_nguoi_nhan khỏi publication realtime sau khi v210 chạy ổn; giãn cron nhac_lich_ct (đang mỗi phút).
