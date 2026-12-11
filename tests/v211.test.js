@@ -16,7 +16,8 @@ kiem(/fetch\(e\.request\.url,\{cache:'no-cache'/.test(sw),'trang luôn hỏi l�
 kiem(/window\.APPV===B/.test(idx)&&/sessionStorage\.setItem\('bv_nap',B\)/.test(idx)&&/caches\.delete/.test(idx),'trang tự kiểm số bản, lệch thì xoá kho và tải lại đúng 1 lần');
 kiem(/window\.APPV=BAN/.test(app),'mã app khai số bản cho trang kiểm');
 kiem(/controllerchange/.test(app)&&/r\.update\(\)/.test(app)&&/!manCon\.length/.test(app),'máy để mở lâu: tự hỏi bản mới, tải lại lúc rời app và không đang mở dở màn con');
-['app','lich','ct'].forEach(f=>kiem(idx.includes('src="'+f+'.min.js?v=211"'),'index nạp '+f+'.min.js (tên mới, service worker cũ không có tệp trùng tên để trả nhầm)'));
+const BAN0=(fs.readFileSync(d+'app.js','utf8').match(/const BAN='(\d+)'/)||[])[1];
+['app','lich','ct'].forEach(f=>kiem(idx.includes('src="'+f+'.min.js?v='+BAN0+'"'),'index nạp '+f+'.min.js (tên mới, service worker cũ không có tệp trùng tên để trả nhầm)'));
 
 console.log('2. Mở app: vẽ ngay, 1 lượt hỏi');
 const kd=fn(app,'async function khoiDong');
