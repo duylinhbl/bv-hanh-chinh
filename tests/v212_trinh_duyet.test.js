@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..');
 const BAN = fs.readFileSync(path.join(root, 'app.js'), 'utf8').match(/const BAN='(\d+)'/)[1];
 const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const defers = [...idx.matchAll(/<script defer src="([^"?]+)/g)].map(m => m[1]).filter(f => !/supabase|config/.test(f));
-const LOAI = { js: 'application/javascript', css: 'text/css', html: 'text/html', json: 'application/json', png: 'image/png', svg: 'image/svg+xml' };
+const LOAI = { js: 'application/javascript; charset=utf-8', css: 'text/css; charset=utf-8', html: 'text/html; charset=utf-8', json: 'application/json', png: 'image/png', svg: 'image/svg+xml' };
 const vt = n => ({ id: 'v' + n, tieu_de: 'Việc ' + n, han: new Date(Date.now() + 864e5).toISOString(), trang_thai: 'moi', nguoi_nhan: 'u1', nguoi_giao: 'u2' });
 const gia = (me) => `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'z'};
   const KD={me:${JSON.stringify(me)},viec:[${JSON.stringify(vt(1))}],ph:[],dem:2};
