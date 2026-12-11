@@ -1,0 +1,87 @@
+// v212: kiểm lỗi thật của v211 — mở app thẳng vào tab Lịch (#ct) khi có bản lưu thì màn trắng, vì app vẽ
+// trước khi lich.min.js / ct.min.js (defer) chạy. Ở đây nạp đúng thứ tự thẻ <script defer> như index.html,
+// rồi mở LẦN LƯỢT mọi tab với bản thu gọn. Phần 2: chạy máy chủ thật trên localhost, cài bản cũ v210
+// (lấy từ git) cho service worker giữ, rồi đưa bản mới lên và đếm số lần tải lại để máy nhận bản mới.
+const { kiem, ket } = require('./lib');
+let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('- bỏ qua v212_trinh_duyet: chưa cài playwright'); process.exit(0); }
+const fs = require('fs'), path = require('path'), os = require('os'), http = require('http'), { execSync } = require('child_process');
+const root = path.join(__dirname, '..');
+const BAN = fs.readFileSync(path.join(root, 'app.js'), 'utf8').match(/const BAN='(\d+)'/)[1];
+const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const defers = [...idx.matchAll(/<script defer src="([^"?]+)/g)].map(m => m[1]).filter(f => !/supabase|config/.test(f));
+const LOAI = { js: 'application/javascript', css: 'text/css', html: 'text/html', json: 'application/json', png: 'image/png', svg: 'image/svg+xml' };
+const vt = n => ({ id: 'v' + n, tieu_de: 'Việc ' + n, han: new Date(Date.now() + 864e5).toISOString(), trang_thai: 'moi', nguoi_nhan: 'u1', nguoi_giao: 'u2' });
+const gia = (me) => `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'z'};
+  const KD={me:${JSON.stringify(me)},viec:[${JSON.stringify(vt(1))}],ph:[],dem:2};
+  const q=()=>{const st={};const p=new Proxy(function(){},{get(_,k){
+    if(k==='then')return res=>res({data:st.single?null:[],error:null,count:0});
+    if(k==='single'||k==='maybeSingle')return()=>{st.single=true;return p};return()=>p}});return p};
+  window.supabase={createClient:()=>({from:q,rpc:async n=>n==='khoi_dong'?{data:KD,error:null}:{data:n==='ds_nguoi_truc'?[]:null,error:null},
+    functions:{invoke:async()=>({data:{}})},channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){},
+    auth:{getSession:async()=>{await new Promise(r=>setTimeout(r,800));return{data:{session:{user:{id:'a1'}}},error:null}},signOut:async()=>{},onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}},
+    storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:'about:blank'}}),createSignedUrls:async()=>({data:[]}),upload:async()=>({})})}})};`;
+
+async function moTab(b, me, hash) {
+  const p = await b.newPage({ viewport: { width: 400, height: 800 } }); const loi = [];
+  p.on('pageerror', e => { if (!/ServiceWorker|sw\.js/i.test(e.message)) loi.push(e.message.slice(0, 120)) });
+  const html = `<!doctype html><html><head><link rel="stylesheet" href="style.min.css"></head><body><div id="app"></div><div id="toast"></div>
+    <script>${gia(me)}</script>${defers.map(f => `<script defer src="${f}?v=${BAN}"></script>`).join('')}</body></html>`;
+  await p.route('https://app.test/**', r => { const u = new URL(r.request().url()); const f = u.pathname.slice(1);
+    if (!f) return r.fulfill({ contentType: 'text/html', body: html });
+    const fp = path.join(root, f); return fs.existsSync(fp) ? r.fulfill({ contentType: LOAI[f.split('.').pop()] || 'text/plain', body: fs.readFileSync(fp) }) : r.fulfill({ status: 404, body: '' }) });
+  await p.goto('https://app.test/');
+  await p.evaluate(m => { localStorage.setItem('sb-x-auth-token', '{"user":{"id":"a1"}}'); localStorage.setItem('bv_danhba_v1', '[{"id":"u1","ho_ten":"Thử"},{"id":"u2","ho_ten":"Sếp"}]');
+    localStorage.setItem('bv_khoi_v1', JSON.stringify({ uid: 'a1', me: m, viec: [], ph: [], dem: 0 })) }, me);
+  await p.goto('https://app.test/#' + hash); await p.reload();
+  return { p, loi };
+}
+const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURIComponent(q.url.split('?')[0].slice(1)) || 'index.html'; const fp = path.join(s.dir, f);
+  if (!fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { r.writeHead(404); return r.end() }
+  r.writeHead(200, { 'content-type': LOAI[f.split('.').pop()] || 'text/plain', 'cache-control': 'max-age=600' }); r.end(fs.readFileSync(fp)) }); s.dir = dir; return s };
+
+(async () => {
+  const b = await chromium.launch();
+  // 1. Mở thẳng vào từng tab khi có bản lưu (đúng tình huống màn Lịch trắng của v211)
+  for (const vai of ['nhan_vien', 'quan_tri']) {
+    const me = { id: 'u1', ho_ten: 'Nguyễn Văn Thử', auth_id: 'a1', vai_tro: vai, hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null };
+    for (const t of ['ct', 'lt', 'toi']) {
+      const { p, loi } = await moTab(b, me, t);
+      await p.waitForTimeout(1500);
+      const nd = (await p.textContent('#nd').catch(() => '')) || '';
+      kiem(loi.length === 0 && nd.trim().length > 0, `${vai}: mở app thẳng vào tab ${t} có bản lưu → hiện nội dung, không lỗi` + (loi.length ? ': ' + loi.join(' | ') : ''));
+      if (t === 'toi') { // rồi bấm qua mọi tab, kể cả các màn tải khi cần (tra cứu, vật tư) và nút +
+        for (const t2 of ['giao', 'ct', 'lt', 'tc', 'vt', 'tb', 'tk', 'moi', 'toi']) {
+          await p.evaluate(x => window.BVAPP.veTab(x), t2); await p.waitForTimeout(700);
+          const n2 = (await p.textContent('#nd').catch(() => '')) || '';
+          kiem(loi.length === 0 && n2.trim().length > 0 && !/^Đang tải…$/.test(n2.trim()), `${vai}: tab ${t2} mở được` + (loi.length ? ': ' + loi.join(' | ') : ''));
+        }
+      }
+      await p.close();
+    }
+  }
+  // 2. Máy đang giữ bản cũ (v210) trong service worker, rồi có bản mới
+  let cu = null; try { cu = fs.mkdtempSync(os.tmpdir() + '/v210-'); execSync(`git -C "${root}" archive d3e71d4 | tar -x -C "${cu}"`, { stdio: 'pipe' }) } catch (e) { cu = null }
+  if (!cu) console.log('  - bỏ qua phần bản cũ: không lấy được v210 từ git');
+  else {
+    const moi = fs.mkdtempSync(os.tmpdir() + '/moi-'); execSync(`git -C "${root}" ls-files -z | xargs -0 -I{} cp --parents "{}" "${moi}"`, { cwd: root, stdio: 'pipe', shell: '/bin/bash' });
+    for (const f of fs.readdirSync(root).filter(f => /\.min\.(js|css)$/.test(f))) fs.copyFileSync(path.join(root, f), path.join(moi, f));
+    const cfg = "window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'z'};"; fs.writeFileSync(path.join(cu, 'config.js'), cfg); fs.writeFileSync(path.join(moi, 'config.js'), cfg);
+    const sv = http1(cu); await new Promise(r => sv.listen(0, r)); const url = 'http://localhost:' + sv.address().port + '/';
+    const ctx = await b.newContext(); await ctx.route('https://x.supabase.co/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
+    const p = await ctx.newPage(); const loi = []; p.on('pageerror', e => { if (!/ServiceWorker|sw\.js|supabase/i.test(e.message)) loi.push(e.message.slice(0, 120)) });
+    await p.goto(url); await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForTimeout(800);
+    const coSW = await p.evaluate(() => !!navigator.serviceWorker.controller);
+    kiem(coSW, 'máy đang chạy bản cũ v210 có service worker giữ bộ đệm');
+    sv.dir = moi; let lan = 0, v = null;
+    for (; lan < 3; lan++) { await p.reload().catch(() => {}); await p.waitForTimeout(2500); v = await p.evaluate(() => window.APPV).catch(() => null); if (v === BAN) break }
+    kiem(v === BAN, `máy bản cũ nhận bản v${BAN} sau ${lan + 1} lần mở lại (đang chạy: ${v})`);
+    kiem(lan + 1 <= 2, 'chỉ cần mở lại tối đa 2 lần');
+    const src = await p.evaluate(() => [...document.scripts].map(s => s.src).filter(s => /app\./.test(s))[0] || '');
+    kiem(/app\.min\.js\?v=/.test(src), 'đang chạy bản thu gọn đúng phiên bản');
+    await p.waitForTimeout(3000); const v2 = await p.evaluate(() => window.APPV).catch(() => null);
+    kiem(v2 === BAN, 'không tải lại liên tục sau khi đã nhận bản mới');
+    kiem(loi.length === 0, 'không lỗi trang khi chuyển bản' + (loi.length ? ': ' + loi.join(' | ') : ''));
+    await ctx.close(); sv.close();
+  }
+  await b.close(); ket('v212_trinh_duyet');
+})().catch(e => { console.error(e); process.exit(1) });

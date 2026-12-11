@@ -1,6 +1,6 @@
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='211';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='212';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 const sb=supabase.createClient(BV.URL,BV.KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 let me=null, tab='toi', DB={}, PHAT=false, TUPHAT=false, PHATPV='khong';
 const TRA_CUU=true;    // bật/tắt menu Tra cứu (xem ghi chú ở hàm dựng thanh điều hướng)
@@ -308,7 +308,7 @@ function ve(){
   if(tab==='giao'&&me.vai_tro==='nhan_vien')tab='toi';
   // Rời màn Vật tư lúc còn số lượng chờ ghi thì ghi nốt rồi hãy đi.
   if(tab!=='vt'&&window.VPP&&window.VPP.ghiNot)window.VPP.ghiNot();
-  ({toi:dsToi,giao:dsGiao,ct:()=>window.LICHCT.ve(),lt:()=>window.LICH.ve(),tc:()=>mo(['thuoc.js','tracuu.js'],()=>window.TRACUU.ve()),vt:()=>mo(['vpp.js'],()=>window.VPP.ve()),tb:dsTB,moi:formViec,tk:taiKhoan})[tab]();
+  ({toi:dsToi,giao:dsGiao,ct:()=>window.LICHCT?LICHCT.ve():mo(['ct.js'],()=>LICHCT.ve()),lt:()=>window.LICH?LICH.ve():mo(['lich.js'],()=>LICH.ve()),tc:()=>mo(['thuoc.js','tracuu.js'],()=>window.TRACUU.ve()),vt:()=>mo(['vpp.js'],()=>window.VPP.ve()),tb:dsTB,moi:formViec,tk:taiKhoan})[tab]();
 }
 const qua=v=>v.han&&new Date(v.han)<new Date()&&!(['da_dong','huy'].includes(v.trang_thai));
 // Quy trình theo bước: [{ten,goi_y,nut,xong,luc,boi,ghi,bo_qua}]
@@ -1401,5 +1401,7 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(
     if(document.hidden){if(coBanMoi&&!manCon.length&&['toi','giao','ct','lt','tb','tk'].includes(tab))location.reload();return}
     if(Date.now()-hoiBan>30*60e3){hoiBan=Date.now();navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})}});
 }
-khoiDong().then(()=>{if(me&&location.search){const u=location.search;history.replaceState(null,'',location.pathname);diDen(u)}});
+// v212: chờ các tệp defer (lich, ct) chạy xong rồi mới mở app — v211 vẽ từ bản lưu quá sớm, mở thẳng tab Lịch thì LICHCT chưa có.
+const batDau=()=>khoiDong().then(()=>{if(me&&location.search){const u=location.search;history.replaceState(null,'',location.pathname);diDen(u)}});
+document.readyState==='loading'?document.addEventListener('DOMContentLoaded',batDau,{once:true}):batDau();
 })();
