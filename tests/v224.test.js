@@ -12,4 +12,10 @@ kiem(/lich_truc_ngay_qua_bi_doi/.test(b)&&/Kỳ đã công bố không xoá đư
 kiem(/function ghiBuoc\(\)/.test(app)&&/function datGoc\(\)/.test(app)&&/lopTren\(\)/.test(app),'khung: lịch sử theo bước, mục gốc, Back đóng khung phủ trước');
 kiem(/const sang=t=>\{if\(tab!==t\|\|manCon\.length\)doiTab\(t\)\}/.test(app),'mở từ thông báo: sang tab bằng 1 bước lịch sử rồi mới mở màn con');
 kiem(!/history\.replaceState\(null/.test(app),'không xoá trạng thái lịch sử khi đọc link thông báo');
+const c=fs.readFileSync(d+'supabase/sql/v224c_nhac_qua_han_vat_tu.sql','utf8');
+kiem(/qh between 4 and 30 and qh % 3 = 0/.test(c)&&/'vqh30'/.test(c)&&/quá hạn 33 ngày: thôi/.test(c),'v224c: việc quá hạn >3 ngày nhắc tiếp mỗi 3 ngày tới ngày 30');
+kiem(/nhac_qua_han_tong_hop/.test(c)&&/loai='tqh'/.test(c)&&/\.\/\?t=giao/.test(c),'v224c: người giao nhận 1 tin tổng hợp quá hạn mỗi sáng, chống trùng');
+kiem(/nhac_vat_tu_chon/.test(c)&&/loai='vtkhoa'/.test(c)&&/'da_gui','da_duyet'/.test(c),'v224c: nhắc khoa chưa gửi đơn, tự khoá kỳ 1 lần khi quá hạn');
+kiem((c.match(/assert /g)||[]).length>=12&&/HOÀN TÁC/.test(c),'v224c có ≥12 tự kiểm và đường lùi');
+kiem(/\['lt','giao','vt'\]\.includes\(q\.get\('t'\)\)/.test(app),'mở link nhắc ?t=giao / ?t=vt đúng tab');
 ket('v224');
