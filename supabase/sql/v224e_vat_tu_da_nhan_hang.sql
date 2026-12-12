@@ -68,3 +68,6 @@ end $$;
 -- HOÀN TÁC: drop trigger vpp_khoa_sau_nhan on public.vpp_dang_ky; drop function tg_vpp_khoa_sau_nhan();
 --   drop function vpp_da_nhan_hang(uuid,text); drop function vpp_nhan_hang_loi(text,boolean,boolean,boolean);
 --   (3 cột nhận hàng để lại cũng vô hại; muốn bỏ hẳn: alter table vpp_dang_ky drop column nhan_hang_luc, drop column nguoi_nhan_hang, drop column nhan_hang_ghi)
+
+-- (v224e2) khóa ngoại phải có index — kiem_thu A7
+create index if not exists vpp_dang_ky_nguoi_nhan_hang_idx on public.vpp_dang_ky(nguoi_nhan_hang);

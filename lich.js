@@ -47,9 +47,6 @@
   async function congBo(kyId) {
     return lay(await sb().rpc("cong_bo_lich_truc", { p_ky: kyId }));
   }
-  async function baoDieuChinh(ids, tu, den) {
-    return lay(await sb().rpc("bao_dieu_chinh_truc", { p_nguoi: ids, p_tu: tu, p_den: den }));
-  }
   function ghiNhatKy(nguoiLuu, duLieu) {
     try {
       sb().from("nhat_ky_hoc").insert({ loai: "lich_truc", nguoi_luu: nguoiLuu, du_lieu: duLieu }).then(() => {
@@ -267,14 +264,7 @@
   }
   async function luuKy(ky, m0, m1) {
     await luuCa(ky.tu_ngay, ky.den_ngay, thanhHang(m1));
-    let bao = 0;
-    if (ky.trang_thai === "cong_bo") {
-      const dd = nguoiThayDoi(m0, m1);
-      if (dd.length) {
-        await baoDieuChinh(dd, ky.tu_ngay, ky.den_ngay);
-        bao = dd.length;
-      }
-    }
+    const bao = ky.trang_thai === "cong_bo" ? nguoiThayDoi(m0, m1).length : 0;
     ghiNhatKy(toi().id, nhatKyThayDoi(ky, m0, m1));
     return bao;
   }

@@ -38,9 +38,6 @@ export async function taoKy(tu, den) {
 }
 export async function xoaKy(kyId) { return lay(await sb().rpc('xoa_ky_truc', { p_ky: kyId })); }
 export async function congBo(kyId) { return lay(await sb().rpc('cong_bo_lich_truc', { p_ky: kyId })); }
-export async function baoDieuChinh(ids, tu, den) {
-  return lay(await sb().rpc('bao_dieu_chinh_truc', { p_nguoi: ids, p_tu: tu, p_den: den }));
-}
 // Nhật ký học thói quen xếp lịch: không chặn người dùng, lỗi thì bỏ qua.
 export function ghiNhatKy(nguoiLuu, duLieu) {
   try { sb().from('nhat_ky_hoc').insert({ loai: 'lich_truc', nguoi_luu: nguoiLuu, du_lieu: duLieu }).then(() => {}, () => {}); } catch (_) {}

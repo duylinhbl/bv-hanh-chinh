@@ -69,7 +69,7 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   const bao = await NV.luuKy(ky, { [`${N}|2|0`]: 'an1' }, { [`${N}|2|0`]: 'binh', [`${N}|2|1`]: 'kb1' });
   const lu = sb.goi.find(g => g.ten === 'luu_lich_truc');
   kiem(lu && lu.p.p_tu === N && lu.p.p_hang.length === 2 && sb.goi.filter(g => g.ten === 'lich_truc').length === 0, 'lưu kỳ: 1 hàm luu_lich_truc (1 giao dịch), không xóa/chèn lẻ');
-  kiem(bao === 3 && sb.goi.find(g => g.ten === 'bao_dieu_chinh_truc').p.p_nguoi.sort().join() === 'an1,binh,kb1', 'lịch đã công bố: báo đúng 3 người bị đổi ca');
+  kiem(bao === 3 && !sb.goi.some(g => g.ten === 'bao_dieu_chinh_truc'), 'lịch đã công bố: đếm đúng 3 người bị đổi ca, việc báo do máy chủ làm trong luu_lich_truc (v224b), app không gọi báo riêng');
   sb = sbGia({ 'rpc:luu_lich_truc': { data: 0 }, 'from:nhat_ky_hoc': { data: null } }); MC.datMayChu(sb);
   kiem(await NV.luuKy({ ...ky, trang_thai: 'nhap' }, {}, { [`${N}|2|0`]: 'an1' }) === 0 && !sb.goi.some(g => g.ten === 'bao_dieu_chinh_truc'), 'lịch nháp: lưu không báo ai');
   sb = sbGia({ 'rpc:luu_lich_truc': { data: null, error: { message: 'Bạn không có quyền xếp lịch trực' } } }); MC.datMayChu(sb);

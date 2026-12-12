@@ -137,14 +137,11 @@ export async function xoaKy(ky) {
   if (!toi().la_quan_tri) throw new Error('Chỉ quản trị được xóa kỳ lịch');
   return DL.xoaKy(ky.id);
 }
-// Lưu kỳ; kỳ đã công bố thì báo người bị đổi ca. Trả số người được báo.
+// Lưu kỳ. Kỳ đã công bố: MÁY CHỦ (luu_lich_truc, v224b) tự báo người bị đổi ca và ghi nhật ký trong cùng giao dịch,
+// app không gọi báo riêng nữa (tránh báo trùng / sót khi rớt mạng). Trả số người bị đổi ca để hiện cho người xếp.
 export async function luuKy(ky, m0, m1) {
   await DL.luuCa(ky.tu_ngay, ky.den_ngay, thanhHang(m1));
-  let bao = 0;
-  if (ky.trang_thai === 'cong_bo') {
-    const dd = nguoiThayDoi(m0, m1);
-    if (dd.length) { await DL.baoDieuChinh(dd, ky.tu_ngay, ky.den_ngay); bao = dd.length; }
-  }
+  const bao = ky.trang_thai === 'cong_bo' ? nguoiThayDoi(m0, m1).length : 0;
   DL.ghiNhatKy(toi().id, nhatKyThayDoi(ky, m0, m1));
   return bao;
 }
