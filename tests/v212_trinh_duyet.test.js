@@ -114,13 +114,12 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
         if (gop) kiem(loi.length === 0 && /Họp giao ban/.test(n4) && /Chưa đọc/.test(n4) && g.filter(x => x === 'rpc:thong_bao_ds').length === 1 && !g.some(x => TLE.test(x)), `${vai}: danh sách thông báo 1 lượt thong_bao_ds` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
         else kiem(loi.length === 0 && g.includes('from:thong_bao'), `${vai}: máy chủ chưa có hàm Thông báo mới thì lùi về hỏi lẻ, không lỗi` + (loi.length ? ': ' + loi.join(' | ') : ''));
         if (gop) {
-          await p.evaluate(() => { GOI.length = 0; }); await p.click('[data-tb]').catch(() => {}); await p.waitForSelector('#doc', { timeout: 3000 }).catch(() => {});
-          g = await p.evaluate(() => GOI.slice()); n4 = (await p.textContent('#nd').catch(() => '')) || '';
-          kiem(loi.length === 0 && /Hội trường/.test(n4) && g.filter(x => x === 'rpc:thong_bao_mo').length === 1 && g.length === 1, `${vai}: chi tiết thông báo 1 lượt thong_bao_mo, tách mục Địa điểm` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
-          await p.evaluate(() => { GOI.length = 0; }); await p.click('#doc').catch(() => {}); await p.waitForTimeout(500);
+          // v226: mở tin ra là tự ghi đã đọc (không còn nút "Đã đọc"): mở = 1 lượt thong_bao_mo + 1 lượt doc_thong_bao.
+          await p.evaluate(() => { GOI.length = 0; }); await p.click('[data-tb]').catch(() => {}); await p.waitForFunction(() => /Bạn đã đọc lúc/.test(document.querySelector('#nd').textContent), null, { timeout: 4000 }).catch(() => {});
           g = await p.evaluate(() => GOI.slice()); n4 = (await p.textContent('#nd').catch(() => '')) || '';
           const dem = await p.evaluate(() => { const e = document.querySelector('#dem'); return e ? e.style.display : 'none'; });
-          kiem(loi.length === 0 && /Bạn đã đọc lúc/.test(n4) && g.join() === 'rpc:doc_thong_bao' && dem === 'none', `${vai}: Đã đọc 1 lượt, đổi tại chỗ, số chưa đọc về 0` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',') + ' dem=' + dem));
+          kiem(loi.length === 0 && /Hội trường/.test(n4) && g.filter(x => x === 'rpc:thong_bao_mo').length === 1 && g.filter(x => x === 'rpc:doc_thong_bao').length === 1 && g.length === 2, `${vai}: chi tiết thông báo 1 lượt thong_bao_mo, tách mục Địa điểm` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+          kiem(loi.length === 0 && /Bạn đã đọc lúc/.test(n4) && !/id="doc"/.test(await p.innerHTML('#nd').catch(() => '')) && dem === 'none', `${vai}: mở tin là tự ghi đã đọc, không phải bấm, số chưa đọc về 0` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',') + ' dem=' + dem));
           await p.click('#lui').catch(() => {}); await p.waitForTimeout(500);
           kiem(loi.length === 0 && /Họp giao ban/.test((await p.textContent('#nd').catch(() => '')) || ''), `${vai}: Quay lại từ chi tiết về danh sách thông báo`);
           if (vai === "quan_tri") { await p.evaluate(() => { GOI.length = 0; }); await p.click('#pt').catch(() => {}); await p.waitForSelector('#ph', { timeout: 3000 }).catch(() => {});

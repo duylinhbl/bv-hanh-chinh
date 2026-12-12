@@ -142,7 +142,13 @@ export async function capNhat(id, { trangThai, ghiChu, f }, { uid, layViTri, nen
   return con ? 'Đã lưu, sẽ gửi khi có mạng' : !hoanTat ? 'Đã gửi' : gps.vi_do ? 'Đã báo hoàn thành (có vị trí)' : 'Đã báo hoàn thành, nhưng KHÔNG có vị trí: ' + (gps.vi_tri_loi || '');
 }
 // Người nhận bấm "Đã nhận việc": 1 dòng cập nhật chuyển sang Đang làm, không lấy GPS.
-export const nhanViec = (id, tb) => capNhat(id, { trangThai: 'dang_lam', ghiChu: 'Đã nhận việc' }, tb);
+// v226: tự gọi khi người nhận mở việc; mỗi việc chỉ gửi 1 lần trong phiên (mất mạng mở lại nhiều lần không ghi trùng).
+const DA_NHAN = new Set();
+export function nhanViec(id, tb) {
+  if (DA_NHAN.has(id)) return Promise.resolve(null);
+  DA_NHAN.add(id);
+  return capNhat(id, { trangThai: 'dang_lam', ghiChu: 'Đã nhận việc (mở ra xem)' }, tb).catch(e => { DA_NHAN.delete(id); throw e; });
+}
 // Xong / bỏ qua bước: lưu bước rồi gửi 1 dòng cập nhật (bước cuối thì lấy GPS).
 export async function lamBuoc(v, boQua, ghi, f, { uid, layViTri, nen }) {
   const me = toi(), r = ghiBuoc(v, boQua, ghi, me.id);

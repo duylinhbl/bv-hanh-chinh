@@ -153,6 +153,7 @@
     };
   }
   var phat = (f) => phatTB(thamSoPhat(f));
+  var tuGhiDaDoc = (ct) => !!ct && !!ct.laNguoiNhan && !ct.daDocLuc;
 
   // src/chung/khung.js
   var B = () => window.BVAPP;
@@ -219,7 +220,7 @@
     }
     const t = ct.tb;
     khung().innerHTML = `<button class="sec" id="lui">← Quay lại</button><div class="card tb-ct" style="margin-top:10px"><h3>${t.khan ? ic("cham") + " " : ""}${esc(tieuGon(t.tieu_de, t.noi_dung))}</h3><div class="mut">${esc(ten(t.nguoi_phat))} · ${fmt(t.tao_luc)}</div>${veNoiDung(t.noi_dung)}
-  ${ct.laNguoiNhan ? ct.daDocLuc ? docLuc(ct.daDocLuc) : `<button id="doc" class="xacnhan">${ic("xong", "Đã đọc")}</button>` : ""}</div><div id="th"></div>`;
+  ${ct.laNguoiNhan ? `<div id="docbox">${ct.daDocLuc ? docLuc(ct.daDocLuc) : '<div class="mut">Đang ghi đã đọc…</div>'}</div>` : ""}</div><div id="th"></div>`;
     $("#lui").onclick = quayVe;
     const mt = $("#themtp");
     if (mt) mt.onclick = (e) => {
@@ -242,19 +243,22 @@
         }
       };
     }
-    if ($("#doc")) $("#doc").onclick = async () => {
-      const b = $("#doc");
-      app().ban(b);
+    const ghiDoc = async () => {
       try {
-        const r = await docTin(id);
-        if (b.isConnected) b.outerHTML = docLuc(r.daDocLuc);
+        const r = await docTin(id), o = $("#docbox");
+        if (o) o.innerHTML = docLuc(r.daDocLuc);
         app().datDem(r.chuaDoc);
-        toast("Đã xác nhận");
       } catch (e) {
-        app().ban(b, false);
-        toast("Lỗi: " + (e.message || e));
+        const o = $("#docbox");
+        if (!o) return;
+        o.innerHTML = `<button id="doc" class="xacnhan">${ic("xong", "Chưa ghi được đã đọc, bấm thử lại")}</button>`;
+        $("#doc").onclick = () => {
+          app().ban($("#doc"));
+          ghiDoc();
+        };
       }
     };
+    if (tuGhiDaDoc(ct)) ghiDoc();
     const th = ct.tinhHinh;
     if (th.length && $("#th")) {
       const d = th.filter((x) => x.da_doc_luc).length;

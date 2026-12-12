@@ -187,13 +187,9 @@ async function veChiTiet(id) {
     $('#xnd').onclick = () => chot('da_dong', 'Đã xem và xác nhận hoàn thành');
     $('#xnl').onclick = () => { const g = prompt('Cần làm lại điểm nào? (ghi ngắn để người nhận biết)'); if (g === null) return; chot('dang_lam', g.trim() || 'Chưa đạt, làm lại'); };
   }
-  if (q.nhanViec) {
-    the1().insertAdjacentHTML('afterend', `<div class="card" style="border:2px solid #1d4ed8"><b>Việc mới giao cho bạn.</b> <span class="mut">Bấm để ${esc(ten(v.nguoi_giao))} biết bạn đã nhận.</span>
-      <button class="full" id="nhanv"><i class="ic" data-i="xong"></i> Đã nhận việc</button></div>`);
-    $('#nhanv').onclick = async () => { const b = $('#nhanv'); if (b.disabled) return; b.disabled = true;
-      try { toast((await NV.nhanViec(id, thietBi())) === 'Đã gửi' ? 'Đã báo người giao: bạn đã nhận việc' : 'Đã lưu, sẽ báo khi có mạng'); veChiTiet(id); }
-      catch (e) { if (b.isConnected) b.disabled = false; toast('Không gửi được: ' + (e.message || e)); } };
-  }
+  // v226 (anh Linh 12/12): người nhận MỞ việc "Mới" ra xem là tính đã nhận, không cần bấm.
+  // Ghi qua hàng đợi (mất mạng thì gửi sau); máy chủ báo người giao (trigger viec_da_nhan).
+  if (q.nhanViec) NV.nhanViec(id, thietBi()).then(r => { if (r && conMoi(l)) toast('Đã báo ' + ten(v.nguoi_giao) + ': bạn đã nhận việc'); }, () => {});
   if ($('#bai')) $('#bai').onclick = () => A().troLy(id);
   if ($('#bdc')) $('#bdc').onclick = () => { const t = NV.baoCaoWord(v, cn); if (!t) return toast('Chưa có báo cáo Word nào trong việc này để đối chiếu'); A().doiChieuUI(id, t.file_path); };
   const lamBuoc = async bo => {

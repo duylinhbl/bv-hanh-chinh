@@ -21,4 +21,7 @@ kiem(/\['lt','giao','vt'\]\.includes\(q\.get\('t'\)\)/.test(app),'mở link nh�
 const dd=fs.readFileSync(d+'supabase/sql/v224d_da_nhan_viec.sql','utf8'), ee=fs.readFileSync(d+'supabase/sql/v224e_vat_tu_da_nhan_hang.sql','utf8');
 kiem(/after update of trang_thai on public\.viec/.test(dd)&&/đã nhận việc/.test(dd)&&(dd.match(/assert /g)||[]).length>=6&&/HOÀN TÁC/.test(dd),'v224d: người nhận bấm đã nhận → báo người giao, có tự kiểm và đường lùi');
 kiem(/vpp_da_nhan_hang/.test(ee)&&/vpp_khoa_sau_nhan/.test(ee)&&!/^\s*(revoke|grant)/m.test(ee)&&(ee.match(/assert /g)||[]).length>=6&&/HOÀN TÁC/.test(ee),'v224e: khoa xác nhận nhận hàng, đơn đứng yên sau nhận, có tự kiểm và đường lùi');
+const vg=fs.readFileSync(d+'src/viec/giao_dien.js','utf8'), tg=fs.readFileSync(d+'src/thong_bao/giao_dien.js','utf8');
+kiem(!/id="nhanv"/.test(vg)&&/if \(q\.nhanViec\) NV\.nhanViec\(id/.test(vg),'v226: không còn nút Đã nhận việc, người nhận mở việc là tự ghi');
+kiem(/if \(NV\.tuGhiDaDoc\(ct\)\) ghiDoc\(\)/.test(tg)&&!/ic\('xong', 'Đã đọc'\)/.test(tg),'v226: không còn bấm Đã đọc, mở tin là tự ghi (lỗi mạng mới hiện nút thử lại)');
 ket('v224');

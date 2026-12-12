@@ -100,5 +100,6 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   await NV.phat({ tieuDe: 'A', noiDung: 'B', toanVien: true, suaId: 't3' });
   kiem(sb.goi.length === 1 && sb.goi[0].ten === 'phat_thong_bao' && sb.goi[0].p.p_khoa.join() === 'k1' && sb.goi[0].p.p_sua_id === 't3', 'phát: 1 lượt phat_thong_bao, quyền lấy theo người đang đăng nhập');
 
+  kiem(NV.tuGhiDaDoc({ laNguoiNhan: true, daDocLuc: null }) && !NV.tuGhiDaDoc({ laNguoiNhan: true, daDocLuc: '2026-12-12T08:00:00Z' }) && !NV.tuGhiDaDoc({ laNguoiNhan: false }) && !NV.tuGhiDaDoc(null), 'v226: người nhận mở tin là tự ghi đã đọc, chỉ lần đầu, người không nhận thì không ghi');
   ket('thong_bao_nghiep_vu');
 })();

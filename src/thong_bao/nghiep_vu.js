@@ -89,3 +89,6 @@ export function thamSoPhat(f, q = quyenPhat(), me = toi()) {
     p_toan_vien: toanVien, p_khoa: toanVien ? [] : khoa, p_sua_id: f.suaId || null };
 }
 export const phat = f => DL.phatTB(thamSoPhat(f));
+
+// v226: người nhận mở tin là tính đã đọc (chỉ lần đầu, chỉ người nhận).
+export const tuGhiDaDoc = ct => !!ct && !!ct.laNguoiNhan && !ct.daDocLuc;

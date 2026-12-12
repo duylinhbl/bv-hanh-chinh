@@ -56,7 +56,7 @@ async function veChiTiet(id) {
   }
   const t = ct.tb;
   khung().innerHTML = `<button class="sec" id="lui">← Quay lại</button><div class="card tb-ct" style="margin-top:10px"><h3>${t.khan ? ic('cham') + ' ' : ''}${esc(NV.tieuGon(t.tieu_de, t.noi_dung))}</h3><div class="mut">${esc(ten(t.nguoi_phat))} · ${fmt(t.tao_luc)}</div>${veNoiDung(t.noi_dung)}
-  ${ct.laNguoiNhan ? (ct.daDocLuc ? docLuc(ct.daDocLuc) : `<button id="doc" class="xacnhan">${ic('xong', 'Đã đọc')}</button>`) : ''}</div><div id="th"></div>`;
+  ${ct.laNguoiNhan ? `<div id="docbox">${ct.daDocLuc ? docLuc(ct.daDocLuc) : '<div class="mut">Đang ghi đã đọc…</div>'}</div>` : ''}</div><div id="th"></div>`;
   $('#lui').onclick = quayVe;
   const mt = $('#themtp');
   if (mt) mt.onclick = e => { e.preventDefault(); mt.parentElement.querySelectorAll('.an').forEach(x => x.classList.remove('an')); mt.remove(); };
@@ -69,15 +69,20 @@ async function veChiTiet(id) {
       try { await NV.xoa(id); toast('Đã xóa'); ve(); } catch (e) { toast(e.message || e); }
     };
   }
-  // "Đã đọc": đổi tại chỗ, không tải lại cả màn; số tin chưa đọc trả về cùng lượt.
-  if ($('#doc')) $('#doc').onclick = async () => {
-    const b = $('#doc'); A().ban(b);
+  // v226 (anh Linh 12/12): người nhận MỞ tin ra xem là tính đã đọc, không cần bấm. Ghi 1 lượt, đổi tại chỗ.
+  // Lỗi mạng thì hiện nút để thử lại, lần mở sau cũng tự ghi lại.
+  const ghiDoc = async () => {
     try {
-      const r = await NV.docTin(id);
-      if (b.isConnected) b.outerHTML = docLuc(r.daDocLuc);
-      A().datDem(r.chuaDoc); toast('Đã xác nhận');
-    } catch (e) { A().ban(b, false); toast('Lỗi: ' + (e.message || e)); }
+      const r = await NV.docTin(id), o = $('#docbox');
+      if (o) o.innerHTML = docLuc(r.daDocLuc);
+      A().datDem(r.chuaDoc);
+    } catch (e) {
+      const o = $('#docbox'); if (!o) return;
+      o.innerHTML = `<button id="doc" class="xacnhan">${ic('xong', 'Chưa ghi được đã đọc, bấm thử lại')}</button>`;
+      $('#doc').onclick = () => { A().ban($('#doc')); ghiDoc(); };
+    }
   };
+  if (NV.tuGhiDaDoc(ct)) ghiDoc();
   const th = ct.tinhHinh;
   if (th.length && $('#th')) {
     const d = th.filter(x => x.da_doc_luc).length;
