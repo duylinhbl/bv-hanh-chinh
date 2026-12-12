@@ -24,6 +24,7 @@ const path = require('path'), root = path.join(__dirname, '..');
       auth:{getSession:async()=>({data:{session:{user:{id:'a'}}}}),signOut:async()=>{}},
       storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:'about:blank'}})})}})};` });
   await p.addScriptTag({ path: path.join(root, 'viec.js') });   // v215: màn Việc tách ra src/viec/ (gói viec.js)
+  await p.addScriptTag({ path: path.join(root, 'thongbao.js') });   // v216: màn Thông báo (src/thong_bao/)
   await p.addScriptTag({ path: path.join(root, 'app.js') });
   await p.waitForFunction(() => window.BVAPP && window.BVAPP.me, null, { timeout: 5000 });
   await p.evaluate(() => {

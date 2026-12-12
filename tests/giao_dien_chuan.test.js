@@ -298,7 +298,7 @@ kiem(/export const locTuGiao = \(d, toiId\) => \(d \|\| \[\]\)\.filter/.test(doc
 // Anh Linh 08/12: "coi lại văn phong câu từ sao cho giống phần mềm người làm,
 // chú thích nhiều quá là ra cái máy ko ah".
 const boComment = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
-const MOD = ['app.js','viec.js','kh.js','lich.js','ct.js','nd.js','thuoc.js','tracuu.js','tc.js','vpp.js'];
+const MOD = ['app.js','viec.js','thongbao.js','kh.js','lich.js','ct.js','nd.js','thuoc.js','tracuu.js','tc.js','vpp.js'];
 const xung = MOD.filter(f => /\b(bồ|tui)\b/i.test(boComment(doc(f))));
 kiem(xung.length === 0, 'không xưng "bồ"/"tui" trong chữ hiện ra cho người dùng' +
   (xung.length ? ' — còn ở ' + xung.join(', ') : ''));

@@ -23,6 +23,11 @@ const gia = (me, gop) => `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'
       if(GOP&&n==='viec_ds')return{data:{viec:[${JSON.stringify(vt(1))}],ph:[]},error:null};
       if(GOP&&n==='viec_mo')return{data:{viec:${JSON.stringify(vt(1))},cn:[{id:9,nguoi_id:'u2',gio_bam:'2026-12-11T01:00:00Z',ghi_chu:'Đã xem hiện trường',trang_thai:null}],ph:['u2']},error:null};
       if(GOP&&n==='viec_form')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử',khoa_phong:null},{id:'u2',ho_ten:'Sếp',khoa_phong:{ten:'KHOA NỘI'}}],loai:[{id:1,nhom:'Hành chính',ten:'Sửa chữa',buoc:[{ten:'Khảo sát'}],can_cu:null}]},error:null};
+      const TB1={id:'t1',tieu_de:'Họp giao ban',noi_dung:'Nội dung họp\\nĐịa điểm: Hội trường',nguoi_phat:'u2',tao_luc:'2026-12-11T01:00:00Z',trang_thai:'da_phat',khan:false,toan_vien:true};
+      if(GOP&&n==='thong_bao_ds')return{data:{tb:[{...TB1,la_nguoi_nhan:true,da_doc_luc:null}],chua_doc:1},error:null};
+      if(GOP&&n==='thong_bao_mo')return{data:{tb:TB1,la_nguoi_nhan:true,da_doc_luc:null,tinh_hinh:[],duyet_duoc:false},error:null};
+      if(GOP&&n==='thong_bao_form')return{data:{khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'}],pham_vi:[]},error:null};
+      if(GOP&&n==='doc_thong_bao')return{data:{da_doc_luc:'2026-12-12T03:00:00Z',chua_doc:0},error:null};
       if(!GOP&&/_mo$/.test(n))return{data:null,error:{code:'PGRST202',message:'Could not find the function (chưa có hàm)'}};
       return{data:n==='ds_nguoi_truc'?[]:null,error:null}},
     functions:{invoke:async()=>({data:{}})},channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){},
@@ -51,7 +56,7 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
   const b = await chromium.launch();
   // 1. Mở thẳng vào từng tab khi có bản lưu (đúng tình huống màn Lịch trắng của v211)
   for (const vai of ['nhan_vien', 'quan_tri']) {
-    const me = { id: 'u1', ho_ten: 'Nguyễn Văn Thử', auth_id: 'a1', vai_tro: vai, hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null };
+    const me = { id: 'u1', ho_ten: 'Nguyễn Văn Thử', auth_id: 'a1', vai_tro: vai, la_quan_tri: vai === 'quan_tri', hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null };
     for (const t of ['ct', 'lt', 'toi']) {
       const gop = vai === 'quan_tri'; // quản trị: máy chủ có hàm gộp mới; nhân viên: máy chủ chưa có → lùi về cách cũ
       const { p, loi } = await moTab(b, me, t, gop);
@@ -92,6 +97,28 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
         else kiem(loi.length === 0 && !!(await p.$('#lui')) && g.includes('from:viec'), `${vai}: chi tiết việc khi máy chủ chưa có hàm mới: lùi về hỏi lẻ, không lỗi` + (loi.length ? ': ' + loi.join(' | ') : ''));
         await p.click('#lui').catch(() => {}); await p.waitForTimeout(500);
         kiem(loi.length === 0 && /Cần làm|Sắp tới hạn/.test((await p.textContent('#nd').catch(() => '')) || ''), `${vai}: Quay lại từ chi tiết về danh sách việc`);
+        // v216: màn Thông báo tách 3 lớp — danh sách 1 lượt, chi tiết 1 lượt, Đã đọc 1 lượt (kèm số chưa đọc).
+        const TLE = /^from:thong_bao/;
+        await p.evaluate(() => { GOI.length = 0; window.BVAPP.veTab('tb'); }); await p.waitForTimeout(700);
+        g = await p.evaluate(() => GOI.slice()); let n4 = (await p.textContent('#nd').catch(() => '')) || '';
+        if (gop) kiem(loi.length === 0 && /Họp giao ban/.test(n4) && /Chưa đọc/.test(n4) && g.filter(x => x === 'rpc:thong_bao_ds').length === 1 && !g.some(x => TLE.test(x)), `${vai}: danh sách thông báo 1 lượt thong_bao_ds` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+        else kiem(loi.length === 0 && g.includes('from:thong_bao'), `${vai}: máy chủ chưa có hàm Thông báo mới thì lùi về hỏi lẻ, không lỗi` + (loi.length ? ': ' + loi.join(' | ') : ''));
+        if (gop) {
+          await p.evaluate(() => { GOI.length = 0; }); await p.click('[data-tb]').catch(() => {}); await p.waitForSelector('#doc', { timeout: 3000 }).catch(() => {});
+          g = await p.evaluate(() => GOI.slice()); n4 = (await p.textContent('#nd').catch(() => '')) || '';
+          kiem(loi.length === 0 && /Hội trường/.test(n4) && g.filter(x => x === 'rpc:thong_bao_mo').length === 1 && g.length === 1, `${vai}: chi tiết thông báo 1 lượt thong_bao_mo, tách mục Địa điểm` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+          await p.evaluate(() => { GOI.length = 0; }); await p.click('#doc').catch(() => {}); await p.waitForTimeout(500);
+          g = await p.evaluate(() => GOI.slice()); n4 = (await p.textContent('#nd').catch(() => '')) || '';
+          const dem = await p.evaluate(() => { const e = document.querySelector('#dem'); return e ? e.style.display : 'none'; });
+          kiem(loi.length === 0 && /Bạn đã đọc lúc/.test(n4) && g.join() === 'rpc:doc_thong_bao' && dem === 'none', `${vai}: Đã đọc 1 lượt, đổi tại chỗ, số chưa đọc về 0` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',') + ' dem=' + dem));
+          await p.click('#lui').catch(() => {}); await p.waitForTimeout(500);
+          kiem(loi.length === 0 && /Họp giao ban/.test((await p.textContent('#nd').catch(() => '')) || ''), `${vai}: Quay lại từ chi tiết về danh sách thông báo`);
+          if (vai === "quan_tri") { await p.evaluate(() => { GOI.length = 0; }); await p.click('#pt').catch(() => {}); await p.waitForSelector('#ph', { timeout: 3000 }).catch(() => {});
+            g = await p.evaluate(() => GOI.slice()); n4 = (await p.textContent('#nd').catch(() => '')) || '';
+            kiem(loi.length === 0 && /KHOA KHÁM BỆNH/.test(n4) && g.join() === 'rpc:thong_bao_form', `${vai}: form phát thông báo 1 lượt thong_bao_form, có danh sách khoa` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+            await p.click('#ph').catch(() => {}); await p.waitForTimeout(300);
+            kiem(/Nhập tiêu đề/.test((await p.textContent('#loi').catch(() => '')) || ''), `${vai}: phát mà chưa có tiêu đề thì báo ngay, không gửi`); }
+        }
       }
       await p.close();
     }

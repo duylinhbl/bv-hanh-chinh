@@ -2179,3 +2179,11 @@ Kiểm thử: tests/v211.test.js (tĩnh, so bản thu gọn với nguồn), test
 - Hàm chưa có thì app lùi về cách hỏi cũ.
 - Kiểm: tests/viec_nghiep_vu.test.js (61 bài, node), tests/lop.test.js (chặn giao diện gọi thẳng máy chủ), v212 trình duyệt: mở danh sách, form, chi tiết, quay lại (cả khi máy chủ chưa có hàm).
 - Lùi bản: main về cd28df6 (v214); 4 hàm mới để lại không hại.
+
+## v216 — Màn Thông báo tách 3 lớp (12/12/2026)
+- Mã màn Thông báo (danh sách, chi tiết, Đã đọc, duyệt tin, soạn/sửa) chuyển từ app.js sang `src/thong_bao/`, đóng gói `thongbao.js`, nạp khi mở tab lần đầu. app.js ~1.120 → 984 dòng. Luật quyền phát tin nay ở `quyenPhat()` (nghiep_vu), app.js chỉ gắn cờ `me.khoa_phat`.
+- Máy chủ (migration v216_thong_bao_3_lop, quyền người gọi, khách không gọi được): `thong_bao_ds` (danh sách + giờ tôi đọc + số chưa đọc: 2–3 lượt → 1), `thong_bao_mo` (tin + giờ đọc + tình hình đọc + quyền duyệt: 3–4 → 1), `thong_bao_form` (khoa + phạm vi cũ: 2 nối đuôi → 1, danh sách khoa giữ 10 phút), `doc_thong_bao` (ghi giờ đọc đúng dòng của mình + trả số chưa đọc: 2 → 1).
+- Form phát tin chặn ngay ở app: thiếu tiêu đề, thiếu nội dung, chọn khoa mà chưa tick khoa nào.
+- Quy ước chung cho mọi dự án: `docs/QUY_UOC.md` (3 lớp, khai báo biến, đặt tên bảng/cột, cách truy xuất CSDL).
+- Kiểm: tests/thong_bao_nghiep_vu.test.js (40 bài, node), lop.test.js, v212 trình duyệt (danh sách, chi tiết, Đã đọc, form, cả khi máy chủ chưa có hàm).
+- Lùi bản: main về 2cb8222 (v215); 4 hàm mới để lại không hại.

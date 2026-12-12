@@ -1,0 +1,91 @@
+// Lớp nghiệp vụ màn Thông báo: quyền phát/duyệt, tách nội dung, kiểm form. Không đụng màn hình.
+import * as DL from './du_lieu.js';
+import { toi } from '../chung/phien.js';
+
+export const NHAC_KHAN = 2, NHAC_THUONG = 24;     // giờ nhắc lại tin chưa đọc
+const PHUT10 = 10 * 60 * 1000;
+
+// Quyền phát tin (chỉ để vẽ nút; máy chủ tự kiểm lại bằng pham_vi_phat()/tu_phat_duoc() khi ghi).
+// me.khoa_phat: khoa của người này được phát tin toàn viện (app.js gắn từ khoa_phong.duoc_phat_thong_bao).
+export function quyenPhat(me = toi()) {
+  const pv = me.la_quan_tri || ['bgd', 'tchc'].includes(me.vai_tro) || me.khoa_phat ? 'toan_vien'
+    : me.vai_tro === 'truong_khoa' && me.khoa_phong_id ? 'khoa' : 'khong';
+  return { pv, phat: pv !== 'khong', tuPhat: !!(me.la_quan_tri || ['truong_khoa', 'bgd', 'tchc'].includes(me.vai_tro)) };
+}
+
+// ---- trình bày tiêu đề, nội dung (thuần chuỗi) ----
+export const catTu = (s, n) => { s = String(s || '').trim(); if (s.length <= n) return s; const c = s.slice(0, n).replace(/\s+\S*$/, ''); return (c || s.slice(0, n)) + '…'; };
+// Tiêu đề thông báo lịch do máy ghép, bản cũ cắt cứng 140 ký tự nên đứt ngang chữ: dựng lại, cắt theo từ.
+export function tieuGon(tt, nd) {
+  const m = String(tt || '').match(/^(Lịch mới|Thay đổi lịch|HỦY lịch)\s*:?\s*(\d{1,2}\/\d{1,2})?\s*(\d{1,2}:\d{2})?\s*(.*)$/);
+  if (!m) return catTu(tt, 110);
+  let p = (m[4] || '').replace(/…$/, '');
+  const than = String(nd || '').split('\n')[1] || '';
+  if (than && p && than.slice(0, 16) === p.slice(0, 16)) p = than;
+  return m[1] + (m[2] ? ' ' + m[2] : '') + ': ' + catTu(p || than, 64);
+}
+const NHAN = /^(Địa điểm|Thành phần|Thời gian|Chủ trì|Chuẩn bị|Ghi chú|Lưu ý)\s*[:：]\s*(.+)$/i;
+// Nội dung máy ghép nhiều dòng → { than: 'đoạn chính', muc: [[nhãn, giá trị | [tên…]]] }. Thành phần tách thành danh sách tên.
+export function tachNoiDung(s) {
+  const dong = String(s || '').replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean);
+  const muc = [], than = [];
+  dong.forEach((l, i) => {
+    const m = l.match(NHAN);
+    if (m) return muc.push([m[1], /^thành phần$/i.test(m[1]) ? m[2].split(/\s*,\s*/).filter(Boolean) : m[2]]);
+    if (i === 0 && /^\d{1,2}\/\d{1,2}(\/\d{2,4})?/.test(l)) return muc.unshift(['Thời gian', l]);
+    than.push(l);
+  });
+  return { than: than.join(' '), muc };
+}
+
+// ---- danh sách ----
+export const chuaDoc = t => !!t.la_nguoi_nhan && !t.da_doc_luc;
+export const daPhat = t => !t.trang_thai || t.trang_thai === 'da_phat';
+// Tin chưa phát (chờ duyệt / bị trả lại) đưa lên đầu: người duyệt thấy ngay, tác giả biết tin mình đang ở đâu.
+export const chiaDS = ds => ({ cho: ds.filter(t => !daPhat(t)), daPhat: ds.filter(daPhat) });
+export const moDanhSach = () => DL.dsTB(toi().id);
+
+// ---- chi tiết ----
+export const moChiTiet = id => DL.moTB(id, toi().id);
+// Việc của tôi với tin đang chờ: 'duyet' (tôi duyệt được) | 'sua' (tin tôi bị trả lại) | 'cho' (tin tôi đang chờ) | null.
+export function vaiDuyet(ct, me = toi()) {
+  const t = ct.tb; if (daPhat(t)) return null;
+  const laToi = t.nguoi_phat === me.id;
+  if (ct.duyetDuoc && !laToi && t.trang_thai === 'cho_duyet') return 'duyet';
+  if (laToi) return t.trang_thai === 'tra_lai' ? 'sua' : 'cho';
+  return null;
+}
+export const xoaDuoc = (t, me = toi()) => !!(me.la_quan_tri || t.nguoi_phat === me.id);
+export const docTin = id => DL.docTB(id, toi().id);
+export async function duyet(id, dongY, yKien) {
+  const y = String(yKien || '').trim();
+  if (!dongY && !y) throw new Error('Ghi ý kiến để người soạn biết sửa gì');
+  await DL.duyetTB(id, dongY, y);
+}
+export async function xoa(id) {
+  if (!(await DL.xoaTB(id))) throw new Error('Không xóa được: mục này không phải do bạn tạo');
+}
+
+// ---- form ----
+let KHOA = null;   // danh sách khoa ít đổi: giữ 10 phút
+export async function moForm(suaId, bay = Date.now()) {
+  if (KHOA && bay - KHOA.luc < PHUT10 && !suaId) return { khoa: KHOA.ds, phamVi: [] };
+  const f = await DL.formTB(suaId);
+  KHOA = { ds: f.khoa, luc: bay };
+  return f;
+}
+export const quenForm = () => { KHOA = null; };
+// Kiểm + dựng tham số phat_thong_bao. Trưởng khoa chỉ gửi trong khoa mình (máy chủ chặn lần hai).
+export function thamSoPhat(f, q = quyenPhat(), me = toi()) {
+  const tieuDe = String(f.tieuDe || '').trim(), noiDung = String(f.noiDung || '').trim();
+  if (!tieuDe) throw new Error('Nhập tiêu đề');
+  if (!noiDung) throw new Error('Nhập nội dung');
+  if (!q.phat) throw new Error('Bạn chưa được phát thông báo');
+  const chiKhoa = q.pv === 'khoa';
+  const toanVien = chiKhoa ? false : !!f.toanVien;
+  const khoa = chiKhoa ? [me.khoa_phong_id] : (f.khoa || []);
+  if (!toanVien && !khoa.length) throw new Error('Chọn ít nhất một khoa/phòng nhận');
+  return { p_tieu_de: tieuDe, p_noi_dung: noiDung, p_khan: !!f.khan, p_nhac_gio: f.khan ? NHAC_KHAN : NHAC_THUONG,
+    p_toan_vien: toanVien, p_khoa: toanVien ? [] : khoa, p_sua_id: f.suaId || null };
+}
+export const phat = f => DL.phatTB(thamSoPhat(f));

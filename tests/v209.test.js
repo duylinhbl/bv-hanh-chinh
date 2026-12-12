@@ -10,7 +10,7 @@ const than=(src,ten)=>{const i=src.indexOf(ten);if(i<0)return '';const j=src.ind
   const e=[j,k].filter(x=>x>0);return src.slice(i,e.length?Math.min(...e):undefined)};
 // v215: màn Việc chuyển sang src/viec/ (3 lớp) — các luật dưới kiểm ở đó.
 const vg=fs.readFileSync(d+'src/viec/giao_dien.js','utf8'),vn=fs.readFileSync(d+'src/viec/nghiep_vu.js','utf8'),vd=fs.readFileSync(d+'src/viec/du_lieu.js','utf8'),s15=fs.readFileSync(d+'supabase/sql/v215_viec_3_lop.sql','utf8');
-const vct=than(vg,'async function veChiTiet('),gcn=than(vg,'async function guiCapNhat('),tb=than(app,'async function veChiTietTB(');
+const vct=than(vg,'async function veChiTiet('),gcn=than(vg,'async function guiCapNhat('),tbg=fs.readFileSync(d+'src/thong_bao/giao_dien.js','utf8'),tbd=fs.readFileSync(d+'src/thong_bao/du_lieu.js','utf8'),tb=than(tbg,'async function veChiTiet('),tbds=than(tbg,'async function ve(');
 
 console.log('1. Chậm khi mở việc / đọc thông báo');
 kiem(!/for\(const c of cn\|\|\[\]\)\{if\(c\.anh_path\)\{const r=await/.test(vct),'không còn ký link ảnh NỐI ĐUÔI từng cái (mỗi ảnh một lượt đi về)');
@@ -20,10 +20,10 @@ kiem(/timeout:cao\?5000:3000,maximumAge:30000/.test(app),'GPS chờ tối đa ~8
 kiem(/Promise\.all\(\[hoanTat \? layViTri\(\) :[^\]]*anh \? nen\(f\)/.test(vn),'lấy GPS (khi hoàn tất) và nén ảnh cùng lúc');
 kiem(/A\(\)\.ban\(b\);/.test(gcn),'nút Gửi khoá và quay trong lúc gửi, người dùng không bấm lại');
 kiem(/let LUOT=0/.test(app)&&/function ve\(\)\{\n  LUOT\+\+/.test(app)&&/LUOT\+\+;manCon\.push/.test(app),'mỗi lần đổi màn tăng LUOT');
-kiem(/if \(!conMoi\(l\) \|\| !khung\(\)\) return;/.test(vct)&&/luot!==LUOT/.test(tb)&&/luot!==LUOT/.test(than(app,'async function dsTB(')),'màn tải muộn không đè lên màn mới (việc, thông báo, danh sách tin)');
+kiem(/if \(!conMoi\(l\) \|\| !khung\(\)\) return;/.test(vct)&&/if \(!conMoi\(l\) \|\| !khung\(\)\) return;/.test(tb)&&/if \(!conMoi\(l\) \|\| !khung\(\)\) return;/.test(tbds),'màn tải muộn không đè lên màn mới (việc, thông báo, danh sách tin)');
 kiem(!/postgres_changes/.test(app),'tự bấm "Đã đọc" không còn kéo người đang đọc về danh sách (v210 bỏ hẳn realtime)');
-kiem(/tab==='tb'&&!manCon\.length\)dsTB\(\)/.test(app),'tin mới chỉ vẽ lại danh sách khi đang ở danh sách');
-kiem(/Promise\.all\(\[\s*sb\.from\('thong_bao'\)/.test(tb)&&/tinh_hinh_doc/.test(tb.split('Promise.all')[1]||''),'chi tiết thông báo: 3 câu bắn cùng lúc');
+kiem(/tab==='tb'&&!manCon\.length&&window\.THONGBAO\)THONGBAO\.ve\(\)/.test(app),'tin mới chỉ vẽ lại danh sách khi đang ở danh sách');
+kiem(/rpc\('thong_bao_mo'/.test(tbd)&&/Promise\.all\(\[[^]*tinh_hinh_doc/.test(than(tbd,'export async function moTB(')),'chi tiết thông báo: 1 lượt thong_bao_mo (lùi: các câu bắn cùng lúc)');
 kiem(!/toast\('Đã xác nhận'\);demTB\(\);veChiTietTB\(id\)/.test(tb),'"Đã đọc" đổi tại chỗ, không tải lại cả màn');
 kiem(/Promise\.race\(\[navigator\.serviceWorker\.ready/.test(app),'serviceWorker.ready có hạn chờ — màn Việc không treo "Đang tải" trên trình duyệt Zalo');
 kiem(/const quayLai=\(\)=>manCon\.length\?history\.back\(\):ve\(\)/.test(app)&&!/\$\('#lui'\)\.onclick=ve;/.test(app),'nút Quay lại đi theo lịch sử, chồng màn con không lệch');
