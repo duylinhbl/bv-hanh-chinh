@@ -126,7 +126,7 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
         }
         // v217: màn Vật tư tách 3 lớp — màn khoa 1 lượt, quản lý kỳ 1 lượt, xem đơn 1 lượt, bảng giá 1 lượt.
         const VTLE = /^from:vpp_/;
-        await p.evaluate(() => { window.BVAPP.me.khoa_phong_id = 'k1'; GOI.length = 0; window.BVAPP.veTab('vt'); }); await p.waitForTimeout(900);
+        await p.evaluate(() => { window.BVAPP.me.khoa_phong_id = 'k1'; window.BVAPP.me.duoc_nop_don = true; GOI.length = 0; window.BVAPP.veTab('vt'); }); await p.waitForTimeout(900);
         g = await p.evaluate(() => GOI.slice()); let n5 = (await p.textContent('#nd').catch(() => '')) || '';
         if (gop) kiem(loi.length === 0 && /Bút bi xanh/.test(n5) && g.filter(x => x === 'rpc:vat_tu_mo').length === 1 && !g.some(x => VTLE.test(x)), `${vai}: màn Vật tư của khoa 1 lượt vat_tu_mo, vẽ đúng đơn` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',') + ' | ' + n5.replace(/\s+/g, ' ').slice(0, 160)));
         else kiem(loi.length === 0 && g.includes('from:vpp_ky'), `${vai}: máy chủ chưa có vat_tu_mo thì lùi về hỏi lẻ, không lỗi` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
