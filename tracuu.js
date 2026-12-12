@@ -183,6 +183,10 @@
     const a = app();
     return a && a.moMan ? a.moMan(f) : f();
   };
+  var lui = (khac) => {
+    const a = app();
+    return a && a.quayLai ? a.quayLai() : khac();
+  };
   var BIEU = { icd10: () => moMan(() => veIcd()), thuoc: () => moMan(() => veThuoc()) };
   async function ve() {
     const n = khung();
@@ -226,7 +230,7 @@
     <p class="mut" style="margin-top:8px">Danh mục có <b>${esc(so(g.so_dong))}</b> mã.
       Nguồn: ${esc(g.ban || "chưa ghi nguồn")}.</p>
   </div><div id="ikq"></div>`;
-    $("#tcve").onclick = () => app().quayLai();
+    $("#tcve").onclick = () => lui(ve);
     const go = () => {
       st.q = $("#iq").value;
       st.bc = $("#ibc").checked;
@@ -296,7 +300,7 @@
     <button class="full" id="tgo">Tra cứu</button>
     <p class="mut" style="margin-top:8px">Danh mục thuốc bệnh viện: <b>${th.tong}</b> thuốc.</p>
   </div><div id="tkq"></div>`;
-    $("#tlen").onclick = () => app().quayLai();
+    $("#tlen").onclick = () => lui(ve);
     $("#tnhom").value = th.nhom;
     const go = () => {
       th.q = $("#tq").value;
@@ -349,7 +353,7 @@
       n.innerHTML = '<p class="mut">Không mở được thuốc này.</p>' + nutVeDs();
       $("#tve").onclick = () => {
         TH.dangXem = null;
-        app().quayLai();
+        lui(veThuoc);
       };
       return;
     }
@@ -379,7 +383,7 @@
   <div id="tform"></div>`;
     $("#tve").onclick = () => {
       TH.dangXem = null;
-      app().quayLai();
+      lui(veThuoc);
     };
     if ($("#tgan")) $("#tgan").onclick = () => formGan(t);
     if (quyen) n.querySelectorAll("[data-go]").forEach((b) => b.onclick = async () => {

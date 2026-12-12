@@ -122,12 +122,12 @@ const ngay = d => new Date(Date.now() + d * 864e5).toISOString();
   kiem(/BVAPP=\{[^}]*\bmoMan\b/.test(src), 'moMan xuất qua BVAPP cho các mô-đun dùng');
   // v224: các màn con khác cũng đi qua moMan, nút Quay lại lùi đúng 1 bước
   const lt = require('fs').readFileSync(path.join(root, 'lich.js'), 'utf8');
-  const ct = require('fs').readFileSync(path.join(root, 'ct.js'), 'utf8');
+  const ctj = require('fs').readFileSync(path.join(root, 'ct.js'), 'utf8');
   const kh = require('fs').readFileSync(path.join(root, 'kh.js'), 'utf8');
   const tk = require('fs').readFileSync(path.join(root, 'nd.js'), 'utf8');
   kiem(/moMan\(\(\) => formDoi\(/.test(lt) && /moMan\(\(\) => soan\(/.test(lt) && /moMan\(\(\) => xem\(/.test(lt) && /moMan\(\(\) => kyMoi\(/.test(lt), 'Lịch trực: Đổi trực, Tạo/Sửa/Xem kỳ đều là bước lịch sử');
   kiem(!/#lui"\)\.onclick = ve;/.test(lt) && !/'#lui'\)\.onclick = ve;/.test(lt), 'Lịch trực: nút Quay lại không vẽ thẳng màn chính nữa');
-  kiem(/moMan\(\(\) => form\(null\)\)/.test(ct), 'Lịch công tác: form thêm/sửa là bước lịch sử');
+  kiem(/moMan\(\(\) => form\(null\)\)/.test(ctj), 'Lịch công tác: form thêm/sửa là bước lịch sử');
   kiem(/moMan\(veNhap\)/.test(kh) && /moMan\(veMucA\)/.test(kh), 'Kế hoạch: Nhập số, Mục A là bước lịch sử');
   kiem(/moMan\(\(\) => \w+\(\)\.moTep\(\['vpp\.js'\], \(\) => window\.VPP\.qt\(\)\)\)/.test(tk), 'Tôi → Quản lý kỳ vật tư là bước lịch sử');
   kiem(/moMan\(\(\) => veThuoc\(\)\)/.test(tra) && /moMan\(\(\) => chiTietThuoc\(/.test(tra), 'Tra thuốc + chi tiết thuốc là bước lịch sử');

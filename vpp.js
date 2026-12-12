@@ -832,7 +832,10 @@
     if (qt.ky.trang_thai !== "mo") veTongHop();
   }
   var ganLui = () => {
-    if ($("#vluiq")) $("#vluiq").onclick = () => app().quayLai();
+    if ($("#vluiq")) $("#vluiq").onclick = () => {
+      const a = app();
+      a.quayLai ? a.quayLai() : a.veTab("tk");
+    };
   };
   function veDS() {
     const o = $("#qds");
