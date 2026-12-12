@@ -1,6 +1,6 @@
-// Soạn văn bản theo mẫu của bệnh viện (Mức 2): Gemini viết nội dung, ghép vào khung Word gốc (giữ quốc hiệu, bảng, chữ ký).
-// BẢNG đã chốt trong chat AI thì MÁY CHỦ tự dựng phụ lục, không bắt Gemini chép lại.
-// Cấu hình bi_mat: kh_script_url, kh_token, ai_model. Khóa: secret GEMINI_API_KEY.
+// Soạn văn bản theo mẫu của bệnh viện: Gemini viết nội dung, ghép vào khung Word gốc (giữ quốc hiệu, bảng, chữ ký).
+// Mọi PHỤ LỤC đã chốt trong chat AI thì MÁY CHỦ tự dựng thành file Word riêng. AI bị chặn/quá tải/hết giờ thì dựng thân văn bản theo mẫu.
+// Cấu hình bi_mat: kh_script_url, kh_token, ai_model, ai_model_manh. Khóa: secret GEMINI_API_KEY.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { unzipSync, zipSync } from 'npm:fflate@0.8.2';
 
@@ -22,12 +22,12 @@ Quy tắc:
 - Văn bản thuần, không markdown (không **, #). Số tiền ghi cả số và bằng chữ.
 - Số liệu, tên người, số văn bản căn cứ lấy đúng từ yêu cầu và tệp đính kèm. Điều chưa biết thì để [ ] — tuyệt đối không bịa số, tên, ngày.
 - Chỉ dùng căn cứ pháp lý có trong mẫu tham khảo hoặc người dùng cung cấp; không tự thêm điều luật.
-- BẢNG: khi nội dung là danh mục/bảng số liệu từ Excel thì dựng bảng ĐẦY ĐỦ: giữ ĐÚNG và ĐỦ các cột, đúng thứ tự và tên cột của Excel (tối đa 8 cột; tuyệt đối không bỏ cột nào, đặc biệt các cột định mức/số km, kể cả cột định mức của bệnh viện nếu có trong Excel hoặc trong yêu cầu), giữ ĐỦ các hàng (đến 100 hàng), mỗi hàng một dòng riêng dạng "ô 1 | ô 2 | ô 3", ô ngắn gọn. Không dán nguyên dữ liệu Excel vào một dòng.
+- BẢNG: khi nội dung là danh mục/bảng số liệu từ Excel thì dựng bảng ĐẦY ĐỦ: giữ ĐÚNG và ĐỦ các cột, đúng thứ tự và tên cột của Excel (tối đa 8 cột), giữ ĐỦ các hàng (đến 100 hàng), mỗi hàng một dòng riêng dạng "ô 1 | ô 2 | ô 3", ô ngắn gọn. Không dán nguyên dữ liệu Excel vào một dòng.
 - Quyết định KHÔNG có dòng "Kính gửi".
 - KINH PHÍ: CHỈ đưa mục "Kinh phí và nguồn kinh phí" khi việc này THỰC SỰ CHI TIỀN (mua sắm, sửa chữa, thuê dịch vụ, chi hỗ trợ, thanh toán, phê duyệt dự toán) hoặc người soạn có nêu số tiền. Việc ban hành/phê duyệt định mức, danh mục, quy trình, quy chế, cơ cấu tổ chức, kế hoạch công tác, báo cáo, nhân sự thì TUYỆT ĐỐI KHÔNG có mục kinh phí và KHÔNG đưa "Phòng Tài chính Kế toán" vào phần Kính gửi. Không bao giờ bịa câu "chi từ nguồn kinh phí hoạt động thường xuyên".
 - CĂN CỨ phải nêu RÕ văn bản: số, ngày tháng năm, cơ quan ban hành, trích yếu. Căn cứ Điều lệ bệnh viện ghi nguyên văn: "Căn cứ Quyết định số 73/QĐ-HĐTV-CSDT ngày 05 tháng 5 năm 2017 của Hội đồng thành viên Công ty TNHH MTV Cao su Dầu Tiếng về việc ban hành Điều lệ tổ chức và hoạt động của Bệnh viện đa khoa Cao su Dầu Tiếng;". Cấm viết căn cứ chung chung kiểu "Căn cứ Điều lệ tổ chức và hoạt động của Bệnh viện đã được phê duyệt". Chưa biết số/ngày thì để [ ], không bỏ trống cũng không bịa.
-- PHỤ LỤC: khi người soạn yêu cầu tách phụ lục, hoặc bảng dài quá 10 hàng, thì KHÔNG để bảng trong thân văn bản. Thân văn bản chỉ dẫn chiếu "(chi tiết theo Phụ lục đính kèm)". Đặt phụ lục ở CUỐI, bắt đầu bằng một dòng chỉ có chữ "PHỤ LỤC", dòng kế là tên phụ lục, rồi dòng "(Đính kèm Tờ trình số [ ] ngày [ ] tháng [ ] năm [ ] của Bệnh viện Đa khoa Cao su Dầu Tiếng)", rồi mới đến bảng. Hệ thống sẽ tự tách phần từ chữ "PHỤ LỤC" trở đi thành MỘT FILE WORD RIÊNG. Đã nhắc "Phụ lục đính kèm" trong thân văn bản thì BẮT BUỘC phải có phần PHỤ LỤC ở cuối với BẢNG ĐỦ CỘT ĐỦ HÀNG; tuyệt đối không nhắc phụ lục rồi bỏ trống. RIÊNG trường hợp lời nhắc nói rõ hệ thống đã có sẵn bảng và tự đưa vào Phụ lục thì bạn KHÔNG viết bảng và KHÔNG viết phần PHỤ LỤC, chỉ dẫn chiếu trong thân văn bản; khi đó trả thêm trường ten_phu_luc là tên danh mục viết hoa (VD: "DANH MỤC ĐỊNH MỨC TUYẾN ĐƯỜNG CHUYỂN VIỆN VÀ CÔNG TÁC").
-- Nội dung chính (Điều 1 / phần đề nghị) phải nói ĐÚNG đối tượng của việc được giao và ý của người soạn (VD: phê duyệt định mức thì viết định mức, không đổi thành kế hoạch hay việc khác). Chỉ dùng căn cứ liên quan trực tiếp, không chép căn cứ của việc khác. Theo cấu trúc chuẩn trong mẫu tham khảo.
+- PHỤ LỤC: khi người soạn yêu cầu tách phụ lục, hoặc bảng dài quá 10 hàng, thì KHÔNG để bảng trong thân văn bản. Thân văn bản chỉ dẫn chiếu "(chi tiết theo Phụ lục đính kèm)". Đặt phụ lục ở CUỐI, bắt đầu bằng một dòng chỉ có chữ "PHỤ LỤC", dòng kế là tên phụ lục, rồi dòng "(Đính kèm Tờ trình số [ ] ngày [ ] tháng [ ] năm [ ] của Bệnh viện Đa khoa Cao su Dầu Tiếng)", rồi mới đến bảng. RIÊNG trường hợp lời nhắc nói rõ hệ thống đã có sẵn các phụ lục và tự dựng file riêng thì bạn KHÔNG viết bảng và KHÔNG viết phần PHỤ LỤC, chỉ dẫn chiếu trong thân văn bản; khi đó trả thêm trường ten_phu_luc là tên danh mục viết hoa.
+- Nội dung chính (Điều 1 / phần đề nghị) phải nói ĐÚNG đối tượng của việc được giao và ý của người soạn. Chỉ dùng căn cứ liên quan trực tiếp, không chép căn cứ của việc khác.
 - ve_viec là TRÍCH YẾU của văn bản (viết sau chữ "V/v"), VD "phê duyệt định mức tuyến đường chuyển viện và công tác". Không chép lại tên việc được giao nếu tên đó là lời nhắc việc ("ghi lại tất cả các vị trí...").
 Trả về JSON: {"ve_viec": "trích yếu ngắn, viết thường, không có chữ 'Về việc', không dấu chấm cuối", "noi_dung": "thân văn bản"}.`;
 
@@ -46,7 +46,7 @@ const cacheMau = new Map<string, { docx: Uint8Array; protos: any }>();
 async function layMau(sv: any, ma: string) {
   const c = cacheMau.get(ma); if (c) return c;
   try {
-    const base = 'https://hanhchinh.benhviencaosudautieng.vn/mau/';
+    const base = 'https://duylinhbl.github.io/bv-hanh-chinh/mau/';
     const [a, jj] = await Promise.all([fetch(base + ma + '.docx', { signal: AbortSignal.timeout(20000) }), fetch(base + ma + '.json', { signal: AbortSignal.timeout(20000) })]);
     if (a.ok && jj.ok) { const m = { docx: new Uint8Array(await a.arrayBuffer()), protos: (await jj.json()).protos }; cacheMau.set(ma, m); return m; }
   } catch (_) { /* dùng Apps Script */ }
@@ -110,7 +110,7 @@ function ghepWord(mau: { docx: Uint8Array; protos: any }, veViec: string, noi: s
       const cells = s.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
       while (cells.length > 1 && cells[cells.length - 1] === '') cells.pop();
       if (cells.length >= 2 && cells.length <= 8 && cells.every((c) => c.length <= 200)) { if (tb.length < 120) tb.push(cells); continue; }
-      flush(); ps.push(mk('thuong', cells.join('; ').slice(0, 1500))); continue; // dòng '|' bất thường: coi là văn bản, không dựng bảng
+      flush(); ps.push(mk('thuong', cells.join('; ').slice(0, 1500))); continue;
     }
     flush();
     if (!laTT) { if (/^Kính gửi/.test(s)) { boKg = true; continue; } if (boKg && /^[-–•]/.test(s)) continue; boKg = false; }
@@ -165,7 +165,6 @@ function phuLucDocx(noi: string): Uint8Array {
 
 // Tách TẤT CẢ phụ lục đã chốt trong kết quả chat AI: mỗi khối bảng (nhiều dòng có dấu |)
 // kèm theo mấy dòng tiêu đề ngay phía trên nó ("PHỤ LỤC 2", "DANH MỤC ...", "(Đính kèm ...)").
-// Máy chủ tự dựng file Word cho từng phụ lục, không bắt Gemini chép lại bảng.
 function phuLucTuKQ(src: string): { tieu: string[]; rows: string[][] }[] {
   const dong = String(src || '').replace(/\r/g, '').split('\n');
   const hang = (l: string): string[] | null => {
@@ -210,7 +209,7 @@ function trichYeu(yc: string, tieuDe: string): string {
   let t = (m ? m[0] : d1).replace(/\s+/g, ' ').trim();
   t = t.replace(/\s*c\u1ee7a B\u1ec7nh vi\u1ec7n \u0110a khoa Cao su D\u1ea7u Ti\u1ebfng/gi, '').replace(/\s*tr\u1ef1c thu\u1ed9c B\u1ec7nh vi\u1ec7n.*$/i, '');
   t = t.split(/(?<=[a-z\u00e0-\u1ef9\d])\.\s/)[0].replace(/\.$/, '').trim();
-  // c\u1eaft ph\u1ea7n ph\u1ee5 cho g\u1ecdn, mi\u1ec5n c\u00f2n \u0111\u1ee7 \u00fd
+  // cắt phần phụ cho gọn, miễn còn đủ ý
   const cat = t.replace(/\s+(k\u00e8m theo|cho c\u00e1c|\u0111\u1ec3 |t\u1eeb ng\u00e0y|\u00e1p d\u1ee5ng|l\u00e0m c\u01a1 s\u1edf)\b.*$/i, '').trim();
   if (cat.length >= 25) t = cat;
   if (t.length > 110) { const c = t.slice(0, 110); t = c.slice(0, Math.max(c.lastIndexOf(' '), 60)); }
@@ -218,8 +217,7 @@ function trichYeu(yc: string, tieuDe: string): string {
   return (t.length >= 12 ? t : td).toLowerCase();
 }
 
-// Dựng thân văn bản THEO MẪU, không cần AI. Dùng khi Gemini từ chối (RECITATION) hoặc quá tải:
-// cấu trúc là cố định, nội dung riêng lấy từ "Ý chính" người dùng đã gõ.
+// Dựng thân văn bản THEO MẪU, không cần AI. Dùng khi Gemini từ chối (RECITATION), quá tải hoặc hết giờ.
 function soanTheoMau(loai: string, tieuDe: string, yc: string, coBang: boolean): { ve_viec: string; noi_dung: string } {
   const CC73 = 'Căn cứ Quyết định số 73/QĐ-HĐTV-CSDT ngày 05 tháng 5 năm 2017 của Hội đồng thành viên Công ty TNHH MTV Cao su Dầu Tiếng về việc ban hành Điều lệ tổ chức và hoạt động của Bệnh viện đa khoa Cao su Dầu Tiếng;';
   const y = String(yc || '').replace(/\r/g, '').split('\n').map((x) => x.trim().replace(/^[-–•]\s*/, '')).filter(Boolean);
@@ -304,15 +302,16 @@ Deno.serve(async (req) => {
     if (action === 'luu') {
       const { data: vb } = await uc.from('van_ban_viec').select('id,viec_id,ten_file,storage_path,mau_ma').eq('id', b.van_ban_id).maybeSingle();
       if (!vb) return out({ loi: 'Không tìm thấy văn bản' }, 404);
-      const { data: v } = await uc.from('viec').select('tieu_de,loai_cv').eq('id', vb.viec_id).maybeSingle();
+      const { data: v } = await uc.from('viec').select('tieu_de,loai_viec_id').eq('id', vb.viec_id).maybeSingle();
       if (!v) return out({ loi: 'Không có quyền với việc này' }, 403);
-      const { data: lc } = await sv.from('loai_cong_viec').select('ten,drive_folder_id').eq('ma', v.loai_cv || 'khac').maybeSingle();
+      // v222: thư mục Drive theo nhóm của loại việc (loai_viec.nhom); việc chưa chọn loại thì vào "Khác"
+      const { data: lv } = v.loai_viec_id ? await sv.from('loai_viec').select('nhom').eq('id', v.loai_viec_id).maybeSingle() : { data: null };
       const dl = await sv.storage.from('anh').download(vb.storage_path);
       if (dl.error || !dl.data) return out({ loi: 'Không tải được file Word đã soạn' }, 500);
       const buf = new Uint8Array(await dl.data.arrayBuffer());
       const now = new Date().toISOString();
       try {
-        const j = await appsScript(sv, { action: 'luu_van_ban', ten_file: vb.ten_file, b64: b64(buf), mime: MIME, loai_ten: lc?.ten || 'Khác', folder_id: lc?.drive_folder_id || '', viec_ten: sach(v.tieu_de, 60) });
+        const j = await appsScript(sv, { action: 'luu_van_ban', ten_file: vb.ten_file, b64: b64(buf), mime: MIME, loai_ten: lv?.nhom || 'Khác', folder_id: '', viec_ten: sach(v.tieu_de, 60) });
         await sv.from('van_ban_viec').update({ drive_url: j.url, luu_luc: now }).eq('id', vb.id);
         return out({ ok: true, drive: true, url: j.url, thu_muc: j.thu_muc });
       } catch (e) {
@@ -343,7 +342,6 @@ Deno.serve(async (req) => {
     const cfg: Record<string, string> = Object.fromEntries((bm || []).map((x: any) => [x.k, x.v]));
     if (cfg.ai_tat === '1') return out({ loi: 'Trợ lý AI đang tạm tắt' }, 503);
 
-    // Kết quả người dùng đã chốt khi làm việc với AI về tệp — đây mới là số liệu cuối, ưu tiên hơn tệp gốc
     const kqAI = String(b.ket_qua_ai || '').slice(0, 25000);
 
     // Các phụ lục đã chốt: máy chủ tự dựng file Word, chỉ gửi cho Gemini bản mô tả ngắn
@@ -351,10 +349,9 @@ Deno.serve(async (req) => {
     const moTaPL = dsPL.map((x, k) => `${x.tieu[0] || 'PHỤ LỤC ' + (k + 1)}: ${x.rows.length} dòng, cột: ${x.rows[0].join(' | ')}`).join('; ');
     const kqGui = dsPL.length
       ? kqAI.split('\n').filter((l) => !l.includes('|')).join('\n').trim().slice(0, 4000) +
-        `\n\n[\u0110\u00c3 CH\u1ed0T ${dsPL.length} PH\u1ee4 L\u1ee4C: ${moTaPL}. Hệ thống TỰ dựng các phụ lục này thành file Word riêng — tuyệt đối KHÔNG chép bảng vào thân văn bản, chỉ dẫn chiếu "(chi tiết theo Phụ lục ${dsPL.length > 1 ? '1, ' + dsPL.length : ''} đính kèm)".]`
+        `\n\n[ĐÃ CHỐT ${dsPL.length} PHỤ LỤC: ${moTaPL}. Hệ thống TỰ dựng các phụ lục này thành file Word riêng — tuyệt đối KHÔNG chép bảng vào thân văn bản, chỉ dẫn chiếu "(chi tiết theo Phụ lục đính kèm)".]`
       : kqAI;
 
-    // Tệp đính kèm của việc (nếu có) làm dữ liệu nguồn
     let tep = '';
     const fp = b.file_path || v.file_path;
     if (fp) {
@@ -370,7 +367,7 @@ Deno.serve(async (req) => {
       const ls = (ds || []).map((x: any) => `- ${x.ma}: ${x.ten} (${x.mo_ta || ''})`).join('\n');
       const tx = await goiGemini(key, cfg.ai_model || 'gemini-flash-lite-latest', {
         systemInstruction: { parts: [{ text: 'Bạn là trợ lý của Phòng Tổ chức Hành chính bệnh viện. Đọc việc được giao và dữ liệu tệp, chọn loại văn bản cần soạn phù hợp nhất trong danh sách, và viết sẵn y_chinh: 2-4 câu tóm tắt ý chính cần trình/quyết định (nội dung, số liệu chính lấy từ tệp, đối tượng, thời gian; chỗ chưa rõ ghi [ ]). Không bịa số. Chỉ trả JSON.' }] },
-        contents: [{ role: 'user', parts: [{ text: `VIỆC: ${v.tieu_de}${v.mo_ta ? '\nMô tả: ' + v.mo_ta : ''}\n\nDANH SÁCH LOẠI VĂN BẢN:\n${ls}${kqAI ? '\n\nSỐ LIỆU CHỐT (người dùng đã làm việc với AI về tệp này, DÙNG CÁI NÀY):\n' + kqAI : ''}\n\nDỮ LIỆU TỆP GỐC${kqAI ? ' (chỉ tham khảo, số liệu đã cũ)' : ''}:\n${tep.slice(0, 12000) || '(không đọc được tệp)'}` }] }],
+        contents: [{ role: 'user', parts: [{ text: `VIỆC: ${v.tieu_de}${v.mo_ta ? '\nMô tả: ' + v.mo_ta : ''}\n\nDANH SÁCH LOẠI VĂN BẢN:\n${ls}${kqAI ? '\n\nSỐ LIỆU CHỐT (người dùng đã làm việc với AI về tệp này, DÙNG CÁI NÀY):\n' + kqGui : ''}\n\nDỮ LIỆU TỆP GỐC${kqAI ? ' (chỉ tham khảo, số liệu đã cũ)' : ''}:\n${tep.slice(0, 12000) || '(không đọc được tệp)'}` }] }],
         generationConfig: { temperature: 0.2, maxOutputTokens: 1024, responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { mau_ma: { type: 'STRING' }, y_chinh: { type: 'STRING' } }, required: ['mau_ma', 'y_chinh'] } },
       }, T0 + 50000);
       let g: any = {}; try { g = JSON.parse(tx.replace(/^```json\s*|```$/g, '')); } catch (_) { /* bỏ qua */ }
@@ -384,8 +381,6 @@ Deno.serve(async (req) => {
     }
     const mau = await layMau(sv, m.ma);
     const dungNguoi = (kemTep: boolean) => `LOẠI VĂN BẢN: ${m.ten}\nVIỆC ĐƯỢC GIAO: ${v.tieu_de}${v.mo_ta ? '\nMô tả: ' + v.mo_ta : ''}\n\nYÊU CẦU CỦA NGƯỜI SOẠN:\n${yc || '(không có, soạn theo việc được giao)'}\n\nMẪU THAM KHẢO CỦA BỆNH VIỆN (chỉ học văn phong, bố cục, căn cứ; không chép nguyên số liệu cũ):\n${m.mau_text || ''}${kqAI ? '\n\nSỐ LIỆU CHỐT — BẮT BUỘC DÙNG (người soạn đã làm việc với AI trên tệp này và chốt kết quả dưới đây; mọi con số, danh sách, tên gọi trong văn bản phải lấy từ đây, KHÔNG lấy số cũ trong tệp gốc):\n' + kqGui : ''}${tep && kemTep && !dsPL.length ? '\n\nTỆP GỐC' + (kqAI ? ' (chỉ để hiểu bối cảnh, số liệu trong đây ĐÃ CŨ, không đưa vào văn bản)' : ' (dữ liệu nguồn)') + ':\n' + tep : ''}${cu ? '\n\nVĂN BẢN ĐÃ SOẠN TRƯỚC ĐÓ (toàn văn, gồm cả phần khung đầu/cuối):\n' + cu + '\n\nĐây là yêu cầu CHỈNH SỬA: giữ nguyên phần đúng, chỉ sửa theo ý trong mục YÊU CẦU, trả về lại ĐẦY ĐỦ thân văn bản (không chỉ phần sửa).' : ''}`;
-    // Ưu tiên model mạnh (bảng dài không bị cắt). Quá tải / hết hạn mức -> tụt xuống model nhẹ.
-    // Gemini báo RECITATION (bản thảo giống nguyên văn tài liệu nguồn) -> thử lại: bỏ TỆP GỐC, tăng temperature, bắt diễn đạt lại.
     const mManh = cfg.ai_model_manh || 'gemini-flash-latest', mNhe = cfg.ai_model || 'gemini-flash-lite-latest';
     // Bảng đã do máy chủ dựng thì AI chỉ viết phần chữ ngắn -> dùng model nhẹ trước cho nhanh
     const dsModel = [...new Set(dsPL.length ? [mNhe, mManh] : [mManh, mNhe])];
@@ -422,7 +417,6 @@ Deno.serve(async (req) => {
       kq = soanTheoMau(m.loai, v.tieu_de, yc, dsPL.length > 0);
       canhBao = 'AI không soạn được (' + canhBao + '). Bản này do hệ thống tự dựng theo mẫu bệnh viện từ Ý chính của bồ — đọc kỹ lại câu chữ, phần căn cứ và số liệu trước khi trình.';
     } else canhBao = '';
-    // Nhắc "Phụ lục đính kèm" mà không xuất bảng phụ lục: soạn lại MỘT lần
     const coPL = (x: string) => /^[\s]*PH[\u1ee4U] L[\u1ee4U]C\b/im.test(x);
     if (!dsPL.length && /phụ lục/i.test(String(kq.noi_dung)) && !coPL(String(kq.noi_dung)) && HAN_CHOT - Date.now() > 30000) {
       try {

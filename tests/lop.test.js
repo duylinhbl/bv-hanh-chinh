@@ -105,4 +105,13 @@ console.log('Toàn app');
   const ten = new Set(MAN.map(m => m[1]).concat('app.js'));
   kiem(goc.filter(f => /^\/\/ TỰ SINH từ src\//.test(doc(f))).every(f => ten.has(f)), 'mỗi tệp tự sinh đều được kiểm luật 3 lớp ở trên');
 }
+console.log('Sửa DB v222');
+{
+  const tatCa = ['src', 'supabase/functions'].flatMap(t => { const d = x => fs.readdirSync(path.join(R, x), { withFileTypes: true }).flatMap(e => e.isDirectory() ? d(x + '/' + e.name) : /\.(js|ts)$/.test(e.name) ? [x + '/' + e.name] : []); return d(t); });
+  const cu = tatCa.filter(f => /\bloai_cv\b|\bnap_tam\b|vpp_cap_phat[^;]*\bnguoi_nhan\b/.test(doc(f)));
+  kiem(cu.length === 0, 'không mã nào còn dùng cột/bảng đã bỏ (viec.loai_cv, nap_tam, vpp_cap_phat.nguoi_nhan)' + (cu.length ? ' — ' + cu.join(', ') : ''));
+  const sm = doc('supabase/functions/soan-mau/index.ts');
+  kiem(/select\('tieu_de,loai_viec_id'\)/.test(sm) && /from\('loai_viec'\)\.select\('nhom'\)/.test(sm), 'soan-mau lưu Drive theo loai_viec.nhom');
+  ['v222a_vpp_cap_phat_ten_nguoi_nhan', 'v222b_viec_gop_loai', 'v222c_xoa_nap_tam'].forEach(f => kiem(fs.existsSync(path.join(R, 'supabase/sql/' + f + '.sql')) && /HOÀN TÁC|rollback|hoàn tác/i.test(doc('supabase/sql/' + f + '.sql')), 'có tệp ' + f + '.sql kèm cách hoàn tác'));
+}
 ket('lop');

@@ -131,7 +131,7 @@ create table if not exists vpp_cap_phat (
   ma            text not null references vpp_danh_muc(ma),
   so_luong      numeric(12,2) not null check (so_luong >= 0),
   don_gia       numeric(12,2) not null default 0 check (don_gia >= 0),
-  nguoi_nhan    text,
+  ten_nguoi_nhan text,          -- v222a: đổi tên từ nguoi_nhan (quy ước: chữ = ten_*)
   tao_luc       timestamptz not null default now(),
   unique (ky_id, khoa_phong_id, ma)
 );

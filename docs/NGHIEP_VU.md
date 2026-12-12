@@ -116,10 +116,10 @@
 
 ## Soạn văn bản theo mẫu bệnh viện (v48)
 - (v53) Luồng 1 màn hình: 👁 Xem file > nút xanh "Soạn tờ trình / quyết định từ file này" > AI tự gợi ý loại + viết sẵn ý chính (action `goi_y`) > người dùng sửa ý > Soạn > Xem / Chỉnh lại > 💾 Lưu (Drive nếu cầu nối sẵn sàng, không thì lưu trong app) > ✔ Kết thúc. Khung Word mẫu đặt ở thư mục `mau/` của repo (GitHub Pages), function lấy từ đó, Apps Script chỉ còn dùng để lưu Drive.
-- (v49, cũ) Luồng: mở file Excel/Word của việc (👁 Xem) > khung AI > "📝 Soạn tờ trình / quyết định theo mẫu BV": tích chọn loại (bảng `mau_van_ban`, 6 mẫu), nhập ý, AI đọc tệp + ý rồi bấm "Tải Word" hoặc "Lưu vào Drive". Chi tiết việc chỉ còn danh sách văn bản đã soạn, loại công việc và nút Kết thúc. Giao việc có chọn "Loại công việc" (`viec.loai_cv`, bảng `loai_cong_viec`); người giao đổi được trong khung này.
+- (v49, cũ) Luồng: mở file Excel/Word của việc (👁 Xem) > khung AI > "📝 Soạn tờ trình / quyết định theo mẫu BV": tích chọn loại (bảng `mau_van_ban`, 6 mẫu), nhập ý, AI đọc tệp + ý rồi bấm "Tải Word" hoặc "Lưu vào Drive". Chi tiết việc chỉ còn danh sách văn bản đã soạn, loại công việc và nút Kết thúc. Giao việc có chọn "Loại công việc" (từ v222 chỉ còn `viec.loai_viec_id` → bảng `loai_viec`; cột `viec.loai_cv` đã bỏ).
 - Edge Function `soan-mau` (actions soan / luu / tai): Gemini (model theo `bi_mat.ai_model`, hiện `gemini-flash-lite-latest`) viết thân văn bản, ghép vào khung Word gốc (giữ quốc hiệu, bảng, chữ ký). Kết quả lưu storage `anh/<viec>/vb-*.docx` và bảng `van_ban_viec`.
 - Khung mẫu (docx + json) nằm Drive: thư mục "Văn bản soạn từ app" > "_mau" (id 1EM4CbhTyt9fazJ8GamFg0QNHwFkQm9eP). Tạo khung từ file gốc bằng `tools/gan_mau.py <thư mục nguồn> <thư mục ra>`. Muốn thêm mẫu: gắn khung, đưa 2 file `<ma>.docx` + `<ma>.json` vào `_mau`, thêm dòng vào `mau_van_ban`.
-- Lưu Drive: Apps Script `apps-script/VanBan.gs` (vb_mau_lay, luu_van_ban). Thư mục đích: `loai_cong_viec.drive_folder_id` nếu có, không thì "Văn bản soạn từ app" > tên loại > tên việc.
+- Lưu Drive: Apps Script `apps-script/VanBan.gs` (vb_mau_lay, luu_van_ban). Thư mục đích (từ v222): "Văn bản soạn từ app" > nhóm của loại việc (`loai_viec.nhom`, chưa chọn loại thì "Khác") > tên việc.
 - Nút "Kết thúc việc" (chỉ người giao): ghi cập nhật `da_dong` như "Xác nhận đóng việc".
 
 
@@ -1153,7 +1153,7 @@ Bảng dữ liệu:
 - `vpp_ky` — thang, han_dang_ky, trang_thai (mở → khoá → đã duyệt → đã thanh toán)
 - `vpp_dang_ky` — ky, to, ma_hang, so_luong, ghi_chu (đúng cột Giấy đề nghị)
 - `vpp_bao_gia` — ky, nhom, ncc, ma_hang, don_gia, **nguon** (`ke_thua` = bê từ kỳ trước | `sua` = nhân viên gõ mới), nguoi_sua, sua_luc. Mở kỳ mới là app chép nguyên bảng giá kỳ trước sang với `nguon='ke_thua'`; ô nào nhân viên gõ đè thì chuyển sang `sua`. Nhờ cột này mới trả lời được "tháng nào món này đổi giá, ai sửa".
-- `vpp_cap_phat` — ky, to, ma_hang, so_luong_cap, don_gia, thanh_tien, nguoi_nhan
+- `vpp_cap_phat` — ky, to, ma_hang, so_luong_cap, don_gia, thanh_tien, ten_nguoi_nhan (v222a: trước là nguoi_nhan)
 
 Luồng trong app:
 
@@ -2230,3 +2230,17 @@ Kiểm thử: tests/v211.test.js (tĩnh, so bản thu gọn với nguồn), test
 - tests/lop.test.js quét TOÀN APP: 32 tệp trong src/ + mọi tệp ở gốc → 0 chỗ ngoài lớp dữ liệu gọi máy chủ; mọi tệp mã ở gốc là bản tự sinh (trừ thư viện supabase, config.js, sw.js — sw.js không gọi máy chủ dữ liệu).
 - Kiểm: tests/khung_nghiep_vu.test.js (26 bài), lop.test.js, các bài trình duyệt nạp app.js (ds_viec, quy_trinh, soan_vb, nut_back, tro_ly, v211, v212).
 - Không đổi số lượt hỏi khi mở app (vẫn 1 lượt khoi_dong). Lùi bản: main về 688c863 (v220).
+
+## v222 — 3 sửa CSDL theo quy ước đặt tên (12/12/2026)
+
+Anh Linh duyệt cả 3 (biết xoá là không lấy lại được, yêu cầu sao lưu trước). Mỗi sửa có tệp SQL riêng kèm cách hoàn tác.
+
+1. `v222a`: `vpp_cap_phat.nguoi_nhan` (chữ) → `ten_nguoi_nhan`. Theo quy ước: `nguoi_*` luôn là khoá trỏ `nguoi_dung(id)`, cột chứa tên ghi tay là `ten_*`. Bảng 0 dòng.
+2. `v222b`: bảng `viec` còn MỘT cột loại là `loai_viec_id`. Bỏ `loai` (luôn 'thuong', không ai đọc) và `loai_cv` (chỉ hàm soan-mau đọc).
+   - Trước đó đã triển khai soan-mau bản 20: lưu Drive theo `loai_viec.nhom`, việc chưa chọn loại thì vào "Khác" như cũ.
+   - Sao lưu: bảng `viec_loai_cu_v222` (49 dòng, khoá với anon/authenticated). 3 việc "hanh_chinh" chưa có loại → gán loại 15 (Công văn, biên bản, tờ trình chung).
+   - Bảng `loai_cong_viec` giữ nguyên.
+   - Lưu ý: bản soan-mau trong repo trước đây KHÁC bản đang chạy (bản 19); v222 lấy bản đang chạy làm gốc, chỉ sửa đoạn lưu Drive, repo nay khớp bản 20.
+3. `v222c`: xoá bảng thử `nap_tam` (4 dòng p1–p4, không hàm/view/khoá ngoại/mã nào dùng). Dữ liệu chép trong tệp SQL và Thư viện dự án `sao-luu/`.
+
+Kiểm: `kiem_thu()` 25/25 sau từng bước; `tests/lop.test.js` thêm phần "Sửa DB v222" (không mã nào còn dùng cột/bảng đã bỏ, soan-mau dùng loai_viec.nhom).
