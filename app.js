@@ -445,7 +445,7 @@ var BVNV = (() => {
 })();
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='221';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='223';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 // v221: khung app tách 3 lớp. Tệp này là GIAO DIỆN khung; luật + máy chủ ở src/khung/nghiep_vu.js → du_lieu.js,
 // đóng gói thành biến BVNV ngay trước tệp này trong app.js (tools/thu_gon.sh). Ở đây không có kết nối máy chủ.
 const NV=BVNV;NV.ketNoi(BV);
@@ -1142,7 +1142,7 @@ function ganNutPush(){const b=$('#bpush');if(b)b.onclick=async()=>{ban(b);try{aw
 function diDen(u){
   try{const q=new URL(u,location.href).searchParams;
     if(q.get('tb')){tab='tb';ve();thongBao(T=>T.chiTiet(q.get('tb')))}
-    else if(q.get('v')){tab='toi';ve();chiTiet(q.get('v'))}
+    else if(q.get('v')||q.get('viec')){tab='toi';ve();chiTiet(q.get('v')||q.get('viec'))} // v223: thông báo nhắc hạn cũ dùng ?viec=
     else if(q.get('t')==='lt'){tab='lt';ve()}
     else if(q.get('ct')){tab='ct';ve()}
   }catch(_){}

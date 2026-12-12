@@ -2244,3 +2244,10 @@ Anh Linh duyệt cả 3 (biết xoá là không lấy lại được, yêu cầu
 3. `v222c`: xoá bảng thử `nap_tam` (4 dòng p1–p4, không hàm/view/khoá ngoại/mã nào dùng). Dữ liệu chép trong tệp SQL và Thư viện dự án `sao-luu/`.
 
 Kiểm: `kiem_thu()` 25/25 sau từng bước; `tests/lop.test.js` thêm phần "Sửa DB v222" (không mã nào còn dùng cột/bảng đã bỏ, soan-mau dùng loai_viec.nhom).
+
+## v223 — Nhắc việc đúng giờ hạn, nhất là việc tự giao (12/12/2026)
+- Người dùng báo việc tự giao "không hiện thông báo". Log thật: máy chủ có gửi, nhưng sai lúc: việc hạn trong ngày bị đẩy câu "Đến hạn ngày mai" ngay lúc tạo, tới giờ hạn thì im. 33/49 việc là việc tự giao, nhiều việc dùng như lời nhắc giờ.
+- Luật mới (hàm thuần `nhac_viec_chon`, bản cập nhật tự kiểm 13 tình huống): còn ≤30 phút tới hạn (hoặc vừa quá dưới 15 phút) đẩy "⏰ Còn N phút"/"Đến hạn"; "Hạn ngày mai/hôm nay" chỉ cho việc tạo trước hạn hơn 24 giờ; quá hạn nhắc 8 giờ sáng 3 ngày đầu, ngày 3 báo thêm người giao; chờ xác nhận báo người giao 1 lần.
+- Dời hạn là mốc mới, được nhắc lại (khoá chống trùng = id việc @ mốc hạn). Việc đã huỷ không còn bị nhắc.
+- Bấm thông báo nhắc hạn trước đây mở `./?viec=` mà app chỉ hiểu `./?v=` nên về trang chủ; nay máy chủ gửi `./?v=`, app hiểu cả hai.
+- Còn lại ngoài tầm sửa mã: 76/96 người chưa có máy nào đăng ký nhận thông báo (push_log 'khong_may'); iPhone phải thêm app vào Màn hình chính mới bật được.
