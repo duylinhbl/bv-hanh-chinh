@@ -35,6 +35,8 @@ const gia = (me, gop) => `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'
       if(GOP&&n==='tai_khoan_mo')return{data:{xem_tc:true,chua_bat_push:[{ho_ten:'Người Chưa Bật',khoa:'KHOA NỘI',da_dang_nhap:true,so_may:0}],suc_khoe:{sao_luu:{luc:new Date().toISOString(),so_bang:58,so_dong:9000,so_tep:3,ok:true},kiem_thu:[{dot:'d',luc:new Date().toISOString(),ten:'A1',dat:true}],bao_cao:{tu:'2026-12-01',luc:'2026-12-08T01:00:00Z',ok:true,so_viec:31}}},error:null};
       if(GOP&&n==='nguoi_dung_ds')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử',so_dien_thoai:'0909000111',vai_tro:'nhan_vien',la_quan_tri:true,hoat_dong:true,auth_id:'a1',khoa_phong_id:'k1'},{id:'u2',ho_ten:'Sếp',so_dien_thoai:'0909000222',vai_tro:'bgd',hoat_dong:true,auth_id:null,khoa_phong_id:null}],khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'}]},error:null};
       if(GOP&&n==='ke_hoach_mo')return{data:{nhap_tc:true,dong:[{id:1,thu_tu:1,stt:'B',hang_muc:'TỔNG THU',cap:0,kh_nam:9e9},{id:2,thu_tu:2,stt:'II',hang_muc:'CHI THƯỜNG XUYÊN',cap:1,kh_nam:5e9},{id:3,thu_tu:3,stt:'5',hang_muc:'Điện',cap:2,kh_nam:1e8,thang:[1e6,2e6]},{id:4,thu_tu:4,stt:'D',hang_muc:'THU-CHI',cap:0,kh_nam:1}]},error:null};
+      if(GOP&&n==='tra_thuoc_mo')return{data:{quyen:true,tong:307,co_icd:true},error:null};
+      if(GOP&&n==='tra_icd')return{data:{ma:[{ma:'I10',ten:'Tăng huyết áp vô căn (nguyên phát)',k_chinh:false}],huy:[]},error:null};
       if(GOP&&n==='doc_thong_bao')return{data:{da_doc_luc:'2026-12-12T03:00:00Z',chua_doc:0},error:null};
       if(!GOP&&/_mo$/.test(n))return{data:null,error:{code:'PGRST202',message:'Could not find the function (chưa có hàm)'}};
       return{data:n==='ds_nguoi_truc'?[]:null,error:null}},
@@ -169,6 +171,14 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
           await p.evaluate(() => { GOI.length = 0; }); await p.click('#nhn').catch(() => {}); await p.waitForSelector('.nh-r', { timeout: 2000 }).catch(() => {});
           g = await p.evaluate(() => GOI.slice());
           kiem(loi.length === 0 && (await p.$$('.nh-r')).length === 1 && g.length === 0, `${vai}: màn nhập phiếu chỉ có khoản lá, không hỏi máy chủ` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+          // v220: Tra cứu – sử dụng Thuốc mở bằng 1 lượt tra_thuoc_mo (+ danh sách), ICD tra 1 lượt tra_icd.
+          await p.evaluate(() => { GOI.length = 0; window.TRATHUOC.ve(); }); await p.waitForSelector('#tq', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(300);
+          g = await p.evaluate(() => GOI.slice()); n6 = (await p.textContent('#nd').catch(() => '')) || '';
+          kiem(loi.length === 0 && /307/.test(n6) && g.join() === 'rpc:tra_thuoc_mo,from:dm_thuoc', `${vai}: Tra cứu thuốc mở bằng 1 lượt tra_thuoc_mo + danh sách` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+          await p.evaluate(() => { GOI.length = 0; window.TRACUU.veIcd(); }); await p.waitForSelector('#iq', { timeout: 3000 }).catch(() => {});
+          await p.fill('#iq', 'tang huyet ap').catch(() => {}); await p.click('#igo').catch(() => {}); await p.waitForTimeout(400);
+          g = await p.evaluate(() => GOI.slice()); n6 = (await p.textContent('#nd').catch(() => '')) || '';
+          kiem(loi.length === 0 && /I10/.test(n6) && g.join() === 'rpc:tra_icd', `${vai}: tra ICD-10 bằng 1 lượt tra_icd` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
         }
       }
       await p.close();

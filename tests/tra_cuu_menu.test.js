@@ -9,9 +9,9 @@ const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
 kiem(/<span>Tra cứu<\/span>/.test(app), 'nút điều hướng đổi nhãn thành "Tra cứu" (không còn là "Thuốc")');
-kiem(/tc:\(\)=>mo\(\['thuoc\.js','tracuu\.js'\],\(\)=>window\.TRACUU\.ve\(\)\)/.test(app), "tab 'tc' mở menu Tra cứu");
+kiem(/tc:\(\)=>window\.TRACUU\?TRACUU\.ve\(\):mo\(\['tracuu\.js'\],\(\)=>TRACUU\.ve\(\)\)/.test(app), "tab 'tc' mở menu Tra cứu (v220: 1 tệp tracuu.js gồm cả Thuốc)");
 kiem(/'tracuu\.js'/.test(app) && /'tracuu\.min\.js'/.test(sw), 'tracuu.js được nạp khi mở Tra cứu và nằm trong cache của service worker');
-kiem(/id="tlen"/.test(fs.readFileSync(path.join(root, 'thuoc.js'), 'utf8')), 'màn Thuốc có nút quay về menu Tra cứu');
+kiem(/id="tlen"/.test(fs.readFileSync(path.join(root, 'src/tra_cuu/giao_dien.js'), 'utf8')), 'màn Thuốc có nút quay về menu Tra cứu');
 
 const NGUON = [
   { ma_dm: 'icd10', ban: 'QĐ 4469/QĐ-BYT ngày 28/10/2020', cap_nhat: '2026-11-26T06:00:00Z', so_dong: 12239 },
@@ -48,7 +48,6 @@ function q(t){
     }};
   return api;
 }
-window.TRATHUOC={ve:()=>{window.daMoThuoc=true}};
 window.BVAPP={sb:{from:q,rpc:()=>Promise.resolve({data:true,error:null})},
   $:s=>document.querySelector(s),
   esc:s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
@@ -78,7 +77,8 @@ window.BVAPP={sb:{from:q,rpc:()=>Promise.resolve({data:true,error:null})},
 
   // ---- Sang nhánh Thuốc ----
   await p.click('[data-nh="thuoc"]');
-  kiem(await p.evaluate(() => window.daMoThuoc), 'bấm nhánh Thuốc thì mở màn Thuốc');
+  await p.waitForSelector('#tq', { timeout: 3000 }).catch(() => {});
+  kiem(!!(await p.$('#tq')) && !!(await p.$('#tlen')), 'bấm nhánh Thuốc thì mở màn Thuốc (có nút quay về Tra cứu)');
 
   // ---- Nhánh ICD-10 ----
   await p.evaluate(() => window.TRACUU.ve());

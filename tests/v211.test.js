@@ -38,13 +38,13 @@ console.log('3. Lượt đầu (không tốn tiền)');
 kiem(/<link rel="preconnect" href="https:\/\/fndqxqwgnvrkuzogashv\.supabase\.co" crossorigin>/.test(idx),'mở sẵn kết nối tới máy chủ dữ liệu ngay khi trang tải');
 
 console.log('4. Mã thu gọn');
-['app','lich','ct','kh','thuoc','tracuu','vpp','nd'].forEach(f=>kiem(fs.existsSync(d+f+'.min.js')&&fs.existsSync(d+f+'.min.js.map')&&fs.statSync(d+f+'.min.js').size<fs.statSync(d+f+'.js').size,f+'.min.js có, nhỏ hơn mã nguồn, kèm .map'));
+['app','lich','ct','kh','tracuu','vpp','nd'].forEach(f=>kiem(fs.existsSync(d+f+'.min.js')&&fs.existsSync(d+f+'.min.js.map')&&fs.statSync(d+f+'.min.js').size<fs.statSync(d+f+'.js').size,f+'.min.js có, nhỏ hơn mã nguồn, kèm .map'));
 kiem(/t\.src=f\.replace\(\/\\\.js\$\/,MIN\)\+'\?v='\+BAN/.test(app),'tải module khi cần cũng dùng bản thu gọn');
 kiem(/\(\\\.min\)\?\\\.js/.test(app),'ghi lỗi giữ dòng:cột của tệp .min.js để tra bản đồ nguồn');
 // Bản thu gọn phải đúng là sinh từ mã nguồn hiện tại (quên chạy tools/thu_gon.sh là đỏ).
 let tuoi=true;
 try{const tmp=fs.mkdtempSync(require('os').tmpdir()+'/tg-');const esb=process.env.ESBUILD||'npx --yes esbuild@0.24.0';
-  for(const f of ['app','lich','ct','kh','thuoc','tracuu','vpp','nd']){
+  for(const f of ['app','lich','ct','kh','tracuu','vpp','nd']){
     cp.execSync(`${esb} ${d}${f}.js --minify-whitespace --minify-syntax --legal-comments=none --charset=utf8 --log-level=error --outfile=${tmp}/${f}.min.js`);
     const a=fs.readFileSync(tmp+'/'+f+'.min.js','utf8').replace(/\/\/# sourceMappingURL.*\s*$/,''),b=R(f+'.min.js').replace(/\/\/# sourceMappingURL.*\s*$/,'');
     if(a.trim()!==b.trim()){tuoi=false;console.log('   lệch: '+f)}}

@@ -20,7 +20,7 @@ kiem((t=>t.indexOf("$('#bdk').files[0]")>0&&t.indexOf("$('#bdk').files[0]")<t.in
 
 console.log('2. Không giữ kết nối realtime suốt phiên');
 kiem(!/sb\.channel\(|postgres_changes|\.subscribe\(\)/.test(app),'app.js không mở kênh realtime');
-['lich.js','ct.js','kh.js','vpp.js','nd.js','thuoc.js','tracuu.js'].forEach(f=>kiem(!/\.channel\(|postgres_changes/.test(R(f)),f+' không mở kênh realtime'));
+['lich.js','ct.js','kh.js','vpp.js','nd.js','tracuu.js'].forEach(f=>kiem(!/\.channel\(|postgres_changes/.test(R(f)),f+' không mở kênh realtime'));
 kiem(/nhanTrang\(\)/.test(sw)&&/postMessage\(\{tin:1\}\)/.test(sw),'service worker nhận push thì nhắn trang đếm lại tin');
 kiem(/e\.data&&e\.data\.tin\)coTinMoi\(\)/.test(app),'trang nhận tin nhắn của service worker');
 kiem(/Date\.now\(\)-demLuc<30e3/.test(app),'quay lại app đếm tin tối đa 1 lần/30 giây');
@@ -43,10 +43,10 @@ kiem(!/kyTep\(c\.file_path/.test(vct)&&/data-tai=/.test(vg),'link tải tệp ch
 kiem(/\.then\(ds => \{ if \(!conMoi\(l\)\) return;\s*ds\.forEach/.test(vct),'rời màn rồi thì không gắn ảnh vào màn khác');
 
 console.log('5. Mã màn ít dùng chỉ tải khi mở');
-['kh.js','tc.js','thuoc.js','tracuu.js','vpp.js','nd.js'].forEach(f=>kiem(!new RegExp('src="'+f.replace('.','\\.')).test(idx),'index.html không nạp sẵn '+f));
+['kh.js','tracuu.js','vpp.js','nd.js'].forEach(f=>kiem(!new RegExp('src="'+f.replace('.','\\.')).test(idx),'index.html không nạp sẵn '+f));
 // v211: index nạp bản thu gọn *.min.js (supabase.js giữ nguyên tên) — xem v211.test.js
 ['lich.min.js','ct.min.js','app.min.js','supabase.js'].forEach(f=>kiem(new RegExp('src="'+f.replace(/\./g,'\\.')+'\\?v=\\d+"').test(idx),'index.html vẫn nạp '+f));
-['kh','thuoc','tracuu','vpp','nd'].forEach(f=>kiem(sw.includes("'"+f+".min.js'"),'service worker giữ sẵn '+f+' (bản thu gọn)'));
+['kh','tracuu','vpp','nd'].forEach(f=>kiem(sw.includes("'"+f+".min.js'"),'service worker giữ sẵn '+f+' (bản thu gọn)'));
 kiem(/delete NAP\[f\]/.test(app),'tải hỏng thì cho thử lại, không kẹt');
 kiem(/const VS='\d+',V='bv-v'\+VS/.test(sw)&&/ v\$\{BAN\}<\/small>/.test(app),'đổi số phiên bản để máy nhận bản mới (v211: một hằng số mỗi tệp)');
 ket('v210');

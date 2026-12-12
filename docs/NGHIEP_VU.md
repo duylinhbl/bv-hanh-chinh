@@ -2209,3 +2209,14 @@ Kiểm thử: tests/v211.test.js (tĩnh, so bản thu gọn với nguồn), test
 - Sửa kèm: ô tìm khoản chi có thẻ HTML lọt vào placeholder (hiện chữ thừa) đã bỏ.
 - Kiểm: tests/ke_hoach_nghiep_vu.test.js (27 bài), tai_ho_so.test.js, giao_dien.test.js (trình duyệt), lop.test.js, v212 trình duyệt (mở Kế hoạch 1 lượt, màn nhập phiếu không hỏi thêm).
 - Lùi bản: main về 063292a (v218); hàm mới để lại không hại.
+
+## v220 — Màn Tra cứu (ICD-10, Thuốc & BHYT) tách 3 lớp (12/12/2026)
+- tracuu.js + thuoc.js (viết tay, giao diện tự gọi icd10_2026, icd10_huy, dm_thuoc, thuoc_icd, icd10) gộp thành 1 tệp tự sinh `tracuu.js` từ `src/tra_cuu/`. Bỏ tc.js (từ điển dữ liệu cũ, không còn gắn vào menu; bảng tu_dien_* vẫn giữ).
+- Máy chủ (migration v220_tra_cuu_3_lop, quyền người gọi, khách không gọi được):
+  - `tra_thuoc_mo` = quyền gắn mã + tổng số thuốc + đã nạp ICD chưa. Mở màn Thuốc 2–3 lượt → 1.
+  - `tra_thuoc_ct(id)` = thuốc + mã ICD đã gắn kèm tên bệnh. Chi tiết 2 vòng → 1.
+  - `tra_icd(kd, tho, chinh)` = mã hiệu lực + mã đã huỷ. Tra ICD 2 câu → 1.
+  - `goi_y_icd(ma, kd)` = 12 gợi ý khi gắn mã.
+- Từ khoá người dùng đi vào tham số hàm SQL, không ghép vào chuỗi lọc nữa (trước: gõ dấu phẩy/ngoặc có thể làm hỏng câu hỏi).
+- Kiểm: tests/tra_cuu_nghiep_vu.test.js (19 bài), tra_thuoc.test.js, tra_cuu_menu.test.js, lop.test.js, v212 trình duyệt (mở Thuốc 1 lượt, tra ICD 1 lượt).
+- Lùi bản: main về 99be220 (v219); hàm mới để lại không hại.

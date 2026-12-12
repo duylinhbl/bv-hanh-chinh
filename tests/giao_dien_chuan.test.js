@@ -26,7 +26,7 @@ kiem(/function ban\(b,on=true\)/.test(app), 'có hàm ban() dùng chung cho tr�
 kiem(/\[aria-busy="true"\]\{pointer-events:none/.test(css), 'nút đang xử lý thì chặn bấm tiếp');
 kiem(/button\[aria-busy="true"\]::after/.test(css), 'nút đang xử lý có vòng xoay');
 const doiNhan = /\.textContent\s*=\s*'Đang /.test(app) || /\.textContent\s*=\s*'Đang /.test(doc('kh.js'))
-             || /\.textContent\s*=\s*'Đang /.test(doc('thuoc.js')) || /\.textContent\s*=\s*'Đang /.test(doc('tc.js'));
+             || /\.textContent\s*=\s*["']Đang /.test(doc('tracuu.js'));
 kiem(!doiNhan, 'không còn nút nào đổi nhãn thành "Đang…" khi chạy (mất chỗ bám của người dùng)');
 
 // ---- Chuyển động ----
@@ -58,7 +58,7 @@ kiem(/id="loi" role="alert"/.test(app), 'báo lỗi đăng nhập có role=alert
 kiem(/id="toast" role="status"/.test(html), 'toast có role=status (aria-live)');
 
 // ---- Nút chỉ có biểu tượng phải có nhãn ----
-kiem(/id="tcdong" aria-label="Đóng chi tiết"/.test(doc('tc.js')), 'nút đóng chỉ có dấu ✕ vẫn có aria-label');
+kiem(!fs.existsSync(path.join(root, 'tc.js')), 'v220: bỏ tc.js (từ điển dữ liệu, chưa từng gắn vào menu)');
 
 // ---- Thẻ bấm được phải dùng được bằng bàn phím ----
 kiem(/function nutHoa\(goc\)/.test(app) && /setAttribute\('role','button'\)/.test(app),
@@ -187,7 +187,7 @@ kiem(/i\.ic\{[^}]*background:currentColor/.test(css) && /i\.ic\{[^}]*mask:var\(-
   'biểu tượng là mặt nạ SVG trên nền currentColor nên luôn mang đúng màu chữ của nút');
 kiem((css.match(/i\.ic\[data-i=/g) || []).length >= 30, 'có đủ bộ biểu tượng một nét');
 { const fs = require('fs');
-  const nguon = ['app.js','lich.js','ct.js','kh.js','tc.js','nd.js','thuoc.js','tracuu.js','vpp.js']
+  const nguon = ['app.js','lich.js','ct.js','kh.js','nd.js','tracuu.js','vpp.js']
     .filter(f => fs.existsSync(__dirname + '/../' + f))
     .map(f => fs.readFileSync(__dirname + '/../' + f, 'utf8')).join('');
   const con = nguon.match(/[\u{1F000}-\u{1FAFF}\u{2700}-\u{2712}\u{2716}-\u{27BF}\u{2B00}-\u{2BFF}\u{26A0}\u{26D4}]/gu) || [];
@@ -221,7 +221,7 @@ cap.forEach(([ten, a, b]) => {
 // ---- Bảng không bị vỡ bố cục ----
 // .tb-than là lớp cho DIV danh sách thẻ (app.js), KHÔNG phải cho <tbody>:
 // gắn nhầm thì tbody thành flex column, header một đằng thân bảng một nẻo.
-const moiJs = ['app.js','kh.js','thuoc.js','tc.js','lich.js','ct.js']
+const moiJs = ['app.js','kh.js','tracuu.js','lich.js','ct.js']
   .filter(f => fs.existsSync(path.join(root, f))).map(doc);
 kiem(!moiJs.some(s => /<tbody[^>]*class="[^"]*tb-than/.test(s)),
   'không gắn .tb-than lên <tbody> (biến thân bảng thành flex, vỡ cột)');
@@ -298,7 +298,7 @@ kiem(/export const locTuGiao = \(d, toiId\) => \(d \|\| \[\]\)\.filter/.test(doc
 // Anh Linh 08/12: "coi lại văn phong câu từ sao cho giống phần mềm người làm,
 // chú thích nhiều quá là ra cái máy ko ah".
 const boComment = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
-const MOD = ['app.js','viec.js','thongbao.js','kh.js','lich.js','ct.js','nd.js','thuoc.js','tracuu.js','tc.js','vpp.js'];
+const MOD = ['app.js','viec.js','thongbao.js','kh.js','lich.js','ct.js','nd.js','tracuu.js','vpp.js'];
 const xung = MOD.filter(f => /\b(bồ|tui)\b/i.test(boComment(doc(f))));
 kiem(xung.length === 0, 'không xưng "bồ"/"tui" trong chữ hiện ra cho người dùng' +
   (xung.length ? ' — còn ở ' + xung.join(', ') : ''));

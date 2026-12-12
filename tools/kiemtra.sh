@@ -1,8 +1,8 @@
 #!/bin/bash
 # Kiểm tra trước khi đẩy: cú pháp JS + các chỗ số phiên bản phải trùng nhau + bản thu gọn khớp mã nguồn (v211)
 cd "$(dirname "$0")/.."; ok=1
-for f in app.js lich.js ct.js viec.js thongbao.js kh.js tc.js thuoc.js tracuu.js vpp.js nd.js sw.js config.js; do node --check $f 2>/dev/null || { echo "LỖI cú pháp: $f"; ok=0; }; done
-for f in app lich ct viec thongbao kh thuoc tracuu vpp nd; do
+for f in app.js lich.js ct.js viec.js thongbao.js kh.js tracuu.js vpp.js nd.js sw.js config.js; do node --check $f 2>/dev/null || { echo "LỖI cú pháp: $f"; ok=0; }; done
+for f in app lich ct viec thongbao kh tracuu vpp nd; do
   [ -f $f.min.js ] || { echo "thiếu $f.min.js (chạy tools/thu_gon.sh)"; ok=0; continue; }
   node --check $f.min.js 2>/dev/null || { echo "LỖI cú pháp: $f.min.js"; ok=0; }
 done

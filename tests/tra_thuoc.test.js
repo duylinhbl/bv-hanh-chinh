@@ -6,10 +6,10 @@ const { kiem, ket } = require('./lib');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('- bỏ qua tra_thuoc: chưa cài playwright'); process.exit(0); }
 const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..');
 
-const src = fs.readFileSync(path.join(root, 'thuoc.js'), 'utf8');
+const src = ['du_lieu', 'nghiep_vu', 'giao_dien'].map(f => fs.readFileSync(path.join(root, 'src/tra_cuu/' + f + '.js'), 'utf8')).join('\n'); // v220: tách 3 lớp
 kiem(!/suy ra mã|tự sinh mã ICD/i.test(src.replace(/KHÔNG tự sinh|không tự suy ra/gi, '')),
   'mã ICD không do app sinh ra');
-kiem(/nguoi_gan:\s*A\(\)\.me\.id|nguoi_gan:A\(\)\.me\.id/.test(src.replace(/\s/g, m => m)) || /nguoi_gan:A\(\)\.me\.id/.test(src.replace(/\s+/g, '')),
+kiem(/nguoi_gan: toi\(\)\.id/.test(src),
   'mỗi mã gắn vào đều ghi người gắn');
 
 const THUOC = [
@@ -70,7 +70,7 @@ async function mo(b, quyen, gan = GAN, icdCount = 2) {
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.setContent('<div id="app"><div id="nd"></div><div id="toast"></div></div>');
   await p.addScriptTag({ content: stub(quyen, gan, icdCount) });
-  await p.addScriptTag({ path: path.join(root, 'thuoc.js') });
+  await p.addScriptTag({ path: path.join(root, 'tracuu.js') });
   await p.evaluate(() => window.TRATHUOC.ve());
   return { p, errs };
 }

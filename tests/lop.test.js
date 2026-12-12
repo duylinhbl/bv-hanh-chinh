@@ -4,9 +4,9 @@ const fs = require('fs'), path = require('path'), { execFileSync } = require('ch
 const { kiem, ket } = require('./lib.js');
 const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f), 'utf8');
 const boChu = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '').replace(/'(?:\\.|[^'\\\n])*'/g, "''");
-const MAN = [['lich_truc', 'lich.js'], ['lich_ct', 'ct.js'], ['viec', 'viec.js'], ['thong_bao', 'thongbao.js'], ['vat_tu', 'vpp.js'], ['tai_khoan', 'nd.js'], ['ke_hoach', 'kh.js']];
+const MAN = [['lich_truc', 'lich.js'], ['lich_ct', 'ct.js'], ['viec', 'viec.js'], ['thong_bao', 'thongbao.js'], ['vat_tu', 'vpp.js'], ['tai_khoan', 'nd.js'], ['ke_hoach', 'kh.js'], ['tra_cuu', 'tracuu.js']];
 // Thứ mỗi màn để lộ cho khung app (bộ định tuyến, link đẩy, trợ lý AI) — không gì hơn.
-const LO = { lich_truc: /window\.LICH = \{ ve \}/, lich_ct: /window\.LICHCT = \{ ve \}/, viec: /window\.VIEC = \{ dsToi, dsGiao, formViec, chiTiet, veChiTiet \}/, thong_bao: /window\.THONGBAO = \{ ve, chiTiet, form \}/, vat_tu: /window\.VPP = \{ ve, qt: veQT, gia: veGia, dm: veGia, laTCHC: \(\) => qt\.laTCHC, docSo: NV\.docSo, ghiNot: NV\.ghiNot \}/, tai_khoan: /window\.ND = \{ ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec \}/, ke_hoach: /window\.KH = \{ ve \}/ };
+const LO = { lich_truc: /window\.LICH = \{ ve \}/, lich_ct: /window\.LICHCT = \{ ve \}/, viec: /window\.VIEC = \{ dsToi, dsGiao, formViec, chiTiet, veChiTiet \}/, thong_bao: /window\.THONGBAO = \{ ve, chiTiet, form \}/, vat_tu: /window\.VPP = \{ ve, qt: veQT, gia: veGia, dm: veGia, laTCHC: \(\) => qt\.laTCHC, docSo: NV\.docSo, ghiNot: NV\.ghiNot \}/, tai_khoan: /window\.ND = \{ ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec \}/, ke_hoach: /window\.KH = \{ ve \}/, tra_cuu: /window\.TRACUU = \{ ve, veIcd \};\s*window\.TRATHUOC = \{ ve: veThuoc \}/ };
 const goiMay = /(?<!Array)\.from\(|\.rpc\(|\.channel\(|\.storage\b|\.auth\./;
 for (const [m, out] of MAN) {
   console.log('Màn ' + m);
@@ -64,4 +64,10 @@ const s9 = doc('supabase/sql/v219_ke_hoach_3_lop.sql');
 kiem((s9.match(/language sql stable security invoker/gi) || []).length === 1 && !/security definer/i.test(s9), 'hàm Kế hoạch chạy bằng quyền người gọi (RLS khd_xem giữ nguyên)');
 kiem(/revoke all on function public\.ke_hoach_mo\(\) from public, anon/.test(s9), 'khách chưa đăng nhập không gọi được ke_hoach_mo');
 kiem(/^\/\/ TỰ SINH từ src\/ke_hoach\//.test(doc('kh.js')), 'kh.js là tệp tự sinh từ src/ke_hoach/ (không còn bản viết tay)');
+console.log('Máy chủ v220 (Tra cứu)');
+const s10 = doc('supabase/sql/v220_tra_cuu_3_lop.sql');
+kiem((s10.match(/language sql stable security invoker/gi) || []).length === 4 && !/security definer/i.test(s10), '4 hàm Tra cứu chạy bằng quyền người gọi (RLS dm_thuoc/thuoc_icd giữ nguyên)');
+kiem(/revoke all on function public\.tra_thuoc_mo\(\), public\.tra_thuoc_ct\(bigint\)/.test(s10) && /from public, anon/.test(s10), 'khách chưa đăng nhập không gọi được hàm Tra cứu');
+kiem(!fs.existsSync(path.join(R, "thuoc.js")) && !fs.existsSync(path.join(R, "tc.js")), 'bỏ thuoc.js (gộp vào tracuu.js) và tc.js (mã chết)');
+kiem(/^\/\/ TỰ SINH từ src\/tra_cuu\//.test(doc('tracuu.js')), 'tracuu.js là tệp tự sinh từ src/tra_cuu/');
 ket('lop');
