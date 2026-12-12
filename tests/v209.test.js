@@ -19,7 +19,7 @@ kiem(/data-tai=/.test(vg)&&/NV\.kyTep\(a\.dataset\.tai/.test(vct)&&!/\.map\([^)]
 kiem(/timeout:cao\?5000:3000,maximumAge:30000/.test(app),'GPS chờ tối đa ~8 giây, không còn 2 × 10 giây');
 kiem(/Promise\.all\(\[hoanTat \? layViTri\(\) :[^\]]*anh \? nen\(f\)/.test(vn),'lấy GPS (khi hoàn tất) và nén ảnh cùng lúc');
 kiem(/A\(\)\.ban\(b\);/.test(gcn),'nút Gửi khoá và quay trong lúc gửi, người dùng không bấm lại');
-kiem(/let LUOT=0/.test(app)&&/function ve\(\)\{\n  LUOT\+\+/.test(app)&&/LUOT\+\+;manCon\.push/.test(app),'mỗi lần đổi màn tăng LUOT');
+kiem(/let LUOT=0/.test(app)&&/function ve\(\)\{\n  LUOT\+\+/.test(app)&&/LUOT\+\+; ?manCon\.push/.test(app),'mỗi lần đổi màn tăng LUOT');
 kiem(/if \(!conMoi\(l\) \|\| !khung\(\)\) return;/.test(vct)&&/if \(!conMoi\(l\) \|\| !khung\(\)\) return;/.test(tb)&&/if \(!conMoi\(l\) \|\| !khung\(\)\) return;/.test(tbds),'màn tải muộn không đè lên màn mới (việc, thông báo, danh sách tin)');
 kiem(!/postgres_changes/.test(app),'tự bấm "Đã đọc" không còn kéo người đang đọc về danh sách (v210 bỏ hẳn realtime)');
 kiem(/tab==='tb'&&!manCon\.length&&window\.THONGBAO\)THONGBAO\.ve\(\)/.test(app),'tin mới chỉ vẽ lại danh sách khi đang ở danh sách');

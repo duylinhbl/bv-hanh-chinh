@@ -1,6 +1,6 @@
 // LỚP GIAO DIỆN — Lịch công tác. Chỉ vẽ và bắt thao tác; mọi luật và dữ liệu đi qua nghiep_vu.js.
 import * as NV from './nghiep_vu.js';
-import { $, $$, esc, toast, khung, baoLoi } from '../chung/khung.js';
+import { $, $$, esc, toast, khung, baoLoi, moMan, quayLai } from '../chung/khung.js';
 import { TH_NGAN as TH, iso, pd, dm, monday, homNay } from '../chung/ngay.js';
 
 let view = { y: 0, m: 0 }, chon = homNay(), S = null;
@@ -36,11 +36,11 @@ async function dung() {
   $$('[data-d]').forEach(b => b.onclick = () => { datChon(b.dataset.d); veLai(); });
   $('#pv').onclick = () => { view.m--; if (view.m < 0) { view.m = 11; view.y--; } chon = iso(new Date(view.y, view.m, 1)); veLai(); };
   $('#nx').onclick = () => { view.m++; if (view.m > 11) { view.m = 0; view.y++; } chon = iso(new Date(view.y, view.m, 1)); veLai(); };
-  if ($('#them')) $('#them').onclick = () => form(null);
+  if ($('#them')) $('#them').onclick = () => moMan(() => form(null));   // v224: form là một bước lịch sử
   const wide = () => window.matchMedia('(min-width:900px)').matches;
   const bindAct = root => {
     root.querySelectorAll('[data-xoa]').forEach(b => b.onclick = () => xoa(b.dataset.xoa));
-    root.querySelectorAll('[data-sua]').forEach(b => b.onclick = () => form(s.emap[b.dataset.sua]));
+    root.querySelectorAll('[data-sua]').forEach(b => b.onclick = () => moMan(() => form(s.emap[b.dataset.sua])));
   };
   const showDet = id => {
     const e = s.emap[id]; if (!e) return; const x = document.getElementById('ct-' + id);
@@ -88,7 +88,7 @@ async function form(e) {
     <label style="font-weight:400;margin-top:10px"><input id="rt" type="checkbox" style="width:auto" ${e && e.toan_vien ? 'checked' : ''}> Toàn viện</label>
     <div class="mut"></div>
     <button class="full" id="luu">${sua ? '<i class="ic" data-i="luu"></i> Lưu và nhắn người liên quan' : '<i class="ic" data-i="luu"></i> Tạo lịch và nhắn thành phần'}</button>${sua ? '<button class="full dng" id="huy"><i class="ic" data-i="loi"></i> Hủy lịch này</button>' : ''}<p class="mut" id="loi"></p></div>`;
-    $('#lui').onclick = veLai;
+    $('#lui').onclick = quayLai;
     if ($('#pt')) $('#pt').onclick = () => {
       const txt = $('#dan').value; if (!txt.trim()) return; keep();
       const r = NV.apDanNhanh(txt, e, sel, kh, PL, khoa, homNay());
@@ -115,7 +115,7 @@ async function form(e) {
       const ngay = $('#ng').value, v = { ngay, gio: $('#gio').value, noi_dung: $('#nd2').value, dia_diem: $('#dd').value, toan_vien: $('#rt').checked };
       try { await NV.luu(v, sua ? e.id : null, sel, kh, huy); }
       catch (er) { nut.forEach(b => b.disabled = false); if ($('#loi')) $('#loi').textContent = er.message; else toast('Chưa lưu được: ' + er.message); return; }
-      chon = ngay; toast(huy ? 'Đã hủy lịch, đã báo thành phần' : 'Đã lưu, đã nhắn thành phần'); ve();
+      chon = ngay; toast(huy ? 'Đã hủy lịch, đã báo thành phần' : 'Đã lưu, đã nhắn thành phần'); quayLai();
     };
     $('#luu').onclick = () => gui(false);
     if ($('#huy')) $('#huy').onclick = () => { if (confirm('Hủy lịch này và báo cho thành phần?')) gui(true); };

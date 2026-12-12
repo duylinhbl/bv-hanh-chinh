@@ -301,11 +301,19 @@
   var hop = (tieu, dong, nut) => B().hop(tieu, dong, nut);
   var khung = () => document.querySelector("#nd");
   var baoLoi = (e) => '<p class="mut">Lỗi: ' + esc(e && e.message || e) + "</p>";
+  var moMan = (f) => {
+    const a = B();
+    return a && a.moMan ? a.moMan(f) : f();
+  };
+  var quayLai = () => {
+    const a = B();
+    return a && a.quayLai ? a.quayLai() : null;
+  };
 
   // src/lich_truc/giao_dien.js
   var thuNgay = (n) => `${TH[pd(n).getDay()]} ${dm(n)}`;
   var nutKy = (k) => k.trang_thai === "nhap" ? '<span class="tag amb">Nháp</span>' : '<span class="tag grn">Đã công bố</span>';
-  var quayLai = '<button class="sec" id="lui">← Quay lại</button>';
+  var quayLai2 = '<button class="sec" id="lui">← Quay lại</button>';
   var S = null;
   async function ve() {
     khung().innerHTML = "Đang tải…";
@@ -315,12 +323,12 @@
     <div class="card"><h3>Lịch trực toàn viện</h3>${s.ky.map((k) => `<div class="row" style="justify-content:space-between;padding:6px 0"><span>${dm(k.tu_ngay)} – ${dm(k.den_ngay)} ${nutKy(k)}</span><span><button class="sec" data-xem="${k.id}"><i class="ic" data-i="xem"></i> Xem</button> ${s.duocXep ? `<button data-sua="${k.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ""} ${s.laQT ? `<button class="dng" data-xoa="${k.id}"><i class="ic" data-i="xoa"></i> Xóa</button>` : ""}</span></div>`).join("") || '<p class="mut">Chưa có kỳ lịch.</p>'}
     ${s.duocXep ? '<button class="full" id="moiky"><i class="ic" data-i="lich"></i> Tạo kỳ lịch mới</button>' : ""}</div></div>`;
       ganDoi();
-      $$("[data-dt]").forEach((b) => b.onclick = () => formDoi(b.dataset.dt));
+      $$("[data-dt]").forEach((b) => b.onclick = () => moMan(() => formDoi(b.dataset.dt)));
       const kmap = Object.fromEntries(s.ky.map((k) => [k.id, k]));
-      $$("[data-xem]").forEach((b) => b.onclick = () => xem(kmap[b.dataset.xem]));
-      $$("[data-sua]").forEach((b) => b.onclick = () => soan(kmap[b.dataset.sua]));
+      $$("[data-xem]").forEach((b) => b.onclick = () => moMan(() => xem(kmap[b.dataset.xem])));
+      $$("[data-sua]").forEach((b) => b.onclick = () => moMan(() => soan(kmap[b.dataset.sua])));
       $$("[data-xoa]").forEach((b) => b.onclick = () => xoaKy3(kmap[b.dataset.xoa]));
-      if ($("#moiky")) $("#moiky").onclick = () => kyMoi(s.ky);
+      if ($("#moiky")) $("#moiky").onclick = () => moMan(() => kyMoi(s.ky));
     } catch (e) {
       khung().innerHTML = baoLoi(e);
     }
@@ -359,7 +367,7 @@
   }
   function formDoi(key) {
     const [ng, vt] = key.split("|"), vtn = danhBa().tenViTri, me = S.toiId;
-    khung().innerHTML = `${quayLai}<div class="card" style="margin-top:10px"><h3><i class="ic" data-i="lam-moi"></i> Đổi trực</h3>
+    khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><h3><i class="ic" data-i="lam-moi"></i> Đổi trực</h3>
    <div class="mut">Ca của bạn: <b>${thuNgay(ng)} · ${esc(vtn[vt] || "")}</b></div>
    <label>Đổi với ai</label><input id="nq" placeholder="Gõ tên để lọc…" autocomplete="off"><select id="nb"></select>
    <label>Ca của người đó mà bạn sẽ nhận lại</label><select id="cb"></select>
@@ -388,7 +396,7 @@
     $("#nq").oninput = () => dien($("#nq").value);
     $("#nb").onchange = caB;
     dien("");
-    $("#lui").onclick = ve;
+    $("#lui").onclick = quayLai;
     $("#gd").onclick = async () => {
       const nguoiB = $("#nb").value, caNhan = $("#cb").value, lyDo = $("#ld").value;
       if (!nguoiB) return $("#loi").textContent = "Chọn người đổi";
@@ -403,7 +411,7 @@
         return;
       }
       toast("Đã gửi đề nghị, người kia sẽ nhận thông báo");
-      ve();
+      quayLai();
     };
   }
   async function xoaKy3(ky) {
@@ -418,8 +426,8 @@
   }
   function kyMoi(ds) {
     const g = kyMoiMacDinh(ds);
-    khung().innerHTML = `${quayLai}<div class="card" style="margin-top:10px"><label>Từ ngày (thường là thứ Hai)</label><input id="tu" type="date" value="${g.tu}"><label>Đến ngày</label><input id="den" type="date" value="${g.den}"><button class="full" id="tao"><i class="ic" data-i="lich"></i> Tạo kỳ lịch</button><p class="mut" id="loi"></p></div>`;
-    $("#lui").onclick = ve;
+    khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><label>Từ ngày (thường là thứ Hai)</label><input id="tu" type="date" value="${g.tu}"><label>Đến ngày</label><input id="den" type="date" value="${g.den}"><button class="full" id="tao"><i class="ic" data-i="lich"></i> Tạo kỳ lịch</button><p class="mut" id="loi"></p></div>`;
+    $("#lui").onclick = quayLai;
     $("#tao").onclick = async () => {
       const tu = $("#tu").value, den = $("#den").value;
       $("#tao").disabled = true;
@@ -472,7 +480,7 @@
       el.value = id || "";
     };
     const dung = () => {
-      khung().innerHTML = `${quayLai}
+      khung().innerHTML = `${quayLai2}
     <div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)} ${nutKy(ky)}</h3>
     <div class="row"><button class="sec" id="cp"><i class="ic" data-i="bang"></i> Sao chép từ kỳ trước</button><button class="sec" id="in"><i class="ic" data-i="in"></i> In</button></div>
     <label style="font-weight:400;margin-top:8px"><input id="ta" type="checkbox" style="width:auto" ${tatca ? "checked" : ""}> Hiện toàn bộ nhân sự</label></div>
@@ -503,7 +511,7 @@
         await baoNgay(n, cu);
       });
       wr();
-      $("#lui").onclick = ve;
+      $("#lui").onclick = quayLai;
       $("#ta").onchange = () => {
         tatca = $("#ta").checked;
         dung();
@@ -558,7 +566,7 @@
         }
         ky.trang_thai = "cong_bo";
         toast("Đã công bố và báo cho người có ca");
-        ve();
+        quayLai();
       };
     };
     dung();
@@ -573,11 +581,11 @@
       return;
     }
     const C2 = danhBa();
-    khung().innerHTML = `${quayLai}<div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)}</h3><button class="sec" id="in"><i class="ic" data-i="in"></i> In / lưu PDF</button></div>` + days(ky.tu_ngay, ky.den_ngay).map((n) => `<div class="card"><h3>${thuNgay(n)}</h3>${C2.VT.filter((v) => v.nhom === "truc").map((v) => {
+    khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)}</h3><button class="sec" id="in"><i class="ic" data-i="in"></i> In / lưu PDF</button></div>` + days(ky.tu_ngay, ky.den_ngay).map((n) => `<div class="card"><h3>${thuNgay(n)}</h3>${C2.VT.filter((v) => v.nhom === "truc").map((v) => {
       const l = [0, 1, 2].map((i) => m[`${n}|${v.id}|${i}`]).filter(Boolean).map((id) => tenNgan(id)).join(", ");
       return l ? `<div class="row" style="justify-content:space-between"><span class="mut">${esc(v.ten)}</span><span>${esc(l)}</span></div>` : "";
     }).join("")}</div>`).join("");
-    $("#lui").onclick = ve;
+    $("#lui").onclick = quayLai;
     $("#in").onclick = () => inLich(ky, m);
   }
   function inLich(ky, m) {

@@ -4,7 +4,7 @@ import { $, esc, toast, khung, baoLoi } from '../chung/khung.js';
 import { app } from '../chung/ung_dung.js';
 
 const moMan = f => { const a = app(); return a && a.moMan ? a.moMan(f) : f(); };
-const BIEU = { icd10: () => moMan(() => veIcd()), thuoc: () => veThuoc() };
+const BIEU = { icd10: () => moMan(() => veIcd()), thuoc: () => moMan(() => veThuoc()) };
 
 // ───────── Đầu mối ─────────
 async function ve() {
@@ -39,7 +39,7 @@ async function veIcd() {
     <p class="mut" style="margin-top:8px">Danh mục có <b>${esc(NV.so(g.so_dong))}</b> mã.
       Nguồn: ${esc(g.ban || 'chưa ghi nguồn')}.</p>
   </div><div id="ikq"></div>`;
-  $('#tcve').onclick = () => ve();
+  $('#tcve').onclick = () => app().quayLai();   // v224
   const go = () => { st.q = $('#iq').value; st.bc = $('#ibc').checked; chayIcd(); };
   $('#igo').onclick = go; $('#iq').onkeydown = e => { if (e.key === 'Enter') go(); };
   if (st.q) chayIcd();
@@ -87,7 +87,7 @@ async function veThuoc() {
     <button class="full" id="tgo">Tra cứu</button>
     <p class="mut" style="margin-top:8px">Danh mục thuốc bệnh viện: <b>${th.tong}</b> thuốc.</p>
   </div><div id="tkq"></div>`;
-  $('#tlen').onclick = () => ve();
+  $('#tlen').onclick = () => app().quayLai();
   $('#tnhom').value = th.nhom;
   const go = () => { th.q = $('#tq').value; th.nhom = $('#tnhom').value; chayThuoc(); };
   $('#tgo').onclick = go; $('#tq').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#tnhom').onchange = go;
@@ -99,7 +99,7 @@ async function chayThuoc() {
   if (!$('#tkq')) return;
   if (!ds.length) { o.innerHTML = '<p class="mut">Không có thuốc nào khớp. Thử gõ hoạt chất thay vì tên biệt dược.</p>'; return; }
   o.innerHTML = `<p class="mut">${ds.length >= NV.GH_THUOC ? 'Hiện ' + NV.GH_THUOC + ' thuốc đầu, gõ thêm cho gọn.' : ds.length + ' thuốc.'}</p>` + ds.map(dongThuoc).join('');
-  o.querySelectorAll('[data-id]').forEach(el => el.onclick = () => chiTietThuoc(el.dataset.id));
+  o.querySelectorAll('[data-id]').forEach(el => el.onclick = () => moMan(() => chiTietThuoc(el.dataset.id)));
 }
 const dongThuoc = r => `<div class="card v" data-id="${r.id}">
   <h3>${esc(r.ten)}</h3>
@@ -112,7 +112,7 @@ async function chiTietThuoc(id) {
   const n = khung(); n.innerHTML = '<p class="mut">Đang mở…</p>';
   let ct; try { ct = await NV.chiTietThuoc(id); } catch (e) { ct = { thuoc: null }; }
   const t = ct.thuoc, quyen = NV.TH.quyen;
-  if (!t) { n.innerHTML = '<p class="mut">Không mở được thuốc này.</p>' + nutVeDs(); $('#tve').onclick = () => { NV.TH.dangXem = null; veThuoc(); }; return; }
+  if (!t) { n.innerHTML = '<p class="mut">Không mở được thuốc này.</p>' + nutVeDs(); $('#tve').onclick = () => { NV.TH.dangXem = null; app().quayLai(); }; return; }
   n.innerHTML = `${nutVeDs()}
   <div class="card">
     <h2 style="margin:0">${esc(t.ten)}</h2>
@@ -137,7 +137,7 @@ async function chiTietThuoc(id) {
     ${quyen ? '<button class="sec" id="tgan" style="margin-top:6px">Gắn mã ICD-10</button>' : ''}
   </div>
   <div id="tform"></div>`;
-  $('#tve').onclick = () => { NV.TH.dangXem = null; veThuoc(); };
+  $('#tve').onclick = () => { NV.TH.dangXem = null; app().quayLai(); };
   if ($('#tgan')) $('#tgan').onclick = () => formGan(t);
   if (quyen) n.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => {
     const loi = await NV.goIcd(b.dataset.go); if (loi) return toast(loi);

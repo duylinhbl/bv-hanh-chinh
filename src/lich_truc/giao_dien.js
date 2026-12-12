@@ -1,6 +1,6 @@
 // LỚP GIAO DIỆN — Lịch trực. Chỉ vẽ và bắt thao tác; mọi luật và dữ liệu đi qua nghiep_vu.js.
 import * as NV from './nghiep_vu.js';
-import { $, $$, esc, toast, hop, khung, baoLoi } from '../chung/khung.js';
+import { $, $$, esc, toast, hop, khung, baoLoi, moMan, quayLai as lui } from '../chung/khung.js';
 import { TH, pd, dm, homNay } from '../chung/ngay.js';
 
 const thuNgay = n => `${TH[pd(n).getDay()]} ${dm(n)}`;
@@ -17,12 +17,13 @@ async function ve() {
     <div class="card"><h3>Lịch trực toàn viện</h3>${s.ky.map(k => `<div class="row" style="justify-content:space-between;padding:6px 0"><span>${dm(k.tu_ngay)} – ${dm(k.den_ngay)} ${nutKy(k)}</span><span><button class="sec" data-xem="${k.id}"><i class="ic" data-i="xem"></i> Xem</button> ${s.duocXep ? `<button data-sua="${k.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ''} ${s.laQT ? `<button class="dng" data-xoa="${k.id}"><i class="ic" data-i="xoa"></i> Xóa</button>` : ''}</span></div>`).join('') || '<p class="mut">Chưa có kỳ lịch.</p>'}
     ${s.duocXep ? '<button class="full" id="moiky"><i class="ic" data-i="lich"></i> Tạo kỳ lịch mới</button>' : ''}</div></div>`;
     ganDoi();
-    $$('[data-dt]').forEach(b => b.onclick = () => formDoi(b.dataset.dt));
+    // v224: mỗi màn con là một bước lịch sử, phím Back về lại màn chính Lịch trực.
+    $$('[data-dt]').forEach(b => b.onclick = () => moMan(() => formDoi(b.dataset.dt)));
     const kmap = Object.fromEntries(s.ky.map(k => [k.id, k]));
-    $$('[data-xem]').forEach(b => b.onclick = () => xem(kmap[b.dataset.xem]));
-    $$('[data-sua]').forEach(b => b.onclick = () => soan(kmap[b.dataset.sua]));
+    $$('[data-xem]').forEach(b => b.onclick = () => moMan(() => xem(kmap[b.dataset.xem])));
+    $$('[data-sua]').forEach(b => b.onclick = () => moMan(() => soan(kmap[b.dataset.sua])));
     $$('[data-xoa]').forEach(b => b.onclick = () => xoaKy(kmap[b.dataset.xoa]));
-    if ($('#moiky')) $('#moiky').onclick = () => kyMoi(s.ky);
+    if ($('#moiky')) $('#moiky').onclick = () => moMan(() => kyMoi(s.ky));
   } catch (e) { khung().innerHTML = baoLoi(e); }
 }
 
@@ -78,14 +79,14 @@ function formDoi(key) {
     caB();
   };
   $('#nq').oninput = () => dien($('#nq').value); $('#nb').onchange = caB; dien('');
-  $('#lui').onclick = ve;
+  $('#lui').onclick = lui;
   $('#gd').onclick = async () => {
     const nguoiB = $('#nb').value, caNhan = $('#cb').value, lyDo = $('#ld').value;   // đọc hết ô trước khi chờ máy chủ
     if (!nguoiB) return $('#loi').textContent = 'Chọn người đổi';
     $('#gd').disabled = true;
     try { await NV.guiDoi(key, nguoiB, caNhan, lyDo); }
     catch (e) { if ($('#gd')) { $('#gd').disabled = false; $('#loi').textContent = e.message; } return; }
-    toast('Đã gửi đề nghị, người kia sẽ nhận thông báo'); ve();
+    toast('Đã gửi đề nghị, người kia sẽ nhận thông báo'); lui();
   };
 }
 
@@ -98,7 +99,7 @@ async function xoaKy(ky) {
 function kyMoi(ds) {
   const g = NV.kyMoiMacDinh(ds);
   khung().innerHTML = `${quayLai}<div class="card" style="margin-top:10px"><label>Từ ngày (thường là thứ Hai)</label><input id="tu" type="date" value="${g.tu}"><label>Đến ngày</label><input id="den" type="date" value="${g.den}"><button class="full" id="tao"><i class="ic" data-i="lich"></i> Tạo kỳ lịch</button><p class="mut" id="loi"></p></div>`;
-  $('#lui').onclick = ve;
+  $('#lui').onclick = lui;
   $('#tao').onclick = async () => {
     const tu = $('#tu').value, den = $('#den').value;
     $('#tao').disabled = true;
@@ -161,7 +162,7 @@ async function soan(ky) {
       wr(); await baoNgay(n, cu);
     });
     wr();
-    $('#lui').onclick = ve;
+    $('#lui').onclick = lui;
     $('#ta').onchange = () => { tatca = $('#ta').checked; dung(); };
     $('#in').onclick = () => inLich(ky, m);
     $('#cp').onclick = async () => {
@@ -189,7 +190,7 @@ async function soan(ky) {
       }
       if (!await sv()) return;
       try { await NV.congBo(ky); } catch (e) { if ($('#loi')) $('#loi').textContent = e.message; return; }
-      ky.trang_thai = 'cong_bo'; toast('Đã công bố và báo cho người có ca'); ve();
+      ky.trang_thai = 'cong_bo'; toast('Đã công bố và báo cho người có ca'); lui();
     };
   };
   dung();
@@ -202,7 +203,7 @@ async function xem(ky) {
   const C = NV.danhBa();
   khung().innerHTML = `${quayLai}<div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)}</h3><button class="sec" id="in"><i class="ic" data-i="in"></i> In / lưu PDF</button></div>` +
     NV.days(ky.tu_ngay, ky.den_ngay).map(n => `<div class="card"><h3>${thuNgay(n)}</h3>${C.VT.filter(v => v.nhom === 'truc').map(v => { const l = [0, 1, 2].map(i => m[`${n}|${v.id}|${i}`]).filter(Boolean).map(id => NV.tenNgan(id)).join(', '); return l ? `<div class="row" style="justify-content:space-between"><span class="mut">${esc(v.ten)}</span><span>${esc(l)}</span></div>` : ''; }).join('')}</div>`).join('');
-  $('#lui').onclick = ve; $('#in').onclick = () => inLich(ky, m);
+  $('#lui').onclick = lui; $('#in').onclick = () => inLich(ky, m);
 }
 
 // ---------- In đúng mẫu ----------

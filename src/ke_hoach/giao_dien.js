@@ -1,6 +1,6 @@
 // Giao diện màn Kế hoạch – sử dụng: vẽ màn, bắt thao tác. Không biết bảng hay hàm máy chủ nào.
 import * as NV from './nghiep_vu.js';
-import { $, $$, esc, toast, khung, baoLoi } from '../chung/khung.js';
+import { $, $$, esc, toast, khung, baoLoi, moMan, quayLai } from '../chung/khung.js';
 import { app } from '../chung/ung_dung.js';
 
 const { S, n } = NV;
@@ -38,8 +38,8 @@ function veTongQuan() {
   <div class="kpi" style="display:flex;gap:8px;margin:8px 0">${NV.thuChi().map(r => `<div class="card" style="flex:1"><div class="mut">${esc(r.hang_muc)}</div><b>${n(r.kh_nam)}</b></div>`).join('')}</div>
   ${bieuDo()}${S.nhapTC ? '<button class="full" id="nhn"><i class="ic" data-i="soan"></i> Nhập số chi tháng</button><button class="sec" id="nha" style="width:100%;margin-top:6px"><i class="ic" data-i="y-te"></i> Nhập mục A — khám và điều trị</button>' : ''}<div class="mut" style="font-size:12px;margin:4px 0">Số liệu cập nhật lúc ${esc(capNhat())} · <a href="#" id="khlm"><i class="ic" data-i="lam-moi"></i> Làm mới từ Sheet</a></div><label><input type="checkbox" id="khct" ${chiTiet ? 'checked' : ''}> Hiện chi tiết</label><div class="khl">${NV.dongHien(chiTiet).map(hien).join('')}</div>`;
   $$('[data-k]').forEach(e => e.onclick = () => { const r = S.dong.find(x => x.id == e.dataset.k); if (r.thang) { moDong = r.id; veTongQuan(); scrollTo(0, 0); } });
-  if ($('#nhn')) $('#nhn').onclick = veNhap;
-  if ($('#nha')) $('#nha').onclick = veMucA;
+  if ($('#nhn')) $('#nhn').onclick = () => moMan(veNhap);   // v224: màn con = 1 bước lịch sử
+  if ($('#nha')) $('#nha').onclick = () => moMan(veMucA);
   $('#khlm').onclick = async e => {
     e.preventDefault(); const a = ban(e.target);
     const r = await NV.dongBo().catch(er => ({ loi: er.message }));
@@ -186,7 +186,7 @@ function veNhap() {
   ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('on'); }));
   ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('on'); }));
   dz.addEventListener('drop', e => themTep([...e.dataTransfer.files]));
-  $('#nv').onclick = () => { document.getElementById('khst')?.remove(); veTongQuan(); };
+  $('#nv').onclick = () => { document.getElementById('khst')?.remove(); quayLai(); };
   if ($('#nhoan')) $('#nhoan').onclick = async () => {
     if (!confirm('Hoàn tác phiếu: ' + vua.txt + '?\nSố tiền sẽ trừ khỏi ô tháng, hồ sơ chuyển sang thư mục _da_huy trên Drive.')) return;
     const b = ban($('#nhoan')); const loi = await NV.hoanTac(vua); ban(b, false);
@@ -233,7 +233,7 @@ function veMucA() {
       <div class="mut" style="margin-top:4px">Tháng ${th}: <b>${t == null ? 'chưa có' : n(t)}</b> · cả năm tới nay ${n(NV.tongNam(r))} / KH ${n(r.kh_nam)}</div></div>`; }).join('')}
     <button class="full" id="alu"><i class="ic" data-i="luu"></i> Lưu vào Sheet</button>
     <div class="mut" id="aloi" role="alert" style="margin-top:6px"></div>`;
-    $('#alui').onclick = () => veTongQuan();
+    $('#alui').onclick = quayLai;
     $('#ath').onchange = e => { th = +e.target.value; ve3(); };
     $('#alu').onclick = async e => {
       const a = ban(e.target); $('#aloi').textContent = '';

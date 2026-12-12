@@ -34,7 +34,7 @@ const ngay = d => new Date(Date.now() + d * 864e5).toISOString();
   await p.waitForFunction(() => window.BVAPP && window.BVAPP.me, null, { timeout: 5000 });
 
   const dangO = () => p.evaluate(() => ({
-    hash: location.hash, sau: (history.state || {}).sau || 0,
+    hash: location.hash, sau: window.BVAPP.lichSu().sau,   // v224: số màn con đang chồng
     coDS: !!document.querySelector('.vr[data-id]'),
     nd: document.querySelector('#nd').textContent.slice(0, 120)
   }));
@@ -66,6 +66,47 @@ const ngay = d => new Date(Date.now() + d * 864e5).toISOString();
   await p.waitForFunction(() => location.hash === '#toi', null, { timeout: 5000 });
   kiem(true, 'hết màn con thì Back mới đổi tab như cũ');
 
+  // v224 — anh Linh 12/12: "nút back trên đt vẫn sai, ko về trang trước, nó về đâu ấy".
+  // (1) Mở chi tiết, sang tab khác, Back: phải về lại ĐÚNG chi tiết vừa rời (trước v224 chỉ vẽ gốc tab,
+  //     Back lần sau "không ăn").
+  await p.click('nav button[data-t="toi"]').catch(() => p.evaluate(() => window.BVAPP.veTab('toi')));
+  await p.waitForSelector('.vr[data-id]', { timeout: 5000 });
+  await p.click('.vr[data-id]');
+  await p.waitForFunction(() => !document.querySelector('.vr[data-id]'), null, { timeout: 5000 });
+  await p.evaluate(() => window.BVAPP.veTab('tb'));
+  await p.waitForFunction(() => location.hash === '#tb', null, { timeout: 5000 });
+  await p.goBack();
+  await p.waitForFunction(() => location.hash === '#toi' && window.BVAPP.lichSu().sau === 1, null, { timeout: 5000 });
+  await p.waitForFunction(() => !document.querySelector('.vr[data-id]') && /Quay lại/.test(document.querySelector('#nd').textContent), null, { timeout: 5000 });
+  kiem(true, 'sang tab khác rồi Back: về lại đúng màn chi tiết vừa rời');
+  await p.goBack();
+  await p.waitForSelector('.vr[data-id]', { timeout: 5000 });
+  kiem((await dangO()).sau === 0, 'Back tiếp: về danh sách, không đứng im');
+
+  // (2) Hộp thoại đang mở: Back chỉ đóng hộp, màn dưới giữ nguyên
+  const truocHop = await dangO();
+  await p.evaluate(() => { window.KQHOP = 'chua'; window.BVAPP.hop('Thử', ['dòng'], [['OK', '', true]]).then(v => window.KQHOP = v); });
+  await p.waitForSelector('#hopnen', { timeout: 3000 });
+  await p.goBack();
+  await p.waitForFunction(() => !document.querySelector('#hopnen'), null, { timeout: 3000 });
+  const sauHop = await dangO();
+  kiem(sauHop.hash === truocHop.hash && sauHop.coDS && sauHop.sau === truocHop.sau, 'Back khi hộp thoại mở: chỉ đóng hộp, màn dưới giữ nguyên');
+  kiem(await p.evaluate(() => window.KQHOP) === null, 'Back đóng hộp thoại như bấm Huỷ (không coi là đồng ý)');
+  // Khung xem tệp (.vw) cũng vậy
+  await p.evaluate(() => { const o = document.createElement('div'); o.className = 'vw'; o.innerHTML = '<div class="vwh"><b>Tệp</b><span><button class="sec" id="vwx">✕ Đóng</button></span></div>'; document.body.appendChild(o); o.querySelector('#vwx').onclick = () => { window.DONGVW = 1; o.remove(); }; });
+  await p.goBack();
+  await p.waitForFunction(() => !document.querySelector('.vw'), null, { timeout: 3000 });
+  kiem(await p.evaluate(() => window.DONGVW === 1) && (await dangO()).coDS, 'Back khi đang xem tệp: đóng khung xem bằng chính nút Đóng, màn dưới giữ nguyên');
+
+  // (3) Ở gốc: lùi hết thì không thoát nhầm — về gốc tab Việc rồi mới nhắc "bấm lần nữa để thoát"
+  await p.evaluate(() => window.BVAPP.veTab('tb'));
+  for (let i = 0; i < 12 && !(await p.evaluate(() => (history.state || {}).goc)); i++) await p.goBack();
+  kiem(await p.evaluate(() => !!(history.state || {}).goc), 'lùi hết thì tới mục gốc của app (vẫn còn trong app)');
+  await p.waitForFunction(() => /lần nữa để thoát/.test(document.querySelector('#toast').textContent), null, { timeout: 3000 }).catch(() => {});
+  const goc = await p.evaluate(() => ({ t: document.querySelector('#toast').textContent, hash: location.hash, tab: window.BVAPP.lichSu().tab }));
+  kiem(goc.tab === 'toi', 'ở mục gốc app đứng ở tab Việc');
+  kiem(/lần nữa để thoát/.test(goc.t), 'ở gốc tab Việc, Back nhắc "bấm lần nữa để thoát" thay vì thoát ngay');
+
   // Vẽ lại chính màn đang mở (sau một thao tác) không được đẻ thêm bước lịch sử
   const src = require('fs').readFileSync(path.join(root, 'app.js'), 'utf8');
   const lamMoi = src.split('\n').filter(l => /toast\(/.test(l) && /\bchiTiet\(/.test(l) && !/moMan/.test(l));
@@ -79,6 +120,17 @@ const ngay = d => new Date(Date.now() + d * 864e5).toISOString();
   kiem(/moMan\(\(\) ?=> ?veXemDon\(/.test(vpp), 'màn xem đơn vật tư cũng là một bước lịch sử');
   kiem(/moMan\(\(\) ?=> ?veIcd\(\)\)/.test(tra), 'màn tra ICD-10 cũng là một bước lịch sử');
   kiem(/BVAPP=\{[^}]*\bmoMan\b/.test(src), 'moMan xuất qua BVAPP cho các mô-đun dùng');
+  // v224: các màn con khác cũng đi qua moMan, nút Quay lại lùi đúng 1 bước
+  const lt = require('fs').readFileSync(path.join(root, 'lich.js'), 'utf8');
+  const ct = require('fs').readFileSync(path.join(root, 'ct.js'), 'utf8');
+  const kh = require('fs').readFileSync(path.join(root, 'kh.js'), 'utf8');
+  const tk = require('fs').readFileSync(path.join(root, 'nd.js'), 'utf8');
+  kiem(/moMan\(\(\) => formDoi\(/.test(lt) && /moMan\(\(\) => soan\(/.test(lt) && /moMan\(\(\) => xem\(/.test(lt) && /moMan\(\(\) => kyMoi\(/.test(lt), 'Lịch trực: Đổi trực, Tạo/Sửa/Xem kỳ đều là bước lịch sử');
+  kiem(!/#lui"\)\.onclick = ve;/.test(lt) && !/'#lui'\)\.onclick = ve;/.test(lt), 'Lịch trực: nút Quay lại không vẽ thẳng màn chính nữa');
+  kiem(/moMan\(\(\) => form\(null\)\)/.test(ct), 'Lịch công tác: form thêm/sửa là bước lịch sử');
+  kiem(/moMan\(veNhap\)/.test(kh) && /moMan\(veMucA\)/.test(kh), 'Kế hoạch: Nhập số, Mục A là bước lịch sử');
+  kiem(/moMan\(\(\) => \w+\(\)\.moTep\(\['vpp\.js'\], \(\) => window\.VPP\.qt\(\)\)\)/.test(tk), 'Tôi → Quản lý kỳ vật tư là bước lịch sử');
+  kiem(/moMan\(\(\) => veThuoc\(\)\)/.test(tra) && /moMan\(\(\) => chiTietThuoc\(/.test(tra), 'Tra thuốc + chi tiết thuốc là bước lịch sử');
 
   kiem(errs.length === 0, 'không có lỗi JS' + (errs.length ? ': ' + errs[0] : ''));
   await b.close();

@@ -445,7 +445,7 @@ var BVNV = (() => {
 })();
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='223';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='224';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 // v221: khung app tách 3 lớp. Tệp này là GIAO DIỆN khung; luật + máy chủ ở src/khung/nghiep_vu.js → du_lieu.js,
 // đóng gói thành biến BVNV ngay trước tệp này trong app.js (tools/thu_gon.sh). Ở đây không có kết nối máy chủ.
 const NV=BVNV;NV.ketNoi(BV);
@@ -494,6 +494,7 @@ function hop(tieu,dong,nut){
     document.addEventListener('keydown',ph,true);
     d.querySelectorAll('[data-nut]').forEach(b=>b.onclick=()=>xong((nut||[['OK','',true]])[+b.dataset.nut][2]));
     d.onclick=e=>{if(e.target===d)xong(null)};
+    d._dong=()=>xong(null);   // v224: phím Back đóng hộp thoại như bấm ra ngoài
     const f=d.querySelector('button');if(f)f.focus();
   });
 }
@@ -599,6 +600,7 @@ function khung(){
   <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button><button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
   const h=(location.hash||'').slice(1); if(h&&h!==tab&&['toi','giao','ct','lt','tc','vt','tb','moi','tk'].includes(h))tab=h;
+  datGoc();   // v224: mục gốc + 1 bước tab, để Back ở gốc không thoát nhầm
   // v210: KHÔNG giữ kết nối realtime (websocket) suốt phiên nữa — trăm người mở app là trăm kết nối
   // treo trên máy chủ chỉ để đếm số tin chưa đọc. Tin mới đã có thông báo đẩy (push): service worker
   // nhận push thì nhắn trang tự đếm lại; quay lại app cũng đếm lại (tối đa 1 lần/30 giây).
@@ -623,40 +625,75 @@ const PHIEN_BAN=BAN;
 const ghiLoi=(m,ct)=>NV.ghiLoi({m,ct,ver:PHIEN_BAN,man:(typeof tab!=='undefined'?tab:'')||'',thaoTac:thaoTacCuoi,ua:navigator.userAgent});
 window.addEventListener('unhandledrejection',e=>{const n=$('#nd');const m=e.reason&&e.reason.message||e.reason;if(n)n.innerHTML='<p class="mut">Lỗi: '+esc(m)+'</p>';ghiLoi('promise: '+m,e.reason&&e.reason.stack)});
 window.addEventListener('error',e=>ghiLoi('js: '+e.message,(e.error&&e.error.stack)||((e.filename||'')+':'+e.lineno)));
-// Đổi tab thì ghi vào lịch sử trình duyệt. Trước đây bấm Back trên Android là THOÁT HẲN app.
-function doiTab(t,tuLichSu){
-  tab=t; manCon=[];
-  if(!tuLichSu){ try{ history.pushState({tab:t,sau:0},'','#'+t) }catch(e){} }
-  ve();
-}
-/* MÀN CON cũng là một bước lịch sử (sửa 09/12).
-   Trước đây chỉ đổi TAB mới ghi vào lịch sử, nên đang xem chi tiết một việc mà bấm Back
-   là nhảy thẳng sang tab trước đó — mất màn đang xem, đúng lỗi anh Linh báo.
-   Nay mở chi tiết việc, chi tiết thông báo, soạn thông báo, xem đơn vật tư… đều đẩy thêm
-   một bước, nên Back đóng màn con và trả về đúng danh sách vừa rời. Hết màn con thì Back
-   mới đổi tab như cũ. */
+/* v224: LỊCH SỬ ĐIỀU HƯỚNG (nút Back điện thoại, vuốt lùi, nút "← Quay lại").
+   Lỗi cũ (anh Linh 12/12: "back không về trang trước, nó về đâu ấy"):
+   - nhiều màn con (Đổi trực, Tạo/Sửa/Xem kỳ trực, form Lịch công tác, Phân tích kế hoạch, các màn Vật tư…)
+     KHÔNG ghi vào lịch sử, nên Back nhảy luôn sang tab trước đó;
+   - quay lại một mục của tab khác thì chỉ vẽ gốc tab, Back lần sau "không ăn";
+   - hộp thoại / khung xem tệp đang mở mà bấm Back thì màn dưới bị đổi, khung vẫn đè lên;
+   - mở từ thông báo đẩy không ghi bước tab, Back nhảy sang chỗ khác;
+   - ở gốc tab Việc bấm Back là thoát app luôn.
+   Cách mới: MỖI bước (đổi tab, mở màn con) là một mục lịch sử có số n; mục nhớ đủ để dựng lại
+   (tab nào + chồng màn con lúc đó). Back = dựng lại đúng mục trước. Khung phủ đang mở thì Back chỉ đóng khung.
+   Ở mục gốc: chưa ở gốc tab Việc thì về đó (và ghi lại 1 bước); đã ở đó thì nhắc "bấm lần nữa để thoát". */
 let manCon=[];                         // chồng màn con đang mở trên tab hiện tại
 // LUOT tăng mỗi lần đổi màn. Màn nào tải xong mà LUOT đã khác (người dùng đã bấm sang chỗ khác)
 // thì bỏ, không đè lên màn mới — bấm nhanh 2 việc liền là trước v209 màn nhảy qua lại.
 let LUOT=0;
+const TABS=['toi','giao','ct','lt','tc','vt','tb','moi','tk'];
+const BUOC=new Map();                  // n -> {tab, chong}
+let SO_BUOC=0, HIEN=0;                 // HIEN = số của mục đang đứng (0 = mục gốc)
+function ghiBuoc(){
+  const n=++SO_BUOC; BUOC.set(n,{tab,chong:manCon.slice()}); HIEN=n;
+  try{ history.pushState({n},'','#'+tab) }catch(e){}
+}
+let daGoc=false;
+function datGoc(){                     // gọi 1 lần khi vào app: mục hiện tại thành mục gốc, đặt 1 bước tab lên trên
+  if(daGoc)return; daGoc=true;
+  try{ history.replaceState({goc:1},'',location.pathname+location.search) }catch(e){}
+  ghiBuoc();
+}
+function doiTab(t,tuLichSu){
+  tab=t; manCon=[]; LUOT++;
+  if(!tuLichSu) ghiBuoc();
+  ve();
+}
 function moMan(veMan){
-  LUOT++;manCon.push(veMan);
-  try{ history.pushState({tab,sau:manCon.length},'','#'+tab) }catch(e){}
+  LUOT++; manCon.push(veMan); ghiBuoc();
   return veMan();
+}
+// Khung phủ trên cùng (hộp thoại .hopnen hoặc khung xem/soạn .vw), null nếu không có.
+const lopTren=()=>{const ds=document.querySelectorAll('body > .hopnen, body > .vw');return ds.length?ds[ds.length-1]:null};
+function dongLop(l){
+  if(l._dong){ l._dong(); return }
+  const x=[...l.querySelectorAll('.vwh button')].find(b=>/✕/.test(b.textContent));
+  x?x.click():l.remove();
 }
 window.addEventListener('popstate',e=>{
   if(!me)return;
   const s=e.state||{};
-  const t=s.tab||(location.hash||'').slice(1)||'toi';
-  const sau=s.sau||0;
-  if(t!==tab){ tab=t; manCon=[]; ve(); return }
-  if(sau<manCon.length){                      // lùi: đóng bớt màn con
-    manCon=manCon.slice(0,sau);
+  const l=lopTren();
+  if(l){                                     // đang có khung phủ: Back chỉ đóng khung, đứng yên tại màn
+    dongLop(l);
+    try{ history.pushState(HIEN?{n:HIEN}:{goc:1},'','#'+tab) }catch(_){}
+    return;
+  }
+  const b=s.n&&BUOC.get(s.n);
+  if(b){
+    HIEN=s.n; LUOT++; tab=b.tab; manCon=b.chong.slice();
     const tren=manCon[manCon.length-1];
     tren?tren():ve();
     return;
   }
-  if(sau>manCon.length){ manCon=[]; ve() }    // đi tới: không dựng lại được, về gốc tab
+  if(s.goc){                                 // tới mục gốc
+    HIEN=0;
+    if(tab!=='toi'||manCon.length){ tab='toi'; manCon=[]; LUOT++; ghiBuoc(); ve(); return }
+    toast('Bấm Back lần nữa để thoát app');  // đứng ở mục gốc: bấm tiếp là rời app như bình thường
+    return;
+  }
+  // mục không còn nhớ (tải lại trang giữa chừng): về gốc tab theo dấu # của mục đó
+  const t=(location.hash||'').slice(1); if(TABS.includes(t))tab=t;
+  manCon=[]; LUOT++; ve();
 });
 // v210: màn ít dùng (kế hoạch chi phí, tra cứu thuốc, vật tư, người dùng) chỉ tải mã khi mở tới.
 // Mã đã nằm sẵn trong bộ nhớ đệm của service worker nên lần mở đầu cũng gần như tức thì.
@@ -1141,10 +1178,13 @@ async function theBatPush(p){
 function ganNutPush(){const b=$('#bpush');if(b)b.onclick=async()=>{ban(b);try{await batPush();toast('Đã bật thông báo');ve()}catch(e){toast(e.message||'Không bật được');ban(b,false)}}}
 function diDen(u){
   try{const q=new URL(u,location.href).searchParams;
-    if(q.get('tb')){tab='tb';ve();thongBao(T=>T.chiTiet(q.get('tb')))}
-    else if(q.get('v')||q.get('viec')){tab='toi';ve();chiTiet(q.get('v')||q.get('viec'))} // v223: thông báo nhắc hạn cũ dùng ?viec=
-    else if(q.get('t')==='lt'){tab='lt';ve()}
-    else if(q.get('ct')){tab='ct';ve()}
+    // v224: sang tab bằng một bước lịch sử (đang ở đúng gốc tab thì thôi), rồi mới mở màn con —
+    // Back từ màn mở bằng thông báo về gốc tab đó, không nhảy sang chỗ khác.
+    const sang=t=>{if(tab!==t||manCon.length)doiTab(t)};
+    if(q.get('tb')){sang('tb');thongBao(T=>T.chiTiet(q.get('tb')))}
+    else if(q.get('v')||q.get('viec')){sang('toi');chiTiet(q.get('v')||q.get('viec'))} // v223: thông báo nhắc hạn cũ dùng ?viec=
+    else if(q.get('t')==='lt'){sang('lt')}
+    else if(q.get('ct')){sang('ct')}
   }catch(_){}
 }
 // ---- bàn phím ảo ----
@@ -1230,10 +1270,10 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(
 }
 // v215: dịch vụ của khung app cho các màn đã tách 3 lớp (src/chung/ung_dung.js). Đặt ở cuối vì các hằng
 // (tag, the, nen…) khai báo sau dòng window.BVAPP đầu tệp. Hàng đợi gửi cập nhật vẫn nằm ở đây (dùng chung).
-Object.assign(window.BVAPP,{moTep:mo,dangXuat:async()=>{await NV.dangXuat();me=null;manHinhDangNhap()},luot:()=>LUOT,datDem,ve,quayLai,luuKhoi,ten,the,tag,dmy,nhanGon,uid,viTri,nen,bando,xemTep,doiChieuUI,
+Object.assign(window.BVAPP,{lichSu:()=>({tab,sau:manCon.length,hien:HIEN}),moTep:mo,dangXuat:async()=>{await NV.dangXuat();me=null;manHinhDangNhap()},luot:()=>LUOT,datDem,ve,quayLai,luuKhoi,ten,the,tag,dmy,nhanGon,uid,viTri,nen,bando,xemTep,doiChieuUI,
   get DB(){return DB},push:{trangThai:pushTrangThai,bat:batPush,tat:tatPush,the:theBatPush,gan:ganNutPush},
   tep:{kiem:kiemTep,MIME:TEP_MIME,duoi:duoiTep,bieuTuong:bieuTuongTep},hangDoi:{them:qAdd,day,tatCa:qAll}});
 // v212: chờ các tệp defer (lich, ct) chạy xong rồi mới mở app — v211 vẽ từ bản lưu quá sớm, mở thẳng tab Lịch thì LICHCT chưa có.
-const batDau=()=>khoiDong().then(()=>{if(me&&location.search){const u=location.search;history.replaceState(null,'',location.pathname);diDen(u)}});
+const batDau=()=>khoiDong().then(()=>{if(me&&location.search){const u=location.search;history.replaceState(history.state,'',location.pathname+location.hash);diDen(u)}});
 document.readyState==='loading'?document.addEventListener('DOMContentLoaded',batDau,{once:true}):batDau();
 })();

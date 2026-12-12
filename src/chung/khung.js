@@ -8,3 +8,7 @@ export const toast = m => B().toast(m);
 export const hop = (tieu, dong, nut) => B().hop(tieu, dong, nut);
 export const khung = () => document.querySelector('#nd');
 export const baoLoi = e => '<p class="mut">Lỗi: ' + esc((e && e.message) || e) + '</p>';
+/* v224: màn con = một bước lịch sử, để phím Back / vuốt lùi về đúng màn trước.
+   moMan(f): vẽ màn con bằng f và ghi một bước; quayLai(): lùi một bước (như phím Back). */
+export const moMan = f => { const a = B(); return a && a.moMan ? a.moMan(f) : f(); };
+export const quayLai = () => { const a = B(); return a && a.quayLai ? a.quayLai() : null; };

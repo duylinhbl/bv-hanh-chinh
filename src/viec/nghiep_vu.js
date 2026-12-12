@@ -63,7 +63,8 @@ export function quyen(v, me, PHs = []) {
     duocLam: (laNhan || laNguoiGiao) && v.trang_thai !== 'da_dong',
     capNhat: (laNhan || opts.length > 0 || phMo) && !B,
     ghiThemBuoc: !!B && (((laNhan || laNguoiGiao) && v.trang_thai !== 'da_dong') || phMo),
-    doiHan: (laNhan || laNguoiGiao) && v.trang_thai !== 'da_dong',
+    // v224: chỉ người giao dời hạn; người nhận chỉ ĐẶT hạn khi việc chưa có hạn (máy chủ chặn y vậy: viec_cot_bi_chan)
+    doiHan: (laNguoiGiao || (laNhan && !v.han)) && v.trang_thai !== 'da_dong',
     soanAI: v.trang_thai !== 'da_dong' && (laNhan || laNguoiGiao) && !B,
     xacNhan: v.trang_thai === 'cho_xac_nhan' && laNguoiGiao,
     suaPH: laNguoiGiao && mo,

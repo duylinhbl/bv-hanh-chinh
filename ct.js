@@ -288,6 +288,14 @@
   var toast = (m) => B().toast(m);
   var khung = () => document.querySelector("#nd");
   var baoLoi = (e) => '<p class="mut">Lỗi: ' + esc(e && e.message || e) + "</p>";
+  var moMan = (f2) => {
+    const a = B();
+    return a && a.moMan ? a.moMan(f2) : f2();
+  };
+  var quayLai = () => {
+    const a = B();
+    return a && a.quayLai ? a.quayLai() : null;
+  };
 
   // src/lich_ct/giao_dien.js
   var view = { y: 0, m: 0 };
@@ -353,11 +361,11 @@
       chon = iso(new Date(view.y, view.m, 1));
       veLai();
     };
-    if ($("#them")) $("#them").onclick = () => form(null);
+    if ($("#them")) $("#them").onclick = () => moMan(() => form(null));
     const wide = () => window.matchMedia("(min-width:900px)").matches;
     const bindAct = (root) => {
       root.querySelectorAll("[data-xoa]").forEach((b) => b.onclick = () => xoa2(b.dataset.xoa));
-      root.querySelectorAll("[data-sua]").forEach((b) => b.onclick = () => form(s.emap[b.dataset.sua]));
+      root.querySelectorAll("[data-sua]").forEach((b) => b.onclick = () => moMan(() => form(s.emap[b.dataset.sua])));
     };
     const showDet = (id) => {
       const e = s.emap[id];
@@ -444,7 +452,7 @@
     <label style="font-weight:400;margin-top:10px"><input id="rt" type="checkbox" style="width:auto" ${e && e.toan_vien ? "checked" : ""}> Toàn viện</label>
     <div class="mut"></div>
     <button class="full" id="luu">${sua ? '<i class="ic" data-i="luu"></i> Lưu và nhắn người liên quan' : '<i class="ic" data-i="luu"></i> Tạo lịch và nhắn thành phần'}</button>${sua ? '<button class="full dng" id="huy"><i class="ic" data-i="loi"></i> Hủy lịch này</button>' : ""}<p class="mut" id="loi"></p></div>`;
-      $("#lui").onclick = veLai;
+      $("#lui").onclick = quayLai;
       if ($("#pt")) $("#pt").onclick = () => {
         const txt = $("#dan").value;
         if (!txt.trim()) return;
@@ -509,7 +517,7 @@
         }
         chon = ngay;
         toast(huy ? "Đã hủy lịch, đã báo thành phần" : "Đã lưu, đã nhắn thành phần");
-        ve();
+        quayLai();
       };
       $("#luu").onclick = () => gui(false);
       if ($("#huy")) $("#huy").onclick = () => {

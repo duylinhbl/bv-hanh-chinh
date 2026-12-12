@@ -275,8 +275,8 @@
   <button class="sec full" id="ra">${ic("ra", "Đăng xuất")}</button></div>`;
   function ganChucNang() {
     if ($("#kh")) $("#kh").onclick = () => app().moTep(["kh.js"], () => window.KH.ve());
-    if ($("#vppq")) $("#vppq").onclick = () => app().moTep(["vpp.js"], () => window.VPP.qt());
-    if ($("#vppg")) $("#vppg").onclick = () => app().moTep(["vpp.js"], () => window.VPP.gia());
+    if ($("#vppq")) $("#vppq").onclick = () => app().moMan(() => app().moTep(["vpp.js"], () => window.VPP.qt()));
+    if ($("#vppg")) $("#vppg").onclick = () => app().moMan(() => app().moTep(["vpp.js"], () => window.VPP.gia()));
     if ($("#lvds")) $("#lvds").onclick = veLoaiViec;
     if ($("#ndql")) $("#ndql").onclick = veNguoiDung;
     if ($("#ra")) $("#ra").onclick = () => app().dangXuat();

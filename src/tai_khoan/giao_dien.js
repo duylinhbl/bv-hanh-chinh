@@ -52,8 +52,8 @@ const nutChucNang = (q, xemTC) => `<div class="card tkn"><h3 class="chimay">Ch�
   <button class="sec full" id="ra">${ic('ra', 'Đăng xuất')}</button></div>`;
 function ganChucNang() {
   if ($('#kh')) $('#kh').onclick = () => A().moTep(['kh.js'], () => window.KH.ve());
-  if ($('#vppq')) $('#vppq').onclick = () => A().moTep(['vpp.js'], () => window.VPP.qt());
-  if ($('#vppg')) $('#vppg').onclick = () => A().moTep(['vpp.js'], () => window.VPP.gia());
+  if ($('#vppq')) $('#vppq').onclick = () => A().moMan(() => A().moTep(['vpp.js'], () => window.VPP.qt()));   // v224
+  if ($('#vppg')) $('#vppg').onclick = () => A().moMan(() => A().moTep(['vpp.js'], () => window.VPP.gia()));
   if ($('#lvds')) $('#lvds').onclick = veLoaiViec;
   if ($('#ndql')) $('#ndql').onclick = veNguoiDung;
   if ($('#ra')) $('#ra').onclick = () => A().dangXuat();

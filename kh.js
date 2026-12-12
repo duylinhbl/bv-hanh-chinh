@@ -255,6 +255,14 @@
   var toast = (m) => B().toast(m);
   var khung = () => document.querySelector("#nd");
   var baoLoi = (e) => '<p class="mut">Lỗi: ' + esc(e && e.message || e) + "</p>";
+  var moMan = (f) => {
+    const a = B();
+    return a && a.moMan ? a.moMan(f) : f();
+  };
+  var quayLai = () => {
+    const a = B();
+    return a && a.quayLai ? a.quayLai() : null;
+  };
 
   // src/chung/ung_dung.js
   var app = () => window.BVAPP;
@@ -311,8 +319,8 @@
         scrollTo(0, 0);
       }
     });
-    if ($("#nhn")) $("#nhn").onclick = veNhap;
-    if ($("#nha")) $("#nha").onclick = veMucA;
+    if ($("#nhn")) $("#nhn").onclick = () => moMan(veNhap);
+    if ($("#nha")) $("#nha").onclick = () => moMan(veMucA);
     $("#khlm").onclick = async (e) => {
       e.preventDefault();
       const a = ban(e.target);
@@ -656,7 +664,7 @@
     dz.addEventListener("drop", (e) => themTep([...e.dataTransfer.files]));
     $("#nv").onclick = () => {
       document.getElementById("khst")?.remove();
-      veTongQuan();
+      quayLai();
     };
     if ($("#nhoan")) $("#nhoan").onclick = async () => {
       if (!confirm("Hoàn tác phiếu: " + vua.txt + "?\nSố tiền sẽ trừ khỏi ô tháng, hồ sơ chuyển sang thư mục _da_huy trên Drive.")) return;
@@ -715,7 +723,7 @@
       }).join("")}
     <button class="full" id="alu"><i class="ic" data-i="luu"></i> Lưu vào Sheet</button>
     <div class="mut" id="aloi" role="alert" style="margin-top:6px"></div>`;
-      $("#alui").onclick = () => veTongQuan();
+      $("#alui").onclick = quayLai;
       $("#ath").onchange = (e) => {
         th = +e.target.value;
         ve3();

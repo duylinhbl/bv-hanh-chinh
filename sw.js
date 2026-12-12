@@ -4,7 +4,7 @@
 //  - Mỗi service worker chỉ tra kho CỦA NÓ, và tệp mang ?v= khác bản của nó thì đi thẳng mạng (không đệm).
 //  - Lúc cài, tải từng tệp bằng cache:'reload' (bỏ qua bộ nhớ đệm HTTP 10 phút của GitHub Pages).
 //  - Trang index.html tự kiểm: mã đang chạy không khớp số bản thì xoá kho đệm và tải lại một lần (xem index.html).
-const VS='223',V='bv-v'+VS,F=['./','index.html','app.min.js','lich.min.js','ct.min.js','viec.min.js','thongbao.min.js','kh.min.js','tracuu.min.js','vpp.min.js','nd.min.js','style.min.css','config.js','manifest.json','icon.svg','logo.png','icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png','supabase.js','591.supabase.js'];
+const VS='224',V='bv-v'+VS,F=['./','index.html','app.min.js','lich.min.js','ct.min.js','viec.min.js','thongbao.min.js','kh.min.js','tracuu.min.js','vpp.min.js','nd.min.js','style.min.css','config.js','manifest.json','icon.svg','logo.png','icon-192.png','icon-512.png','icon-maskable-192.png','icon-maskable-512.png','supabase.js','591.supabase.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>Promise.all(F.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>r.ok?c.put(u,r):null).catch(()=>{})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 // CHIẾN THUẬT LẤY TỆP (sửa 08/12 — "ae la làng load chậm lắm").

@@ -44,7 +44,7 @@ kiem(/select,select option\{background-color/.test(css), 'select đặt rõ nề
 kiem(/font-variant-numeric:tabular-nums/.test(css), 'số dùng chữ số đều để xếp cột thẳng hàng');
 
 // ---- Nút Back của điện thoại ----
-kiem(/history\.pushState\(\{tab:t,sau:0\}/.test(app), 'đổi tab có ghi vào lịch sử trình duyệt, ở mức gốc');
+kiem(/function doiTab\([^)]*\)\{[\s\S]{0,120}ghiBuoc\(\)/.test(app) && /function ghiBuoc\(\)\{[\s\S]{0,140}history\.pushState\(\{n\}/.test(app), 'đổi tab có ghi vào lịch sử trình duyệt (v224: mỗi bước một số n)');
 kiem(/addEventListener\('popstate'/.test(app), 'bấm Back quay lại tab trước thay vì thoát app');
 
 // ---- Biểu mẫu ----

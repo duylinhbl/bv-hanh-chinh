@@ -183,7 +183,7 @@
     const a = app();
     return a && a.moMan ? a.moMan(f) : f();
   };
-  var BIEU = { icd10: () => moMan(() => veIcd()), thuoc: () => veThuoc() };
+  var BIEU = { icd10: () => moMan(() => veIcd()), thuoc: () => moMan(() => veThuoc()) };
   async function ve() {
     const n = khung();
     n.innerHTML = '<p class="mut">Đang tải…</p>';
@@ -226,7 +226,7 @@
     <p class="mut" style="margin-top:8px">Danh mục có <b>${esc(so(g.so_dong))}</b> mã.
       Nguồn: ${esc(g.ban || "chưa ghi nguồn")}.</p>
   </div><div id="ikq"></div>`;
-    $("#tcve").onclick = () => ve();
+    $("#tcve").onclick = () => app().quayLai();
     const go = () => {
       st.q = $("#iq").value;
       st.bc = $("#ibc").checked;
@@ -296,7 +296,7 @@
     <button class="full" id="tgo">Tra cứu</button>
     <p class="mut" style="margin-top:8px">Danh mục thuốc bệnh viện: <b>${th.tong}</b> thuốc.</p>
   </div><div id="tkq"></div>`;
-    $("#tlen").onclick = () => ve();
+    $("#tlen").onclick = () => app().quayLai();
     $("#tnhom").value = th.nhom;
     const go = () => {
       th.q = $("#tq").value;
@@ -327,7 +327,7 @@
       return;
     }
     o.innerHTML = `<p class="mut">${ds.length >= GH_THUOC ? "Hiện " + GH_THUOC + " thuốc đầu, gõ thêm cho gọn." : ds.length + " thuốc."}</p>` + ds.map(dongThuoc).join("");
-    o.querySelectorAll("[data-id]").forEach((el) => el.onclick = () => chiTietThuoc3(el.dataset.id));
+    o.querySelectorAll("[data-id]").forEach((el) => el.onclick = () => moMan(() => chiTietThuoc3(el.dataset.id)));
   }
   var dongThuoc = (r) => `<div class="card v" data-id="${r.id}">
   <h3>${esc(r.ten)}</h3>
@@ -349,7 +349,7 @@
       n.innerHTML = '<p class="mut">Không mở được thuốc này.</p>' + nutVeDs();
       $("#tve").onclick = () => {
         TH.dangXem = null;
-        veThuoc();
+        app().quayLai();
       };
       return;
     }
@@ -379,7 +379,7 @@
   <div id="tform"></div>`;
     $("#tve").onclick = () => {
       TH.dangXem = null;
-      veThuoc();
+      app().quayLai();
     };
     if ($("#tgan")) $("#tgan").onclick = () => formGan(t);
     if (quyen) n.querySelectorAll("[data-go]").forEach((b) => b.onclick = async () => {

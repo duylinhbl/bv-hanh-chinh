@@ -256,7 +256,7 @@ async function veQT() {
   if ($('#qcp')) $('#qcp').onclick = inCapPhat;
   veDS(); if (qt.ky.trang_thai !== 'mo') veTongHop();
 }
-const ganLui = () => { if ($('#vluiq')) $('#vluiq').onclick = () => app().veTab('tk'); };
+const ganLui = () => { if ($('#vluiq')) $('#vluiq').onclick = () => app().quayLai(); };   // v224: lùi đúng 1 bước
 
 function veDS() {
   const o = $('#qds'); if (!o) return;
