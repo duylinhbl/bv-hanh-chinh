@@ -32,6 +32,8 @@ const gia = (me, gop) => `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'
       if(GOP&&n==='vat_tu_qt')return{data:{la_tchc:true,ky_ds:[KY],ky:KY,tinh_hinh:[{khoa_phong_id:'k1',ten:'KHOA KHÁM BỆNH',to_so:3,khoi:'VP',dang_ky_id:'d1',trang_thai:'da_gui',chi_vpp:10000,hm_vpp:100000,chi_dchc:0,hm_dchc:0,chi_bm:0,hm_bm:0}]},error:null};
       if(GOP&&n==='vat_tu_don')return{data:{don:{id:'d1',ky_id:'ky1',khoa_phong_id:'k1',trang_thai:'da_gui'},dong:DONG.map(x=>({...x,don_gia:5000}))},error:null};
       if(GOP&&n==='vat_tu_gia')return{data:{ky_ds:[KY],ky:KY,dvt:['cây'],bang_gia:[{ma:'A1',ten:'Bút bi xanh',nhom:'VPP',dvt:'cây',dang_dung:true,don_gia:5000,gia_truoc:4800}]},error:null};
+      if(GOP&&n==='tai_khoan_mo')return{data:{xem_tc:true,chua_bat_push:[{ho_ten:'Người Chưa Bật',khoa:'KHOA NỘI',da_dang_nhap:true,so_may:0}],suc_khoe:{sao_luu:{luc:new Date().toISOString(),so_bang:58,so_dong:9000,so_tep:3,ok:true},kiem_thu:[{dot:'d',luc:new Date().toISOString(),ten:'A1',dat:true}],bao_cao:{tu:'2026-12-01',luc:'2026-12-08T01:00:00Z',ok:true,so_viec:31}}},error:null};
+      if(GOP&&n==='nguoi_dung_ds')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử',so_dien_thoai:'0909000111',vai_tro:'nhan_vien',la_quan_tri:true,hoat_dong:true,auth_id:'a1',khoa_phong_id:'k1'},{id:'u2',ho_ten:'Sếp',so_dien_thoai:'0909000222',vai_tro:'bgd',hoat_dong:true,auth_id:null,khoa_phong_id:null}],khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'}]},error:null};
       if(GOP&&n==='doc_thong_bao')return{data:{da_doc_luc:'2026-12-12T03:00:00Z',chua_doc:0},error:null};
       if(!GOP&&/_mo$/.test(n))return{data:null,error:{code:'PGRST202',message:'Could not find the function (chưa có hàm)'}};
       return{data:n==='ds_nguoi_truc'?[]:null,error:null}},
@@ -140,6 +142,25 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
           await p.evaluate(() => { GOI.length = 0; window.VPP.gia(); }); await p.waitForTimeout(700);
           g = await p.evaluate(() => GOI.slice()); n5 = (await p.textContent('#nd').catch(() => '')) || '';
           kiem(loi.length === 0 && /Bút bi xanh/.test(n5) && g.join() === 'rpc:vat_tu_gia', `${vai}: bảng giá 1 lượt vat_tu_gia` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+        }
+        // v218: màn Tài khoản 1 lượt tai_khoan_mo; Người dùng & phân quyền 1 lượt nguoi_dung_ds.
+        await p.evaluate(() => { GOI.length = 0; window.BVAPP.veTab('tk'); }); await p.waitForSelector('#ra', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(300);
+        g = await p.evaluate(() => GOI.slice()); let n6 = (await p.textContent('#nd').catch(() => '')) || '';
+        if (gop) kiem(loi.length === 0 && /Sức khỏe hệ thống/.test(n6) && /Người Chưa Bật/.test(n6) && /Kế hoạch/.test(n6) && g.join() === 'rpc:tai_khoan_mo', `${vai}: tab Tài khoản 1 lượt tai_khoan_mo (sức khỏe, ai chưa bật, nút Kế hoạch)` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+        else kiem(loi.length === 0 && g.includes('rpc:xem_tai_chinh') && !!(await p.$('#ra')), `${vai}: máy chủ chưa có tai_khoan_mo thì lùi về hỏi lẻ, vẫn có nút Đăng xuất` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+        if (gop) {
+          await p.evaluate(() => { GOI.length = 0; }); await p.click('#ndql').catch(() => {}); await p.waitForSelector('[data-nd]', { timeout: 3000 }).catch(() => {});
+          g = await p.evaluate(() => GOI.slice()); n6 = (await p.textContent('#nd').catch(() => '')) || '';
+          kiem(loi.length === 0 && /2 người/.test(n6) && /Chưa có tài khoản/.test(n6) && g.join() === 'rpc:nguoi_dung_ds', `${vai}: Người dùng & phân quyền 1 lượt nguoi_dung_ds` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+          await p.evaluate(() => { GOI.length = 0; }); await p.click('[data-nd="u2"]').catch(() => {}); await p.waitForSelector('#ndct', { timeout: 2000 }).catch(() => {});
+          g = await p.evaluate(() => GOI.slice());
+          kiem(loi.length === 0 && !!(await p.$('#ndtk')) && !!(await p.$('#ndkhoa2')) && g.length === 0, `${vai}: mở một người không hỏi máy chủ, có nút Tạo tài khoản + Khoá` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+          await p.fill('#ndht', 'A'); await p.click('#ndluu').catch(() => {}); await p.waitForTimeout(300);
+          g = await p.evaluate(() => GOI.slice());
+          kiem(g.length === 0, `${vai}: họ tên quá ngắn thì chặn ngay, không gửi máy chủ`);
+          await p.evaluate(() => window.BVAPP.veTab('tk')); await p.waitForSelector('#lvds', { timeout: 3000 }).catch(() => {});
+          await p.click('#lvds').catch(() => {}); await p.waitForSelector('#lvm', { timeout: 3000 }).catch(() => {});
+          kiem(loi.length === 0 && !!(await p.$('#lvm')), `${vai}: mở được Danh mục loại việc`); await p.click('#lvx').catch(() => {});
         }
       }
       await p.close();

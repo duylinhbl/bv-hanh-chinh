@@ -9,7 +9,8 @@ kiem(/rpc\('lich_ct_mo', \{ p_tu: tu, p_den: den \}\)/.test(ctd)&&/rpc\('duoc_ph
 kiem(/bv_danhba_v1/.test(ctd),'Lịch công tác: danh bạ lấy từ bản đã lưu trên máy');
 kiem(/rpc\('vat_tu_mo'\)/.test(vpp)&&/Promise\.all\(\[\s*sb\(\)\.from\('vpp_dang_ky'\)[\s\S]*vpp_bao_gia[\s\S]*vpp_khoa[\s\S]*vpp_han_muc/.test(vpp),'Vật tư: v217 gộp 1 lượt vat_tu_mo; lùi bản thì đơn, giá, khoa, hạn mức vẫn hỏi cùng lúc');
 kiem((vpp.match(/from\('vpp_bao_gia'\)/g)||[]).length>=1&&!/bg2/.test(vpp),'Vật tư: bảng giá hỏi 1 lần (bỏ nhánh hỏi lại)');
-kiem(/Promise\.all\(\[sb\.rpc\('xem_tai_chinh'\),pushTrangThai\(\)\]\)/.test(app),'Tài khoản: quyền tài chính và trạng thái thông báo hỏi cùng lúc');
+{const tk=fs.readFileSync(d+'src/tai_khoan/giao_dien.js','utf8'),tkd=fs.readFileSync(d+'src/tai_khoan/du_lieu.js','utf8');
+kiem(/Promise\.all\(\[NV\.moTaiKhoan\(me\), A\(\)\.push\.trangThai\(\)\]\)/.test(tk)&&/rpc\('tai_khoan_mo'\)/.test(tkd),'Tài khoản: v218 gộp 1 lượt tai_khoan_mo, đọc trạng thái thông báo trên máy cùng lúc');}
 kiem(/security invoker/i.test(sql)&&!/security definer/i.test(sql),'hàm gộp chạy bằng quyền người gọi (RLS giữ nguyên)');
 kiem(/revoke all on function public\.lich_truc_mo\(date\) from public, anon/.test(sql)&&/revoke all on function public\.lich_ct_mo\(date, date\) from public, anon/.test(sql),'khách chưa đăng nhập không gọi được');
 ket('v213');

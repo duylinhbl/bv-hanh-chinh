@@ -5,7 +5,8 @@ const fs = require('fs'), path = require('path');
 const { kiem, ket } = require('./lib');
 const G = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
-const js  = G('nd.js');
+// v218: màn tách 3 lớp, nd.js là tệp tự sinh từ src/tai_khoan/ — kiểm trên mã nguồn.
+const js  = ['giao_dien','nghiep_vu','du_lieu'].map(f => G('src/tai_khoan/' + f + '.js')).join('\n');
 const app = G('app.js');
 const idx = G('index.html');
 const sw  = G('sw.js');
@@ -15,8 +16,8 @@ const fn  = G('supabase/functions/quan-tri-nd/index.ts');
 console.log('Người dùng & phân quyền');
 
 // ---------- ai được vào ----------
-kiem(/if\(!toi\(\)\.la_quan_tri\)return/.test(js), 'không phải quản trị thì không vào được màn');
-kiem(/me\.la_quan_tri\?'<button class="sec full" id="ndql"/.test(app),
+kiem(/if \(!NV\.vaoDuoc\(A\(\)\.me\)\) return toast\('Chỉ quản trị/.test(js) && /export const vaoDuoc = \(me = toi\(\)\) => !!me\.la_quan_tri;/.test(js), 'không phải quản trị thì không vào được màn');
+kiem(/q\.quanTri \? `<button class="sec full" id="ndql"/.test(js) && /quanTri: !!me\.la_quan_tri,/.test(js),
   'nút chỉ hiện với quản trị');
 kiem(/la_quan_tri \|\| !toi\.hoat_dong\) return tra\(\{ loi: 'Chỉ quản trị/.test(fn),
   'máy chủ tự kiểm người gọi là quản trị, không tin giao diện');
@@ -61,9 +62,9 @@ kiem(/ghiNhatKy\('them_nguoi'/.test(fn) && /ghiNhatKy\('dat_lai_mat_khau'/.test(
   'mọi thao tác phân quyền đều vào nhật ký');
 
 // ---------- nạp được tệp ----------
-kiem(/mo\(\['nd\.js'\],\(\)=>window\.ND\.ve\(\)\)/.test(G('app.js')), 'app nạp nd.js khi mở màn Người dùng');
+kiem(/mo\(\['nd\.js'\],\(\)=>window\.ND\.taiKhoan\(\)\)/.test(G('app.js')) && /\$\('#ndql'\)\.onclick = veNguoiDung/.test(js), 'app nạp nd.js khi mở tab Tài khoản; nút Người dùng mở màn quản trị');
 kiem(/'nd\.min\.js'/.test(sw), 'service worker giữ nd.js (bản thu gọn, v211) trong bộ nhớ đệm');
-kiem(/window\.ND=\{ve:veMan\}/.test(js), 'nd.js đăng ký window.ND');
+kiem(/window\.ND = \{ ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec \}/.test(js) && /window\.ND/.test(G('nd.js')), 'nd.js đăng ký window.ND');
 kiem(/\.oq\{display:grid/.test(css), 'có kiểu cho ô tích quyền');
 kiem(/\.luu-mk \.mk\{/.test(css), 'có kiểu cho khung mật khẩu tạm');
 
@@ -72,9 +73,9 @@ kiem(/\.luu-mk \.mk\{/.test(css), 'có kiểu cho khung mật khẩu tạm');
 // đổi được, phải nhờ người gõ SQL — đúng thứ màn này sinh ra để khỏi phải nhờ.
 
 kiem(/id="ndsdt"/.test(js) && /id="ndlusdt"/.test(js), 'màn phân quyền có ô số điện thoại và nút Đổi số');
-kiem(/goi\('doi_sdt',\{nguoi_id:n\.id,so_dien_thoai:moi\}/.test(js),
+kiem(/goi\('doi_sdt', \{ nguoi_id: n\.id, so_dien_thoai: moi \}/.test(js),
   'đổi số đi qua Edge Function, không ghi thẳng vào bảng');
-kiem(/confirm\(n\.ho_ten\+' sẽ đăng nhập bằng số '/.test(js), 'hỏi lại trước khi đổi, nói rõ hệ quả');
+kiem(/confirm\(n\.ho_ten \+ ' sẽ đăng nhập bằng số '/.test(js), 'hỏi lại trước khi đổi, nói rõ hệ quả');
 kiem(/act === 'doi_sdt'/.test(fn), 'Edge Function có việc doi_sdt');
 kiem(/updateUserById\(ng\.auth_id, \{ email: email\(sdt\), email_confirm: true \}\)/.test(fn),
   'đổi luôn tên đăng nhập, không chỉ sửa hồ sơ');

@@ -10,7 +10,7 @@ const G = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const js  = ['giao_dien','nghiep_vu','du_lieu'].map(f => G('src/vat_tu/'+f+'.js')).join('\n');
 const goi = G('vpp.js');
 const sql = G('supabase/sql/vpp.sql');
-const app = G('app.js');
+const app = G('app.js') + '\n' + ['giao_dien','nghiep_vu'].map(f => G('src/tai_khoan/' + f + '.js')).join('\n');  // v218: nút Tài khoản ở src/tai_khoan/
 const sw  = G('sw.js');
 const idx = G('index.html');
 const css = G('style.css');
@@ -217,7 +217,7 @@ kiem(/mo\(\['vpp\.js'\]/.test(fs.readFileSync(path.join(__dirname,'..','app.js')
 kiem(/window\.VPP\.ve\(\)/.test(app), 'app.js mở được màn đăng ký');
 kiem(/window\.VPP\.qt\(\)/.test(app), 'app.js mở được màn quản lý kỳ');
 kiem(/window\.VPP\.gia\(\)/.test(app), 'app.js mở được bảng giá');
-kiem(/vai_tro==='tchc'\|\|me\.la_quan_tri\|\|me\.nhap_tc\)\?'<button class="sec full" id="vppq"/.test(app),
+kiem(/q\.quanLyVatTu \? `<button class="sec full" id="vppq"/.test(app) && /quanLyVatTu: me\.vai_tro === 'tchc' \|\| !!me\.la_quan_tri \|\| !!me\.nhap_tc,/.test(app),
   'nút quản lý kỳ chỉ hiện cho TCHC, quản trị và người nhập tài chính');
 
 // ---------- không sót chữ NBSP (lỗi đã gặp khi chép qua Word) ----------
@@ -285,7 +285,7 @@ kiem(!/Đặt văn phòng phẩm<\/button>/.test(app), 'bỏ nút cũ trong tab 
 kiem(/Vật tư \$\{esc\(thangVN\(ky\.thang\)\)\}/.test(js), 'tiêu đề màn ghi rõ tháng');
 kiem(/id="vppg"/.test(app) && /window\.VPP\.gia\(\)/.test(app),
   'có menu Danh mục và giá vật tư (đã gộp hai menu cũ làm một)');
-kiem(/me\.nhap_tc\)\?'<button class="sec full" id="vppq"/.test(app),
+kiem(/!!me\.nhap_tc,/.test(app) && /q\.quanLyVatTu \? `<button class="sec full" id="vppq"/.test(app),
   'Thảo (nhap_tc) thấy quản lý kỳ, bảng giá và danh mục');
 
 // ---------- danh mục: thêm món ----------

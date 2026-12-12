@@ -2194,3 +2194,11 @@ Kiểm thử: tests/v211.test.js (tĩnh, so bản thu gọn với nguồn), test
 - Phòng sửa số lượng của khoa: 5 lượt → 3 (không mở lại cả đơn sau khi ghi).
 - Kiểm: tests/vat_tu_nghiep_vu.test.js (76 bài), vpp.test.js (169), lop.test.js, v212 trình duyệt (màn khoa, quản lý kỳ, xem đơn, bảng giá, cả khi máy chủ chưa có hàm).
 - Lùi bản: main về 5ff67b1 (v216); 4 hàm mới để lại không hại.
+
+## v218 — Màn Tài khoản, Người dùng & phân quyền, Danh mục loại việc tách 3 lớp (12/12/2026)
+- Mã 3 màn chuyển từ app.js (taiKhoan, suckhoe, dsLoaiViec) và nd.js viết tay sang `src/tai_khoan/`; nd.js nay là tệp tự sinh, nạp khi mở tab Tài khoản. Luật quyền vẽ nút (`quyenTK`), lọc người, nhãn quyền, kiểm họ tên/số điện thoại, đọc ô các bước loại việc nằm ở nghiep_vu.
+- Máy chủ (migration v218_tai_khoan_3_lop, quyền người gọi, khách không gọi được): `tai_khoan_mo` (quyền tài chính + ai chưa bật thông báo cho TCHC/BGĐ + sức khỏe hệ thống cho quản trị: tối đa 5 lượt → 1), `nguoi_dung_ds` (người + khoa: 2 → 1).
+- Lưu hồ sơ một người: 3 lượt → 1 (lấy lại dòng đã lưu, vá tại chỗ). Tạo tài khoản/khoá/đổi số: 3 → 2. Bật/tắt thông báo không còn hỏi lại máy chủ.
+- Lỗi trùng khoá tiếng Anh nay báo "Số điện thoại này đã có tài khoản"; câu tiếng Việt máy chủ trả thì giữ nguyên (trước bị cắt mất phần đầu).
+- Kiểm: tests/tai_khoan_nghiep_vu.test.js (46 bài), phan_quyen, v209, lop, v212 trình duyệt (tab Tài khoản, Người dùng, mở một người, loại việc).
+- Lùi bản: main về 623a573 (v217); 2 hàm mới để lại không hại.

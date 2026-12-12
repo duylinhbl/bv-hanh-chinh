@@ -4,9 +4,9 @@ const fs = require('fs'), path = require('path'), { execFileSync } = require('ch
 const { kiem, ket } = require('./lib.js');
 const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f), 'utf8');
 const boChu = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '').replace(/'(?:\\.|[^'\\\n])*'/g, "''");
-const MAN = [['lich_truc', 'lich.js'], ['lich_ct', 'ct.js'], ['viec', 'viec.js'], ['thong_bao', 'thongbao.js'], ['vat_tu', 'vpp.js']];
+const MAN = [['lich_truc', 'lich.js'], ['lich_ct', 'ct.js'], ['viec', 'viec.js'], ['thong_bao', 'thongbao.js'], ['vat_tu', 'vpp.js'], ['tai_khoan', 'nd.js']];
 // Thứ mỗi màn để lộ cho khung app (bộ định tuyến, link đẩy, trợ lý AI) — không gì hơn.
-const LO = { lich_truc: /window\.LICH = \{ ve \}/, lich_ct: /window\.LICHCT = \{ ve \}/, viec: /window\.VIEC = \{ dsToi, dsGiao, formViec, chiTiet, veChiTiet \}/, thong_bao: /window\.THONGBAO = \{ ve, chiTiet, form \}/, vat_tu: /window\.VPP = \{ ve, qt: veQT, gia: veGia, dm: veGia, laTCHC: \(\) => qt\.laTCHC, docSo: NV\.docSo, ghiNot: NV\.ghiNot \}/ };
+const LO = { lich_truc: /window\.LICH = \{ ve \}/, lich_ct: /window\.LICHCT = \{ ve \}/, viec: /window\.VIEC = \{ dsToi, dsGiao, formViec, chiTiet, veChiTiet \}/, thong_bao: /window\.THONGBAO = \{ ve, chiTiet, form \}/, vat_tu: /window\.VPP = \{ ve, qt: veQT, gia: veGia, dm: veGia, laTCHC: \(\) => qt\.laTCHC, docSo: NV\.docSo, ghiNot: NV\.ghiNot \}/, tai_khoan: /window\.ND = \{ ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec \}/ };
 const goiMay = /(?<!Array)\.from\(|\.rpc\(|\.channel\(|\.storage\b|\.auth\./;
 for (const [m, out] of MAN) {
   console.log('Màn ' + m);
@@ -53,4 +53,10 @@ kiem((s7.match(/language sql stable security invoker/gi) || []).length === 4 && 
 kiem(/revoke all on function public\.vat_tu_mo\(\), public\.vat_tu_qt\(uuid\), public\.vat_tu_don\(uuid\), public\.vat_tu_gia\(uuid, boolean\) from public, anon/.test(s7), 'khách chưa đăng nhập không gọi được hàm Vật tư');
 kiem((s7.match(/desc nulls last, thang desc/g) || []).length === 2, 'chọn kỳ theo mã: không truyền mã thì lấy kỳ mới nhất (null không chen lên đầu)');
 kiem(/^\/\/ TỰ SINH từ src\/vat_tu\//.test(doc('vpp.js')), 'vpp.js là tệp tự sinh từ src/vat_tu/ (không còn bản viết tay)');
+console.log('Máy chủ v218 (Tài khoản, Người dùng)');
+const s8 = doc('supabase/sql/v218_tai_khoan_3_lop.sql');
+kiem((s8.match(/language \w+ stable security invoker/gi) || []).length === 2 && !/security definer/i.test(s8), '2 hàm Tài khoản chạy bằng quyền người gọi (RLS giữ nguyên)');
+kiem(/revoke all on function public\.tai_khoan_mo\(\), public\.nguoi_dung_ds\(\) from public, anon/.test(s8), 'khách chưa đăng nhập không gọi được hàm Tài khoản');
+kiem(/if la_toan_vien\(\) then/.test(s8) && /if v_toi\.la_quan_tri then/.test(s8), 'ai chưa bật thông báo chỉ TCHC/BGĐ, sức khỏe hệ thống chỉ quản trị');
+kiem(!/function taiKhoan|function suckhoe|function dsLoaiViec|let TC=/.test(doc('app.js')), 'app.js không còn mã màn Tài khoản (đã chuyển sang src/tai_khoan/)');
 ket('lop');

@@ -26,7 +26,7 @@ kiem(/c\.uid===u/.test(app)&&/tokUid\(\)/.test(app),'bản lưu chỉ dùng cho 
 kiem(/sb\.rpc\('khoi_dong'\)/.test(kd)&&!/from\('nguoi_dung'\)[^\n]*\n[^\n]*danhBaNhanh\(\)\]\)/.test(kd),'hỏi máy chủ 1 lượt khoi_dong');
 kiem(/if\(!k\|\|!k\.me\)\{const f=await sb\.from\('nguoi_dung'\)/.test(kd),'hàm khoi_dong lỗi thì lùi về cách hỏi hồ sơ cũ');
 kiem(/if\(loiMang&&daVe\)return toast/.test(kd)&&/if\(!session&&se&&daVe\)return toast/.test(kd),'mất mạng lúc đang hiện bản lưu thì giữ màn, không đá ra đăng nhập');
-kiem((app.match(/xoaKhoi\(\)/g)||[]).length>=4&&/\$\('#ra'\)\.onclick=async\(\)=>\{await sb\.auth\.signOut\(\);xoaKhoi\(\)/.test(app),'đăng xuất / bị khoá / mất phiên đều xoá bản lưu trên máy (máy dùng chung)');
+kiem((app.match(/xoaKhoi\(\)/g)||[]).length>=4&&/dangXuat:async\(\)=>\{await sb\.auth\.signOut\(\);xoaKhoi\(\)/.test(app),'đăng xuất / bị khoá / mất phiên đều xoá bản lưu trên máy (máy dùng chung)');
 const vg=R('src/viec/giao_dien.js');   // v215: màn Việc ở src/viec/
 kiem(/toi:\(\)=>\{const s=SAN;SAN=null;return viec\(V=>V\.dsToi\(s\)\)\}/.test(app)&&/const pst = A\(\)\.push\.trangThai\(\);/.test(vg)&&vg.indexOf('push.trangThai()')<vg.indexOf('await NV.moDanhSach')&&/A\(\)\.push\.the\(pst\)/.test(vg),'màn Việc dùng dữ liệu có sẵn; trạng thái thông báo hỏi song song');
 kiem(/if \(!san\) A\(\)\.luuKhoi\(\{ viec: s\.tho\.viec, ph: s\.tho\.ph \}\)/.test(vg),'tải mới danh sách việc thì cập nhật bản lưu');
