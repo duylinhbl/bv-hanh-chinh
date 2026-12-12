@@ -50,6 +50,10 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   // v224 — chỗ hổng 1: người nhận KHÔNG dời hạn đã đặt (máy chủ cũng chặn)
   kiem(!NV.quyen({ ...v0, han: '2026-12-20T01:00:00Z' }, TOI, []).doiHan, 'người nhận: việc đã có hạn thì KHÔNG dời hạn');
   kiem(NV.quyen({ ...v0, nguoi_giao: 'toi', nguoi_nhan: 'nv', han: '2026-12-20T01:00:00Z' }, TOI, []).doiHan, 'người giao dời hạn được');
+  kiem(NV.quyen({ ...v0, nguoi_giao: 'sep', nguoi_nhan: 'toi', trang_thai: 'moi' }, TOI, []).nhanViec, 'việc mới giao cho mình: hiện nút Đã nhận việc');
+  kiem(!NV.quyen({ ...v0, nguoi_giao: 'sep', nguoi_nhan: 'toi', trang_thai: 'dang_lam' }, TOI, []).nhanViec, 'đã nhận rồi: ẩn nút');
+  kiem(!NV.quyen({ ...v0, nguoi_giao: 'toi', nguoi_nhan: 'toi', trang_thai: 'moi' }, TOI, []).nhanViec, 'tự giao: không cần nút nhận');
+  kiem(!NV.quyen({ ...v0, nguoi_giao: 'toi', nguoi_nhan: 'nv', trang_thai: 'moi' }, TOI, []).nhanViec, 'người giao không thấy nút nhận');
   q = NV.quyen({ ...v0, nguoi_giao: 'toi', nguoi_nhan: 'nv', trang_thai: 'cho_xac_nhan' }, TOI, []);
   kiem(q.xacNhan && q.xoa && q.suaPH && q.opts.map(o => o[0]).join() === 'da_dong', 'người giao: xác nhận đóng, xoá, sửa phối hợp');
   q = NV.quyen({ ...v0, nguoi_nhan: 'khac' }, TOI, ['toi']);

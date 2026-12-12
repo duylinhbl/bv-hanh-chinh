@@ -1183,7 +1183,7 @@ function diDen(u){
     const sang=t=>{if(tab!==t||manCon.length)doiTab(t)};
     if(q.get('tb')){sang('tb');thongBao(T=>T.chiTiet(q.get('tb')))}
     else if(q.get('v')||q.get('viec')){sang('toi');chiTiet(q.get('v')||q.get('viec'))} // v223: thông báo nhắc hạn cũ dùng ?viec=
-    else if(q.get('t')==='lt'){sang('lt')}
+    else if(['lt','giao','vt'].includes(q.get('t'))){sang(q.get('t'))} // v224c: nhắc quá hạn tổng hợp (giao), nhắc/tự khoá vật tư (vt); ve() tự chặn tab không có quyền
     else if(q.get('ct')){sang('ct')}
   }catch(_){}
 }

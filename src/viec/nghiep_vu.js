@@ -67,6 +67,8 @@ export function quyen(v, me, PHs = []) {
     doiHan: (laNguoiGiao || (laNhan && !v.han)) && v.trang_thai !== 'da_dong',
     soanAI: v.trang_thai !== 'da_dong' && (laNhan || laNguoiGiao) && !B,
     xacNhan: v.trang_thai === 'cho_xac_nhan' && laNguoiGiao,
+    // v224d: người nhận báo "đã nhận việc" (moi → dang_lam); máy chủ báo lại cho người giao
+    nhanViec: laNhan && !laNguoiGiao && v.trang_thai === 'moi',
     suaPH: laNguoiGiao && mo,
     xoa: !!me.la_quan_tri || laNguoiGiao };
 }
@@ -139,6 +141,8 @@ export async function capNhat(id, { trangThai, ghiChu, f }, { uid, layViTri, nen
   const con = await DL.guiCapNhat({ ma_khach: uid(), viec_id: id, trang_thai: trangThai, ghi_chu: ghiChu, anh: anhN, tep, tep_ten: tep ? tep.name : null, gio_bam: gio, ...gps });
   return con ? 'Đã lưu, sẽ gửi khi có mạng' : !hoanTat ? 'Đã gửi' : gps.vi_do ? 'Đã báo hoàn thành (có vị trí)' : 'Đã báo hoàn thành, nhưng KHÔNG có vị trí: ' + (gps.vi_tri_loi || '');
 }
+// Người nhận bấm "Đã nhận việc": 1 dòng cập nhật chuyển sang Đang làm, không lấy GPS.
+export const nhanViec = (id, tb) => capNhat(id, { trangThai: 'dang_lam', ghiChu: 'Đã nhận việc' }, tb);
 // Xong / bỏ qua bước: lưu bước rồi gửi 1 dòng cập nhật (bước cuối thì lấy GPS).
 export async function lamBuoc(v, boQua, ghi, f, { uid, layViTri, nen }) {
   const me = toi(), r = ghiBuoc(v, boQua, ghi, me.id);

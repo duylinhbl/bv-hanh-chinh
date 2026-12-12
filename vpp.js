@@ -22,6 +22,7 @@
     chotDon: () => chotDon2,
     coVuotNhom: () => coVuotNhom,
     conChoGhi: () => conChoGhi,
+    daNhanHang: () => daNhanHang2,
     datDangDung: () => datDangDung2,
     datNghe: () => datNghe,
     demGia: () => demGia,
@@ -44,6 +45,7 @@
     moQT: () => moQT2,
     napDon: () => napDon,
     ngayVN: () => ngayVN,
+    nhanHangDuoc: () => nhanHangDuoc,
     oDinhMuc: () => oDinhMuc,
     phieuCapPhat: () => phieuCapPhat2,
     sapXep: () => sapXep,
@@ -135,6 +137,7 @@
   var themDong = (donId, ma, sl) => mayChu().from("vpp_dang_ky_ct").insert({ dang_ky_id: donId, ma, so_luong: sl }).then(lay);
   var ghiSL = (donId, ma, sl) => mayChu().from("vpp_dang_ky_ct").update({ so_luong: sl }).eq("dang_ky_id", donId).eq("ma", ma).then(lay);
   var boDong = (donId, ma) => mayChu().from("vpp_dang_ky_ct").delete().eq("dang_ky_id", donId).eq("ma", ma).then(lay);
+  var daNhanHang = (donId, ghi) => mayChu().rpc("vpp_da_nhan_hang", { p_don: donId, p_ghi: ghi || null }).then(lay);
   var thuHoi = (donId) => mayChu().rpc("vpp_thu_hoi", { p_don: donId }).then(lay);
   var guiDon = (donId, toiId) => mayChu().from("vpp_dang_ky").update({ trang_thai: "da_gui", nguoi_gui: toiId, gui_luc: (/* @__PURE__ */ new Date()).toISOString(), ly_do_tra: null }).eq("id", donId).then(lay);
   var nguoiKy = (donId) => mayChu().rpc("vpp_nguoi_ky", { p_don: donId || null }).then(lay);
@@ -331,6 +334,8 @@
     }
   }
   var thuHoiDon = () => thuHoi(S.don.id);
+  var nhanHangDuoc = (d = S.don, me = toi()) => !!d && d.trang_thai === "da_duyet" && !d.nhan_hang_luc && duocNopDon(me);
+  var daNhanHang2 = (ghi) => daNhanHang(S.don.id, (ghi || "").trim());
   async function guiDon2() {
     if (!S.dong.length) throw new Error("Chưa chọn món nào");
     await ghiNot();
@@ -377,7 +382,7 @@
       don: r.don,
       dong,
       tong: dong.reduce((s, x) => s + x.so_luong * x.don_gia, 0),
-      suaSLDuoc: !!laTCHC && ["da_gui", "da_duyet"].includes(r.don.trang_thai) && kyMo(ky)
+      suaSLDuoc: !!laTCHC && ["da_gui", "da_duyet"].includes(r.don.trang_thai) && !r.don.nhan_hang_luc && kyMo(ky)
     };
   }
   async function suaSLPhong2(donId, ma, v, kyId) {
@@ -556,9 +561,11 @@
   var nhanTT = (don2) => !don2 ? '<span class="tag">Chưa lập</span>' : {
     nhap: '<span class="tag">Đang nhập</span>',
     da_gui: '<span class="tag bq">Đã gửi, chờ duyệt</span>',
-    da_duyet: '<span class="tag grn">Phòng đã duyệt</span>',
+    da_duyet: don2.nhan_hang_luc ? '<span class="tag grn">Khoa đã nhận hàng</span>' : '<span class="tag grn">Phòng đã duyệt</span>',
     tra_lai: '<span class="tag red">Phòng trả lại</span>'
   }[don2.trang_thai] || "";
+  var gioVN = (x) => new Date(x).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+  var dongNhanHang = (d) => d && d.nhan_hang_luc ? `<p class="mut">✓ Khoa đã nhận hàng lúc ${gioVN(d.nhan_hang_luc)}${d.nhan_hang_ghi ? `. <b style="color:#b45309">Báo thiếu/sai: ${esc(d.nhan_hang_ghi)}</b>` : ""}</p>` : "";
   function veTong() {
     const o = $("#vtong");
     if (!o) return;
@@ -602,12 +609,15 @@
     <p style="margin-top:12px"><b>Tổng cộng: ${tien2(tongCaDon())}</b></p>
     ${cg ? `<p class="mut">${cg} món chưa có giá</p>` : ""}
     ${sua ? nop ? `<button class="full" id="vgui">${don2 && don2.trang_thai === "tra_lai" ? "Gửi lại" : "Gửi"}</button>` : "" : `<button class="sec full" id="vin"><i class="ic" data-i="in"></i> In</button>
-         ${don2 && don2.trang_thai === "da_gui" && nop ? '<button class="sec full" id="vthu">Sửa lại</button>' : don2 && don2.trang_thai === "da_duyet" ? '<p class="mut">Phòng đã duyệt. Cần sửa thì nhờ phòng trả lại đơn.</p>' : ""}`}
+         ${don2 && don2.trang_thai === "da_gui" && nop ? '<button class="sec full" id="vthu">Sửa lại</button>' : don2 && don2.trang_thai === "da_duyet" ? nhanHangDuoc() ? `<p class="mut">Phòng đã duyệt. Nhận hàng xong thì bấm xác nhận; thiếu hoặc sai món nào ghi vào ô dưới, phòng sẽ được báo ngay.</p>
+                <label for="vnhg">Thiếu / sai (bỏ trống nếu đủ)</label><textarea id="vnhg" rows="2"></textarea>
+                <button class="full" id="vnhan"><i class="ic" data-i="xong"></i> Khoa đã nhận hàng</button>` : dongNhanHang(don2) || '<p class="mut">Phòng đã duyệt. Cần sửa thì nhờ phòng trả lại đơn.</p>' : ""}`}
   `);
     o.querySelectorAll("[data-sl]").forEach((i) => i.onchange = () => doiSL2(i.dataset.sl, i.value));
     o.querySelectorAll("[data-bo]").forEach((b) => b.onclick = () => boMon2(b.dataset.bo));
     if ($("#vin")) $("#vin").onclick = inGiay;
     if ($("#vthu")) $("#vthu").onclick = thuHoi2;
+    if ($("#vnhan")) $("#vnhan").onclick = nhanHang;
     if ($("#vgui")) $("#vgui").onclick = gui;
   }
   function veChon() {
@@ -750,6 +760,18 @@
       toast("Không bỏ được: " + (e.message || e));
     }
   }
+  async function nhanHang() {
+    const nut = $("#vnhan"), ghi = $("#vnhg") && $("#vnhg").value || "";
+    try {
+      ban(nut, true);
+      await daNhanHang2(ghi);
+      toast(ghi.trim() ? "Đã xác nhận, phòng đã được báo phần thiếu/sai" : "Đã xác nhận khoa nhận đủ hàng");
+      ve();
+    } catch (e) {
+      toast("Không xác nhận được: " + (e.message || e));
+      ban(nut, false);
+    }
+  }
   async function thuHoi2() {
     const nut = $("#vthu");
     try {
@@ -872,7 +894,7 @@
     const v = vuotCuaKhoa(qt.hang.find((x) => x.dang_ky_id === id));
     qt.moDon = id;
     o.innerHTML = the(`<div class="row" style="justify-content:space-between;align-items:baseline">
-      <h3 style="margin:0">${esc(tenKhoa)}</h3>${TT[d.trang_thai] || ""}</div>
+      <h3 style="margin:0">${esc(tenKhoa)}</h3>${d.nhan_hang_luc ? '<span class="tag grn">Khoa đã nhận hàng</span>' : TT[d.trang_thai] || ""}</div>${dongNhanHang(d)}
     ${d.gui_luc ? `<p class="mut">Gửi lúc ${esc(ngayVN2(d.gui_luc))}</p>` : ""}
     ${v.length ? `<p class="canhbao nang">${vuotChu(v)}</p>` : ""}
     <div class="cuon"><table class="tb tb-vpp"><thead><tr><th>Tên hàng</th><th>Nhóm</th><th>ĐVT</th><th class="num">SL</th><th class="num">Thành tiền</th></tr></thead><tbody>
@@ -887,7 +909,7 @@
       <label for="qlydo" style="margin-top:10px">Lý do trả lại</label>
       <input id="qlydo" placeholder="Lý do">
       <button class="sec full" id="qtra">Trả lại khoa</button>` : ""}
-    ${d.trang_thai === "da_duyet" ? '<button class="sec full" id="qhoan">Bỏ duyệt</button>' : ""}`);
+    ${d.trang_thai === "da_duyet" && !d.nhan_hang_luc ? '<button class="sec full" id="qhoan">Bỏ duyệt</button>' : ""}`);
     o.querySelectorAll("[data-sua]").forEach((i) => {
       i.onkeydown = (e) => {
         if (e.key === "Enter") i.blur();

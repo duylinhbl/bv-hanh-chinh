@@ -160,6 +160,8 @@
       doiHan: (laNguoiGiao || laNhan && !v.han) && v.trang_thai !== "da_dong",
       soanAI: v.trang_thai !== "da_dong" && (laNhan || laNguoiGiao) && !B2,
       xacNhan: v.trang_thai === "cho_xac_nhan" && laNguoiGiao,
+      // v224d: người nhận báo "đã nhận việc" (moi → dang_lam); máy chủ báo lại cho người giao
+      nhanViec: laNhan && !laNguoiGiao && v.trang_thai === "moi",
       suaPH: laNguoiGiao && mo,
       xoa: !!me2.la_quan_tri || laNguoiGiao
     };
@@ -254,6 +256,7 @@
     const con = await guiCapNhat({ ma_khach: uid(), viec_id: id, trang_thai: trangThai, ghi_chu: ghiChu, anh: anhN, tep, tep_ten: tep ? tep.name : null, gio_bam: gio, ...gps });
     return con ? "Đã lưu, sẽ gửi khi có mạng" : !hoanTat ? "Đã gửi" : gps.vi_do ? "Đã báo hoàn thành (có vị trí)" : "Đã báo hoàn thành, nhưng KHÔNG có vị trí: " + (gps.vi_tri_loi || "");
   }
+  var nhanViec = (id, tb) => capNhat(id, { trangThai: "dang_lam", ghiChu: "Đã nhận việc" }, tb);
   async function lamBuoc(v, boQua, ghi, f, { uid, layViTri, nen }) {
     const me2 = toi(), r = ghiBuoc(v, boQua, ghi, me2.id);
     await luuBuoc(v.id, r.M);
@@ -560,6 +563,22 @@
         const g = prompt("Cần làm lại điểm nào? (ghi ngắn để người nhận biết)");
         if (g === null) return;
         chot("dang_lam", g.trim() || "Chưa đạt, làm lại");
+      };
+    }
+    if (q.nhanViec) {
+      the1().insertAdjacentHTML("afterend", `<div class="card" style="border:2px solid #1d4ed8"><b>Việc mới giao cho bạn.</b> <span class="mut">Bấm để ${esc(ten(v.nguoi_giao))} biết bạn đã nhận.</span>
+      <button class="full" id="nhanv"><i class="ic" data-i="xong"></i> Đã nhận việc</button></div>`);
+      $("#nhanv").onclick = async () => {
+        const b = $("#nhanv");
+        if (b.disabled) return;
+        b.disabled = true;
+        try {
+          toast(await nhanViec(id, thietBi()) === "Đã gửi" ? "Đã báo người giao: bạn đã nhận việc" : "Đã lưu, sẽ báo khi có mạng");
+          veChiTiet(id);
+        } catch (e) {
+          if (b.isConnected) b.disabled = false;
+          toast("Không gửi được: " + (e.message || e));
+        }
       };
     }
     if ($("#bai")) $("#bai").onclick = () => app().troLy(id);

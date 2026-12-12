@@ -75,7 +75,7 @@ kiem(/<button type="button" class="sec dem-n" data-bot=/.test(js),
 // Phòng TCHC sửa thẳng số lượng của khoa (chị Thảo yêu cầu 08/12).
 kiem(/'la_tchc', la_tchc\(\)/.test(G('supabase/sql/v217_vat_tu_3_lop.sql')) && /laTCHC: !!r\.data\.la_tchc/.test(js) && /qt\.laTCHC = r\.laTCHC/.test(js) && !/vai_tro === 'tchc'/.test(js),
   'quyền TCHC hỏi máy chủ — chị Thảo vai trò nhân viên nhưng có cờ nhap_tc, suy từ vai trò là sai');
-kiem(/suaSLDuoc: !!laTCHC && \['da_gui', 'da_duyet'\]\.includes\(r\.don\.trang_thai\) && kyMo\(ky\)/.test(js),
+kiem(/suaSLDuoc: !!laTCHC && \['da_gui', 'da_duyet'\]\.includes\(r\.don\.trang_thai\) && !r\.don\.nhan_hang_luc && kyMo\(ky\)/.test(js),
   'phòng chỉ sửa khi khoa đã gửi (khoa hết quyền sửa) và kỳ còn mở — không giành bàn phím với khoa');
 kiem(/rpc\('vpp_sua_sl', \{ p_don: donId, p_ma: ma, p_sl: sl \}\)/.test(js) && !/from\('vpp_dang_ky_ct'\)\.update\([^)]*\)\.eq\('dang_ky_id', donId\)\.eq\('ma', ma\)\.then\(lay\);\s*export const suaSLPhong/.test(js),
   'sửa số lượng đi qua hàm máy chủ, không ghi thẳng vào bảng');
@@ -340,8 +340,8 @@ kiem(/vpp_thu_hoi/.test(js), 'khoa tự thu hồi đơn qua RPC, không nới RL
 kiem(/id="vthu">Sửa lại<\/button>/.test(js), 'đơn đã gửi thì có nút Sửa lại');
 kiem(/don && don\.trang_thai === 'da_gui' && nop/.test(js) && /nop = NV\.duocNopDon\(\)/.test(js),
   'chỉ hiện nút Sửa lại khi đơn ở trạng thái đã gửi, và chỉ cho người được nộp đơn');
-kiem(/da_duyet[\s\S]{0,120}nhờ phòng trả lại đơn/.test(js),
-  'phòng đã duyệt thì nói rõ phải nhờ phòng trả lại');
+kiem(/da_duyet[\s\S]{0,900}nhờ phòng trả lại đơn/.test(js) && /id=\"vnhan\"/.test(js),
+  'phòng đã duyệt thì nói rõ phải nhờ phòng trả lại; khoa có nút xác nhận đã nhận hàng (v224e)');
 kiem(/Đã thu hồi, sửa xong nhớ gửi lại/.test(js), 'thu hồi xong nhắc gửi lại');
 
 ket('Đặt văn phòng phẩm');

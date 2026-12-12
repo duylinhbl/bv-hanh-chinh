@@ -53,6 +53,8 @@ export const taoDon = (kyId, khoaId) => sb().from('vpp_dang_ky').insert({ ky_id:
 export const themDong = (donId, ma, sl) => sb().from('vpp_dang_ky_ct').insert({ dang_ky_id: donId, ma, so_luong: sl }).then(lay);
 export const ghiSL = (donId, ma, sl) => sb().from('vpp_dang_ky_ct').update({ so_luong: sl }).eq('dang_ky_id', donId).eq('ma', ma).then(lay);
 export const boDong = (donId, ma) => sb().from('vpp_dang_ky_ct').delete().eq('dang_ky_id', donId).eq('ma', ma).then(lay);
+// v224e: khoa xác nhận đã nhận hàng (máy chủ kiểm đúng khoa, đơn đã duyệt, chưa nhận lần nào)
+export const daNhanHang = (donId, ghi) => sb().rpc('vpp_da_nhan_hang', { p_don: donId, p_ghi: ghi || null }).then(lay);
 export const thuHoi = donId => sb().rpc('vpp_thu_hoi', { p_don: donId }).then(lay);
 export const guiDon = (donId, toiId) => sb().from('vpp_dang_ky')
   .update({ trang_thai: 'da_gui', nguoi_gui: toiId, gui_luc: new Date().toISOString(), ly_do_tra: null }).eq('id', donId).then(lay);

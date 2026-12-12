@@ -18,4 +18,7 @@ kiem(/nhac_qua_han_tong_hop/.test(c)&&/loai='tqh'/.test(c)&&/\.\/\?t=giao/.test(
 kiem(/nhac_vat_tu_chon/.test(c)&&/loai='vtkhoa'/.test(c)&&/'da_gui','da_duyet'/.test(c),'v224c: nhắc khoa chưa gửi đơn, tự khoá kỳ 1 lần khi quá hạn');
 kiem((c.match(/assert /g)||[]).length>=12&&/HOÀN TÁC/.test(c),'v224c có ≥12 tự kiểm và đường lùi');
 kiem(/\['lt','giao','vt'\]\.includes\(q\.get\('t'\)\)/.test(app),'mở link nhắc ?t=giao / ?t=vt đúng tab');
+const dd=fs.readFileSync(d+'supabase/sql/v224d_da_nhan_viec.sql','utf8'), ee=fs.readFileSync(d+'supabase/sql/v224e_vat_tu_da_nhan_hang.sql','utf8');
+kiem(/after update of trang_thai on public\.viec/.test(dd)&&/đã nhận việc/.test(dd)&&(dd.match(/assert /g)||[]).length>=6&&/HOÀN TÁC/.test(dd),'v224d: người nhận bấm đã nhận → báo người giao, có tự kiểm và đường lùi');
+kiem(/vpp_da_nhan_hang/.test(ee)&&/vpp_khoa_sau_nhan/.test(ee)&&!/^\s*(revoke|grant)/m.test(ee)&&(ee.match(/assert /g)||[]).length>=6&&/HOÀN TÁC/.test(ee),'v224e: khoa xác nhận nhận hàng, đơn đứng yên sau nhận, có tự kiểm và đường lùi');
 ket('v224');

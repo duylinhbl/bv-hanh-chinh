@@ -131,6 +131,9 @@ export async function boMon(ma) {
 }
 
 export const thuHoiDon = () => DL.thuHoi(S.don.id);
+// v224e: sau khi phòng duyệt, người lên vật tư của khoa bấm "Đã nhận hàng" (ghi thiếu/sai nếu có).
+export const nhanHangDuoc = (d = S.don, me = toi()) => !!d && d.trang_thai === 'da_duyet' && !d.nhan_hang_luc && duocNopDon(me);
+export const daNhanHang = ghi => DL.daNhanHang(S.don.id, (ghi || '').trim());
 export async function guiDon() {
   if (!S.dong.length) throw new Error('Chưa chọn món nào');
   await ghiNot();        // số lượng còn đang chờ ghi thì ghi xong rồi mới gửi
@@ -170,7 +173,7 @@ export async function moDonKhoa(id, ky, laTCHC) {
   if (!r) return null;
   const dong = sapXep(r.dong);
   return { don: r.don, dong, tong: dong.reduce((s, x) => s + x.so_luong * x.don_gia, 0),
-    suaSLDuoc: !!laTCHC && ['da_gui', 'da_duyet'].includes(r.don.trang_thai) && kyMo(ky) };
+    suaSLDuoc: !!laTCHC && ['da_gui', 'da_duyet'].includes(r.don.trang_thai) && !r.don.nhan_hang_luc && kyMo(ky) };
 }
 // Phòng sửa số lượng rồi nạp lại tình hình để cột chi phí + cảnh báo vượt định mức khớp số mới.
 export async function suaSLPhong(donId, ma, v, kyId) {

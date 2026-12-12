@@ -165,5 +165,10 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
   kiem(NV.boDvt('Giấy A4 (ram)', 'ram') === 'Giấy A4' && NV.boDvt('Bút', 'cây') === 'Bút', 'bỏ ĐVT lặp trong ngoặc ở cuối tên');
   kiem(NV.soLuong('1,5') === 1.5 && NV.donGia('12 500') === 12500, 'đọc số gõ kiểu Việt (dấu phẩy, dấu chấm nghìn)');
 
+  // v224e — chỗ hổng 7: khoa xác nhận đã nhận hàng
+  kiem(NV.nhanHangDuoc({ trang_thai: 'da_duyet' }, TOI), 'đơn đã duyệt: người lên vật tư thấy nút Đã nhận hàng');
+  kiem(!NV.nhanHangDuoc({ trang_thai: 'da_duyet', nhan_hang_luc: '2026-12-21T01:00:00Z' }, TOI), 'đã nhận rồi: ẩn nút');
+  kiem(!NV.nhanHangDuoc({ trang_thai: 'da_gui' }, TOI) && !NV.nhanHangDuoc(null, TOI), 'chưa duyệt / chưa có đơn: không có nút');
+  kiem(!NV.nhanHangDuoc({ trang_thai: 'da_duyet' }, { vai_tro: 'truong_khoa' }), 'người không lên vật tư: không có nút');
   ket('vat_tu_nghiep_vu');
 })().catch(e => { console.error(e); process.exit(1); });
