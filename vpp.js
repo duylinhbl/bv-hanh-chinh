@@ -69,7 +69,7 @@
 
   // src/chung/may_chu.js
   var _sb = null;
-  var mayChu = () => _sb || window.BVAPP.sb;
+  var mayChu = () => _sb || globalThis.BV_MAY_CHU || window.BVAPP.sb;
   var lay = (r) => {
     if (r && r.error) throw r.error;
     return r ? r.data : null;

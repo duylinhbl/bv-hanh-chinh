@@ -28,7 +28,7 @@ kiem(/Date\.now\(\)-demLuc<30e3/.test(app),'quay lại app đếm tin tối đa 
 console.log('3. Mở app: bớt lượt hỏi máy chủ');
 const kd=fn(app,'async function khoiDong');
 kiem(!/rpc\('pham_vi_phat'\)|rpc\('tu_phat_duoc'\)/.test(kd),'không hỏi riêng quyền phát tin (tính từ hồ sơ)');
-kiem(/khoa_phong\(duoc_phat_thong_bao\)/.test(kd),'hồ sơ kèm luôn cờ phát tin của khoa');
+kiem(/khoa_phong\(duoc_phat_thong_bao\)/.test((fs.readFileSync(require('path').join(__dirname,'..','src/khung/nghiep_vu.js'),'utf8')+fs.readFileSync(require('path').join(__dirname,'..','src/khung/du_lieu.js'),'utf8'))),'hồ sơ kèm luôn cờ phát tin của khoa');
 kiem(/danhBaNhanh\(\)/.test(kd)&&/localStorage\.getItem\(KDB\)/.test(app),'danh bạ dùng bản lưu trên máy, làm mới ngầm');
 kiem(/dongBoPush\(\);/.test(kd)&&!/dongBoPush\(true\)/.test(kd),'đăng ký push không gửi lại mỗi lần mở app (6 giờ/lần)');
 const dt=fn(vg,'async function dsToi(');

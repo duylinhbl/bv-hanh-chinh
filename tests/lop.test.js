@@ -70,4 +70,39 @@ kiem((s10.match(/language sql stable security invoker/gi) || []).length === 4 &&
 kiem(/revoke all on function public\.tra_thuoc_mo\(\), public\.tra_thuoc_ct\(bigint\)/.test(s10) && /from public, anon/.test(s10), 'khách chưa đăng nhập không gọi được hàm Tra cứu');
 kiem(!fs.existsSync(path.join(R, "thuoc.js")) && !fs.existsSync(path.join(R, "tc.js")), 'bỏ thuoc.js (gộp vào tracuu.js) và tc.js (mã chết)');
 kiem(/^\/\/ TỰ SINH từ src\/tra_cuu\//.test(doc('tracuu.js')), 'tracuu.js là tệp tự sinh từ src/tra_cuu/');
+
+// ---------- v221: khung app (app.js) tách 3 lớp ----------
+console.log('Khung app (app.js)');
+{
+  const g = doc('src/khung/giao_dien.js'), n = doc('src/khung/nghiep_vu.js'), d = doc('src/khung/du_lieu.js');
+  const imp = t => [...t.matchAll(/from '([^']+)'/g)].map(x => x[1]);
+  kiem(!goiMay.test(boChu(g)) && !/mayChu|BV_MAY_CHU|createClient|\.functions\b|\bsb\b/.test(boChu(g)), 'giao diện khung không gọi máy chủ, không giữ kết nối (trước v221: 34 chỗ)');
+  kiem(imp(g).length === 0 && /const NV=BVNV;/.test(g), 'giao diện khung chỉ dùng nghiệp vụ khung qua BVNV');
+  kiem(!/\bdocument\b|\bwindow\b|innerHTML|\$\(/.test(boChu(n)) && !goiMay.test(boChu(n)) && !/\.functions\b/.test(boChu(n)), 'nghiệp vụ khung không đụng màn hình, không gọi máy chủ');
+  kiem(imp(n).every(x => /du_lieu|chung\/(ngay|phien)\.js/.test(x)), 'nghiệp vụ khung chỉ dùng lớp dữ liệu + phiên');
+  kiem(!/\bdocument\b|innerHTML/.test(boChu(d)) && imp(d).every(x => /chung\/may_chu\.js/.test(x)), 'dữ liệu khung không đụng màn hình, không gọi ngược lên trên');
+  const tam = path.join(require('os').tmpdir(), 'gop_khung.js'), eb = process.env.ESBUILD || 'npx';
+  const args = ['--bundle', '--format=iife', '--global-name=BVNV', '--charset=utf8', '--legal-comments=none', path.join(R, 'src/khung/nghiep_vu.js'), '--outfile=' + tam, '--log-level=error'];
+  try {
+    execFileSync(eb, eb === 'npx' ? ['--yes', 'esbuild@0.24.0', ...args] : args, { stdio: 'pipe' });
+    kiem(doc('app.js').replace(/^\/\/ TỰ SINH.*\n/, '') === fs.readFileSync(tam, 'utf8') + g, 'app.js đúng là bản ghép mới nhất từ src/khung/ (không ai sửa tay)');
+  } catch (e) { kiem(false, 'gộp lại app.js được: ' + e.message.split('\n')[0]); }
+}
+
+// ---------- v221: quét TOÀN APP — chỉ lớp dữ liệu được gọi máy chủ ----------
+console.log('Toàn app');
+{
+  const goiMayRong = /(?<!Array)\.from\(|\.rpc\(|\.channel\(|\.storage\b|\.auth\.|\.functions\b|createClient\(/;
+  const duyet = t => fs.readdirSync(path.join(R, t), { withFileTypes: true }).flatMap(e => e.isDirectory() ? duyet(t + '/' + e.name) : /\.js$/.test(e.name) ? [t + '/' + e.name] : []);
+  const tep = duyet('src'), vp = tep.filter(f => !/\/du_lieu\.js$|^src\/chung\/may_chu\.js$/.test(f) && goiMayRong.test(boChu(doc(f))));
+  kiem(vp.length === 0, `src/: ${tep.length} tệp, 0 chỗ ngoài lớp dữ liệu gọi thẳng máy chủ` + (vp.length ? ' — vi phạm: ' + vp.join(', ') : ''));
+  const goc = fs.readdirSync(R).filter(f => /\.js$/.test(f) && !/\.min\.js$/.test(f));
+  const THU_VIEN = ['supabase.js', '591.supabase.js'], CAU_HINH = ['config.js'], NEN = ['sw.js'];
+  const la = goc.filter(f => ![...THU_VIEN, ...CAU_HINH, ...NEN].includes(f) && !/^\/\/ TỰ SINH từ src\//.test(doc(f)));
+  kiem(la.length === 0, 'mọi tệp mã ở gốc là bản tự sinh từ src/ (trừ thư viện supabase, config.js, sw.js)' + (la.length ? ' — tệp viết tay: ' + la.join(', ') : ''));
+  kiem(!goiMayRong.test(boChu(doc('sw.js'))) && !/supabase\.co\//.test(doc('sw.js')), 'service worker không gọi máy chủ dữ liệu (chỉ lưu tệp của app)');
+  kiem(!goiMayRong.test(boChu(doc('config.js'))), 'config.js chỉ chứa địa chỉ + khoá công khai');
+  const ten = new Set(MAN.map(m => m[1]).concat('app.js'));
+  kiem(goc.filter(f => /^\/\/ TỰ SINH từ src\//.test(doc(f))).every(f => ten.has(f)), 'mỗi tệp tự sinh đều được kiểm luật 3 lớp ở trên');
+}
 ket('lop');

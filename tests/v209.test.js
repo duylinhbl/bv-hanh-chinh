@@ -34,7 +34,7 @@ kiem(/st = \$\('#st'\), gc = \$\('#gc'\)/.test(gcn)&&gcn.indexOf("$('#st')")<gcn
 kiem(/const ngay = \$\('#ng'\)\.value/.test(ctg)&&/chon = ngay;/.test(ctg),'#33 ct.js:152 — lưu lịch không đọc lại ô sau await');
 kiem(/nut\.some\(b => b\.disabled\)\) return; nut\.forEach\(b => b\.disabled = true\)/.test(ctg),'#33 kèm — khoá nút Lưu lịch, bấm 2 lần không tạo 2 lịch / nhắn 2 lần');
 kiem(/zaloJSV2\|isReCreate/.test(app),'#31 isReCreate do trình duyệt Zalo chèn — bỏ qua, không ghi lỗi');
-kiem(/idbHong=true/.test(app)&&/const qMem=new Map\(\)/.test(app),'#26 IndexedDB hỏng — chuyển sang hàng đợi tạm trong bộ nhớ');
+{const kn=(fs.readFileSync(require('path').join(__dirname,'..','src/khung/nghiep_vu.js'),'utf8')+fs.readFileSync(require('path').join(__dirname,'..','src/khung/du_lieu.js'),'utf8'));kiem(/idbHong = true/.test(kn)&&/const qMem = new Map\(\)/.test(kn),'#26 IndexedDB hỏng — chuyển sang hàng đợi tạm trong bộ nhớ (v221: src/khung/nghiep_vu.js)')}
 kiem(/p\.catch\(\(\)=>\{\}\)/.test(app)&&!/let idb=moIdb\(\);/.test(app),'#26 lỗi mở kho không còn thành unhandledrejection xoá trắng màn');
 kiem(/IndexedDB không phản hồi/.test(app),'#26 máy treo IndexedDB (không báo lỗi) cũng có hạn chờ 3 giây');
 

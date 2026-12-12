@@ -1,37 +1,475 @@
+// TỰ SINH từ src/khung/ bằng tools/thu_gon.sh — ĐỪNG SỬA TỆP NÀY, sửa trong src/khung/
+var BVNV = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // src/khung/nghiep_vu.js
+  var nghiep_vu_exports = {};
+  __export(nghiep_vu_exports, {
+    KDB: () => KDB,
+    KVC: () => KVC,
+    TEP_DUOI: () => TEP_DUOI,
+    TEP_MAX: () => TEP_MAX,
+    TEP_MIME: () => TEP_MIME,
+    boQua: () => boQua,
+    chuKy: () => chuKy,
+    dangKyPush: () => dangKyPush2,
+    dangNhap: () => dangNhap2,
+    dangXuat: () => dangXuat2,
+    day: () => day,
+    dcGoi: () => dcGoi,
+    demChuaDoc: () => demChuaDoc2,
+    docDanhBaMay: () => docDanhBaMay,
+    docKhoi: () => docKhoi,
+    doiMatKhau: () => doiMatKhau2,
+    duoiTep: () => duoiTep,
+    emailTu: () => emailTu,
+    ghiLoi: () => ghiLoi2,
+    goiAI: () => goiAI,
+    goiVB: () => goiVB,
+    guiMot: () => guiMot,
+    huyPush: () => huyPush2,
+    ketNoi: () => ketNoi3,
+    kiemMatKhau: () => kiemMatKhau,
+    kiemTep: () => kiemTep,
+    linkTep: () => linkTep2,
+    linkXem: () => linkXem2,
+    luuKhoi: () => luuKhoi,
+    luuViec: () => luuViec,
+    moSoan: () => moSoan2,
+    moTroLy: () => moTroLy2,
+    napDanhBa: () => napDanhBa,
+    phien: () => phien2,
+    qAdd: () => qAdd,
+    qAll: () => qAll,
+    qDel: () => qDel,
+    taiKhoiDong: () => taiKhoiDong,
+    thuMucDC: () => thuMucDC,
+    tinhHang: () => tinhHang,
+    xoaKhoi: () => xoaKhoi,
+    xoaMuc: () => xoaMuc2
+  });
+
+  // src/chung/may_chu.js
+  var _sb = null;
+  var ketNoi = (cfg) => {
+    _sb = globalThis.supabase.createClient(cfg.URL, cfg.KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+    globalThis.BV_MAY_CHU = _sb;
+    return _sb;
+  };
+  var mayChu = () => _sb || globalThis.BV_MAY_CHU || window.BVAPP.sb;
+  var lay = (r) => {
+    if (r && r.error) throw r.error;
+    return r ? r.data : null;
+  };
+
+  // src/khung/du_lieu.js
+  var ketNoi2 = (cfg) => ketNoi(cfg);
+  var phien = () => mayChu().auth.getSession();
+  var dangNhap = (email, matKhau) => mayChu().auth.signInWithPassword({ email, password: matKhau });
+  var dangXuat = () => mayChu().auth.signOut();
+  async function doiMatKhau(matKhau) {
+    const a = await mayChu().auth.updateUser({ password: matKhau });
+    if (a.error) throw a.error;
+    lay(await mayChu().rpc("doi_mat_khau_xong"));
+  }
+  var khoiDong = () => mayChu().rpc("khoi_dong");
+  var hoSoTheoTaiKhoan = (authId) => mayChu().from("nguoi_dung").select("*,khoa_phong(duoc_phat_thong_bao)").eq("auth_id", authId).maybeSingle();
+  var dsDanhBa = async () => lay(await mayChu().from("danh_ba").select("id,ho_ten,chuc_vu").order("ho_ten")) || [];
+  async function demChuaDoc(nguoiId) {
+    const r = await mayChu().from("thong_bao_nguoi_nhan").select("*", { count: "exact", head: true }).eq("nguoi_id", nguoiId).is("da_doc_luc", null);
+    if (r.error) throw r.error;
+    return r.count || 0;
+  }
+  var ghiLoi = (p) => {
+    mayChu().rpc("ghi_loi", p).then(() => {
+    }, () => {
+    });
+  };
+  async function linkTep(duongDan, ten) {
+    const r = await mayChu().storage.from("anh").createSignedUrl(duongDan, 3600, { download: ten || true });
+    return r.data && r.data.signedUrl || null;
+  }
+  async function linkXem(duongDan) {
+    const r = await mayChu().storage.from("anh").createSignedUrl(duongDan, 3600);
+    return r.data && r.data.signedUrl || null;
+  }
+  async function taiLen(duongDan, tep, mime) {
+    const { error } = await mayChu().storage.from("anh").upload(duongDan, tep, { contentType: mime, upsert: true });
+    if (error) throw error;
+  }
+  async function dsTepCua(thuMuc) {
+    const { data } = await mayChu().storage.from("anh").list(thuMuc, { limit: 1e3 });
+    return data || [];
+  }
+  async function xoaTep(ds) {
+    if (ds.length) await mayChu().storage.from("anh").remove(ds);
+  }
+  async function ghiCapNhat(dong) {
+    const { error } = await mayChu().from("cap_nhat_hien_trang").insert(dong);
+    if (error && error.code !== "23505") throw error;
+  }
+  async function suaViec(id, o) {
+    const { error } = await mayChu().from("viec").update(o).eq("id", id);
+    if (error) throw error;
+  }
+  async function xoaMuc(bang, id) {
+    const r = await mayChu().from(bang).delete().eq("id", id).select("id");
+    if (r.error) throw r.error;
+    return (r.data || []).length;
+  }
+  var viecThuMucDC = async (id) => (await mayChu().from("viec").select("thu_muc_dc").eq("id", id).single()).data;
+  async function moTroLy(id) {
+    const [v, cn, loai] = await Promise.all([
+      mayChu().from("viec").select("*").eq("id", id).single(),
+      mayChu().from("cap_nhat_hien_trang").select("file_path,file_ten,anh_path,gio_bam").eq("viec_id", id).order("gio_bam", { ascending: false }),
+      mayChu().from("loai_viec").select("*").eq("hoat_dong", true).order("thu_tu")
+    ]);
+    return { viec: v.data, capNhat: cn.data || [], loai: loai.data || [] };
+  }
+  async function moSoan(id) {
+    const [m, v] = await Promise.all([
+      mayChu().from("mau_van_ban").select("ma,ten,loai,mo_ta").eq("hoat_dong", true).order("thu_tu"),
+      mayChu().from("viec").select("nguoi_giao,trang_thai").eq("id", id).single()
+    ]);
+    return { mau: m.data || [], viec: v.data };
+  }
+  async function goiHam(ten, body) {
+    const { data, error } = await mayChu().functions.invoke(ten, { body });
+    if (!error) return { data };
+    let chiTiet = null;
+    try {
+      chiTiet = await error.context.json();
+    } catch (_) {
+    }
+    return { loi: error.message, chiTiet, trangThai: error.context && error.context.status };
+  }
+  async function dangKyPush(j, ua) {
+    lay(await mayChu().rpc("dang_ky_push", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: ua }));
+  }
+  var huyPush = (endpoint) => mayChu().rpc("huy_dang_ky_push", { p_endpoint: endpoint });
+
+  // src/chung/phien.js
+  var _toi = null;
+  var toi = () => _toi || typeof window !== "undefined" && window.BVAPP && window.BVAPP.me || {};
+
+  // src/khung/nghiep_vu.js
+  var ketNoi3 = ketNoi2;
+  var TEP_DUOI = ["doc", "docx", "xls", "xlsx", "pdf"];
+  var TEP_MAX = 25 * 1024 * 1024;
+  var TEP_MIME = { doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xls: "application/vnd.ms-excel", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", pdf: "application/pdf" };
+  var duoiTep = (n) => ((n || "").split(".").pop() || "").toLowerCase();
+  var kiemTep = (f) => !f ? null : !TEP_DUOI.includes(duoiTep(f.name)) ? "Chỉ nhận file Word (.doc, .docx), Excel (.xls, .xlsx) hoặc PDF" : f.size > TEP_MAX ? "File quá 25 MB" : null;
+  var linkTep2 = linkTep;
+  var linkXem2 = linkXem;
+  var KDB = "bv_danhba_v1";
+  var KVC = "bv_khoi_v1";
+  var tokUid = () => {
+    try {
+      const k = Object.keys(localStorage).find((x) => /^sb-.+-auth-token$/.test(x));
+      const t = k && JSON.parse(localStorage.getItem(k));
+      return t && t.user && t.user.id || null;
+    } catch (_) {
+      return null;
+    }
+  };
+  var docKhoi = () => {
+    try {
+      const c = JSON.parse(localStorage.getItem(KVC) || "null"), u = tokUid();
+      return c && u && c.uid === u && c.me ? c : null;
+    } catch (_) {
+      return null;
+    }
+  };
+  var luuKhoi = (o) => {
+    try {
+      const u = tokUid();
+      if (!u) return;
+      const c = docKhoi() || {};
+      localStorage.setItem(KVC, JSON.stringify({ ...c, ...o, uid: u }));
+    } catch (_) {
+    }
+  };
+  var xoaKhoi = () => {
+    try {
+      localStorage.removeItem(KVC);
+      localStorage.removeItem(KDB);
+    } catch (_) {
+    }
+  };
+  var docDanhBaMay = () => {
+    try {
+      return JSON.parse(localStorage.getItem(KDB) || "null");
+    } catch (_) {
+      return null;
+    }
+  };
+  async function napDanhBa() {
+    let d;
+    try {
+      d = await dsDanhBa();
+    } catch (_) {
+      return null;
+    }
+    try {
+      localStorage.setItem(KDB, JSON.stringify(d));
+    } catch (_) {
+    }
+    return d;
+  }
+  var phien2 = phien;
+  async function taiKhoiDong(authId) {
+    const r = await khoiDong();
+    let k = r.error ? null : r.data, loiMang = false;
+    if (!k || !k.me) {
+      const f = await hoSoTheoTaiKhoan(authId);
+      if (f.error) loiMang = true;
+      else k = f.data ? { me: f.data } : null;
+    }
+    return { k, loiMang };
+  }
+  var demChuaDoc2 = () => demChuaDoc(toi().id);
+  async function dangXuat2() {
+    await dangXuat();
+    xoaKhoi();
+  }
+  var emailTu = (sdt) => String(sdt || "").replace(/\D/g, "") + "@bv.local";
+  async function dangNhap2(sdt, matKhau) {
+    const { error } = await dangNhap(emailTu(sdt), matKhau);
+    return error ? "Sai số điện thoại hoặc mật khẩu" : "";
+  }
+  var kiemMatKhau = (a, b) => a.length < 8 ? "Ít nhất 8 ký tự" : a !== b ? "Hai mật khẩu chưa khớp" : "";
+  async function doiMatKhau2(a) {
+    try {
+      await doiMatKhau(a);
+      return "";
+    } catch (e) {
+      return e.message || String(e);
+    }
+  }
+  var boQua = (m, ct) => /\b(zaloJSV2|isReCreate)\b/.test(m + " " + ct) || /^js: Script error\.?$/.test(m) && !/\.js:\d/.test(ct || "");
+  var chuKy = (m, stack) => {
+    const dong = String(stack || "").split("\n").find((x) => /(app|kh|lich|ct|viec|thongbao|tracuu|vpp|nd)(\.min)?\.js/.test(x)) || "";
+    const noi = (dong.match(/(\w+(?:\.min)?\.js)[^:]*:(\d+)(?::(\d+))?/) || []).slice(1, 4).filter(Boolean).join(":");
+    return (String(m).replace(/^(promise|js): /, "").slice(0, 90) + (noi ? " @" + noi : "")).slice(0, 120);
+  };
+  var loiCuoi = "";
+  function ghiLoi2(o) {
+    try {
+      const m = String(o.m), ct = String(o.ct || "");
+      if (boQua(m, ct)) return;
+      const k = chuKy(m, ct);
+      if (loiCuoi === k) return;
+      loiCuoi = k;
+      ghiLoi({ p_chu_ky: k, p_thong_diep: m.slice(0, 300), p_chi_tiet: ct.slice(0, 1500), p_ver: o.ver, p_man_hinh: o.man || "", p_thao_tac: o.thaoTac || "", p_ua: o.ua || "" });
+    } catch (_) {
+    }
+  }
+  var moIdb = () => new Promise((res, rej) => {
+    let r;
+    try {
+      r = indexedDB.open("bv", 1);
+    } catch (e) {
+      return rej(e);
+    }
+    const tre = setTimeout(() => rej(new Error("IndexedDB không phản hồi")), 3e3);
+    r.onupgradeneeded = () => r.result.createObjectStore("q", { keyPath: "ma_khach" });
+    r.onsuccess = () => {
+      clearTimeout(tre);
+      const db = r.result;
+      db.onclose = () => {
+        idb = moIdbAnToan();
+      };
+      res(db);
+    };
+    r.onerror = () => {
+      clearTimeout(tre);
+      rej(r.error);
+    };
+  });
+  var moIdbAnToan = () => {
+    const p = moIdb();
+    p.catch(() => {
+    });
+    return p;
+  };
+  var idb = null;
+  var qMem = /* @__PURE__ */ new Map();
+  var idbHong = false;
+  var qopMem = (m, f) => {
+    const s = { put: (o) => (qMem.set(o.ma_khach, o), {}), getAll: () => ({ result: [...qMem.values()] }), delete: (k) => (qMem.delete(k), {}) };
+    const r = f(s);
+    return r && r.result;
+  };
+  var qop1 = async (m, f) => {
+    if (idbHong) return qopMem(m, f);
+    if (!idb) idb = moIdbAnToan();
+    const db = await idb;
+    return new Promise((res, rej) => {
+      const t = db.transaction("q", m), s = t.objectStore("q"), r = f(s);
+      t.oncomplete = () => res(r.result);
+      t.onerror = () => rej(t.error);
+    });
+  };
+  var qop = async (m, f) => {
+    try {
+      return await qop1(m, f);
+    } catch (e) {
+      idb = moIdbAnToan();
+      try {
+        return await qop1(m, f);
+      } catch (e2) {
+        idbHong = true;
+        console.warn("IndexedDB hỏng, dùng hàng đợi tạm", e2);
+        return qopMem(m, f);
+      }
+    }
+  };
+  var qAdd = (o) => qop("readwrite", (s) => s.put(o));
+  var qAll = () => qop("readonly", (s) => s.getAll());
+  var qDel = (k) => qop("readwrite", (s) => s.delete(k));
+  async function guiMot(o) {
+    let anh = null, tep = null;
+    if (o.anh) {
+      anh = `${o.viec_id}/${o.ma_khach}.jpg`;
+      await taiLen(anh, o.anh, "image/jpeg");
+    }
+    if (o.tep) {
+      const d = duoiTep(o.tep_ten);
+      tep = `${o.viec_id}/${o.ma_khach}-f.${d}`;
+      await taiLen(tep, o.tep, TEP_MIME[d]);
+    }
+    await ghiCapNhat({ viec_id: o.viec_id, nguoi_id: toi().id, trang_thai: o.trang_thai, buoc: Number.isInteger(o.buoc) ? o.buoc : null, ghi_chu: o.ghi_chu, anh_path: anh, file_path: tep, file_ten: o.tep ? o.tep_ten : null, vi_do: o.vi_do, kinh_do: o.kinh_do, vi_tri_loi: o.vi_tri_loi || null, do_chinh_xac: o.do_chinh_xac || null, gio_bam: o.gio_bam, ma_khach: o.ma_khach });
+    if (o.trang_thai) await suaViec(o.viec_id, { trang_thai: o.trang_thai, ...o.trang_thai === "da_dong" ? { dong_luc: (/* @__PURE__ */ new Date()).toISOString() } : {} });
+  }
+  var dangDay = false;
+  async function day() {
+    if (dangDay || !toi().id || !navigator.onLine) return null;
+    dangDay = true;
+    let loi = "";
+    try {
+      for (const o of await qAll()) {
+        if (o.hong) continue;
+        try {
+          await guiMot(o);
+          await qDel(o.ma_khach);
+        } catch (e) {
+          const m = String(e && e.message || e);
+          console.warn(m);
+          loi = m;
+          const n = (o.so_loi || 0) + 1;
+          if (n >= 3) {
+            await qDel(o.ma_khach);
+            await qAdd({ ...o, ma_khach: "hong-" + o.ma_khach, hong: true, loi: m, anh: null, tep: null });
+          } else await qAdd({ ...o, so_loi: n });
+          if (!navigator.onLine) break;
+        }
+      }
+    } finally {
+      dangDay = false;
+    }
+    return loi;
+  }
+  async function tinhHang() {
+    const ds = await qAll();
+    return { ds, cho: ds.filter((o) => !o.hong), hong: ds.filter((o) => o.hong) };
+  }
+  async function xoaMuc2(bang, id) {
+    let n;
+    try {
+      n = await xoaMuc(bang, id);
+    } catch (e) {
+      return "Lỗi: " + e.message;
+    }
+    if (!n) return "Không xóa được: mục này không phải do bạn tạo";
+    if (bang === "viec") try {
+      await xoaTep((await dsTepCua(String(id))).map((f) => id + "/" + f.name));
+    } catch (_) {
+    }
+    return "";
+  }
+  async function goiAI(body) {
+    const r = await goiHam("ai-file", body);
+    if (r.loi !== void 0) return { loi: r.chiTiet && r.chiTiet.loi || r.loi };
+    return r.data || { loi: "Không có phản hồi" };
+  }
+  var dcCu = (j) => {
+    if (j && j.loi === "Dữ liệu sai") j.loi = "Apps Script chưa có bản mới của DoiChieu.gs. Trưởng phòng cần dán lại file và triển khai phiên bản mới.";
+    return j;
+  };
+  async function dcGoi(body) {
+    const r = await goiHam("doi-chieu", body);
+    if (r.loi !== void 0) return r.chiTiet ? dcCu(r.chiTiet) : { loi: r.loi };
+    return dcCu(r.data) || { loi: "Không có phản hồi" };
+  }
+  async function goiVB(body) {
+    const r = await goiHam("soan-mau", body);
+    if (r.loi === void 0) return r.data || { loi: "Không có phản hồi" };
+    let m = r.loi;
+    const st = r.trangThai;
+    if (r.chiTiet) m = r.chiTiet.loi || m;
+    else if (st === 546 || st === 504) m = 'AI soạn lâu quá nên máy chủ cắt ngang. Bồ bấm "Soạn văn bản" lại, hoặc rút gọn ý chính cho ngắn hơn.';
+    else if (st === 502 || st === 503) m = "Máy chủ AI đang bận. Bồ bấm soạn lại sau ít phút.";
+    else if (st) m = "Máy chủ báo lỗi " + st + ". Bấm soạn lại, còn lỗi thì báo quản trị.";
+    return { loi: m };
+  }
+  var thuMucDC = viecThuMucDC;
+  var moTroLy2 = moTroLy;
+  var moSoan2 = moSoan;
+  async function luuViec(id, o) {
+    try {
+      await suaViec(id, o);
+      return "";
+    } catch (e) {
+      return e.message;
+    }
+  }
+  var dangKyPush2 = (j, ua) => dangKyPush(j, ua);
+  var huyPush2 = huyPush;
+  return __toCommonJS(nghiep_vu_exports);
+})();
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='220';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
-const sb=supabase.createClient(BV.URL,BV.KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+const BAN='221';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+// v221: khung app tách 3 lớp. Tệp này là GIAO DIỆN khung; luật + máy chủ ở src/khung/nghiep_vu.js → du_lieu.js,
+// đóng gói thành biến BVNV ngay trước tệp này trong app.js (tools/thu_gon.sh). Ở đây không có kết nối máy chủ.
+const NV=BVNV;NV.ketNoi(BV);
 let me=null, tab='toi', DB={};
 const TRA_CUU=true;    // bật/tắt menu Tra cứu (xem ghi chú ở hàm dựng thanh điều hướng)
 const ten=id=>(DB[id]&&DB[id].ho_ten)||'(không rõ)';
 // Danh bạ (id, họ tên, chức vụ) đổi rất ít: mở app thì dùng ngay bản đã lưu trên máy, làm mới ngầm (v210).
-const KDB='bv_danhba_v1';
 const datDB=d=>{DB={};(d||[]).forEach(u=>DB[u.id]=u)};
-async function napDanhBa(){const {data,error}=await sb.from('danh_ba').select('id,ho_ten,chuc_vu').order('ho_ten');
-  if(!error&&data){datDB(data);try{localStorage.setItem(KDB,JSON.stringify(data))}catch(_){}}return data||[]}
-function danhBaNhanh(){let c=null;try{c=JSON.parse(localStorage.getItem(KDB)||'null')}catch(_){}
+async function napDanhBa(){const d=await NV.napDanhBa();if(d)datDB(d);return d||[]}
+function danhBaNhanh(){const c=NV.docDanhBaMay();
   if(c&&c.length){datDB(c);napDanhBa();return Promise.resolve(c)}return napDanhBa()}
 // v211: lần mở trước lưu hồ sơ + việc của tôi + số tin trên máy; mở app vẽ ngay từ đó (không chờ mạng)
 // rồi hỏi máy chủ MỘT lượt (hàm khoi_dong) và vẽ lại nếu có gì khác. Chỉ dùng khi đúng người đang đăng nhập;
 // đăng xuất thì xoá (máy dùng chung ở khoa).
-const KVC='bv_khoi_v1';
-const tokUid=()=>{try{const k=Object.keys(localStorage).find(x=>/^sb-.+-auth-token$/.test(x));const t=k&&JSON.parse(localStorage.getItem(k));return(t&&t.user&&t.user.id)||null}catch(_){return null}};
-const docKhoi=()=>{try{const c=JSON.parse(localStorage.getItem(KVC)||'null'),u=tokUid();return c&&u&&c.uid===u&&c.me?c:null}catch(_){return null}};
-const luuKhoi=o=>{try{const u=tokUid();if(!u)return;const c=docKhoi()||{};localStorage.setItem(KVC,JSON.stringify({...c,...o,uid:u}))}catch(_){}};
-const xoaKhoi=()=>{try{localStorage.removeItem(KVC);localStorage.removeItem(KDB)}catch(_){}};
+const {docKhoi,luuKhoi,xoaKhoi}=NV;
 let SAN=null;   // dữ liệu có sẵn cho lần vẽ màn Việc kế tiếp {viec,ph,dem}; dùng một lần rồi bỏ
 const TT={moi:'Mới',dang_lam:'Đang làm',cho_xac_nhan:'Chờ xác nhận',da_dong:'Đã đóng',huy:'Hủy'};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=d=>d?new Date(d).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
 const uid=()=>crypto.randomUUID();
-const TEP_DUOI=['doc','docx','xls','xlsx','pdf'],TEP_MAX=25*1024*1024;
-const TEP_MIME={doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pdf:'application/pdf'};
-const duoiTep=n=>((n||'').split('.').pop()||'').toLowerCase();
-const kiemTep=f=>!f?null:!TEP_DUOI.includes(duoiTep(f.name))?'Chỉ nhận file Word (.doc, .docx), Excel (.xls, .xlsx) hoặc PDF':f.size>TEP_MAX?'File quá 25 MB':null;
+const {TEP_MIME,duoiTep,kiemTep}=NV;
 const bieuTuongTep=n=>/^xls/.test(duoiTep(n))?'':duoiTep(n)==='pdf'?'':/^(jpe?g|png|webp)$/.test(duoiTep(n))?'':'';
-async function linkTep(path,ten){const r=await sb.storage.from('anh').createSignedUrl(path,3600,{download:ten||true});return r.data?.signedUrl||null}
-window.BVAPP={xoaMuc,sb,$,esc,fmt,toast,hop,moMan,troLy,chiTiet,khungSoan,ban,veTab(t){doiTab(t)},get me(){return me}};
+const linkTep=NV.linkTep;
+window.BVAPP={xoaMuc,$,esc,fmt,toast,hop,moMan,troLy,chiTiet,khungSoan,ban,veTab(t){doiTab(t)},get me(){return me}};
 function toast(m){const t=$('#toast');t.textContent=m;t.className='on';setTimeout(()=>t.className='',2600)}
 
 /* Hộp thoại chặn giữa màn hình. Dùng cho cảnh báo mà người dùng BẮT BUỘC phải thấy —
@@ -61,59 +499,12 @@ function hop(tieu,dong,nut){
 }
 const tag=s=>`<span class="tag ${s==='da_dong'?'grn':s==='cho_xac_nhan'?'amb':''}">${TT[s]||s}</span>`;
 
-// ---- hàng đợi offline (IndexedDB) ----
-// Safari trên iPhone đóng kết nối IndexedDB khi app bị treo nền một lúc. Giữ MỘT kết nối
-// cho cả phiên là không đủ: lần dùng sau nổ "The database connection is closing.".
-// Nên mở lại rồi thử LẠI MỘT LẦN — mất hàng đợi offline là mất cập nhật của anh em ngoài hiện trường.
-const moIdb=()=>new Promise((res,rej)=>{let r;try{r=indexedDB.open('bv',1)}catch(e){return rej(e)}
-  const tre=setTimeout(()=>rej(new Error('IndexedDB không phản hồi')),3000);   // có máy treo hẳn, không báo lỗi
-  r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'ma_khach'});
-  r.onsuccess=()=>{clearTimeout(tre);const db=r.result;db.onclose=()=>{idb=moIdbAnToan()};res(db)};r.onerror=()=>{clearTimeout(tre);rej(r.error)}});
-// .catch rỗng để lỗi mở kho không thành 'unhandledrejection' (cái đó xoá trắng màn đang xem);
-// nơi nào await idb vẫn nhận lỗi như thường.
-const moIdbAnToan=()=>{const p=moIdb();p.catch(()=>{});return p};
-let idb=moIdbAnToan();
-// ĐƯỜNG LUI (loi_app #26, v208): một máy Windows báo "Internal error opening backing store" —
-// kho IndexedDB của trình duyệt hỏng, mở lại cũng hỏng. Trước v209 mọi thao tác gửi đều nổ.
-// Nay hỏng hai lần liền thì chuyển sang hàng đợi trong bộ nhớ: vẫn gửi được khi có mạng,
-// chỉ mất khả năng giữ cập nhật qua lần tắt app khi đang mất mạng.
-const qMem=new Map();let idbHong=false;
-const qopMem=(m,f)=>{const s={put:o=>(qMem.set(o.ma_khach,o),{}),getAll:()=>({result:[...qMem.values()]}),delete:k=>(qMem.delete(k),{})};const r=f(s);return r&&r.result};
-const qop1=async(m,f)=>{if(idbHong)return qopMem(m,f);const db=await idb;return new Promise((res,rej)=>{const t=db.transaction('q',m),s=t.objectStore('q'),r=f(s);t.oncomplete=()=>res(r.result);t.onerror=()=>rej(t.error)})};
-const qop=async(m,f)=>{try{return await qop1(m,f)}catch(e){idb=moIdbAnToan();
-  try{return await qop1(m,f)}catch(e2){idbHong=true;console.warn('IndexedDB hỏng, dùng hàng đợi tạm',e2);return qopMem(m,f)}}};
-const qAdd=o=>qop('readwrite',s=>s.put(o)), qAll=()=>qop('readonly',s=>s.getAll()), qDel=k=>qop('readwrite',s=>s.delete(k));
-async function guiMot(o){
-  let path=null;
-  if(o.anh){path=`${o.viec_id}/${o.ma_khach}.jpg`;
-    const {error}=await sb.storage.from('anh').upload(path,o.anh,{contentType:'image/jpeg',upsert:true});
-    if(error)throw error}
-  let fpath=null;
-  if(o.tep){const d=duoiTep(o.tep_ten);fpath=`${o.viec_id}/${o.ma_khach}-f.${d}`;
-    const {error}=await sb.storage.from('anh').upload(fpath,o.tep,{contentType:TEP_MIME[d],upsert:true});
-    if(error)throw error}
-  const {error}=await sb.from('cap_nhat_hien_trang').insert({viec_id:o.viec_id,nguoi_id:me.id,trang_thai:o.trang_thai,buoc:Number.isInteger(o.buoc)?o.buoc:null,ghi_chu:o.ghi_chu,anh_path:path,file_path:fpath,file_ten:o.tep?o.tep_ten:null,vi_do:o.vi_do,kinh_do:o.kinh_do,vi_tri_loi:o.vi_tri_loi||null,do_chinh_xac:o.do_chinh_xac||null,gio_bam:o.gio_bam,ma_khach:o.ma_khach});
-  if(error&&error.code!=='23505')throw error; // trùng mã = đã gửi rồi
-  if(o.trang_thai){const {error:e2}=await sb.from('viec').update({trang_thai:o.trang_thai,...(o.trang_thai==='da_dong'?{dong_luc:new Date().toISOString()}:{})}).eq('id',o.viec_id);if(e2)throw e2}
-}
-let dangDay=false;
-async function day(){
-  if(dangDay||!me||!navigator.onLine)return;dangDay=true;
-  let loiCuoi='';
-  try{for(const o of await qAll()){
-    if(o.hong)continue;
-    try{await guiMot(o);await qDel(o.ma_khach)}
-    catch(e){const m=String(e&&e.message||e);console.warn(m);loiCuoi=m;
-      const n=(o.so_loi||0)+1;
-      if(n>=3){await qDel(o.ma_khach);await qAdd({...o,ma_khach:'hong-'+o.ma_khach,hong:true,loi:m,anh:null,tep:null})}
-      else await qAdd({...o,so_loi:n});
-      if(!navigator.onLine)break}
-  }}finally{dangDay=false}
-  await demHang(loiCuoi);
-}
+// ---- hàng đợi gửi cập nhật khi mất mạng: luật + IndexedDB ở src/khung/nghiep_vu.js ----
+const {qAdd,qAll,qDel}=NV;
+async function day(){const loi=await NV.day();if(loi!==null)await demHang(loi)}
 // Đếm việc còn trong hàng đợi. Một mục hỏng hẳn không được chặn các mục sau; bấm vào để xem lý do và bỏ.
 async function demHang(loi){
-  const ds=await qAll(),cho=ds.filter(o=>!o.hong),hong=ds.filter(o=>o.hong),b=$('#hang');
+  const {ds,cho,hong}=await NV.tinhHang(),b=$('#hang');
   if(!b)return;
   b.textContent=hong.length?`${hong.length} cập nhật gửi hỏng`:cho.length?`${cho.length} cập nhật chờ gửi`:'';
   b.style.cursor=ds.length?'pointer':'';
@@ -129,7 +520,6 @@ addEventListener('online',day);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)day()});
 
 // ---- đăng nhập ----
-const email=p=>p.replace(/\D/g,'')+'@bv.local';
 function manHinhDangNhap(){
   app.innerHTML=`<div class="login"><img class="lg" src="logo.png" alt="" width="36" height="36"><h1>Bệnh viện Đa khoa Cao su Dầu Tiếng</h1><div class="mut">Quản lý hành chính</div>
   <label for="sdt">Số điện thoại</label><input id="sdt" name="sdt" inputmode="tel" autocomplete="username" spellcheck="false" enterkeyhint="next" placeholder="vd: 0909…">
@@ -141,9 +531,9 @@ function manHinhDangNhap(){
   $('#vao').onclick=async()=>{
     const loi=$('#loi');                       // giữ sẵn: màn hình có thể vẽ lại trong lúc chờ mạng
     ban($('#vao'));if(loi)loi.textContent='';
-    const {error}=await sb.auth.signInWithPassword({email:email($('#sdt').value),password:$('#mk').value});
+    const sai=await NV.dangNhap($('#sdt').value,$('#mk').value);
     ban($('#vao'),false);
-    if(error){if(loi)loi.textContent='Sai số điện thoại hoặc mật khẩu'}else khoiDong();
+    if(sai){if(loi)loi.textContent=sai}else khoiDong();
   };
 }
 function manHinhDoiMK(){
@@ -156,13 +546,10 @@ function manHinhDoiMK(){
     // cả màn, nên lần bấm thứ hai quay lại thì #loi đã không còn. Khoá nút luôn cho khỏi bấm đôi.
     const nut=$('#luu'),loi=$('#loi'),a=$('#m1').value,b=$('#m2').value;
     const noi=m=>{if(loi)loi.textContent=m};
-    if(a.length<8)return noi('Ít nhất 8 ký tự');
-    if(a!==b)return noi('Hai mật khẩu chưa khớp');
+    const sai=NV.kiemMatKhau(a,b);if(sai)return noi(sai);
     ban(nut);
-    const {error}=await sb.auth.updateUser({password:a});
-    if(error){ban(nut,false);return noi(error.message)}
-    const r=await sb.rpc('doi_mat_khau_xong');
-    if(r.error){ban(nut,false);return noi(r.error.message)}
+    const loiMK=await NV.doiMatKhau(a);
+    if(loiMK){ban(nut,false);return noi(loiMK)}
     me.phai_doi_mat_khau=false;toast('Đã đổi mật khẩu');khung();
   };
 }
@@ -231,26 +618,9 @@ document.addEventListener('pointerdown',e=>{
     +String(el.textContent||el.getAttribute('placeholder')||'').trim().slice(0,40);
 },true);
 
-const chuKy=(m,stack)=>{
-  const dong=String(stack||'').split('\n').find(x=>/(app|kh|lich|ct|thuoc|tracuu|vpp|nd)(\.min)?\.js/.test(x))||'';
-  const noi=(dong.match(/(\w+(?:\.min)?\.js)[^:]*:(\d+)(?::(\d+))?/)||[]).slice(1,4).filter(Boolean).join(':');
-  return (String(m).replace(/^(promise|js): /,'').slice(0,90)+(noi?' @'+noi:'')).slice(0,120);
-};
 const PHIEN_BAN=BAN;
-// Hai thứ KHÔNG phải lỗi của app, chặn ngay ở cửa cho đỡ ngập bảng loi_app:
-//  - zaloJSV2: trình duyệt trong Zalo tự chèn script của nó vào trang mình.
-//  - "Script error." rỗng: lỗi từ script khác miền (supabase-js trên CDN), trình duyệt
-//    giấu nội dung nên chi tiết chỉ còn ":0" — ghi vào cũng không tra ra được gì.
-//    Chỉ bỏ khi KHÔNG có vết mã nào; nếu sau này có vết thật thì vẫn ghi.
-const boQua=(m,ct)=>/\b(zaloJSV2|isReCreate)\b/.test(m+' '+ct)||(/^js: Script error\.?$/.test(m)&&!/\.js:\d/.test(ct||''));
-const ghiLoi=(m,ct)=>{try{
-  if(boQua(String(m),String(ct||'')))return;
-  const k=chuKy(m,ct);
-  if(ghiLoi.last===k)return; ghiLoi.last=k;            // khỏi dội trong cùng một phiên
-  sb.rpc('ghi_loi',{p_chu_ky:k,p_thong_diep:String(m).slice(0,300),p_chi_tiet:String(ct||'').slice(0,1500),
-    p_ver:PHIEN_BAN,p_man_hinh:(typeof tab!=='undefined'?tab:'')||'',p_thao_tac:thaoTacCuoi,
-    p_ua:navigator.userAgent}).then(()=>{},()=>{});
-}catch(e){}};
+// Lọc (Zalo tự chèn, "Script error." rỗng), chữ ký, chống dội: src/khung/nghiep_vu.js (ghiLoi).
+const ghiLoi=(m,ct)=>NV.ghiLoi({m,ct,ver:PHIEN_BAN,man:(typeof tab!=='undefined'?tab:'')||'',thaoTac:thaoTacCuoi,ua:navigator.userAgent});
 window.addEventListener('unhandledrejection',e=>{const n=$('#nd');const m=e.reason&&e.reason.message||e.reason;if(n)n.innerHTML='<p class="mut">Lỗi: '+esc(m)+'</p>';ghiLoi('promise: '+m,e.reason&&e.reason.stack)});
 window.addEventListener('error',e=>ghiLoi('js: '+e.message,(e.error&&e.error.stack)||((e.filename||'')+':'+e.lineno)));
 // Đổi tab thì ghi vào lịch sử trình duyệt. Trước đây bấm Back trên Android là THOÁT HẲN app.
@@ -337,17 +707,9 @@ const the=v=>{const [ng,gi]=v.han?ngayGio(v.han):['',''];
 const chao=t=>{const e=document.getElementById('chao');if(e)e.textContent=t||'';return''};
 // Xóa: người tạo (giao việc / phát thông báo / tạo lịch) hoặc quản trị. Máy chủ chặn bằng RLS.
 async function xoaMuc(loai,id,hoi,sau){if(!confirm(hoi))return;
-  const {data,error}=await sb.from(loai).delete().eq('id',id).select('id');
-  if(error)return toast('Lỗi: '+error.message);
-  if(!data||!data.length)return toast('Không xóa được: mục này không phải do bạn tạo');
-  if(loai==='viec')await xoaTepCuaViec(id);   // các bảng con xóa theo việc, tệp trên Storage phải tự dọn
+  const loi=await NV.xoaMuc(loai,id);   // xoá việc thì nghiệp vụ dọn luôn tệp của việc
+  if(loi)return toast(loi);
   toast('Đã xóa');sau()}
-// Dọn thư mục tệp của một việc đã xóa; lỗi thì bỏ qua, lượt quét mồ côi hằng đêm sẽ nhặt nốt
-async function xoaTepCuaViec(id){try{
-  const {data}=await sb.storage.from('anh').list(String(id),{limit:1000});
-  const ds=(data||[]).map(f=>id+'/'+f.name);
-  if(ds.length)await sb.storage.from('anh').remove(ds);
-}catch(e){}}
 const bando=c=>{const la=+c.vi_do,lo=+c.kinh_do,d=0.004;return `<div class="mut"><i class="ic" data-i="vi-tri"></i> ${la.toFixed(5)}, ${lo.toFixed(5)}${c.do_chinh_xac?' (sai số ±'+c.do_chinh_xac+' m)':''} · <a href="https://www.google.com/maps?q=${la},${lo}" target="_blank" rel="noopener">Mở Google Maps</a></div><iframe class="bd" loading="lazy" title="Bản đồ" src="https://www.openstreetmap.org/export/embed.html?bbox=${lo-d},${la-d},${lo+d},${la+d}&layer=mapnik&marker=${la},${lo}"></iframe>`};
 const napJs=u=>new Promise((ok,ko)=>{const t=document.createElement('script');const h=setTimeout(()=>ko(new Error('Bộ xem file tải quá lâu (mạng chậm hoặc bị chặn). Bấm Tải ở trên để mở bằng Word/Excel.')),20000);t.src=u;t.onload=()=>{clearTimeout(h);ok()};t.onerror=()=>{clearTimeout(h);ko(new Error('Không tải được bộ xem file, kiểm tra mạng'))};document.head.appendChild(t)});
 let xlsxP,mamP;
@@ -356,11 +718,7 @@ const taiMam=()=>mamP||(mamP=napJs('https://cdnjs.cloudflare.com/ajax/libs/mammo
 function sach(html){const t=document.createElement('template');t.innerHTML=html;t.content.querySelectorAll('script,iframe,object,embed,link,style').forEach(e=>e.remove());t.content.querySelectorAll('*').forEach(e=>{[...e.attributes].forEach(a=>{if(/^on/i.test(a.name)||(/^(href|src)$/i.test(a.name)&&/^\s*javascript:/i.test(a.value)))e.removeAttribute(a.name)})});return t.innerHTML}
 
 const GOI_Y=[['Tóm tắt','Tóm tắt nội dung chính của tệp này.'],['Soát số liệu','Soát tệp này, chỉ ra số liệu bất thường, thiếu hoặc không khớp.'],['Viết công thức','Tôi cần viết công thức Excel: ',1],['Soạn tờ trình','Dựa trên tệp này, soạn tờ trình. Nội dung chính: ',1],['Soạn quyết định','Dựa trên tệp này, soạn quyết định. Nội dung chính: ',1]];
-async function goiAI(body){
-  const {data,error}=await sb.functions.invoke('ai-file',{body});
-  if(error){let m=error.message;try{const j=await error.context.json();m=j.loi||m}catch(_){}return {loi:m}}
-  return data||{loi:'Không có phản hồi'}
-}
+const goiAI=NV.goiAI;
 function khungAI(ov,viecId,path,ten){
   const p=document.createElement('div');p.className='ai';
   p.innerHTML=`<div class="aih"><b><i class="ic" data-i="ai"></i> Hỏi AI về tệp này</b><span><button class="sec" id="aithu">Thu gọn</button> <button class="sec" id="aixoa">Xóa hội thoại</button></span></div><div class="aim" id="aim"></div><div class="aiq"><button id="aimau" style="background:#15803d;color:#fff"><i class="ic" data-i="soan"></i> Soạn tờ trình / quyết định từ file này</button>${GOI_Y.filter(g=>!/^Soạn/.test(g[0])).map((g,i)=>`<button class="sec" data-g="${GOI_Y.indexOf(g)}">${g[0]}</button>`).join('')}</div><div class="aii"><textarea id="aiq" rows="2" placeholder="Hỏi, nhờ tính toán, viết công thức, soạn văn bản…"></textarea><button id="aig">Gửi</button></div>`;
@@ -391,12 +749,7 @@ function khungAI(ov,viecId,path,ten){
 }
 // Màn hình sửa danh mục loại việc (quản trị / TCHC / BGĐ)
 // Đối chiếu báo cáo với hồ sơ căn cứ trong thư mục Drive (AI chỉ gợi ý, người dùng quyết định)
-async function dcGoi(body){
-  const {data,error}=await sb.functions.invoke('doi-chieu',{body});
-  const cu=j=>{if(j&&j.loi==='Dữ liệu sai')j.loi='Apps Script chưa có bản mới của DoiChieu.gs. Trưởng phòng cần dán lại file và triển khai phiên bản mới.';return j};
-  if(error){let m=error.message;try{return cu(await error.context.json())}catch(_){}return {loi:m}}
-  return cu(data)||{loi:'Không có phản hồi'}
-}
+const dcGoi=NV.dcGoi;
 // Đọc hết hồ sơ trong thư mục căn cứ (file lỗi được bỏ qua, không chặn file sau)
 async function dcDocHet(viecId,bao){
   bao('Đang quét thư mục căn cứ…');
@@ -412,7 +765,7 @@ async function dcDocHet(viecId,bao){
   return q;
 }
 async function doiChieuUI(viecId,path){
-  const {data:v}=await sb.from('viec').select('thu_muc_dc').eq('id',viecId).single();
+  const v=await NV.thuMucDC(viecId);
   if(!v||!v.thu_muc_dc){toast('Chưa chọn thư mục căn cứ. Mở "Làm việc này cùng AI" để chọn.');return troLy(viecId)}
   const so=document.createElement('div');so.className='vw';
   so.innerHTML='<div class="vwh"><b><i class="ic" data-i="tim"></i> Đối chiếu báo cáo với hồ sơ</b><span><button class="sec" id="dcx">✕ Đóng</button></span></div><div class="vwb" id="dcb" style="overflow:auto;padding:14px"></div>';
@@ -443,16 +796,13 @@ async function troLy(viecId){
   document.body.appendChild(so);
   let doi=false;$('#tlx').onclick=()=>{so.remove();if(doi)viec(V=>V.veChiTiet(viecId))};
   const A=$('#tlA'),B=$('#tlB');A.innerHTML='<p class="mut">Đang mở…</p>';
-  const [{data:v},{data:cn},{data:loai}]=await Promise.all([
-    sb.from('viec').select('*').eq('id',viecId).single(),
-    sb.from('cap_nhat_hien_trang').select('file_path,file_ten,anh_path,gio_bam').eq('viec_id',viecId).order('gio_bam',{ascending:false}),
-    sb.from('loai_viec').select('*').eq('hoat_dong',true).order('thu_tu')]);
+  const {viec:v,capNhat:cn,loai}=await NV.moTroLy(viecId);
   if(!v){A.innerHTML='<p>Không mở được việc.</p>';return}
   const teps=[];if(v.file_path)teps.push({p:v.file_path,t:v.file_ten,g:'kèm khi giao việc'});(cn||[]).forEach(c=>{if(c.file_path&&!/\/nhap-bc-/.test(c.file_path))teps.push({p:c.file_path,t:c.file_ten,g:'gửi '+fmt(c.gio_bam)});if(c.anh_path)teps.push({p:c.anh_path,t:'Ảnh chụp.jpg',g:'ảnh gửi '+fmt(c.gio_bam)})});
   const S={fp:teps.length?teps[0].p:'',goiY:null,dangGY:false,kq:null,tenCC:'',dr:null};
   const lv=()=>(loai||[]).find(x=>x.id===v.loai_viec_id);
   const idTM=x=>{const m=String(x||'').match(/folders\/([A-Za-z0-9_-]{10,})/);return m?m[1]:String(x||'').trim()};
-  const capNhatViec=async o=>{const {error}=await sb.from('viec').update(o).eq('id',viecId);if(error){toast('Không lưu được: '+error.message);return false}Object.assign(v,o);doi=true;return true};
+  const capNhatViec=async o=>{const loi=await NV.luuViec(viecId,o);if(loi){toast('Không lưu được: '+loi);return false}Object.assign(v,o);doi=true;return true};
 
   const veA=()=>{
     const l=lv(),tepChon=teps.find(t=>t.p===S.fp);
@@ -577,7 +927,7 @@ async function troLy(viecId){
 // Soạn tờ trình / quyết định theo mẫu bệnh viện: 1 màn hình, AI tự gợi ý loại + ý chính
 async function khungSoan(k,ov,viecId,path,aiKQ){
   k.innerHTML='<div style="padding:14px"><p class="mut"><i class="ic" data-i="ai"></i> AI đang đọc file và gợi ý loại văn bản…</p></div>';
-  const [{data:mau},{data:vv}]=await Promise.all([sb.from('mau_van_ban').select('ma,ten,loai,mo_ta').eq('hoat_dong',true).order('thu_tu'),sb.from('viec').select('nguoi_giao,trang_thai').eq('id',viecId).single()]);
+  const {mau,viec:vv}=await NV.moSoan(viecId);
   const choKet=vv&&vv.nguoi_giao===me.id&&vv.trang_thai!=='da_dong';
   // Số liệu đưa vào văn bản = câu trả lời MỚI NHẤT của AI trong khung chat về tệp (người dùng tự bảo AI đưa bản đầy đủ)
   const KQ=Array.isArray(aiKQ)?aiKQ:[],layKQ=()=>KQ.length?KQ[KQ.length-1]:'';
@@ -703,7 +1053,7 @@ async function xemTep(path,ten,viecId,urlSan,textDP){
   try{
     const url=urlSan||await linkTep(path,ten);if(!url)throw new Error('Không lấy được đường dẫn file');ov.querySelector('#vwtai').href=url;
     const d=duoiTep(ten);
-    if(d==='pdf'||/^(jpe?g|png|webp)$/.test(d)){const u2=urlSan||(await sb.storage.from('anh').createSignedUrl(path,3600)).data?.signedUrl;ov.querySelector('#vwtai').href=urlSan||await linkTep(path,ten)||u2;b.style.padding='0';b.innerHTML=d==='pdf'?`<iframe src="${u2}" style="width:100%;height:100%;border:0"></iframe>`:`<img src="${u2}" alt="Ảnh đính kèm" loading="lazy" decoding="async" style="max-width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--soft);border-radius:8px">`;return}
+    if(d==='pdf'||/^(jpe?g|png|webp)$/.test(d)){const u2=urlSan||await NV.linkXem(path);ov.querySelector('#vwtai').href=urlSan||await linkTep(path,ten)||u2;b.style.padding='0';b.innerHTML=d==='pdf'?`<iframe src="${u2}" style="width:100%;height:100%;border:0"></iframe>`:`<img src="${u2}" alt="Ảnh đính kèm" loading="lazy" decoding="async" style="max-width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--soft);border-radius:8px">`;return}
     const hen=(pr,ms,tb)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error(tb||'Mở file quá lâu')),ms))]);
     if(textDP){
       const bn='<div class="vwdoc" style="white-space:pre-wrap;font-family:\'Times New Roman\',serif;font-size:17px;line-height:1.5">'+esc(textDP)+'</div><p class="mut" style="padding:8px">Đây là bản xem nhanh nội dung. File Word tải về có đủ quốc hiệu, bảng, chữ ký đúng mẫu bệnh viện.</p>';
@@ -725,16 +1075,7 @@ async function xemTep(path,ten,viecId,urlSan,textDP){
   }catch(e){b.innerHTML='<p style="color:#b91c1c">Không mở được file: '+esc(e.message||String(e))+'</p>'}
 }
 // ---- Soạn văn bản theo mẫu bệnh viện (v48) ----
-async function goiVB(body){
-  const {data,error}=await sb.functions.invoke('soan-mau',{body});
-  if(error){let m=error.message;const st=error.context&&error.context.status;
-    try{const j=await error.context.json();m=j.loi||m}catch(_){
-      if(st===546||st===504)m='AI soạn lâu quá nên máy chủ cắt ngang. Bồ bấm "Soạn văn bản" lại, hoặc rút gọn ý chính cho ngắn hơn.';
-      else if(st===502||st===503)m='Máy chủ AI đang bận. Bồ bấm soạn lại sau ít phút.';
-      else if(st)m='Máy chủ báo lỗi '+st+'. Bấm soạn lại, còn lỗi thì báo quản trị.'}
-    return {loi:m}}
-  return data||{loi:'Không có phản hồi'}
-}
+const goiVB=NV.goiVB;
 async function taiVe(url,ten){
   try{const b=await (await fetch(url)).blob(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=ten||'van-ban.docx';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000)}
   catch(_){const a=document.createElement('a');a.href=url;a.download=ten||'';document.body.appendChild(a);a.click();a.remove()}}
@@ -748,8 +1089,7 @@ const viTri=()=>new Promise(res=>{if(!navigator.geolocation)return res({vi_tri_l
   lay(true,()=>lay(false,null))});
 
 async function demTB(){
-  const {count}=await sb.from('thong_bao_nguoi_nhan').select('*',{count:'exact',head:true}).eq('nguoi_id',me.id).is('da_doc_luc',null);
-  datDem(count);
+  try{datDem(await NV.demChuaDoc())}catch(_){}
 }
 function datDem(count){
   const e=$('#dem');if(!e)return;e.textContent=count||'';e.style.display=count?'inline-block':'none';
@@ -774,8 +1114,7 @@ async function batPush(){
   const reg=await navigator.serviceWorker.ready;
   let sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(BV.VAPID)});
   const j=sub.toJSON();
-  const {error}=await sb.rpc('dang_ky_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});
-  if(error)throw error;
+  await NV.dangKyPush(j,navigator.userAgent);
 }
 // tự đăng ký lại: máy đã cho phép thông báo nhưng đăng ký bị mất/hết hạn ở máy chủ -> ghi lại, không cần bấm gì
 async function dongBoPush(ep){
@@ -787,12 +1126,12 @@ async function dongBoPush(ep){
     let sub=await reg.pushManager.getSubscription();
     if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(BV.VAPID)});
     const j=sub.toJSON();
-    const {error}=await sb.rpc('dang_ky_push',{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_ua:navigator.userAgent});
-    if(!error)try{localStorage.setItem(k,String(Date.now()))}catch(_){}
+    await NV.dangKyPush(j,navigator.userAgent);
+    try{localStorage.setItem(k,String(Date.now()))}catch(_){}
   }catch(_){}
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dongBoPush()});
-async function tatPush(){const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await sb.rpc('huy_dang_ky_push',{p_endpoint:sub.endpoint});await sub.unsubscribe()}}
+async function tatPush(){const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub){await NV.huyPush(sub.endpoint);await sub.unsubscribe()}}
 async function theBatPush(p){
   const st=await (p||pushTrangThai());
   if(st==='bat')return'';
@@ -850,26 +1189,23 @@ function apDung(data){
    3. Có gì khác bản lưu thì vẽ lại; hồ sơ/quyền đổi thì dựng lại cả khung.
    Hàm khoi_dong lỗi (chưa có, mạng chập chờn) thì lùi về cách hỏi hồ sơ của v210. */
 async function khoiDong(){
-  const c=docKhoi(),dbc=(()=>{try{return JSON.parse(localStorage.getItem(KDB)||'null')}catch(_){return null}})();
+  const c=docKhoi(),dbc=NV.docDanhBaMay();
   let daVe=false;
   if(c&&dbc&&dbc.length&&!c.me.phai_doi_mat_khau&&c.me.hoat_dong!==false){
     datDB(dbc);apDung(c.me);SAN=c.viec?{viec:c.viec,ph:c.ph,dem:c.dem}:null;khung();daVe=true}
-  const {data:{session},error:se}=await sb.auth.getSession();
+  const {data:{session},error:se}=await NV.phien();
   // Đang hiện bản lưu mà làm mới phiên lỗi vì mạng: giữ màn hiện tại, không đá ra màn đăng nhập.
   if(!session&&se&&daVe)return toast('Mạng chậm, đang hiện dữ liệu đã lưu trên máy');
   if(!session){me=null;SAN=null;xoaKhoi();return manHinhDangNhap()}
   const dbp=daVe?null:danhBaNhanh();
-  const r=await sb.rpc('khoi_dong');
-  // Không có kết quả (lỗi, hoặc hàm trả rỗng) thì hỏi hồ sơ kiểu cũ cho chắc rồi mới quyết đăng xuất.
-  let k=r.error?null:r.data,loiMang=false;
-  if(!k||!k.me){const f=await sb.from('nguoi_dung').select('*,khoa_phong(duoc_phat_thong_bao)').eq('auth_id',session.user.id).maybeSingle();
-    if(f.error)loiMang=true;else k=f.data?{me:f.data}:null}
+  // 1 lượt khoi_dong(); không có kết quả thì nghiệp vụ hỏi hồ sơ kiểu cũ cho chắc rồi mới quyết đăng xuất.
+  const {k,loiMang}=await NV.taiKhoiDong(session.user.id);
   if(dbp)await dbp.catch(()=>{});else napDanhBa().catch(()=>{});
   if(loiMang&&daVe)return toast('Mạng chậm, đang hiện dữ liệu đã lưu trên máy');
-  if(!k||!k.me){await sb.auth.signOut();xoaKhoi();me=null;return manHinhDangNhap()}
+  if(!k||!k.me){await NV.dangXuat();me=null;return manHinhDangNhap()}
   // So bằng ===false chứ không phải !hoat_dong: nếu vì lý do gì đó cột này không
   // về trong câu truy vấn thì cả viện mất đường đăng nhập, mà đó là hỏng nặng hơn nhiều.
-  if(k.me.hoat_dong===false){await sb.auth.signOut();xoaKhoi();me=null;manHinhDangNhap();
+  if(k.me.hoat_dong===false){await NV.dangXuat();me=null;manHinhDangNhap();
     const e=$('#loi');if(e)e.textContent='Tài khoản này đã bị khoá. Liên hệ Phòng Tổ chức Hành chính.';return}
   const cu=daVe?JSON.stringify(me):null;
   apDung(k.me);
@@ -894,7 +1230,7 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(
 }
 // v215: dịch vụ của khung app cho các màn đã tách 3 lớp (src/chung/ung_dung.js). Đặt ở cuối vì các hằng
 // (tag, the, nen…) khai báo sau dòng window.BVAPP đầu tệp. Hàng đợi gửi cập nhật vẫn nằm ở đây (dùng chung).
-Object.assign(window.BVAPP,{moTep:mo,dangXuat:async()=>{await sb.auth.signOut();xoaKhoi();me=null;manHinhDangNhap()},luot:()=>LUOT,datDem,ve,quayLai,luuKhoi,ten,the,tag,dmy,nhanGon,uid,viTri,nen,bando,xemTep,doiChieuUI,
+Object.assign(window.BVAPP,{moTep:mo,dangXuat:async()=>{await NV.dangXuat();me=null;manHinhDangNhap()},luot:()=>LUOT,datDem,ve,quayLai,luuKhoi,ten,the,tag,dmy,nhanGon,uid,viTri,nen,bando,xemTep,doiChieuUI,
   get DB(){return DB},push:{trangThai:pushTrangThai,bat:batPush,tat:tatPush,the:theBatPush,gan:ganNutPush},
   tep:{kiem:kiemTep,MIME:TEP_MIME,duoi:duoiTep,bieuTuong:bieuTuongTep},hangDoi:{them:qAdd,day,tatCa:qAll}});
 // v212: chờ các tệp defer (lich, ct) chạy xong rồi mới mở app — v211 vẽ từ bản lưu quá sớm, mở thẳng tab Lịch thì LICHCT chưa có.

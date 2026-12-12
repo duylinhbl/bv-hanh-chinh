@@ -21,12 +21,12 @@ const BAN0=(fs.readFileSync(d+'app.js','utf8').match(/const BAN='(\d+)'/)||[])[1
 
 console.log('2. Mở app: vẽ ngay, 1 lượt hỏi');
 const kd=fn(app,'async function khoiDong');
-kiem(kd.indexOf('khung();daVe=true')>-1&&kd.indexOf('khung();daVe=true')<kd.indexOf('sb.auth.getSession'),'có bản lưu thì vẽ trước khi chờ phiên đăng nhập');
-kiem(/c\.uid===u/.test(app)&&/tokUid\(\)/.test(app),'bản lưu chỉ dùng cho đúng người đang đăng nhập');
-kiem(/sb\.rpc\('khoi_dong'\)/.test(kd)&&!/from\('nguoi_dung'\)[^\n]*\n[^\n]*danhBaNhanh\(\)\]\)/.test(kd),'hỏi máy chủ 1 lượt khoi_dong');
-kiem(/if\(!k\|\|!k\.me\)\{const f=await sb\.from\('nguoi_dung'\)/.test(kd),'hàm khoi_dong lỗi thì lùi về cách hỏi hồ sơ cũ');
+kiem(kd.indexOf('khung();daVe=true')>-1&&kd.indexOf('khung();daVe=true')<kd.indexOf('NV.phien()'),'có bản lưu thì vẽ trước khi chờ phiên đăng nhập');
+kiem(/c\.uid === u/.test((fs.readFileSync(require('path').join(__dirname,'..','src/khung/nghiep_vu.js'),'utf8')+fs.readFileSync(require('path').join(__dirname,'..','src/khung/du_lieu.js'),'utf8')))&&/tokUid\(\)/.test((fs.readFileSync(require('path').join(__dirname,'..','src/khung/nghiep_vu.js'),'utf8')+fs.readFileSync(require('path').join(__dirname,'..','src/khung/du_lieu.js'),'utf8'))),'bản lưu chỉ dùng cho đúng người đang đăng nhập');
+kiem(/NV\.taiKhoiDong\(session\.user\.id\)/.test(kd)&&/rpc\('khoi_dong'\)/.test((fs.readFileSync(require('path').join(__dirname,'..','src/khung/nghiep_vu.js'),'utf8')+fs.readFileSync(require('path').join(__dirname,'..','src/khung/du_lieu.js'),'utf8')))&&!/from\('nguoi_dung'\)[^\n]*\n[^\n]*danhBaNhanh\(\)\]\)/.test(kd),'hỏi máy chủ 1 lượt khoi_dong');
+kiem(/if \(!k \|\| !k\.me\) \{ const f = await DL\.hoSoTheoTaiKhoan\(authId\)/.test((fs.readFileSync(require('path').join(__dirname,'..','src/khung/nghiep_vu.js'),'utf8')+fs.readFileSync(require('path').join(__dirname,'..','src/khung/du_lieu.js'),'utf8'))),'hàm khoi_dong lỗi thì lùi về cách hỏi hồ sơ cũ');
 kiem(/if\(loiMang&&daVe\)return toast/.test(kd)&&/if\(!session&&se&&daVe\)return toast/.test(kd),'mất mạng lúc đang hiện bản lưu thì giữ màn, không đá ra đăng nhập');
-kiem((app.match(/xoaKhoi\(\)/g)||[]).length>=4&&/dangXuat:async\(\)=>\{await sb\.auth\.signOut\(\);xoaKhoi\(\)/.test(app),'đăng xuất / bị khoá / mất phiên đều xoá bản lưu trên máy (máy dùng chung)');
+kiem((app.match(/xoaKhoi\(\)|NV\.dangXuat\(\)/g)||[]).length>=4&&/dangXuat:async\(\)=>\{await NV\.dangXuat\(\)/.test(app)&&/await DL\.dangXuat\(\); xoaKhoi\(\);/.test((fs.readFileSync(require('path').join(__dirname,'..','src/khung/nghiep_vu.js'),'utf8')+fs.readFileSync(require('path').join(__dirname,'..','src/khung/du_lieu.js'),'utf8'))),'đăng xuất / bị khoá / mất phiên đều xoá bản lưu trên máy (máy dùng chung)');
 const vg=R('src/viec/giao_dien.js');   // v215: màn Việc ở src/viec/
 kiem(/toi:\(\)=>\{const s=SAN;SAN=null;return viec\(V=>V\.dsToi\(s\)\)\}/.test(app)&&/const pst = A\(\)\.push\.trangThai\(\);/.test(vg)&&vg.indexOf('push.trangThai()')<vg.indexOf('await NV.moDanhSach')&&/A\(\)\.push\.the\(pst\)/.test(vg),'màn Việc dùng dữ liệu có sẵn; trạng thái thông báo hỏi song song');
 kiem(/if \(!san\) A\(\)\.luuKhoi\(\{ viec: s\.tho\.viec, ph: s\.tho\.ph \}\)/.test(vg),'tải mới danh sách việc thì cập nhật bản lưu');

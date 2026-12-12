@@ -31,7 +31,7 @@ kiem(/trigger chan_mat_quan_tri/.test(fn),
   'ghi rõ chốt chặn quản trị cuối cùng nằm ở CSDL, không phải ở giao diện');
 
 // ---------- tài khoản bị khoá thì không vào được app ----------
-kiem(/if\(k\.me\.hoat_dong===false\)\{await sb\.auth\.signOut\(\)/.test(app)&&/c\.me\.hoat_dong!==false/.test(app),
+kiem(/if\(k\.me\.hoat_dong===false\)\{await NV\.dangXuat\(\)/.test(app)&&/c\.me\.hoat_dong!==false/.test(app),
   'tài khoản đã khoá thì bị đẩy ra ngay lúc đăng nhập');
 
 // ---------- mật khẩu ----------

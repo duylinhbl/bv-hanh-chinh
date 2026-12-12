@@ -2220,3 +2220,13 @@ Kiểm thử: tests/v211.test.js (tĩnh, so bản thu gọn với nguồn), test
 - Từ khoá người dùng đi vào tham số hàm SQL, không ghép vào chuỗi lọc nữa (trước: gõ dấu phẩy/ngoặc có thể làm hỏng câu hỏi).
 - Kiểm: tests/tra_cuu_nghiep_vu.test.js (19 bài), tra_thuoc.test.js, tra_cuu_menu.test.js, lop.test.js, v212 trình duyệt (mở Thuốc 1 lượt, tra ICD 1 lượt).
 - Lùi bản: main về 99be220 (v219); hàm mới để lại không hại.
+
+## v221 — Khung app (app.js) tách 3 lớp: toàn app không còn chỗ giao diện gọi thẳng máy chủ (12/12/2026)
+- app.js (viết tay ~900 dòng, 34 chỗ gọi thẳng Supabase) nay là tệp tự sinh từ `src/khung/`:
+  - `du_lieu.js`: mọi lượt hỏi/ghi máy chủ của khung (phiên đăng nhập, khoi_dong, hồ sơ, danh bạ, số tin chưa đọc, ghi_loi, kho tệp 'anh', cập nhật hiện trường, xoá mục, 3 Edge Function ai-file / doi-chieu / soan-mau, đăng ký thông báo đẩy).
+  - `nghiep_vu.js`: luật mở app (bản lưu trên máy đúng người, lùi về hỏi hồ sơ cũ), đăng nhập, luật mật khẩu, hàng đợi gửi cập nhật khi mất mạng (IndexedDB, thử 3 lần rồi cất riêng, kho hỏng thì dùng bộ nhớ), luật tệp 25 MB, lọc nhật ký lỗi, dịch lỗi AI.
+  - `giao_dien.js`: màn đăng nhập, khung, điều hướng, xem tệp, trợ lý AI… chỉ dùng `NV=BVNV`.
+- Kết nối Supabase tạo 1 lần ở `src/chung/may_chu.js`; các màn dùng chung, không màn nào tự tạo.
+- tests/lop.test.js quét TOÀN APP: 32 tệp trong src/ + mọi tệp ở gốc → 0 chỗ ngoài lớp dữ liệu gọi máy chủ; mọi tệp mã ở gốc là bản tự sinh (trừ thư viện supabase, config.js, sw.js — sw.js không gọi máy chủ dữ liệu).
+- Kiểm: tests/khung_nghiep_vu.test.js (26 bài), lop.test.js, các bài trình duyệt nạp app.js (ds_viec, quy_trinh, soan_vb, nut_back, tro_ly, v211, v212).
+- Không đổi số lượt hỏi khi mở app (vẫn 1 lượt khoi_dong). Lùi bản: main về 688c863 (v220).

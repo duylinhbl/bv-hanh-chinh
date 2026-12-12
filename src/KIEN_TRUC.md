@@ -24,5 +24,7 @@ Quy ước:
   Tệp đóng gói là TỰ SINH, sửa trong `src/`.
 - `tests/lop.test.js` chặn mọi tệp vi phạm quy ước trên.
 
-Đã tách: Lịch trực (`src/lich_truc`), Lịch công tác (`src/lich_ct`), Việc (`src/viec`, v215), Thông báo (`src/thong_bao`, v216), Vật tư (`src/vat_tu`, v217), Tài khoản + Người dùng + Loại việc (`src/tai_khoan`, v218), Kế hoạch – sử dụng (`src/ke_hoach`, v219), Tra cứu + Thuốc & BHYT (`src/tra_cuu`, v220).
-Còn lại: khung chung app.js.
+Đã tách: Lịch trực (`src/lich_truc`), Lịch công tác (`src/lich_ct`), Việc (`src/viec`, v215), Thông báo (`src/thong_bao`, v216), Vật tư (`src/vat_tu`, v217), Tài khoản + Người dùng + Loại việc (`src/tai_khoan`, v218), Kế hoạch – sử dụng (`src/ke_hoach`, v219), Tra cứu + Thuốc & BHYT (`src/tra_cuu`, v220), khung app: đăng nhập, mở app, hàng đợi, trợ lý AI, thông báo đẩy (`src/khung`, v221).
+Toàn app đã tách xong: 0 chỗ ngoài lớp dữ liệu gọi thẳng máy chủ (tests/lop.test.js quét mọi tệp trong src/ và ở gốc).
+Khung app: nghiep_vu.js + du_lieu.js đóng gói thành biến `BVNV` đặt đầu app.js; giao_dien.js (script thường) ghép nguyên văn phía sau, chỉ dùng `NV=BVNV`.
+Kết nối Supabase tạo 1 lần ở `chung/may_chu.js` (ketNoi), các màn dùng chung qua `globalThis.BV_MAY_CHU`.
