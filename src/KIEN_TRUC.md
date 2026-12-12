@@ -24,5 +24,5 @@ Quy ước:
   Tệp đóng gói là TỰ SINH, sửa trong `src/`.
 - `tests/lop.test.js` chặn mọi tệp vi phạm quy ước trên.
 
-Đã tách: Lịch trực (`src/lich_truc`), Lịch công tác (`src/lich_ct`), Việc (`src/viec`, v215), Thông báo (`src/thong_bao`, v216), Vật tư (`src/vat_tu`, v217), Tài khoản + Người dùng + Loại việc (`src/tai_khoan`, v218).
-Còn lại (làm dần): Kế hoạch, Tra cứu.
+Đã tách: Lịch trực (`src/lich_truc`), Lịch công tác (`src/lich_ct`), Việc (`src/viec`, v215), Thông báo (`src/thong_bao`, v216), Vật tư (`src/vat_tu`, v217), Tài khoản + Người dùng + Loại việc (`src/tai_khoan`, v218), Kế hoạch – sử dụng (`src/ke_hoach`, v219).
+Còn lại: Tra cứu, khung chung app.js.

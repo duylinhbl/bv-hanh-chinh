@@ -56,13 +56,13 @@ kiem(edge.indexOf('remove([dd])') > edge.indexOf('if(!j.ok)return out({loi:j.loi
 
 // ---- App: không còn gửi base64 cả tệp, và các mức dung lượng đã đồng bộ ----
 console.log('App');
-const kh = doc('kh.js'), ap = doc('app.js');
-kiem(/from\('ho-so-chi'\)\.upload\(duong_dan,file/.test(kh), 'kh.js tải thẳng tệp lên kho');
+const kh = ['du_lieu', 'nghiep_vu', 'giao_dien'].map(f => doc('src/ke_hoach/' + f + '.js')).join('\n'), ap = doc('app.js'); // v219: Kế hoạch tách 3 lớp
+kiem(/storage\.from\('ho-so-chi'\)\.upload\(duongDan, tep, \{ contentType: mime/.test(kh), 'Kế hoạch tải thẳng tệp lên kho (lớp dữ liệu)');
 kiem(!/action:'doc'[^}]*\bb64\b\s*[,}]/.test(kh), "lời gọi 'doc' không còn trường b64");
-kiem(/TEP_MAX=25\*1024\*1024/.test(kh) && /TEP_MAX=25\*1024\*1024/.test(ap), 'cả hai đường đều đặt mức 25 MB');
+kiem(/TEP_MAX = 25 \* 1024 \* 1024/.test(kh) && /TEP_MAX=25\*1024\*1024/.test(ap), 'cả hai đường đều đặt mức 25 MB');
 kiem(!/9e6/.test(kh), 'bỏ hết mức 9 MB cũ trong kh.js');
 kiem(!/10 MB/.test(ap) && !/tối đa ~?10\s?MB/.test(kh), 'không còn chữ 10 MB sót lại cho người dùng đọc');
-kiem(/kieuTep=/.test(kh) && /application\/vnd\.openxmlformats/.test(kh), 'suy kiểu tệp từ đuôi tên (Android hay trả file.type rỗng)');
+kiem(/kieuTep = /.test(kh) && /application\/vnd\.openxmlformats/.test(kh), 'suy kiểu tệp từ đuôi tên (Android hay trả file.type rỗng)');
 
 // ---- doPost phải giữ đủ route, vì tệp này dán đè lên tệp chính của dự án ----
 // (Đã một lần gửi anh Linh bản thiếu 5 route: dán đè là mất soạn văn bản, đối chiếu,

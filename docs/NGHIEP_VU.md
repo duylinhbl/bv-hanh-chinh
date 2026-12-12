@@ -2202,3 +2202,10 @@ Kiểm thử: tests/v211.test.js (tĩnh, so bản thu gọn với nguồn), test
 - Lỗi trùng khoá tiếng Anh nay báo "Số điện thoại này đã có tài khoản"; câu tiếng Việt máy chủ trả thì giữ nguyên (trước bị cắt mất phần đầu).
 - Kiểm: tests/tai_khoan_nghiep_vu.test.js (46 bài), phan_quyen, v209, lop, v212 trình duyệt (tab Tài khoản, Người dùng, mở một người, loại việc).
 - Lùi bản: main về 623a573 (v217); 2 hàm mới để lại không hại.
+
+## v219 — Màn Kế hoạch – sử dụng tách 3 lớp (12/12/2026)
+- kh.js (viết tay ~300 dòng, giao diện tự gọi bảng kh_dong, kho ho-so-chi và Edge Function kh-ghi/kh-dong-bo) nay là tệp tự sinh từ `src/ke_hoach/`. Luật lọc khoản chi, nhóm cha, gom phiếu theo (khoản, tháng), mã phiếu chống cộng đôi, hoàn tác, mục A nằm ở nghiep_vu.js (chạy bằng node).
+- Máy chủ (migration v219_ke_hoach_3_lop, quyền người gọi, khách không gọi được): `ke_hoach_mo` = các dòng kế hoạch + quyền nhập tài chính. Mở màn 2 lượt → 1. Nhân viên thường vẫn thấy 0 dòng (RLS khd_xem).
+- Sửa kèm: ô tìm khoản chi có thẻ HTML lọt vào placeholder (hiện chữ thừa) đã bỏ.
+- Kiểm: tests/ke_hoach_nghiep_vu.test.js (27 bài), tai_ho_so.test.js, giao_dien.test.js (trình duyệt), lop.test.js, v212 trình duyệt (mở Kế hoạch 1 lượt, màn nhập phiếu không hỏi thêm).
+- Lùi bản: main về 063292a (v218); hàm mới để lại không hại.
