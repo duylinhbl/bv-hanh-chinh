@@ -129,8 +129,8 @@ const ngay = d => new Date(Date.now() + d * 864e5).toISOString();
   kiem(!/#lui"\)\.onclick = ve;/.test(lt) && !/'#lui'\)\.onclick = ve;/.test(lt), 'Lịch trực: nút Quay lại không vẽ thẳng màn chính nữa');
   kiem(/moMan\(\(\) => form\(null\)\)/.test(ctj), 'Lịch công tác: form thêm/sửa là bước lịch sử');
   kiem(/moMan\(veNhap\)/.test(kh) && /moMan\(veMucA\)/.test(kh), 'Kế hoạch: Nhập số, Mục A là bước lịch sử');
-  kiem(/moMan\(\(\) => \w+\(\)\.moTep\(\['vpp\.js'\], \(\) => window\.VPP\.qt\(\)\)\)/.test(tk), 'Tôi → Quản lý kỳ vật tư là bước lịch sử');
-  kiem(/moMan\(\(\) => veThuoc\(\)\)/.test(tra) && /moMan\(\(\) => chiTietThuoc\(/.test(tra), 'Tra thuốc + chi tiết thuốc là bước lịch sử');
+  kiem(/moMan\(\(\) => \w+\(\)\.moTep\(\[["']vpp\.js["']\], \(\) => window\.VPP\.qt\(\)\)\)/.test(tk), 'Tôi → Quản lý kỳ vật tư là bước lịch sử');
+  kiem(/moMan\(\(\) => veThuoc\(\)\)/.test(tra) && /moMan\(\(\) => chiTietThuoc\d*\(/.test(tra), 'Tra thuốc + chi tiết thuốc là bước lịch sử');
 
   kiem(errs.length === 0, 'không có lỗi JS' + (errs.length ? ': ' + errs[0] : ''));
   await b.close();
