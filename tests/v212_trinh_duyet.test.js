@@ -103,7 +103,10 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
         await p.evaluate(() => window.BVAPP.veTab('toi')); await p.waitForTimeout(500);
         await p.evaluate(() => { GOI.length = 0; window.BVAPP.chiTiet('v1'); }); await p.waitForSelector('#lui', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(400);
         g = await p.evaluate(() => GOI.slice()); const n3 = (await p.textContent('#nd').catch(() => '')) || '';
-        if (gop) kiem(loi.length === 0 && /Việc 1/.test(n3) && /Đã xem hiện trường/.test(n3) && /Phối hợp:/.test(n3) && g.filter(x => x === 'rpc:viec_mo').length === 1 && !g.some(x => VLE.test(x)) && !!(await p.$('#gui')), `${vai}: chi tiết việc 1 lượt viec_mo, đủ cập nhật + phối hợp + ô gửi` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+        // v226: người nhận mở việc "Mới" thì app tự ghi đã nhận = đúng 1 dòng cap_nhat_hien_trang + 1 lần sửa viec (ghi, không phải hỏi lẻ).
+        const ghiNhan = g.filter(x => x === 'from:cap_nhat_hien_trang').length, gDoc = ghiNhan ? g.filter(x => x !== 'from:cap_nhat_hien_trang' && x !== 'from:viec') : g;
+        if (gop && ghiNhan) kiem(ghiNhan === 1 && g.filter(x => x === 'from:viec').length === 1, `${vai}: người nhận mở việc Mới tự ghi đã nhận đúng 1 lần` + ' — ' + g.join(','));
+        if (gop) kiem(loi.length === 0 && /Việc 1/.test(n3) && /Đã xem hiện trường/.test(n3) && /Phối hợp:/.test(n3) && g.filter(x => x === 'rpc:viec_mo').length === 1 && !gDoc.some(x => VLE.test(x)) && !!(await p.$('#gui')), `${vai}: chi tiết việc 1 lượt viec_mo, đủ cập nhật + phối hợp + ô gửi` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
         else kiem(loi.length === 0 && !!(await p.$('#lui')) && g.includes('from:viec'), `${vai}: chi tiết việc khi máy chủ chưa có hàm mới: lùi về hỏi lẻ, không lỗi` + (loi.length ? ': ' + loi.join(' | ') : ''));
         await p.click('#lui').catch(() => {}); await p.waitForTimeout(500);
         kiem(loi.length === 0 && /Cần làm|Sắp tới hạn/.test((await p.textContent('#nd').catch(() => '')) || ''), `${vai}: Quay lại từ chi tiết về danh sách việc`);
