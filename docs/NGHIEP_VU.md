@@ -2187,3 +2187,10 @@ Kiểm thử: tests/v211.test.js (tĩnh, so bản thu gọn với nguồn), test
 - Quy ước chung cho mọi dự án: `docs/QUY_UOC.md` (3 lớp, khai báo biến, đặt tên bảng/cột, cách truy xuất CSDL).
 - Kiểm: tests/thong_bao_nghiep_vu.test.js (40 bài, node), lop.test.js, v212 trình duyệt (danh sách, chi tiết, Đã đọc, form, cả khi máy chủ chưa có hàm).
 - Lùi bản: main về 2cb8222 (v215); 4 hàm mới để lại không hại.
+
+## v217 — Màn Vật tư tách 3 lớp (12/12/2026)
+- vpp.js (viết tay ~1.000 dòng, trộn hỏi máy chủ và vẽ) nay là tệp tự sinh từ `src/vat_tu/` (giao_dien → nghiep_vu → du_lieu). Luật định mức, quyền nộp đơn, kỳ mở/chốt, tổng hợp, phiếu cấp phát, đọc số thành chữ nằm ở nghiep_vu, kiểm bằng node không cần trình duyệt.
+- Máy chủ (migration v217_vat_tu_3_lop, quyền người gọi, khách không gọi được): `vat_tu_mo` (màn khoa: kỳ + đơn + dòng + giá + tổ + định mức: 3 đợt nối đuôi → 1), `vat_tu_qt` (quản lý kỳ: quyền TCHC + 12 kỳ + tình hình: 3 → 1), `vat_tu_don` (phòng xem đơn một khoa: 3 nối đuôi → 1), `vat_tu_gia` (bảng giá: 3 → 1). Thiếu hàm thì app lùi về cách hỏi cũ.
+- Phòng sửa số lượng của khoa: 5 lượt → 3 (không mở lại cả đơn sau khi ghi).
+- Kiểm: tests/vat_tu_nghiep_vu.test.js (76 bài), vpp.test.js (169), lop.test.js, v212 trình duyệt (màn khoa, quản lý kỳ, xem đơn, bảng giá, cả khi máy chủ chưa có hàm).
+- Lùi bản: main về 5ff67b1 (v216); 4 hàm mới để lại không hại.

@@ -3,7 +3,7 @@
 // Đo trước khi sửa: máy chủ trả lời 3–5ms (EXPLAIN ANALYZE dưới quyền người dùng thật),
 // nên chậm nằm ở app: số lượt đi về, GPS chờ, và các màn tải muộn đè lên nhau.
 const fs=require('fs'),d=__dirname+'/../';
-const app=fs.readFileSync(d+'app.js','utf8'),ct=fs.readFileSync(d+'ct.js','utf8'),vpp=fs.readFileSync(d+'vpp.js','utf8'),ctg=fs.readFileSync(d+'src/lich_ct/giao_dien.js','utf8');
+const app=fs.readFileSync(d+'app.js','utf8'),ct=fs.readFileSync(d+'ct.js','utf8'),vpp=fs.readFileSync(d+'src/vat_tu/nghiep_vu.js','utf8'),ctg=fs.readFileSync(d+'src/lich_ct/giao_dien.js','utf8');
 const sql=fs.readFileSync(d+'supabase/sql/v209_quyen_vat_tu.sql','utf8');
 const {kiem,ket}=require('./lib.js');
 const than=(src,ten)=>{const i=src.indexOf(ten);if(i<0)return '';const j=src.indexOf('\nasync function ',i+10),k=src.indexOf('\nfunction ',i+10);
@@ -42,7 +42,7 @@ console.log('3. Menu Vật tư chỉ cho người lên vật tư');
 kiem(/const thayVatTu=m=>!!m&&!!\(m\.la_quan_tri\|\|m\.nhap_tc\|\|m\.duoc_nop_don\)/.test(app),'một luật duy nhất: quản trị, người nhập chi phí, người có cờ Nộp đơn vật tư');
 kiem(/const vt=thayVatTu\(me\)/.test(app)&&/tab==='vt'&&!thayVatTu\(me\)/.test(app),'nút thanh điều hướng và cửa #vt dùng CÙNG luật');
 kiem(!/\['truong_khoa','tchc','bgd'\]\.includes\(me\.vai_tro\)/.test(app)&&!/'bgd'/.test(vpp),'BGĐ không còn mặc nhiên thấy / nộp vật tư');
-kiem(/return !!m&&!!\(m\.la_quan_tri\|\|m\.duoc_nop_don\)/.test(vpp),'nộp đơn: quản trị hoặc người có cờ');
+kiem(/=> !!me && !!\(me\.la_quan_tri \|\| me\.duoc_nop_don\)/.test(vpp),'nộp đơn: quản trị hoặc người có cờ');
 kiem(/function public\.duoc_len_vt\(\)/.test(sql)&&(sql.match(/duoc_len_vt\(\) and/g)||[]).length>=8,'máy chủ: mọi chính sách GHI đơn vật tư đòi duoc_len_vt()');
 kiem(/kiem_thu_pq_p11/.test(sql)&&/P11/.test(sql),'kiểm thử đêm có P11 canh chính sách này');
 kiem(/^update public\.nguoi_dung set duoc_nop_don = true where hoat_dong and ho_ten in \(/m.test(sql)&&(sql.match(/'[^']+'/g)||[]).filter(x=>/^'(Nguyễn Thu Hương|Huỳnh Ngọc Như Anh|Dư Ngọc Diệu Anh|Nguyễn Thị Long|Ngô Thị Hải Yến|Nguyễn Kim Ngọc Diệp|Trần Thanh Nam)'$/.test(x)).length===7,'bật cờ Vật tư cho đúng 7 người anh Linh chốt');

@@ -5,7 +5,10 @@ const fs = require('fs'), path = require('path');
 const { kiem, ket } = require('./lib');
 const G = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
-const js  = G('vpp.js');
+// v217: màn tách 3 lớp — đọc mã nguồn trong src/vat_tu/ (vpp.js là tệp đóng gói tự sinh).
+// Luật nghiệp vụ (quyền, kỳ, ghi gom lượt, docSo) chạy thật trong tests/vat_tu_nghiep_vu.test.js.
+const js  = ['giao_dien','nghiep_vu','du_lieu'].map(f => G('src/vat_tu/'+f+'.js')).join('\n');
+const goi = G('vpp.js');
 const sql = G('supabase/sql/vpp.sql');
 const app = G('app.js');
 const sw  = G('sw.js');
@@ -14,39 +17,39 @@ const css = G('style.css');
 
 // Kỳ đã chốt: màn Vật tư vẫn phải hiện, chỉ là chỉ xem (08/12 — chốt kỳ 01/2027 xong
 // thì cả màn trắng trơn, khoa tưởng app hỏng).
-kiem(/ky=\(ks\|\|\[\]\)\.find\(x=>x\.trang_thai==='mo'\)\|\|\(ks\|\|\[\]\)\[0\]\|\|null;/.test(js)
+kiem(/order by \(trang_thai = 'mo'\) desc, thang desc limit 1/.test(G('supabase/sql/v217_vat_tu_3_lop.sql')) && /ks\.find\(x => x\.trang_thai === 'mo'\) \|\| ks\[0\] \|\| null/.test(js)
   && !/eq\('trang_thai','mo'\)/.test(js),
   'ưu tiên kỳ đang mở, không có thì lấy kỳ mới nhất — lọc sẵn "mo" là vừa chốt kỳ màn hình trắng, mà chỉ lấy kỳ mới nhất theo tháng thì mở kỳ cũ hơn sẽ không ai thấy');
-kiem(/const kyMo=\(\)=>!!ky&&ky\.trang_thai==='mo';/.test(js)
-  && /const suaDuoc=\(\)=>kyMo\(\)&&don&&\['nhap','tra_lai'\]\.includes\(don\.trang_thai\);/.test(js),
+kiem(/export const kyMo = ky => !!ky && ky\.trang_thai === 'mo';/.test(js)
+  && /export const suaDuoc = \(ky, don\) => kyMo\(ky\) && !!don && \['nhap', 'tra_lai'\]\.includes\(don\.trang_thai\);/.test(js),
   'kỳ đã chốt thì không sửa được đơn, kể cả đơn còn đang nhập dở');
 kiem(/Kỳ này đã chốt/.test(js) && /không đăng ký hay sửa được nữa/.test(js),
   'màn hình nói rõ kỳ đã chốt và phải làm gì, không để người dùng tự đoán');
 
 // Gõ số lượng ngay trên dòng danh mục + thanh tổng dính đáy (v188).
-kiem(/const oSL=\(ma,sl,ten\)=>/.test(js) && /d\.ma in daCo \? oSL\(d\.ma, daCo\[d\.ma\], d\.ten\)/.test(js),
+kiem(/const oSL = \(ma, sl, ten\) =>/.test(js) && /d\.ma in daCo \? oSL\(d\.ma, daCo\[d\.ma\], d\.ten\)/.test(js),
   'món đã chọn hiện ô số lượng ngay tại dòng danh mục, không bắt cuộn ngược lên bảng đơn');
-kiem(/:`<button class="sec" data-them="\$\{esc\(d\.ma\)\}">Thêm<\/button>`/.test(js),
+kiem(/: `<button class="sec" data-them="\$\{esc\(d\.ma\)\}">Thêm<\/button>`/.test(js),
   'món CHƯA chọn vẫn chỉ có nút Thêm — 329 dòng không biến thành 329 ô nhập bỏ trống');
 kiem(/data-bot=|data-cong=/.test(js) && /data-bo="\$\{esc\(ma\)\}"/.test(js),
   'ô số lượng có nút bớt, thêm và bỏ món');
-kiem(/const i=td\.querySelector\('\[data-osl\]'\); if\(i\)\{i\.focus\(\);i\.select\(\)\}/.test(js),
+kiem(/const i = td\.querySelector\('\[data-osl\]'\); if \(i\) \{ i\.focus\(\); i\.select\(\); \}/.test(js),
   'thêm xong con trỏ nhảy vào ô số lượng của đúng món vừa thêm');
-kiem(/if\(i&&Number\(i\.value\)!==sl\)i\.value=sl;/.test(js) && !/veDon\(\); veTong\(\); timHang\(\);[\s\S]{0,40}doiSL/.test(js),
+kiem(/if \(i && d && Number\(i\.value\) !== d\.so_luong\) i\.value = d\.so_luong;/.test(js) && !/function doiSL[\s\S]{0,300}timHang\(\)/.test(js),
   'đổi số lượng chỉ sửa đúng ô đó, không vẽ lại cả danh mục (vẽ lại là mất chỗ đang gõ)');
-kiem(/const lam=\(ma,sl\)=>sl>0\?doiSL\(ma,sl\):boDong\(ma\);/.test(js),
+kiem(/const lam = \(ma, sl\) => sl > 0 \? doiSL\(ma, sl\) : boMon\(ma\);/.test(js),
   'bớt về 0 thì bỏ món khỏi đơn, không báo lỗi "số lượng phải lớn hơn 0"');
 kiem(/function veTong\(\)/.test(js) && /id="vtong" class="thanh-tong"/.test(js),
   'có thanh tổng dính đáy để vừa chọn vừa thấy đã tiêu tới đâu');
-kiem(/veTong[\s\S]{0,900}vuot\?'vuot':''/.test(js) && /\.thanh-tong \.vuot/.test(css),
+kiem(/function veTong[\s\S]{0,900}vuot \? 'vuot' : ''/.test(js) && /\.thanh-tong \.vuot/.test(css),
   'thanh tổng tô đỏ nhóm vượt định mức');
 kiem(/\.hai-vt>#vchon\{order:1\}/.test(css) && /\.hai-vt>#vdon\{order:2\}/.test(css),
   'trên điện thoại: khối Chọn hàng lên trên, Hàng đã chọn xuống dưới');
 kiem(/\.thanh-tong\{position:sticky;bottom:calc\(94px \+ env\(safe-area-inset-bottom/.test(css),
   'thanh tổng nằm trên thanh điều hướng (cao 86px) và vạch cảm ứng, không bị che');
 
-kiem(/if\(vuot\)h\+=`<p class="canhbao nang">Vượt định mức /.test(js)
-  && /\?`<p class="canhbao nang">Phòng trả lại: /.test(js)
+kiem(/if \(vuot\) h \+= `<p class="canhbao nang">Vượt định mức /.test(js)
+  && /\? `<p class="canhbao nang">Phòng trả lại: /.test(js)
   && /\.canhbao\.nang\{background:var\(--red-nhat\);color:var\(--red\)/.test(css),
   'vượt định mức và đơn bị trả lại dùng đỏ gạch — nền xanh ô-liu của .canhbao đọc ra "mọi thứ ổn"');
 
@@ -64,64 +67,64 @@ kiem(/setTimeout\(xet,80\)/.test(app),
 kiem(/@media\(max-width:860px\)\{\s*\n\s*body\.ban-phim nav\{display:none\}/.test(css)
   && /body\.ban-phim \.thanh-tong\{display:none\}/.test(css),
   'bàn phím mở thì GIẤU HẲN thanh tổng — để dính đáy là nó đè lên hàng trong đơn');
-kiem(/o\.querySelectorAll\('\[data-cong\],\[data-bot\],\[data-bo\]'\)\.forEach\(b=>b\.onmousedown=e=>e\.preventDefault\(\)\);/.test(js),
+kiem(/o\.querySelectorAll\('\[data-cong\],\[data-bot\],\[data-bo\]'\)\.forEach\(b => b\.onmousedown = e => e\.preventDefault\(\)\);/.test(js),
   'nút +/− không cướp con trỏ khỏi ô đang gõ — cướp là bàn phím đóng rồi mở lại, giật một nhịp');
 kiem(/<button type="button" class="sec dem-n" data-bot=/.test(js),
   'nút đếm khai báo type=button, không để trình duyệt hiểu là nút gửi biểu mẫu');
 
 // Phòng TCHC sửa thẳng số lượng của khoa (chị Thảo yêu cầu 08/12).
-kiem(/let LA_TCHC=false;/.test(js) && /napQuyenTC=async\(\)=>\{LA_TCHC=!!\(await A\(\)\.sb\.rpc\('la_tchc'\)\)\.data/.test(js),
+kiem(/'la_tchc', la_tchc\(\)/.test(G('supabase/sql/v217_vat_tu_3_lop.sql')) && /laTCHC: !!r\.data\.la_tchc/.test(js) && /qt\.laTCHC = r\.laTCHC/.test(js) && !/vai_tro === 'tchc'/.test(js),
   'quyền TCHC hỏi máy chủ — chị Thảo vai trò nhân viên nhưng có cờ nhap_tc, suy từ vai trò là sai');
-kiem(/const suaSLDuoc=laTCHC\(\) && \['da_gui','da_duyet'\]\.includes\(d\.trang_thai\) && qt\.ky\.trang_thai==='mo';/.test(js),
+kiem(/suaSLDuoc: !!laTCHC && \['da_gui', 'da_duyet'\]\.includes\(r\.don\.trang_thai\) && kyMo\(ky\)/.test(js),
   'phòng chỉ sửa khi khoa đã gửi (khoa hết quyền sửa) và kỳ còn mở — không giành bàn phím với khoa');
-kiem(/rpc\('vpp_sua_sl',\{p_don:id,p_ma:i\.dataset\.sua,p_sl:sl\}\)/.test(js),
+kiem(/rpc\('vpp_sua_sl', \{ p_don: donId, p_ma: ma, p_sl: sl \}\)/.test(js) && !/from\('vpp_dang_ky_ct'\)\.update\([^)]*\)\.eq\('dang_ky_id', donId\)\.eq\('ma', ma\)\.then\(lay\);\s*export const suaSLPhong/.test(js),
   'sửa số lượng đi qua hàm máy chủ, không ghi thẳng vào bảng');
-kiem(/Khoa đăng ký \$\{x\.slKhoa\} /.test(js),
+kiem(/Khoa đăng ký \$\{x\.so_luong_khoa\} /.test(js),
   'màn duyệt hiện con số khoa đăng ký ban đầu bên cạnh con số đã sửa');
 kiem(/Khoa đăng ký \$\{d\.so_luong_khoa\}, phòng sửa còn \$\{d\.so_luong\}/.test(js),
   'khoa cũng thấy phòng đã sửa số của mình — không để tới lúc nhận hàng mới biết');
-kiem(/const \{data:th\}=await sb\.rpc\('vpp_tinh_hinh',\{p_ky:qt\.ky\.id\}\);\s*\n\s*qt\.hang=th\|\|\[\]; veDS\(\); veXemDon\(id,tenKhoa\);/.test(js),
+kiem(/await DL\.suaSLPhong\(donId, ma, sl\);\s*\n\s*return DL\.tinhHinh\(kyId\);/.test(js) && /qt\.hang = await NV\.suaSLPhong\([\s\S]{0,200}veDS\(\); veXemDon\(id, tenKhoa\);/.test(js),
   'sửa xong nạp lại tình hình để chi phí và cảnh báo vượt định mức khớp số mới '+
   '(gọi hàm vẽ, không đẩy thêm bước lịch sử)');
 
 // Gộp màn Danh mục và Bảng giá (anh Linh 08/12).
-kiem(/Danh mục và giá \$\{esc\(thangVN/.test(js) && !/veDM|timDM/.test(js),
+kiem(/Danh mục và giá \$\{esc\(thangVN/.test(js) && !/veDM/.test(js),
   'chỉ còn MỘT màn danh mục kèm giá, không còn màn danh mục riêng');
-kiem(/dm:veGia/.test(js), 'lối gọi cũ VPP.dm() vẫn chạy, trỏ vào màn gộp');
+kiem(/dm: veGia/.test(js), 'lối gọi cũ VPP.dm() vẫn chạy, trỏ vào màn gộp');
 kiem(/Danh mục và giá vật tư/.test(app) && !/Bảng giá theo kỳ/.test(app) && !/vppd/.test(app),
   'màn Tôi chỉ còn một nút thay vì hai nút Danh mục và Bảng giá');
-kiem(/rpc\('vpp_bang_gia',\{p_ky:bg\.ky\.id,p_ca:!!bg\.caNgung\}\)/.test(js)
+kiem(/rpc\('vat_tu_gia', \{ p_ky: kyId \|\| null, p_ca: !!caNgung \}\)/.test(js) && /NV\.moGia\(kyId \|\| \(bg\.ky && bg\.ky\.id\), bg\.caNgung\)/.test(js)
   && /id="gngung"/.test(js),
   'xem được cả món đã ngừng dùng ngay trên màn gộp');
 kiem(/data-tat="\$\{esc\(x\.ma\)\}"/.test(js) && /id="dthem"/.test(js),
   'bật/tắt món và thêm món mới nằm luôn trên màn gộp');
-kiem(/don&&don\.trang_thai==='tra_lai'\?'Gửi lại':'Gửi'/.test(js),
+kiem(/don && don\.trang_thai === 'tra_lai' \? 'Gửi lại' : 'Gửi'/.test(js),
   'đơn bị trả lại thì nút ghi "Gửi lại" cho rõ');
 kiem(!/Sửa xong rồi nhờ trưởng khoa bấm Gửi/.test(js),
   'không chú thích dài dòng trong màn hình: không phải trưởng khoa thì đơn giản là không có nút Gửi');
 
-kiem(/const t=tongNhom\(n\), hm=Number\(hanMuc\[n\]\)>0\?Number\(hanMuc\[n\]\):null/.test(js)
-  && /const t=tongNhom\(nh\), hm=Number\(hanMuc\[nh\]\)>0\?Number\(hanMuc\[nh\]\):null/.test(js),
+kiem(/export const dinhMuc = \(hanMuc, nhom\) => Number\(hanMuc\[nhom\]\) > 0 \? Number\(hanMuc\[nhom\]\) : null;/.test(js)
+  && (js.match(/hm = NV\.dinhMuc\(S\.hanMuc, nh?\)/g) || []).length === 2,
   'định mức 0 hoặc chưa có = CHƯA ĐẶT: không hiện "/ 0 đ" và không tô đỏ oan');
 
 // Tốc độ (08/12 — "nhấn 1 cái chờ gần 1s"). Mỗi lần bấm +/− trước đây phải chờ máy
 // chủ trả lời rồi mới đổi số trên màn.
-kiem(/const choGhi=\{\}/.test(js) && /henGhi=setTimeout\(ghiSL,400\)/.test(js),
+kiem(/const choGhi = \{\};/.test(js) && /henGhi = setTimeout\(ghiNot, CHO_GHI_MS\)/.test(js) && /const CHO_GHI_MS = 400;/.test(js),
   'đổi số ngay trên màn, gom các lần bấm rồi mới ghi xuống máy chủ một lượt');
-kiem(/if\(error\)\{\s*\n\s*const d=dong\.find\(x=>x\.ma===ma\); if\(d\)d\.so_luong=v\.cu;/.test(js),
+kiem(/catch \(e\) \{\s*\n\s*const d = S\.dong\.find\(x => x\.ma === ma\); if \(d\) d\.so_luong = v\.cu;/.test(js),
   'ghi hỏng thì trả số về như cũ và báo, không để màn hình nói dối');
-kiem(/await ghiSL\(\);\s*\/\/ số lượng còn đang chờ ghi/.test(js),
+kiem(/await ghiNot\(\);\s*\/\/ số lượng còn đang chờ ghi/.test(js),
   'gửi đơn thì ghi nốt số đang chờ trước đã');
 kiem(/addEventListener\('pagehide'/.test(js) && /addEventListener\('visibilitychange'/.test(js),
   'tắt app hay chuyển sang app khác cũng ghi nốt, không mất con số vừa gõ');
 kiem(/if\(tab!=='vt'&&window\.VPP&&window\.VPP\.ghiNot\)window\.VPP\.ghiNot\(\);/.test(app),
   'rời màn Vật tư cũng ghi nốt');
-kiem(/don_gia:Number\(giaKy\[ma\]\|\|0\)/.test(js) && !/from\('vpp_danh_muc'\)\.select\('ten,nhom,dvt'\)/.test(js),
+kiem(/don_gia: Number\(S\.gia\[ma\] \|\| 0\)/.test(js) && !/from\('vpp_danh_muc'\)\.select\('ten,nhom,dvt'\)/.test(js),
   'thêm món không hỏi lại máy chủ tên và giá — lấy từ dòng vừa bấm và bảng giá nạp sẵn');
 kiem(/data-ten="\$\{esc\(d\.ten\)\}" data-nhom=/.test(js),
   'dòng danh mục mang sẵn tên, nhóm, ĐVT để thêm món khỏi phải tra lại');
 
-kiem(/if\(dangThem\[ma\]\)\{try\{await dangThem\[ma\]\}catch\(_\)\{ continue \}\}/.test(js),
+kiem(/if \(dangThem\[ma\]\) \{ try \{ await dangThem\[ma\]; \} catch \(_\) \{ continue; \} \}/.test(js),
   'chờ câu thêm món xong rồi mới ghi số lượng — ghi trước thì UPDATE không khớp dòng nào và số kẹt ở 1');
 
 console.log('Đặt văn phòng phẩm');
@@ -140,10 +143,10 @@ kiem(/duocNopDon\(\)/.test(js) && /vgui/.test(js) && !/laTruongKhoa/.test(js),
 // Cờ nộp đơn riêng (anh Linh chỉ định 08/12: Lưu Văn Huy KHTH, Đinh Thị Thu Hiền
 // TCKT, Lê Thanh Thảo TCHC). TCKT và BGĐ không có ai mang vai trò truong_khoa.
 // v209 (anh Linh 11/12): bỏ "trưởng khoa/BGĐ mặc nhiên" — chỉ người được bật cờ mới nộp.
-kiem(/return !!m&&!!\(m\.la_quan_tri\|\|m\.duoc_nop_don\)/.test(js),
+kiem(/export const duocNopDon = \(me = toi\(\)\) => !!me && !!\(me\.la_quan_tri \|\| me\.duoc_nop_don\);/.test(js),
   'quyền nộp đơn: quản trị hoặc người được bật cờ duoc_nop_don (v209)');
 kiem(/id="vin"><i class="ic" data-i="in"><\/i> In<\/button>/.test(js), 'nút in chỉ một chữ In');
-kiem(/id="vgui">\$\{don&&don\.trang_thai==='tra_lai'\?'Gửi lại':'Gửi'\}<\/button>/.test(js),
+kiem(/id="vgui">\$\{don && don\.trang_thai === 'tra_lai' \? 'Gửi lại' : 'Gửi'\}<\/button>/.test(js),
   'nút gửi chỉ một chữ Gửi, đơn bị trả lại thì ghi Gửi lại');
 
 // Không có kho: không được có chữ tồn kho / nhập kho trong nghiệp vụ mới
@@ -186,7 +189,7 @@ kiem(/gia_truoc/.test(js), 'có tính chênh lệch so kỳ trước');
 // ---------- gom đơn ----------
 kiem(/vpp_tong_hop/.test(js), 'bảng tổng hợp gọi RPC vpp_tong_hop');
 kiem(/da_duyet/.test(js), 'chỉ gom đơn đã duyệt');
-kiem(/\['VPP','DCHC','BM'\]/.test(js), 'tách bảng tổng hợp theo ba nhóm, ba nhà cung cấp');
+kiem(/NHOM_MA = \['VPP', 'DCHC', 'BM'\]/.test(js), 'tách bảng tổng hợp theo ba nhóm, ba nhà cung cấp');
 
 // ---------- hai cấp duyệt ----------
 kiem(/qduyet/.test(js) && /qtra/.test(js), 'TCHC duyệt hoặc trả lại đơn');
@@ -198,7 +201,7 @@ kiem(/\.tb-khoa tbody tr\{border:1px solid/.test(css), 'màn hẹp: mỗi khoa m
 kiem(/\.cuon\{overflow-x:auto/.test(css), 'bảng rộng cuộn ngang trong khung, không tràn ra ngoài thẻ');
 kiem(/max-width:700px/.test(css), 'có ngưỡng chuyển sang dạng thẻ');
 kiem(!/<div class="hai"><div id="qds">/.test(js), 'màn quản lý kỳ không chia đôi — danh sách khoa chiếm hết bề ngang');
-kiem(/Vượt định mức \$\{tien\(t-hm\)\}<\/p>/.test(js), 'câu cảnh báo ngắn, không kèm giải thích');
+kiem(/Vượt định mức \$\{tien\(t - hm\)\}<\/p>/.test(js), 'câu cảnh báo ngắn, không kèm giải thích');
 kiem(/\.tb-vpp td:first-child\{width:auto/.test(css),
   'bảng VPP gỡ luật bóp cột đầu còn 30px của .tb (lỗi đã gặp ở bảng ICD)');
 kiem(/aria-label="Số lượng/.test(js), 'ô số lượng có nhãn cho trình đọc màn hình');
@@ -224,7 +227,7 @@ kiem(!/ /.test(sql), 'vpp.sql không có ký tự NBSP');
 
 // ---------- in giấy đề nghị cho khoa ----------
 kiem(/inGiay/.test(js), 'có hàm in giấy đề nghị');
-kiem(/for\(const nh of \['VPP','DCHC','BM'\]\)[\s\S]{0,600}?to-in/.test(js),
+kiem(/for \(const nh of NHOM_MA\)[\s\S]{0,600}?to-in/.test(js),
   'in tách mỗi nhóm một tờ');
 kiem(/GIẤY ĐỀ NGHỊ CUNG CẤP/.test(js), 'đúng tiêu đề mẫu đang dùng');
 kiem(/KHOA\/ PHÒNG:/.test(js) && /TỔ /.test(js), 'có dòng khoa/phòng và số tổ');
@@ -243,36 +246,9 @@ kiem(/\.in-bang thead\{display:table-header-group\}/.test(css), 'bảng dài san
 
 
 // ---------- số thành chữ trên phiếu cấp phát ----------
-// Chạy thẳng hàm docSo trong vpp.js, không chép lại sang đây.
-{
-  const i = js.indexOf("const DV=['không'");
-  const j = js.indexOf('// ---------------------------------------------------------------- in phiếu cấp phát');
-  kiem(i > 0 && j > i, 'tìm được hàm docSo trong vpp.js');
-  let fn;
-  try { fn = eval('(function(){' + js.slice(i, j) + '; return docSo})()'); } catch (e) { fn = String(e.message); }
-  kiem(typeof fn === 'function', 'docSo chạy được' + (typeof fn === 'string' ? ' — ' + fn : ''));
-  const ca = [
-    [1941000, 'Một triệu chín trăm bốn mươi mốt nghìn đồng chẵn'],  // đúng số trên phiếu Tổ 4 tháng 11
-    [311500,  'Ba trăm mười một nghìn năm trăm đồng chẵn'],         // Tổ 10
-    [496500,  'Bốn trăm chín mươi sáu nghìn năm trăm đồng chẵn'],   // Tổ 1
-    [2256000, 'Hai triệu hai trăm năm mươi sáu nghìn đồng chẵn'],   // Tổ 3
-    [11437000,'Mười một triệu bốn trăm ba mươi bảy nghìn đồng chẵn'],
-    [8120726, 'Tám triệu một trăm hai mươi nghìn bảy trăm hai mươi sáu đồng chẵn'],
-    [158000,  'Một trăm năm mươi tám nghìn đồng chẵn'],
-    [0,       'Không đồng'],
-    [1000,    'Một nghìn đồng chẵn'],
-    [101,     'Một trăm lẻ một đồng chẵn'],
-    [15,      'Mười lăm đồng chẵn'],      // 5 sau "mười" đọc là lăm
-    [21,      'Hai mươi mốt đồng chẵn'],  // 1 sau "mươi" đọc là mốt
-    [24,      'Hai mươi tư đồng chẵn'],   // 4 sau "mươi" đọc là tư
-    [1005,    'Một nghìn không trăm lẻ năm đồng chẵn'],
-    [1000005, 'Một triệu không trăm lẻ năm đồng chẵn'],
-    [2000000000,'Hai tỷ đồng chẵn'],
-    [848,     'Tám trăm bốn mươi tám đồng chẵn'],
-  ];
-  if (typeof fn === 'function') for (const [n, mong] of ca)
-    kiem(fn(n) === mong, n.toLocaleString('vi-VN') + ' → ' + mong);
-}
+// v217: các ca đọc số chạy thật trong tests/vat_tu_nghiep_vu.test.js (import thẳng nghiep_vu.js).
+kiem(/export function docSo\(n\)/.test(js) && /NV\.docSo\(t\.tong\)/.test(js), 'phiếu cấp phát đọc số bằng docSo của lớp nghiệp vụ');
+kiem(/docSo/.test(goi) && /window\.VPP = \{/.test(goi), 'tệp đóng gói vpp.js có docSo và để lộ window.VPP');
 
 // ---------- phiếu cấp phát ----------
 kiem(/inCapPhat/.test(js), 'có hàm in phiếu cấp phát');
@@ -332,11 +308,11 @@ for (const c of ['Tìm và bấm món ở khung bên','Nhập xong rồi báo tr
 // nhóm nào vượt báo nhóm đó."
 kiem(/<th class="num">VPP<\/th><th class="num">DCHC<\/th><th class="num">BM<\/th>/.test(js),
   'danh sách đơn có một cột cho mỗi nhóm');
-kiem(/const o3=\(chi,hm,nhan\)/.test(js), 'mỗi ô so chi với định mức của chính nhóm đó');
+kiem(/const o3 = \(chi, hm, nhan\)/.test(js) && /NV\.oDinhMuc\(chi, hm\)/.test(js), 'mỗi ô so chi với định mức của chính nhóm đó');
 kiem(!/h\.vuot|chi_tiet_vuot|tienVuot|tổng vượt/.test(js),
   'KHÔNG còn con số vượt gộp ba nhóm');
-kiem(/\$\{n\}<\/b>: \$\{v\.so\} khoa vượt/.test(js), 'dòng tổng kết tách theo từng nhóm');
-kiem(/\[\['vpp','VPP'\],\['dchc','DCHC'\],\['bm','BM'\]\]/.test(js),
+kiem(/\$\{nh\}<\/b>: \$\{v\.so\} khoa vượt/.test(js), 'dòng tổng kết tách theo từng nhóm');
+kiem(/\[\['vpp', 'VPP'\], \['dchc', 'DCHC'\], \['bm', 'BM'\]\]/.test(js),
   'chi tiết đơn cũng liệt kê từng nhóm vượt');
 kiem(/chưa đặt ĐM/.test(js), 'nhóm chưa có định mức thì nói rõ, không coi như không vượt');
 
@@ -346,15 +322,15 @@ kiem(/chưa đặt ĐM/.test(js), 'nhóm chưa có định mức thì nói rõ, 
 // 2) Định mức bằng 0 bị coi là "chưa đặt" → đơn 3,63 tỷ tiền biểu mẫu không báo gì.
 kiem(/định mức 0 nghĩa là khoa KHÔNG được đăng ký nhóm này/.test(js),
   'ghi rõ quy ước: định mức 0 là không được đăng ký, không phải không giới hạn');
-kiem(/const chuaDat=\(hm===null\|\|hm===undefined\)/.test(js),
+kiem(/const chuaDat = hm === null \|\| hm === undefined;/.test(js),
   'phân biệt chưa đặt định mức (null) với đặt bằng 0');
-kiem(!/hm>0&&chi>hm|Number\(h\['hm_'\+k\]\)>0&&/.test(js),
+kiem(!/hm>0&&chi>hm|hm > 0 && chi > hm|Number\(h\['hm_'\+k\]\)>0&&/.test(js),
   'không còn chỗ nào coi định mức 0 là không giới hạn');
-kiem(/const vuot=hm!==null&&t>hm/.test(js), 'bên khoa cũng tính vượt theo cùng quy ước');
+kiem((js.match(/vuot = hm !== null && t > hm/g) || []).length === 2, 'bên khoa cũng tính vượt theo cùng quy ước');
 kiem(/coVuotNhom/.test(js), 'dùng chung một hàm xét vượt cho mọi chỗ');
 
 // nút In chỉ hiện sau khi gửi, không nằm kế nút Gửi
-kiem(/suaDuoc\(\)\s*\n\s*\? \(duocNopDon\(\)\?/.test(js)
+kiem(/\$\{sua\s*\n\s*\? \(nop \?/.test(js)
   && /:\s*`<button class="sec full" id="vin"><i class="ic" data-i="in"><\/i> In<\/button>/.test(js),
   'đang nhập thì chỉ có nút Gửi, gửi xong mới có nút In');
 
@@ -362,7 +338,7 @@ kiem(/suaDuoc\(\)\s*\n\s*\? \(duocNopDon\(\)\?/.test(js)
 // ---------- lỡ gửi nhầm thì sửa thế nào (anh Linh hỏi 06/12) ----------
 kiem(/vpp_thu_hoi/.test(js), 'khoa tự thu hồi đơn qua RPC, không nới RLS');
 kiem(/id="vthu">Sửa lại<\/button>/.test(js), 'đơn đã gửi thì có nút Sửa lại');
-kiem(/don\.trang_thai==='da_gui'&&duocNopDon\(\)/.test(js),
+kiem(/don && don\.trang_thai === 'da_gui' && nop/.test(js) && /nop = NV\.duocNopDon\(\)/.test(js),
   'chỉ hiện nút Sửa lại khi đơn ở trạng thái đã gửi, và chỉ cho người được nộp đơn');
 kiem(/da_duyet[\s\S]{0,120}nhờ phòng trả lại đơn/.test(js),
   'phòng đã duyệt thì nói rõ phải nhờ phòng trả lại');

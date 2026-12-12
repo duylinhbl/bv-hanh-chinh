@@ -4,9 +4,9 @@ const fs = require('fs'), path = require('path'), { execFileSync } = require('ch
 const { kiem, ket } = require('./lib.js');
 const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f), 'utf8');
 const boChu = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '').replace(/'(?:\\.|[^'\\\n])*'/g, "''");
-const MAN = [['lich_truc', 'lich.js'], ['lich_ct', 'ct.js'], ['viec', 'viec.js'], ['thong_bao', 'thongbao.js']];
+const MAN = [['lich_truc', 'lich.js'], ['lich_ct', 'ct.js'], ['viec', 'viec.js'], ['thong_bao', 'thongbao.js'], ['vat_tu', 'vpp.js']];
 // Thứ mỗi màn để lộ cho khung app (bộ định tuyến, link đẩy, trợ lý AI) — không gì hơn.
-const LO = { lich_truc: /window\.LICH = \{ ve \}/, lich_ct: /window\.LICHCT = \{ ve \}/, viec: /window\.VIEC = \{ dsToi, dsGiao, formViec, chiTiet, veChiTiet \}/, thong_bao: /window\.THONGBAO = \{ ve, chiTiet, form \}/ };
+const LO = { lich_truc: /window\.LICH = \{ ve \}/, lich_ct: /window\.LICHCT = \{ ve \}/, viec: /window\.VIEC = \{ dsToi, dsGiao, formViec, chiTiet, veChiTiet \}/, thong_bao: /window\.THONGBAO = \{ ve, chiTiet, form \}/, vat_tu: /window\.VPP = \{ ve, qt: veQT, gia: veGia, dm: veGia, laTCHC: \(\) => qt\.laTCHC, docSo: NV\.docSo, ghiNot: NV\.ghiNot \}/ };
 const goiMay = /(?<!Array)\.from\(|\.rpc\(|\.channel\(|\.storage\b|\.auth\./;
 for (const [m, out] of MAN) {
   console.log('Màn ' + m);
@@ -47,4 +47,10 @@ kiem((s6.match(/language \w+( stable| volatile)? security invoker/gi) || []).len
 kiem(/revoke all on function public\.thong_bao_ds\(\), public\.thong_bao_mo\(uuid\), public\.thong_bao_form\(uuid\), public\.doc_thong_bao\(uuid\) from public, anon/.test(s6), 'khách chưa đăng nhập không gọi được hàm Thông báo');
 kiem(/nguoi_id = v_toi/.test(s6) && /raise exception/.test(s6), 'Đã đọc: chỉ ghi đúng dòng của mình, không có trong danh sách nhận thì báo lỗi');
 kiem(!/function (dsTB|veChiTietTB|veFormTB|tieuGon|veNoiDungTB)\b/.test(appj) && !/PHATPV|TUPHAT/.test(appj), 'app.js không còn mã màn Thông báo cũ (một nguồn duy nhất ở src/thong_bao/)');
+console.log('Máy chủ v217 (Vật tư)');
+const s7 = doc('supabase/sql/v217_vat_tu_3_lop.sql');
+kiem((s7.match(/language sql stable security invoker/gi) || []).length === 4 && !/security definer/i.test(s7), '4 hàm Vật tư chạy bằng quyền người gọi (RLS giữ nguyên)');
+kiem(/revoke all on function public\.vat_tu_mo\(\), public\.vat_tu_qt\(uuid\), public\.vat_tu_don\(uuid\), public\.vat_tu_gia\(uuid, boolean\) from public, anon/.test(s7), 'khách chưa đăng nhập không gọi được hàm Vật tư');
+kiem((s7.match(/desc nulls last, thang desc/g) || []).length === 2, 'chọn kỳ theo mã: không truyền mã thì lấy kỳ mới nhất (null không chen lên đầu)');
+kiem(/^\/\/ TỰ SINH từ src\/vat_tu\//.test(doc('vpp.js')), 'vpp.js là tệp tự sinh từ src/vat_tu/ (không còn bản viết tay)');
 ket('lop');

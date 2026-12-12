@@ -76,7 +76,7 @@ const ngay = d => new Date(Date.now() + d * 864e5).toISOString();
   // Các mô-đun khác cũng phải dùng chung cơ chế
   const vpp = require('fs').readFileSync(path.join(root, 'vpp.js'), 'utf8');
   const tra = require('fs').readFileSync(path.join(root, 'tracuu.js'), 'utf8');
-  kiem(/moMan\(\(\)=>veXemDon\(/.test(vpp), 'màn xem đơn vật tư cũng là một bước lịch sử');
+  kiem(/moMan\(\(\) ?=> ?veXemDon\(/.test(vpp), 'màn xem đơn vật tư cũng là một bước lịch sử');
   kiem(/moMan\(\(\)=>veIcd\(\)\)/.test(tra), 'màn tra ICD-10 cũng là một bước lịch sử');
   kiem(/BVAPP=\{[^}]*\bmoMan\b/.test(src), 'moMan xuất qua BVAPP cho các mô-đun dùng');
 

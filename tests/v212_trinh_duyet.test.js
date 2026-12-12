@@ -27,6 +27,11 @@ const gia = (me, gop) => `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'
       if(GOP&&n==='thong_bao_ds')return{data:{tb:[{...TB1,la_nguoi_nhan:true,da_doc_luc:null}],chua_doc:1},error:null};
       if(GOP&&n==='thong_bao_mo')return{data:{tb:TB1,la_nguoi_nhan:true,da_doc_luc:null,tinh_hinh:[],duyet_duoc:false},error:null};
       if(GOP&&n==='thong_bao_form')return{data:{khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'}],pham_vi:[]},error:null};
+      const KY={id:'ky1',thang:'2099-01-01',trang_thai:'mo',han_dang_ky:null},DONG=[{ma:'A1',so_luong:2,so_luong_khoa:null,ghi_chu:'',ten:'Bút bi xanh',nhom:'VPP',dvt:'cây'}];
+      if(GOP&&n==='vat_tu_mo')return{data:{ky:KY,don:{id:'d1',ky_id:'ky1',khoa_phong_id:'k1',trang_thai:'nhap'},dong:DONG,gia:{A1:5000},to_khoa:{to_so:3,khoi:'VP',ten:'KHOA KHÁM BỆNH'},han_muc:{VPP:100000,DCHC:0,BM:0}},error:null};
+      if(GOP&&n==='vat_tu_qt')return{data:{la_tchc:true,ky_ds:[KY],ky:KY,tinh_hinh:[{khoa_phong_id:'k1',ten:'KHOA KHÁM BỆNH',to_so:3,khoi:'VP',dang_ky_id:'d1',trang_thai:'da_gui',chi_vpp:10000,hm_vpp:100000,chi_dchc:0,hm_dchc:0,chi_bm:0,hm_bm:0}]},error:null};
+      if(GOP&&n==='vat_tu_don')return{data:{don:{id:'d1',ky_id:'ky1',khoa_phong_id:'k1',trang_thai:'da_gui'},dong:DONG.map(x=>({...x,don_gia:5000}))},error:null};
+      if(GOP&&n==='vat_tu_gia')return{data:{ky_ds:[KY],ky:KY,dvt:['cây'],bang_gia:[{ma:'A1',ten:'Bút bi xanh',nhom:'VPP',dvt:'cây',dang_dung:true,don_gia:5000,gia_truoc:4800}]},error:null};
       if(GOP&&n==='doc_thong_bao')return{data:{da_doc_luc:'2026-12-12T03:00:00Z',chua_doc:0},error:null};
       if(!GOP&&/_mo$/.test(n))return{data:null,error:{code:'PGRST202',message:'Could not find the function (chưa có hàm)'}};
       return{data:n==='ds_nguoi_truc'?[]:null,error:null}},
@@ -118,6 +123,23 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
             kiem(loi.length === 0 && /KHOA KHÁM BỆNH/.test(n4) && g.join() === 'rpc:thong_bao_form', `${vai}: form phát thông báo 1 lượt thong_bao_form, có danh sách khoa` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
             await p.click('#ph').catch(() => {}); await p.waitForTimeout(300);
             kiem(/Nhập tiêu đề/.test((await p.textContent('#loi').catch(() => '')) || ''), `${vai}: phát mà chưa có tiêu đề thì báo ngay, không gửi`); }
+        }
+        // v217: màn Vật tư tách 3 lớp — màn khoa 1 lượt, quản lý kỳ 1 lượt, xem đơn 1 lượt, bảng giá 1 lượt.
+        const VTLE = /^from:vpp_/;
+        await p.evaluate(() => { window.BVAPP.me.khoa_phong_id = 'k1'; GOI.length = 0; window.BVAPP.veTab('vt'); }); await p.waitForTimeout(900);
+        g = await p.evaluate(() => GOI.slice()); let n5 = (await p.textContent('#nd').catch(() => '')) || '';
+        if (gop) kiem(loi.length === 0 && /Bút bi xanh/.test(n5) && g.filter(x => x === 'rpc:vat_tu_mo').length === 1 && !g.some(x => VTLE.test(x)), `${vai}: màn Vật tư của khoa 1 lượt vat_tu_mo, vẽ đúng đơn` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',') + ' | ' + n5.replace(/\s+/g, ' ').slice(0, 160)));
+        else kiem(loi.length === 0 && g.includes('from:vpp_ky'), `${vai}: máy chủ chưa có vat_tu_mo thì lùi về hỏi lẻ, không lỗi` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+        if (gop) {
+          await p.evaluate(() => { GOI.length = 0; window.VPP.qt(); }); await p.waitForSelector('#qds tr[data-don]', { timeout: 3000 }).catch(() => {});
+          g = await p.evaluate(() => GOI.slice()); n5 = (await p.textContent('#nd').catch(() => '')) || '';
+          kiem(loi.length === 0 && /KHOA KHÁM BỆNH/.test(n5) && /1 chờ duyệt/.test(n5) && g.join() === 'rpc:vat_tu_qt', `${vai}: quản lý kỳ 1 lượt vat_tu_qt` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+          await p.evaluate(() => { GOI.length = 0; }); await p.click('#qds tr[data-don]').catch(() => {}); await p.waitForTimeout(700);
+          g = await p.evaluate(() => GOI.slice()); n5 = (await p.textContent('#nd').catch(() => '')) || '';
+          kiem(loi.length === 0 && /Bút bi xanh/.test(n5) && g.filter(x => x === 'rpc:vat_tu_don').length === 1 && !g.some(x => VTLE.test(x)), `${vai}: xem đơn một khoa 1 lượt vat_tu_don` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+          await p.evaluate(() => { GOI.length = 0; window.VPP.gia(); }); await p.waitForTimeout(700);
+          g = await p.evaluate(() => GOI.slice()); n5 = (await p.textContent('#nd').catch(() => '')) || '';
+          kiem(loi.length === 0 && /Bút bi xanh/.test(n5) && g.join() === 'rpc:vat_tu_gia', `${vai}: bảng giá 1 lượt vat_tu_gia` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
         }
       }
       await p.close();
