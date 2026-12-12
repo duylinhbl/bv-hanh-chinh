@@ -8,17 +8,19 @@ const sql=fs.readFileSync(d+'supabase/sql/v209_quyen_vat_tu.sql','utf8');
 const {kiem,ket}=require('./lib.js');
 const than=(src,ten)=>{const i=src.indexOf(ten);if(i<0)return '';const j=src.indexOf('\nasync function ',i+10),k=src.indexOf('\nfunction ',i+10);
   const e=[j,k].filter(x=>x>0);return src.slice(i,e.length?Math.min(...e):undefined)};
-const vct=than(app,'async function veChiTiet('),gcn=than(app,'async function guiCapNhat('),tb=than(app,'async function veChiTietTB(');
+// v215: màn Việc chuyển sang src/viec/ (3 lớp) — các luật dưới kiểm ở đó.
+const vg=fs.readFileSync(d+'src/viec/giao_dien.js','utf8'),vn=fs.readFileSync(d+'src/viec/nghiep_vu.js','utf8'),vd=fs.readFileSync(d+'src/viec/du_lieu.js','utf8'),s15=fs.readFileSync(d+'supabase/sql/v215_viec_3_lop.sql','utf8');
+const vct=than(vg,'async function veChiTiet('),gcn=than(vg,'async function guiCapNhat('),tb=than(app,'async function veChiTietTB(');
 
 console.log('1. Chậm khi mở việc / đọc thông báo');
 kiem(!/for\(const c of cn\|\|\[\]\)\{if\(c\.anh_path\)\{const r=await/.test(vct),'không còn ký link ảnh NỐI ĐUÔI từng cái (mỗi ảnh một lượt đi về)');
-kiem(/createSignedUrls\(/.test(vct),'ảnh ký một lượt cho tất cả (createSignedUrls)');
-kiem(/data-tai=/.test(vct)&&!/Promise\.all\(ds\.map\(c=>c\.file_path\?linkTep/.test(vct),'link tệp chỉ ký khi bấm Tải (v210 thay cho ký song song)');
+kiem(/createSignedUrls\(/.test(vd)&&/NV\.kyAnh\(anh\.map/.test(vct),'ảnh ký một lượt cho tất cả (createSignedUrls)');
+kiem(/data-tai=/.test(vg)&&/NV\.kyTep\(a\.dataset\.tai/.test(vct)&&!/\.map\([^)]*kyTep/.test(vg),'link tệp chỉ ký khi bấm Tải (v210 thay cho ký song song)');
 kiem(/timeout:cao\?5000:3000,maximumAge:30000/.test(app),'GPS chờ tối đa ~8 giây, không còn 2 × 10 giây');
-kiem(/Promise\.all\(\[hoanTat\?viTri\(\):/.test(gcn),'lấy GPS (khi hoàn tất) và nén ảnh cùng lúc');
-kiem(/ban\(b\);/.test(gcn),'nút Gửi khoá và quay trong lúc gửi, người dùng không bấm lại');
+kiem(/Promise\.all\(\[hoanTat \? layViTri\(\) :[^\]]*anh \? nen\(f\)/.test(vn),'lấy GPS (khi hoàn tất) và nén ảnh cùng lúc');
+kiem(/A\(\)\.ban\(b\);/.test(gcn),'nút Gửi khoá và quay trong lúc gửi, người dùng không bấm lại');
 kiem(/let LUOT=0/.test(app)&&/function ve\(\)\{\n  LUOT\+\+/.test(app)&&/LUOT\+\+;manCon\.push/.test(app),'mỗi lần đổi màn tăng LUOT');
-kiem(/luot!==LUOT/.test(vct)&&/luot!==LUOT/.test(tb)&&/luot!==LUOT/.test(than(app,'async function dsTB(')),'màn tải muộn không đè lên màn mới (việc, thông báo, danh sách tin)');
+kiem(/if \(!conMoi\(l\) \|\| !khung\(\)\) return;/.test(vct)&&/luot!==LUOT/.test(tb)&&/luot!==LUOT/.test(than(app,'async function dsTB(')),'màn tải muộn không đè lên màn mới (việc, thông báo, danh sách tin)');
 kiem(!/postgres_changes/.test(app),'tự bấm "Đã đọc" không còn kéo người đang đọc về danh sách (v210 bỏ hẳn realtime)');
 kiem(/tab==='tb'&&!manCon\.length\)dsTB\(\)/.test(app),'tin mới chỉ vẽ lại danh sách khi đang ở danh sách');
 kiem(/Promise\.all\(\[\s*sb\.from\('thong_bao'\)/.test(tb)&&/tinh_hinh_doc/.test(tb.split('Promise.all')[1]||''),'chi tiết thông báo: 3 câu bắn cùng lúc');
@@ -27,8 +29,8 @@ kiem(/Promise\.race\(\[navigator\.serviceWorker\.ready/.test(app),'serviceWorker
 kiem(/const quayLai=\(\)=>manCon\.length\?history\.back\(\):ve\(\)/.test(app)&&!/\$\('#lui'\)\.onclick=ve;/.test(app),'nút Quay lại đi theo lịch sử, chồng màn con không lệch');
 
 console.log('2. Lỗi trong loi_app v208');
-kiem(/if\(!v\)\{/.test(vct),'#30 app.js:880 — việc không tải được (null) thì báo, không nổ');
-kiem(/const st=\$\('#st'\),gc=\$\('#gc'\)/.test(gcn)&&gcn.indexOf("$('#st')")<gcn.search(/await Promise\.all|await viTri/),'#29 app.js:953 — đọc ô nhập TRƯỚC mọi await');
+kiem(/if \(!d\) \{ khung\(\)\.innerHTML = /.test(vct)&&/if \(!d\.viec\) return null;/.test(vn),'#30 app.js:880 — việc không tải được (null) thì báo, không nổ');
+kiem(/st = \$\('#st'\), gc = \$\('#gc'\)/.test(gcn)&&gcn.indexOf("$('#st')")<gcn.search(/await /),'#29 app.js:953 — đọc ô nhập TRƯỚC mọi await');
 kiem(/const ngay = \$\('#ng'\)\.value/.test(ctg)&&/chon = ngay;/.test(ctg),'#33 ct.js:152 — lưu lịch không đọc lại ô sau await');
 kiem(/nut\.some\(b => b\.disabled\)\) return; nut\.forEach\(b => b\.disabled = true\)/.test(ctg),'#33 kèm — khoá nút Lưu lịch, bấm 2 lần không tạo 2 lịch / nhắn 2 lần');
 kiem(/zaloJSV2\|isReCreate/.test(app),'#31 isReCreate do trình duyệt Zalo chèn — bỏ qua, không ghi lỗi');
@@ -45,7 +47,7 @@ kiem(/function public\.duoc_len_vt\(\)/.test(sql)&&(sql.match(/duoc_len_vt\(\) a
 kiem(/kiem_thu_pq_p11/.test(sql)&&/P11/.test(sql),'kiểm thử đêm có P11 canh chính sách này');
 kiem(/^update public\.nguoi_dung set duoc_nop_don = true where hoat_dong and ho_ten in \(/m.test(sql)&&(sql.match(/'[^']+'/g)||[]).filter(x=>/^'(Nguyễn Thu Hương|Huỳnh Ngọc Như Anh|Dư Ngọc Diệu Anh|Nguyễn Thị Long|Ngô Thị Hải Yến|Nguyễn Kim Ngọc Diệp|Trần Thanh Nam)'$/.test(x)).length===7,'bật cờ Vật tư cho đúng 7 người anh Linh chốt');
 console.log('4. Giao nhiều người: chủ trì + phối hợp (v209b)');
-const ph=fs.readFileSync(d+'supabase/sql/v209b_phoi_hop.sql','utf8'),fv=than(app,'async function formViec(');
+const ph=fs.readFileSync(d+'supabase/sql/v209b_phoi_hop.sql','utf8'),fv=than(vg,'async function formViec(');
 kiem(/create table if not exists public\.viec_phoi_hop/.test(ph)&&/enable row level security/.test(ph),'bảng viec_phoi_hop có RLS');
 kiem(/id\s+uuid not null default gen_random_uuid\(\) unique/.test(ph),'có cột id cho nhật ký (ghi_nhat_ky dùng new.id)');
 kiem(/function public\.la_phoi_hop\(p_viec uuid\)[\s\S]{0,80}security definer/.test(ph),'la_phoi_hop SECURITY DEFINER, không vòng lặp RLS');
@@ -57,14 +59,14 @@ kiem(/new\.nguoi_id in \(v\.nguoi_nhan, v\.nguoi_giao\)/.test(ph),'không thêm 
 kiem(/perform gui_push\(array\[new\.nguoi_id\]/.test(ph),'báo push cho người phối hợp');
 kiem(/alter policy anh_them[\s\S]{0,300}la_phoi_hop\(v\.id\)/.test(ph),'người phối hợp tải ảnh/file được');
 kiem(/kiem_thu_pq_p12/.test(ph)&&/P12/.test(ph),'kiểm thử đêm có P12');
-kiem(/ph:PH\.slice\(\)/.test(fv)&&fv.indexOf('ph:PH.slice()')<fv.indexOf('await sb.from(\'viec\').insert'),'chụp danh sách phối hợp TRƯỚC mọi await');
-kiem(/PH\.length>=5/.test(fv)&&/me\.vai_tro==='nhan_vien'\?'':/.test(fv),'giao diện: tối đa 5, nhân viên không có ô phối hợp');
-kiem(/from\('viec_phoi_hop'\)\.insert\(F\.ph\.map/.test(fv),'giao việc xong thì thêm người phối hợp');
-kiem(/sb\.from\('viec_phoi_hop'\)\.select\('nguoi_id'\)\.eq\('viec_id',id\)/.test(vct),'chi tiết tải danh sách phối hợp cùng lượt');
-kiem(/\(laNhan\|\|opts\.length\|\|phMo\)&&!B/.test(vct)&&/B&&\(duocLam\|\|phMo\)/.test(vct),'người phối hợp thấy ô gửi cập nhật');
-kiem(!/phMo[^;]*opts\.push/.test(vct),'người phối hợp không có lựa chọn đổi trạng thái');
-kiem(/const viecPH=/.test(app)&&/viecPH\(\)\]\)/.test(app),'tab Tôi liệt kê cả việc phối hợp');
-kiem(/error\?\[\]:/.test(app),'chưa có bảng phối hợp thì app vẫn chạy (trả rỗng)');
+kiem(/ph: PH\.slice\(\)/.test(fv)&&fv.indexOf('ph: PH.slice()')<fv.indexOf('await NV.giao('),'chụp danh sách phối hợp TRƯỚC mọi await');
+kiem(/PH\.length >= NV\.TOI_DA_PH/.test(fv)&&/\$\{nv \? '' :/.test(fv)&&/TOI_DA_PH = 5/.test(vn),'giao diện: tối đa 5, nhân viên không có ô phối hợp');
+kiem(/p_phoi_hop: F\.ph/.test(vn)&&/insert into viec_phoi_hop/.test(s15),'giao việc kèm người phối hợp (v215: cùng 1 giao dịch trên máy chủ)');
+kiem(/function public\.viec_mo[\s\S]*?viec_phoi_hop[\s\S]*?\$\$;/.test(s15)&&/rpc\('viec_mo'/.test(vd),'chi tiết tải danh sách phối hợp cùng lượt');
+kiem(/capNhat: \(laNhan \|\| opts\.length > 0 \|\| phMo\) && !B/.test(vn)&&/ghiThemBuoc: !!B && \([^\n]*\|\| phMo\)/.test(vn),'người phối hợp thấy ô gửi cập nhật');
+kiem(!/phMo[^;]*opts\.push/.test(vn),'người phối hợp không có lựa chọn đổi trạng thái');
+kiem(/'ph', case when p_pv = 'toi'|viec_phoi_hop/.test(s15)&&/gopPH\(d\.viec, chuanPH\(d\.ph/.test(vn),'tab Tôi liệt kê cả việc phối hợp');
+kiem(/b\.error \? \[\] :/.test(vd),'chưa có bảng phối hợp thì app vẫn chạy (trả rỗng)');
 
 console.log('5. Quản trị tự lo người dùng (v209c)');
 const nd=fs.readFileSync(d+'nd.js','utf8'),ef=fs.readFileSync(d+'supabase/functions/quan-tri-nd/index.ts','utf8'),c9=fs.readFileSync(d+'supabase/sql/v209c_nguoi_dung.sql','utf8');

@@ -9,12 +9,14 @@ const {kiem,ket}=require('./lib.js');
 const fn=(t,ten)=>{const i=t.indexOf(ten);return i<0?'':t.slice(i,t.indexOf('\n}',i)+2)};
 
 console.log('1. GPS chỉ lấy khi hoàn tất');
-const gcn=fn(app,'async function guiCapNhat');
-kiem(/const hoanTat=trang_thai==='cho_xac_nhan'/.test(gcn),'gửi cập nhật: GPS chỉ khi Báo hoàn thành');
-kiem(/hoanTat\?viTri\(\):\{vi_tri_loi:/.test(gcn),'cập nhật thường gửi ngay, không chờ định vị');
-kiem(/tt\?viTri\(\):\{vi_tri_loi:'Không lấy vị trí khi ghi bước'\}/.test(app),'quy trình nhiều bước: chỉ bước cuối (hoàn tất) lấy GPS');
-kiem((app.match(/viTri\(\)/g)||[]).length===2,'không còn chỗ nào khác gọi GPS');
-kiem(/const f=\$\('#bdk'\)\.files\[0\][^\n]*\n\s*const \{error\}=await sb\.from\('viec'\)\.update\(\{cac_buoc:M\}\)/.test(app),'đọc ô tệp trước mọi await (không nổ khi người dùng rời màn)');
+// v215: màn Việc chuyển sang src/viec/ (3 lớp) — kiểm luật GPS ở lớp nghiệp vụ.
+const vg=R('src/viec/giao_dien.js'),vn=R('src/viec/nghiep_vu.js'),vd=R('src/viec/du_lieu.js');
+const gcn=fn(vn,'export async function capNhat');
+kiem(/const hoanTat = trangThai === 'cho_xac_nhan'/.test(gcn),'gửi cập nhật: GPS chỉ khi Báo hoàn thành');
+kiem(/hoanTat \? layViTri\(\) : \{ vi_tri_loi:/.test(gcn),'cập nhật thường gửi ngay, không chờ định vị');
+kiem(/r\.trangThai \? layViTri\(\) : \{ vi_tri_loi: 'Không lấy vị trí khi ghi bước' \}/.test(vn),'quy trình nhiều bước: chỉ bước cuối (hoàn tất) lấy GPS');
+kiem((vn.match(/layViTri\(\)/g)||[]).length===2&&!/viTri\(\)/.test(vg)&&!/viTri\(\)/.test(app.replace('const viTri=()=>','')),'không còn chỗ nào khác gọi GPS');
+kiem((t=>t.indexOf("$('#bdk').files[0]")>0&&t.indexOf("$('#bdk').files[0]")<t.indexOf('await NV.lamBuoc'))(fn(vg,'const lamBuoc = async bo')),'đọc ô tệp trước mọi await (không nổ khi người dùng rời màn)');
 
 console.log('2. Không giữ kết nối realtime suốt phiên');
 kiem(!/sb\.channel\(|postgres_changes|\.subscribe\(\)/.test(app),'app.js không mở kênh realtime');
@@ -29,16 +31,16 @@ kiem(!/rpc\('pham_vi_phat'\)|rpc\('tu_phat_duoc'\)/.test(kd),'không hỏi riên
 kiem(/khoa_phong\(duoc_phat_thong_bao\)/.test(kd),'hồ sơ kèm luôn cờ phát tin của khoa');
 kiem(/danhBaNhanh\(\)/.test(kd)&&/localStorage\.getItem\(KDB\)/.test(app),'danh bạ dùng bản lưu trên máy, làm mới ngầm');
 kiem(/dongBoPush\(\);/.test(kd)&&!/dongBoPush\(true\)/.test(kd),'đăng ký push không gửi lại mỗi lần mở app (6 giờ/lần)');
-const dt=fn(app,'async function dsToi2');
-kiem(/viecNam\('toi'\)/.test(dt)&&/bangNam\('toi',null,ca\)/.test(dt),'màn Việc: một lượt lấy cả năm, bảng năm dùng lại');
-kiem(/bangNam\('giao',null,ca\)/.test(fn(app,'async function dsGiao')),'màn Giao: bảng năm dùng lại dữ liệu');
+const dt=fn(vg,'async function dsToi(');
+kiem(/NV\.moDanhSach\('toi', san\)/.test(dt)&&/veBangNam\('toi', null, s\.ca\)/.test(dt)&&/rpc\('viec_ds'/.test(vd),'màn Việc: một lượt lấy cả năm, bảng năm dùng lại');
+kiem(/veBangNam\('giao', null, s\.ca\)/.test(fn(vg,'async function dsGiao(')),'màn Giao: bảng năm dùng lại dữ liệu');
 
 console.log('4. Mở một việc: vẽ ngay');
-const vct=fn(app,'async function veChiTiet');
+const vct=fn(vg,'async function veChiTiet');
 kiem(!/await Promise\.all\(\[\s*anh\.length\?sb\.storage/.test(vct),'không chờ ký link ảnh mới vẽ');
-kiem(/createSignedUrls\(anh\.map\(c=>c\.anh_path\),3600\)\.then\(/.test(vct),'ảnh ký một lượt rồi gắn vào sau');
-kiem(!/linkTep\(c\.file_path/.test(vct)&&/data-tai=/.test(vct),'link tải tệp chỉ ký khi bấm');
-kiem(/luot!==LUOT\)return;\s*\(data\|\|\[\]\)\.forEach/.test(vct),'rời màn rồi thì không gắn ảnh vào màn khác');
+kiem(/NV\.kyAnh\(anh\.map\(c => c\.anh_path\)\)\.then\(/.test(vct)&&/createSignedUrls\(paths, 3600\)/.test(vd),'ảnh ký một lượt rồi gắn vào sau');
+kiem(!/kyTep\(c\.file_path/.test(vct)&&/data-tai=/.test(vg),'link tải tệp chỉ ký khi bấm');
+kiem(/\.then\(ds => \{ if \(!conMoi\(l\)\) return;\s*ds\.forEach/.test(vct),'rời màn rồi thì không gắn ảnh vào màn khác');
 
 console.log('5. Mã màn ít dùng chỉ tải khi mở');
 ['kh.js','tc.js','thuoc.js','tracuu.js','vpp.js','nd.js'].forEach(f=>kiem(!new RegExp('src="'+f.replace('.','\\.')).test(idx),'index.html không nạp sẵn '+f));

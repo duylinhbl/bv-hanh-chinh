@@ -33,6 +33,7 @@ const path = require('path'), root = path.join(__dirname, '..');
     window.supabase={createClient:()=>({from:q,channel:()=>q('x'),removeChannel(){},rpc:async()=>({data:false}),functions:{invoke:fn},
       auth:{getSession:async()=>({data:{session:{user:{id:'a'}}}}),signOut:async()=>{}},
       storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:'about:blank'}}),upload:async(pa)=>{window.calls.push(['upload',pa]);return {error:null}}})}})};` });
+  await p.addScriptTag({ path: path.join(root, 'viec.js') });   // v215: màn Việc tách ra src/viec/ (gói viec.js)
   await p.addScriptTag({ path: path.join(root, 'app.js') });
   await p.waitForFunction(() => window.BVAPP && window.BVAPP.me, null, { timeout: 5000 });
   await p.evaluate(() => { window.BVAPP.troLy('v1'); });

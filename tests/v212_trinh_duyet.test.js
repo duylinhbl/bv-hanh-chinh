@@ -20,7 +20,10 @@ const gia = (me, gop) => `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'
       if(GOP&&n==='lich_truc_mo')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử'}],vi_tri:[{id:1,ten:'Trực chính'}],cam:[],duoc_xep:true,nhom:[],mine:[{ngay:'2099-01-02',vi_tri_id:1,thu_tu:1}],ky:[],doi:[],doi_duyet:[]},error:null};
       if(GOP&&n==='lich_ct_mo')return{data:{quyen:true,ev:[],tp:[],tk:[]},error:null};
       if(GOP&&n==='lich_ct_form')return{data:{khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'}],nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử'}],lanh_dao:[]},error:null};
-      if(!GOP&&/_mo$/.test(n))return{data:null,error:{message:'chưa có hàm'}};
+      if(GOP&&n==='viec_ds')return{data:{viec:[${JSON.stringify(vt(1))}],ph:[]},error:null};
+      if(GOP&&n==='viec_mo')return{data:{viec:${JSON.stringify(vt(1))},cn:[{id:9,nguoi_id:'u2',gio_bam:'2026-12-11T01:00:00Z',ghi_chu:'Đã xem hiện trường',trang_thai:null}],ph:['u2']},error:null};
+      if(GOP&&n==='viec_form')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử',khoa_phong:null},{id:'u2',ho_ten:'Sếp',khoa_phong:{ten:'KHOA NỘI'}}],loai:[{id:1,nhom:'Hành chính',ten:'Sửa chữa',buoc:[{ten:'Khảo sát'}],can_cu:null}]},error:null};
+      if(!GOP&&/_mo$/.test(n))return{data:null,error:{code:'PGRST202',message:'Could not find the function (chưa có hàm)'}};
       return{data:n==='ds_nguoi_truc'?[]:null,error:null}},
     functions:{invoke:async()=>({data:{}})},channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){},
     auth:{getSession:async()=>{await new Promise(r=>setTimeout(r,800));return{data:{session:{user:{id:'a1'}}},error:null}},signOut:async()=>{},onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}},
@@ -75,6 +78,20 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
           const n2 = (await p.textContent('#nd').catch(() => '')) || '';
           kiem(loi.length === 0 && n2.trim().length > 0 && !/^Đang tải…$/.test(n2.trim()), `${vai}: tab ${t2} mở được` + (loi.length ? ': ' + loi.join(' | ') : ''));
         }
+        // v215: màn Việc tách 3 lớp — đếm lượt hỏi: danh sách 1, chi tiết 1, form 1 (mở lại không hỏi).
+        const VLE = /^from:(viec|viec_phoi_hop|cap_nhat_hien_trang|loai_viec|nguoi_dung)$/;
+        let g = await p.evaluate(() => GOI.slice());
+        if (gop) kiem(g.filter(x => x === 'rpc:viec_ds').length >= 1 && g.filter(x => x === 'rpc:viec_form').length === 1 && !g.some(x => VLE.test(x)), `${vai}: Việc / Tôi giao / Giao việc mỗi màn 1 lượt, không hỏi lẻ bảng` + (g.some(x => VLE.test(x)) ? ' — có: ' + g.filter(x => VLE.test(x)).join(',') : ''));
+        else kiem(g.some(x => x === 'from:loai_viec'), `${vai}: máy chủ chưa có hàm Việc mới thì lùi về hỏi lẻ, form vẫn mở`);
+        if (gop) { const nn = await p.evaluate(() => { window.BVAPP.veTab('moi'); return new Promise(r => setTimeout(() => r([...document.querySelectorAll('#nn option')].map(o => o.textContent).join('|') + '#' + document.querySelectorAll('#lcv option').length), 500)); });
+          kiem(/Nguyễn Văn Thử \(tôi\)/.test(nn) && /Sếp · NỘI/.test(nn) && /#2$/.test(nn) && (await p.evaluate(() => GOI.filter(x => x === 'rpc:viec_form').length)) === 1, `${vai}: form giao việc có người nhận + loại việc, mở lại không hỏi lại máy chủ (` + nn + ')'); }
+        await p.evaluate(() => window.BVAPP.veTab('toi')); await p.waitForTimeout(500);
+        await p.evaluate(() => { GOI.length = 0; window.BVAPP.chiTiet('v1'); }); await p.waitForSelector('#lui', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(400);
+        g = await p.evaluate(() => GOI.slice()); const n3 = (await p.textContent('#nd').catch(() => '')) || '';
+        if (gop) kiem(loi.length === 0 && /Việc 1/.test(n3) && /Đã xem hiện trường/.test(n3) && /Phối hợp:/.test(n3) && g.filter(x => x === 'rpc:viec_mo').length === 1 && !g.some(x => VLE.test(x)) && !!(await p.$('#gui')), `${vai}: chi tiết việc 1 lượt viec_mo, đủ cập nhật + phối hợp + ô gửi` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+        else kiem(loi.length === 0 && !!(await p.$('#lui')) && g.includes('from:viec'), `${vai}: chi tiết việc khi máy chủ chưa có hàm mới: lùi về hỏi lẻ, không lỗi` + (loi.length ? ': ' + loi.join(' | ') : ''));
+        await p.click('#lui').catch(() => {}); await p.waitForTimeout(500);
+        kiem(loi.length === 0 && /Cần làm|Sắp tới hạn/.test((await p.textContent('#nd').catch(() => '')) || ''), `${vai}: Quay lại từ chi tiết về danh sách việc`);
       }
       await p.close();
     }

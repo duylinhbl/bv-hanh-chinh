@@ -1,0 +1,162 @@
+// Lớp nghiệp vụ màn Việc: lọc, xếp, đếm, quyền, quy trình theo bước, kiểm form giao việc.
+// Không đụng màn hình, không biết bảng nào: chạy được bằng node (tests/viec_nghiep_vu.test.js).
+import * as DL from './du_lieu.js';
+import { toi } from '../chung/phien.js';
+
+export const NGAY = 864e5, TOI_DA_THE = 6, TOI_DA_PH = 5;
+const DONG = ['da_dong', 'huy'];
+
+// ---- Danh sách ----
+export const qua = (v, bay = Date.now()) => !!v.han && Date.parse(v.han) < bay && !DONG.includes(v.trang_thai);
+export const thuHan = v => v.han ? Date.parse(v.han) : 9e15;
+// Việc mình PHỐI HỢP (chủ trì là người khác).
+export const chuanPH = (d, toiId) => (d || []).filter(v => v && v.trang_thai !== 'huy' && v.nguoi_nhan !== toiId).map(v => ({ ...v, ph: true }));
+export const gopPH = (d, ph) => { const co = new Set((d || []).map(v => v.id)); return (d || []).concat((ph || []).filter(v => !co.has(v.id) && v.trang_thai !== 'huy')).sort((a, b) => thuHan(a) - thuHan(b)); };
+// Việc nhân viên TỰ GIAO cho mình là việc riêng của họ (anh Linh chốt 08/12) — màn Giao không hiện.
+export const locTuGiao = (d, toiId) => (d || []).filter(v => !(v.tu_giao && v.nguoi_giao !== toiId));
+// Chỉ hiện việc gần tới hạn, hạn gần nhất lên trước, cắt ở 6 thẻ; phần còn lại ở bảng cả năm.
+export function locGan(data, soNgay, bay = Date.now()) {
+  const moc = bay + soNgay * NGAY;
+  const g = data.filter(v => !v.han || Date.parse(v.han) <= moc).sort((a, b) => thuHan(a) - thuHan(b));
+  return { sap: g.slice(0, TOI_DA_THE), xa: data.length - Math.min(g.length, TOI_DA_THE) };
+}
+export function dem(data, bay = Date.now()) {
+  const nay = new Date(bay).toDateString();
+  return { qua: data.filter(v => qua(v, bay)).length, homNay: data.filter(v => v.han && new Date(v.han).toDateString() === nay).length, mo: data.length };
+}
+export const loiChao = gio => gio < 11 ? 'Chào buổi sáng' : gio < 14 ? 'Chào buổi trưa' : gio < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
+export const tenGoi = hoTen => (hoTen || '').split(' ').slice(-1)[0];
+export const namCua = v => new Date(v.han || v.tao_luc).getFullYear();
+export function bangNam(data, nam, namNay = new Date().getFullYear()) {
+  const nams = [...new Set((data || []).map(namCua))].sort((x, y) => y - x), n = nam || namNay;
+  if (!nams.includes(n)) { nams.push(n); nams.sort((x, y) => y - x); }
+  const ds = (data || []).filter(v => namCua(v) === n);
+  return { nams, nam: n, ds, mo: ds.filter(v => v.trang_thai !== 'da_dong').length };
+}
+
+// ---- Quy trình theo bước: [{ten,goi_y,nut,xong,luc,boi,ghi,bo_qua}] ----
+export const dsBuoc = v => Array.isArray(v && v.cac_buoc) && v.cac_buoc.length ? v.cac_buoc : null;
+export const buocDang = B => { const i = B.findIndex(b => !b.xong); return i < 0 ? B.length : i; };
+export const buocTuLoai = l => { const B = (l && Array.isArray(l.buoc) ? l.buoc : []).map(b => ({ ten: b.ten, goi_y: b.goi_y || '', nut: b.nut || null, xong: false })); return B.length ? B : null; };
+// Ghi xong / bỏ qua bước đang làm. Bỏ qua phải có lý do. Xong bước cuối → báo hoàn thành.
+export function ghiBuoc(v, boQua, ghi, toiId, luc = new Date().toISOString()) {
+  const B = dsBuoc(v); if (!B) throw new Error('Việc này không chạy theo bước');
+  const i = buocDang(B); if (i >= B.length) throw new Error('Đã xong cả các bước');
+  ghi = (ghi || '').trim();
+  if (boQua && !ghi) throw new Error('Bỏ qua bước thì ghi lý do vào ô ghi chú');
+  const M = B.map(x => ({ ...x })); M[i] = { ...M[i], xong: true, bo_qua: !!boQua, luc, boi: toiId, ghi: ghi || null };
+  const xongHet = M.every(x => x.xong);
+  return { M, i, xongHet, trangThai: xongHet && v.trang_thai !== 'da_dong' ? 'cho_xac_nhan' : null,
+    ghiChu: (boQua ? '⤼ Bỏ qua bước ' : '✓ Xong bước ') + (i + 1) + '. ' + M[i].ten + (ghi ? ' — ' + ghi : '') };
+}
+
+// ---- Quyền trên 1 việc (máy chủ vẫn là chốt chặn cuối bằng RLS) ----
+export function quyen(v, me, PHs = []) {
+  const mo = !DONG.includes(v.trang_thai), B = dsBuoc(v);
+  const laNhan = v.nguoi_nhan === me.id, laNguoiGiao = v.nguoi_giao === me.id;
+  const laGiao = laNguoiGiao || me.vai_tro === 'tchc' || me.vai_tro === 'bgd';
+  const laPH = PHs.includes(me.id), phMo = laPH && mo;
+  const opts = [];
+  if (laNhan && !B) opts.push(['dang_lam', 'Đang làm'], ['cho_xac_nhan', 'Báo hoàn thành (chờ xác nhận)']);
+  if (laNguoiGiao && !B) opts.push(['da_dong', 'Xác nhận đóng việc']);
+  return { laNhan, laNguoiGiao, laGiao, laPH, phMo, opts,
+    duocLam: (laNhan || laNguoiGiao) && v.trang_thai !== 'da_dong',
+    capNhat: (laNhan || opts.length > 0 || phMo) && !B,
+    ghiThemBuoc: !!B && (((laNhan || laNguoiGiao) && v.trang_thai !== 'da_dong') || phMo),
+    doiHan: (laNhan || laNguoiGiao) && v.trang_thai !== 'da_dong',
+    soanAI: v.trang_thai !== 'da_dong' && (laNhan || laNguoiGiao) && !B,
+    xacNhan: v.trang_thai === 'cho_xac_nhan' && laNguoiGiao,
+    suaPH: laNguoiGiao && mo,
+    xoa: !!me.la_quan_tri || laNguoiGiao };
+}
+
+// ---- Form giao việc ----
+export const boDau = t => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+export const khoaNgan = u => ((u.khoa_phong && u.khoa_phong.ten) || '').replace(/^(KHOA|PHÒNG) /, '');
+export const nguoiNhanDuoc = (ds, me) => ds.filter(u => me.vai_tro !== 'nhan_vien' || u.id === me.id);
+export const locNguoi = (ds, q) => { const x = boDau(q); return ds.filter(u => !x || boDau(u.ho_ten + ' ' + khoaNgan(u)).includes(x)); };
+export const ungVienPH = (ds, me, nn, PH) => ds.filter(u => u.id !== me.id && u.id !== nn && !PH.includes(u.id));
+const oNgay = d => { const z = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
+// Hạn mặc định: sau n ngày, lúc 17h; đã quá 17h hôm nay thì sang ngày sau. Dạng ô datetime-local.
+export function hanSau(n, bay = new Date()) {
+  const d = new Date(bay); d.setDate(d.getDate() + n); d.setHours(17, 0, 0, 0); if (d < bay) d.setDate(d.getDate() + 1);
+  return oNgay(d);
+}
+// Giá trị sẵn cho ô đổi hạn: hạn hiện tại, chưa có thì giờ này ngày mai.
+export const oNgayGio = (iso, bay = Date.now()) => oNgay(new Date(iso ? Date.parse(iso) : bay + NGAY));
+export function kiemForm(F) {
+  if (!F.tt) return 'Nhập tên việc';
+  if (!F.nn) return 'Chọn người nhận';
+  if (!F.han) return 'Chọn hạn hoàn thành để app nhắc đúng hẹn';
+  if ((F.ph || []).length > TOI_DA_PH) return 'Tối đa ' + TOI_DA_PH + ' người phối hợp';
+  return null;
+}
+export const laAnh = f => !!f && (/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f.name));
+
+// ---- Thao tác (gọi lớp dữ liệu) ----
+export async function moDanhSach(pv, san) {
+  const me = toi();
+  const d = san ? { viec: san.viec || [], ph: san.ph || [] } : await DL.dsViec(pv, me.id);
+  const ca = pv === 'toi' ? gopPH(d.viec, chuanPH(d.ph, me.id)) : locTuGiao(d.viec, me.id);
+  return { tho: d, ca, mo: ca.filter(v => !DONG.includes(v.trang_thai)) };
+}
+export async function moChiTiet(id) {
+  const d = await DL.moViec(id);
+  if (!d.viec) return null;
+  return { v: d.viec, cn: d.cn, PHs: d.ph, q: quyen(d.viec, toi(), d.ph) };
+}
+let FORM = null;   // người nhận + loại việc đổi ít: giữ 10 phút
+export async function moForm(bay = Date.now()) {
+  if (!FORM || bay - FORM.luc > 10 * 60e3) FORM = { luc: bay, ...(await DL.duLieuForm()) };
+  return { nguoi: nguoiNhanDuoc(FORM.nguoi, toi()), loai: FORM.loai };
+}
+export const quenForm = () => { FORM = null; };
+export const nhomLoai = LV => { const g = {}; (LV || []).forEach(l => { (g[l.nhom] = g[l.nhom] || []).push(l); }); return g; };
+export const soMayPush = id => DL.soMayPush(id);
+
+// Giao việc. F đã chụp từ form TRƯỚC mọi await. Trả câu báo kết quả.
+export async function giao(F, tep, LV, uid, mime, duoi) {
+  const loi = kiemForm(F); if (loi) throw new Error(loi);
+  const me = toi(), vid = uid(), fp = tep ? `${vid}/giao-${uid()}.${duoi(tep.name)}` : null;
+  const l = (LV || []).find(x => String(x.id) === String(F.lcv)) || null;
+  const kq = await DL.giaoViec({ p_id: vid, p_tieu_de: F.tt, p_mo_ta: F.ms || null, p_nguoi_nhan: F.nn,
+    p_han: new Date(F.han).toISOString(), p_uu_tien: F.ut, p_loai_viec_id: l ? l.id : null, p_thu_muc_dc: l ? (l.can_cu || null) : null,
+    p_cac_buoc: buocTuLoai(l), p_file_path: fp, p_file_ten: tep ? tep.name : null, p_phoi_hop: F.ph || [] });
+  let canhTep = '';
+  if (tep) try { await DL.taiTep(fp, tep, mime); }
+  catch (_) { canhTep = ' Nhưng file đính kèm chưa tải lên được, hãy gửi lại file ở phần cập nhật.'; await DL.boTepKhoiViec(vid).catch(() => {}); }
+  const canh = F.nn !== me.id && !(kq && kq.so_may) ? ' Lưu ý: người nhận chưa bật thông báo trên máy, hãy nhắc họ.' : '';
+  return 'Đã giao việc' + ((F.ph || []).length ? ' cho ' + (F.ph.length + 1) + ' người.' : '.') + canh + canhTep;
+}
+
+// Cập nhật hiện trạng. GPS chỉ lấy khi báo hoàn thành (anh Linh 11/12). layViTri/nen do giao diện đưa vào (thiết bị).
+export async function capNhat(id, { trangThai, ghiChu, f }, { uid, layViTri, nen }) {
+  const anh = laAnh(f), tep = anh ? null : f;
+  if (!ghiChu && !f && !trangThai) throw new Error('Chưa có nội dung');
+  const hoanTat = trangThai === 'cho_xac_nhan', gio = new Date().toISOString();
+  const [gps, anhN] = await Promise.all([hoanTat ? layViTri() : { vi_tri_loi: 'Cập nhật thường, không lấy vị trí' }, anh ? nen(f) : null]);
+  const con = await DL.guiCapNhat({ ma_khach: uid(), viec_id: id, trang_thai: trangThai, ghi_chu: ghiChu, anh: anhN, tep, tep_ten: tep ? tep.name : null, gio_bam: gio, ...gps });
+  return con ? 'Đã lưu, sẽ gửi khi có mạng' : !hoanTat ? 'Đã gửi' : gps.vi_do ? 'Đã báo hoàn thành (có vị trí)' : 'Đã báo hoàn thành, nhưng KHÔNG có vị trí: ' + (gps.vi_tri_loi || '');
+}
+// Xong / bỏ qua bước: lưu bước rồi gửi 1 dòng cập nhật (bước cuối thì lấy GPS).
+export async function lamBuoc(v, boQua, ghi, f, { uid, layViTri, nen }) {
+  const me = toi(), r = ghiBuoc(v, boQua, ghi, me.id);
+  await DL.luuBuoc(v.id, r.M);
+  const anh = laAnh(f), gio = new Date().toISOString();
+  const [gps, anhN] = await Promise.all([r.trangThai ? layViTri() : { vi_tri_loi: 'Không lấy vị trí khi ghi bước' }, anh ? nen(f) : null]);
+  await DL.guiCapNhat({ ma_khach: uid(), viec_id: v.id, trang_thai: r.trangThai, buoc: r.i, ghi_chu: r.ghiChu, anh: anhN, tep: f && !anh ? f : null, tep_ten: f && !anh ? f.name : null, gio_bam: gio, ...gps });
+  return r.xongHet ? 'Xong cả quy trình, đã báo hoàn thành' : 'Đã ghi bước ' + (r.i + 1);
+}
+// Người giao xác nhận đóng / trả lại làm lại; kết thúc việc khi hồ sơ đủ. Trả false nếu còn kẹt trong hàng đợi.
+export async function chotViec(id, trangThai, ghiChu, uid, viTriLoi) {
+  const con = await DL.guiCapNhat({ ma_khach: uid(), viec_id: id, trang_thai: trangThai, ghi_chu: ghiChu, anh: null, tep: null, tep_ten: null, gio_bam: new Date().toISOString(), ...(viTriLoi ? { vi_tri_loi: viTriLoi } : {}) });
+  return con === 0;
+}
+export async function doiHan(id, oGiaTri) { if (!oGiaTri) throw new Error('Chọn hạn'); await DL.doiHan(id, new Date(oGiaTri).toISOString()); }
+export async function themPH(id, nguoiId, PHs) { if (PHs.length >= TOI_DA_PH) throw new Error('Tối đa ' + TOI_DA_PH + ' người phối hợp'); await DL.themPhoiHop(id, nguoiId); }
+export const boPH = (id, nguoiId) => DL.boPhoiHop(id, nguoiId);
+export async function xoa(id) { if (!(await DL.xoaViec(id))) throw new Error('Không xóa được: mục này không phải do bạn tạo'); }
+// Đối chiếu báo cáo: báo cáo Word mới nhất trong các cập nhật, không có thì tệp của việc.
+export const baoCaoWord = (v, cn) => (cn || []).find(c => c.file_path && /\.docx$/i.test(c.file_ten || '')) || (v.file_path && /\.docx$/i.test(v.file_ten || '') ? v : null);
+export const kyAnh = paths => DL.kyAnh(paths);
+export const kyTep = (p, t) => DL.kyTep(p, t);

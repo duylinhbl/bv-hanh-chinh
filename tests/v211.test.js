@@ -27,8 +27,9 @@ kiem(/sb\.rpc\('khoi_dong'\)/.test(kd)&&!/from\('nguoi_dung'\)[^\n]*\n[^\n]*danh
 kiem(/if\(!k\|\|!k\.me\)\{const f=await sb\.from\('nguoi_dung'\)/.test(kd),'hàm khoi_dong lỗi thì lùi về cách hỏi hồ sơ cũ');
 kiem(/if\(loiMang&&daVe\)return toast/.test(kd)&&/if\(!session&&se&&daVe\)return toast/.test(kd),'mất mạng lúc đang hiện bản lưu thì giữ màn, không đá ra đăng nhập');
 kiem((app.match(/xoaKhoi\(\)/g)||[]).length>=4&&/\$\('#ra'\)\.onclick=async\(\)=>\{await sb\.auth\.signOut\(\);xoaKhoi\(\)/.test(app),'đăng xuất / bị khoá / mất phiên đều xoá bản lưu trên máy (máy dùng chung)');
-kiem(/const s=SAN;SAN=null;const pst=pushTrangThai\(\);/.test(app)&&/theBatPush\(pst\)/.test(app),'màn Việc dùng dữ liệu có sẵn; trạng thái thông báo hỏi song song');
-kiem(/if\(!s\)luuKhoi\(\{viec:d0,ph\}\)/.test(app),'tải mới danh sách việc thì cập nhật bản lưu');
+const vg=R('src/viec/giao_dien.js');   // v215: màn Việc ở src/viec/
+kiem(/toi:\(\)=>\{const s=SAN;SAN=null;return viec\(V=>V\.dsToi\(s\)\)\}/.test(app)&&/const pst = A\(\)\.push\.trangThai\(\);/.test(vg)&&vg.indexOf('push.trangThai()')<vg.indexOf('await NV.moDanhSach')&&/A\(\)\.push\.the\(pst\)/.test(vg),'màn Việc dùng dữ liệu có sẵn; trạng thái thông báo hỏi song song');
+kiem(/if \(!san\) A\(\)\.luuKhoi\(\{ viec: s\.tho\.viec, ph: s\.tho\.ph \}\)/.test(vg),'tải mới danh sách việc thì cập nhật bản lưu');
 kiem(/s&&s\.dem!=null\?datDem\(s\.dem\):demTB\(\)/.test(app),'số tin chưa đọc lấy luôn từ khoi_dong');
 kiem(/security invoker/.test(sql)&&!/security definer/i.test(sql),'khoi_dong chạy bằng quyền người gọi (RLS như hỏi lẻ)');
 kiem(/revoke all on function public\.khoi_dong\(\) from public, anon/.test(sql),'người chưa đăng nhập không gọi được khoi_dong');

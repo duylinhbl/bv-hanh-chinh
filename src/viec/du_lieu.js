@@ -1,0 +1,77 @@
+// Lớp dữ liệu màn Việc: chỗ DUY NHẤT hỏi/ghi máy chủ cho việc, cập nhật, phối hợp, tệp đính kèm.
+import { mayChu as sb, lay, hangDoi } from '../chung/may_chu.js';
+
+const KHO = 'anh';   // kho tệp trên Supabase Storage
+// Hàm mới chưa có trên máy chủ (hoặc trả rỗng bất thường) thì lùi về cách hỏi cũ, không để trắng màn.
+const thieuHam = e => e && (e.code === 'PGRST202' || /Could not find the function/i.test(e.message || ''));
+
+// Danh sách việc cả năm ('toi' | 'giao'): 1 lượt viec_ds. Máy chủ chưa có hàm thì lùi về 2 lượt song song.
+export async function dsViec(pv, toiId) {
+  const r = await sb().rpc('viec_ds', { p_pv: pv });
+  if (!r.error && r.data) return { viec: r.data.viec || [], ph: r.data.ph || [] };
+  if (r.error && !thieuHam(r.error)) throw r.error;
+  let q = sb().from('viec').select('*').neq('trang_thai', 'huy').order('han', { nullsFirst: false }).limit(500);
+  if (pv === 'toi') q = q.eq('nguoi_nhan', toiId);
+  const [a, b] = await Promise.all([q, pv === 'toi' ? sb().from('viec_phoi_hop').select('viec(*)').eq('nguoi_id', toiId) : { data: [] }]);
+  return { viec: lay(a) || [], ph: b.error ? [] : (b.data || []).map(x => x.viec) };
+}
+
+// Chi tiết 1 việc: việc + cập nhật + người phối hợp, 1 lượt viec_mo (lùi: 3 lượt song song).
+export async function moViec(id) {
+  const r = await sb().rpc('viec_mo', { p_id: id });
+  if (!r.error && r.data) return { viec: r.data.viec || null, cn: r.data.cn || [], ph: r.data.ph || [] };
+  if (r.error && !thieuHam(r.error)) throw r.error;
+  const [v, cn, ph] = await Promise.all([
+    sb().from('viec').select('*').eq('id', id).maybeSingle(),
+    sb().from('cap_nhat_hien_trang').select('*').eq('viec_id', id).order('gio_bam', { ascending: false }),
+    sb().from('viec_phoi_hop').select('nguoi_id').eq('viec_id', id)]);
+  return { viec: v.data || null, cn: cn.data || [], ph: (ph.data || []).map(x => x.nguoi_id) };
+}
+
+// Dữ liệu form giao việc: người nhận + loại việc, 1 lượt viec_form (lùi: 2 lượt).
+export async function duLieuForm() {
+  const r = await sb().rpc('viec_form');
+  if (!r.error && r.data) return { nguoi: r.data.nguoi || [], loai: r.data.loai || [] };
+  if (r.error && !thieuHam(r.error)) throw r.error;
+  const [a, b] = await Promise.all([
+    sb().from('nguoi_dung').select('id,ho_ten,chuc_vu,khoa_phong(ten)').eq('hoat_dong', true).order('ho_ten'),
+    sb().from('loai_viec').select('id,nhom,ten,buoc,can_cu').eq('hoat_dong', true).order('thu_tu')]);
+  return { nguoi: lay(a) || [], loai: b.data || [] };
+}
+
+// Giao việc + người phối hợp trong 1 giao dịch; trả số máy bật thông báo của người nhận.
+export const giaoViec = p => sb().rpc('giao_viec', p).then(lay);
+export const soMayPush = nguoiId => sb().rpc('so_may_push', { p_nguoi: nguoiId }).then(lay);
+
+export async function taiTep(duongDan, tep, mime) {
+  const { error } = await sb().storage.from(KHO).upload(duongDan, tep, { contentType: mime, upsert: true });
+  if (error) throw error;
+}
+export const boTepKhoiViec = id => sb().from('viec').update({ file_path: null, file_ten: null }).eq('id', id).then(lay);
+export const doiHan = (id, han) => sb().from('viec').update({ han }).eq('id', id).then(lay);
+export const luuBuoc = (id, buoc) => sb().from('viec').update({ cac_buoc: buoc }).eq('id', id).then(lay);
+export const themPhoiHop = (id, nguoiId) => sb().from('viec_phoi_hop').insert({ viec_id: id, nguoi_id: nguoiId }).then(lay);
+export const boPhoiHop = (id, nguoiId) => sb().from('viec_phoi_hop').delete().eq('viec_id', id).eq('nguoi_id', nguoiId).then(lay);
+
+// Xóa việc: trả số dòng đã xóa (0 = không phải người tạo, RLS chặn). Xóa được thì dọn tệp; lỗi dọn bỏ qua (quét đêm nhặt).
+export async function xoaViec(id) {
+  const n = (lay(await sb().from('viec').delete().eq('id', id).select('id')) || []).length;
+  if (n) try {
+    const { data } = await sb().storage.from(KHO).list(String(id), { limit: 1000 });
+    const ds = (data || []).map(f => id + '/' + f.name);
+    if (ds.length) await sb().storage.from(KHO).remove(ds);
+  } catch (_) { /* bỏ qua */ }
+  return n;
+}
+
+// Ký link xem ảnh (1 lượt cho mọi ảnh) / link tải 1 tệp.
+export const kyAnh = paths => sb().storage.from(KHO).createSignedUrls(paths, 3600).then(r => r.data || []);
+export const kyTep = (path, ten) => sb().storage.from(KHO).createSignedUrl(path, 3600, { download: ten || true }).then(r => (r.data && r.data.signedUrl) || null);
+
+// Gửi cập nhật hiện trạng qua hàng đợi (mất mạng thì giữ lại, có mạng tự gửi). Trả số mục của việc này còn chờ.
+export async function guiCapNhat(o) {
+  const h = hangDoi();
+  await h.them(o); await h.day();
+  return (await h.tatCa()).filter(x => x.viec_id === o.viec_id).length;
+}
+export const conCho = async () => (await hangDoi().tatCa()).length;

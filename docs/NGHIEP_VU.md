@@ -2172,3 +2172,10 @@ Kiểm thử: tests/v211.test.js (tĩnh, so bản thu gọn với nguồn), test
 - `lich.js`, `ct.js` là bản GỘP tự sinh từ `src/` (tools/thu_gon.sh). Đừng sửa tay; tests/lop.test.js bắt nếu lệch.
 - Máy chủ (migration v214_lich_3_lop, quyền người gọi, khách không gọi được): `luu_lich_truc` lưu cả kỳ trong 1 giao dịch (trước: xóa rồi chèn nhiều lượt, đứt mạng giữa chừng là mất lịch), chặn ca ngoài kỳ; `xoa_ky_truc` xóa ca + kỳ cùng lúc (2→1); `lich_ct_form` lấy khoa + người + lãnh đạo cho form Lịch công tác (3→1, giữ 10 phút).
 - Kiểm: tests/lich_nghiep_vu.test.js (52 bài, chạy bằng node với máy chủ giả), tests/lop.test.js (chặn giao diện gọi thẳng máy chủ), trình duyệt: mở form Lịch công tác, tạo kỳ Lịch trực.
+
+## v215 — Màn Việc tách 3 lớp (12/12/2026)
+- Mã màn Việc (Cần làm, Đã giao, tạo việc, chi tiết, cập nhật, bước, phối hợp) chuyển từ app.js sang `src/viec/` (giao_dien → nghiep_vu → du_lieu), đóng gói thành `viec.js`. app.js 1.406 → ~1.120 dòng.
+- Máy chủ (migration v215_viec_3_lop, quyền người gọi, khách không gọi được): `viec_ds` (danh sách + phối hợp, 1 lượt), `viec_mo` (chi tiết + cập nhật + phối hợp: 3→1), `viec_form` (người + loại việc: 2→1, giữ 10 phút), `giao_viec` (tạo việc + người phối hợp trong 1 giao dịch, tối đa 5; trước: 3 lượt nối nhau, đứt mạng giữa chừng thì việc thiếu người phối hợp).
+- Hàm chưa có thì app lùi về cách hỏi cũ.
+- Kiểm: tests/viec_nghiep_vu.test.js (61 bài, node), tests/lop.test.js (chặn giao diện gọi thẳng máy chủ), v212 trình duyệt: mở danh sách, form, chi tiết, quay lại (cả khi máy chủ chưa có hàm).
+- Lùi bản: main về cd28df6 (v214); 4 hàm mới để lại không hại.

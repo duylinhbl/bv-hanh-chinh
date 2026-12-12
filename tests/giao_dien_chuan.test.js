@@ -176,7 +176,7 @@ kiem(/max-width:1200px/.test(css), 'màn máy tính ghìm bề ngang để kho�
 { const h = /\nheader\{[\s\S]*?\nmain\{/.exec(css);
   kiem(!!h && !/circle cx=/.test(h[0]),
     'banner không dùng vòng đồng tâm — anh Linh chê sến'); }
-kiem(/\.hero>b\{/.test(css) && /class="hero"/.test(app),
+kiem(/\.hero>b\{/.test(css) && /class="hero"/.test(doc('src/viec/giao_dien.js')),
   'lời chào nằm trong phần nội dung, đủ bề ngang nên không bị ngắt hai dòng');
 kiem(/chao\(''\);/.test(app), 'đổi màn thì xoá lời chào để màn khác không dính');
 kiem(!/00B8A9|1DE9B6|26A69A|008080|20B2AA/i.test(css),
@@ -255,15 +255,15 @@ kiem(!/class="tag red">Gấp/.test(app) && !/class="tag red">Quá hạn/.test(ap
 // ---- Giao việc ra khỏi thanh điều hướng (v128) ----
 kiem(!/data-t="giao"/.test(app), 'thanh điều hướng không còn nút Giao riêng');
 kiem(/const soNut=6\+\(TRA_CUU/.test(app), 'đếm lại số nút sau khi bỏ nút Giao');
-kiem(/\['toi','Của tôi'\],\['giao','Tôi giao'\]/.test(app) && /data-xem="\$\{k\}"/.test(app),
+kiem(/\['toi', 'Của tôi'\], \['giao', 'Tôi giao'\]/.test(doc('src/viec/giao_dien.js')) && /data-xem="\$\{k\}"/.test(doc('src/viec/giao_dien.js')),
   'màn Việc có hai mục chọn Của tôi · Tôi giao');
 kiem(/\.chon2\{display:grid/.test(css), 'hai mục chọn nằm chung một khối');
-kiem(/role="tablist"/.test(app) && /aria-selected=/.test(app),
+kiem(/role="tablist"/.test(doc('src/viec/giao_dien.js')) && /aria-selected=/.test(doc('src/viec/giao_dien.js')),
   'hai mục chọn khai báo đúng cho trình đọc màn hình');
 kiem(/tab==='giao'\?'toi':tab/.test(app), 'đang xem việc mình giao thì nút Việc vẫn sáng');
 kiem(/tab==='giao'&&me\.vai_tro==='nhan_vien'/.test(app),
   'nhân viên vào thẳng #giao thì bị đẩy về màn Việc');
-kiem(/querySelectorAll\('\.card\[data-id\],\.vr\[data-id\]'\)/.test(app),
+kiem(/\$\$\('\.card\[data-id\],\.vr\[data-id\]'\)/.test(doc('src/viec/giao_dien.js')),
   'bấm một hàng việc thì mở chi tiết');
 
 // ---- Cảnh báo quy tắc trực: POPUP, không phải dòng chữ đỏ (v197) ----
@@ -291,19 +291,19 @@ kiem(/\.ngay\.coloi\{border-color:var\(--red\)/.test(css) && /\.loisl:empty\{dis
 // Anh Linh 08/12: "nhân viên tự giao ổng đâu có coi đc".
 kiem(!/hienTuGiao|tgtoggle|Hiện ra<\/a>/.test(app),
   'bỏ hẳn nút bật xem việc nhân viên tự giao');
-kiem(/const locTuGiao=d=>\(d\|\|\[\]\)\.filter/.test(app),
+kiem(/export const locTuGiao = \(d, toiId\) => \(d \|\| \[\]\)\.filter/.test(doc('src/viec/nghiep_vu.js')) && /locTuGiao\(d\.viec, me\.id\)/.test(doc('src/viec/nghiep_vu.js')),
   'màn Giao luôn lọc việc tự giao của người khác, không có cờ bật tắt');
 
 // ---- Văn phong: app nói với người dùng, không phải Claude nói với anh Linh (v199) ----
 // Anh Linh 08/12: "coi lại văn phong câu từ sao cho giống phần mềm người làm,
 // chú thích nhiều quá là ra cái máy ko ah".
 const boComment = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
-const MOD = ['app.js','kh.js','lich.js','ct.js','nd.js','thuoc.js','tracuu.js','tc.js','vpp.js'];
+const MOD = ['app.js','viec.js','kh.js','lich.js','ct.js','nd.js','thuoc.js','tracuu.js','tc.js','vpp.js'];
 const xung = MOD.filter(f => /\b(bồ|tui)\b/i.test(boComment(doc(f))));
 kiem(xung.length === 0, 'không xưng "bồ"/"tui" trong chữ hiện ra cho người dùng' +
   (xung.length ? ' — còn ở ' + xung.join(', ') : ''));
 kiem(!/Đã đọc, đã hiểu/.test(app), 'nút xác nhận thông báo chỉ ghi "Đã đọc"');
-kiem(/>Hạn<\/label>|Hạn<\/label>/.test(app) && !/app sẽ nhắc trước 3 ngày/.test(app),
+kiem(/>Hạn<\/label>/.test(doc('src/viec/giao_dien.js')) && !/app sẽ nhắc trước 3 ngày/.test(app + doc('src/viec/giao_dien.js')),
   'ô Hạn không kèm chú thích mô tả cách app nhắc');
 kiem(!/\(quyết định các bước phải làm/.test(app), 'ô Loại việc không kèm chú thích');
 kiem(!/Người kia đồng ý xong/.test(doc('lich.js')), 'màn đổi trực không mô tả luồng, cứ bấm là biết');

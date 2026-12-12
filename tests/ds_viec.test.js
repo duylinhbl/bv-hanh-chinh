@@ -30,6 +30,7 @@ const xa = n => new Date(Math.min(Date.now() + n * 864e5, cuoiNam)).toISOString(
       functions:{invoke:async()=>({data:{}})},
       auth:{getSession:async()=>({data:{session:{user:{id:'a'}}}}),signOut:async()=>{}},
       storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:'about:blank'}})})}})};` });
+  await p.addScriptTag({ path: path.join(root, 'viec.js') });   // v215: màn Việc tách ra src/viec/ (gói viec.js)
   await p.addScriptTag({ path: path.join(root, 'app.js') });
   await p.waitForFunction(() => window.BVAPP && window.BVAPP.me, null, { timeout: 5000 });
 

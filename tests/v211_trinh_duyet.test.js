@@ -28,6 +28,7 @@ async function mo(b, { luu, tre = 1500, kd }) {
   await p.goto('https://app.test/');
   if (luu) await p.evaluate(l => { for (const [k, v] of Object.entries(l)) localStorage.setItem(k, JSON.stringify(v)) }, luu);
   await p.addScriptTag({ content: gia(tre, kd) });
+  await p.addScriptTag({ path: path.join(root, 'viec.min.js') });   // v215
   await p.addScriptTag({ path: path.join(root, 'app.min.js') });
   return { p, loi };
 }
