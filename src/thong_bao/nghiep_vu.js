@@ -17,11 +17,14 @@ export function quyenPhat(me = toi()) {
 export const catTu = (s, n) => { s = String(s || '').trim(); if (s.length <= n) return s; const c = s.slice(0, n).replace(/\s+\S*$/, ''); return (c || s.slice(0, n)) + '…'; };
 // Tiêu đề thông báo lịch do máy ghép, bản cũ cắt cứng 140 ký tự nên đứt ngang chữ: dựng lại, cắt theo từ.
 export function tieuGon(tt, nd) {
-  const m = String(tt || '').match(/^(Lịch mới|Thay đổi lịch|HỦY lịch)\s*:?\s*(\d{1,2}\/\d{1,2})?\s*(\d{1,2}:\d{2})?\s*(.*)$/);
+  // 2.1.0: dấu ":" đứng sau ngày/giờ cũng thuộc phần đầu (trước đây lọt vào phần sau thành "15/12: : …").
+  const m = String(tt || '').match(/^(Lịch mới|Thay đổi lịch|HỦY lịch)\s*:?\s*(\d{1,2}\/\d{1,2})?\s*(\d{1,2}:\d{2})?\s*:?\s*(.*)$/);
   if (!m) return catTu(tt, 110);
-  let p = (m[4] || '').replace(/…$/, '');
+  const raw = m[4] || '', cut = /…$/.test(raw);
+  let p = raw.replace(/…$/, '').trim();
   const than = String(nd || '').split('\n')[1] || '';
-  if (than && p && than.slice(0, 16) === p.slice(0, 16)) p = than;
+  // Tiêu đề lưu đã rút gọn: lấy câu đủ từ dòng 2 nội dung rồi cắt theo từ, có dấu … nếu dài.
+  if (than && p && than.slice(0, 16) === p.slice(0, 16)) p = than; else if (cut && p) p += '…';
   return m[1] + (m[2] ? ' ' + m[2] : '') + ': ' + catTu(p || than, 64);
 }
 const NHAN = /^(Địa điểm|Thành phần|Thời gian|Chủ trì|Chuẩn bị|Ghi chú|Lưu ý)\s*[:：]\s*(.+)$/i;

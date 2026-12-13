@@ -21,7 +21,8 @@ async function ve() {
     const q = NV.quyenPhat(), { cho, daPhat } = NV.chiaDS(tb);
     const the = (t, nhan = '') => {
       const c = NV.chuaDoc(t);
-      return `<div class="card" data-tb="${t.id}" style="${c ? 'border-color:var(--pri);border-width:2px' : ''}"><h3>${t.khan ? ic('cham') + ' ' : ''}${esc(NV.tieuGon(t.tieu_de, t.noi_dung))}</h3><div class="mut">${esc(ten(t.nguoi_phat))} · ${fmt(t.tao_luc)} ${nhan}${c ? '<span class="tag red">Chưa đọc</span>' : ''}</div></div>`;
+      // 2.1.0: chưa đọc = vạch màu bên trái + chấm + tiêu đề đậm + nhãn "Chưa đọc"; đã đọc = tiêu đề nhạt. Không dùng viền (dễ lẫn với lúc chạm).
+      return `<div class="card tb ${c ? 'tb-moi' : 'tb-doc'}" data-tb="${t.id}"><h3>${c ? '<span class="tb-cham" aria-hidden="true"></span>' : ''}${t.khan ? ic('cham') + ' ' : ''}${esc(NV.tieuGon(t.tieu_de, t.noi_dung))}</h3><div class="mut">${esc(ten(t.nguoi_phat))} · ${fmt(t.tao_luc)} ${nhan}${c ? '<span class="tag red">Chưa đọc</span>' : ''}</div></div>`;
     };
     khung().innerHTML = (q.phat ? `<button class="full" id="pt">${ic('loa', q.tuPhat ? 'Phát thông báo' : 'Soạn thông báo trình duyệt')}</button><div style="height:10px"></div>` : '')
       + (cho.length ? '<div class="muc"><b>Chưa phát</b></div><div class="luoi">' + cho.map(t => the(t, t.trang_thai === 'cho_duyet' ? '<span class="tag amb">Chờ duyệt</span> ' : '<span class="tag red">Bị trả lại</span> ')).join('') + '</div><div style="height:14px"></div>' : '')

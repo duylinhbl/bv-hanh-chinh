@@ -6,7 +6,7 @@ const { kiem, ket } = require('./lib');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('- bỏ qua v212_trinh_duyet: chưa cài playwright'); process.exit(0); }
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http'), { execSync } = require('child_process');
 const root = path.join(__dirname, '..');
-const BAN = fs.readFileSync(path.join(root, 'app.js'), 'utf8').match(/const BAN='(\d+)'/)[1];
+const BAN = fs.readFileSync(path.join(root, 'app.js'), 'utf8').match(/const BAN='([\d.]+)'/)[1];
 const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const defers = [...idx.matchAll(/<script defer src="([^"?]+)/g)].map(m => m[1]).filter(f => !/supabase|config/.test(f));
 const LOAI = { js: 'application/javascript; charset=utf-8', css: 'text/css; charset=utf-8', html: 'text/html; charset=utf-8', json: 'application/json', png: 'image/png', svg: 'image/svg+xml' };

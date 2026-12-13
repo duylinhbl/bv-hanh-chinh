@@ -21,6 +21,10 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(NV.catTu('một hai ba bốn', 8) === 'một hai…' && NV.catTu('ngắn', 10) === 'ngắn', 'cắt theo từ, không đứt ngang chữ');
   kiem(NV.tieuGon('Lịch mới: 12/12 08:00 Họp giao ban toàn viện mở rộng có mời…', 'x\nHọp giao ban toàn viện mở rộng có mời đại diện các khoa') === 'Lịch mới 12/12: Họp giao ban toàn viện mở rộng có mời đại diện các khoa', 'tiêu đề lịch bị cụt thì lấy đầy đủ từ thân');
   kiem(NV.tieuGon('Thông báo nghỉ lễ') === 'Thông báo nghỉ lễ', 'tiêu đề thường giữ nguyên');
+  // 2.1.0: ảnh anh gửi 12/12, tiêu đề máy chủ dạng "Lịch mới 11/12: …" hiện thành "11/12: : …" và cụt "bảo hiểm y"
+  kiem(NV.tieuGon('Lịch mới 11/12: Họp Tổ quyết toán bảo hiểm y…', '11/12/2026 · 14:30\nHọp Tổ quyết toán bảo hiểm y tế\nĐịa điểm: Phòng giao ban') === 'Lịch mới 11/12: Họp Tổ quyết toán bảo hiểm y tế', '2.1.0: tiêu đề lịch dạng mới không còn ": :", lấy đủ câu từ thân, không cụt giữa chữ');
+  kiem(!/: :/.test(NV.tieuGon('Thay đổi lịch 15/12: Khám bổ sung khám sức khỏe định kỳ, phát hiện Bệnh nghề nghiệp…', '15/12/2026 · 07:00\nKhám bổ sung khám sức khỏe định kỳ, phát hiện Bệnh nghề nghiệp Cán bộ, Công nhân phòng Quản lý chất lượng')) && /…$/.test(NV.tieuGon('Thay đổi lịch 15/12: Khám bổ sung khám sức khỏe định kỳ, phát hiện Bệnh nghề nghiệp…', '15/12/2026 · 07:00\nKhám bổ sung khám sức khỏe định kỳ, phát hiện Bệnh nghề nghiệp Cán bộ, Công nhân phòng Quản lý chất lượng')), '2.1.0: tin Thay đổi lịch không còn ": :", câu dài cắt theo từ có dấu …');
+  kiem(NV.tieuGon('HỦY lịch 20/12: Giao ban…', 'x\nNội dung khác hẳn') === 'HỦY lịch 20/12: Giao ban…', '2.1.0: tiêu đề cụt mà thân không khớp thì vẫn giữ dấu …');
   const nd = NV.tachNoiDung('12/12 08:00\nHọp giao ban\nĐịa điểm: Hội trường\nThành phần: A, B, C');
   kiem(nd.than === 'Họp giao ban' && nd.muc[0][0] === 'Thời gian' && nd.muc[1][1] === 'Hội trường' && nd.muc[2][1].join() === 'A,B,C', 'tách thời gian, địa điểm, thành phần (thành danh sách tên)');
   kiem(NV.tachNoiDung('').than === '' && !NV.tachNoiDung('').muc.length, 'nội dung trống không lỗi');

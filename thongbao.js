@@ -84,11 +84,13 @@
     return (c || s.slice(0, n)) + "…";
   };
   function tieuGon(tt, nd) {
-    const m = String(tt || "").match(/^(Lịch mới|Thay đổi lịch|HỦY lịch)\s*:?\s*(\d{1,2}\/\d{1,2})?\s*(\d{1,2}:\d{2})?\s*(.*)$/);
+    const m = String(tt || "").match(/^(Lịch mới|Thay đổi lịch|HỦY lịch)\s*:?\s*(\d{1,2}\/\d{1,2})?\s*(\d{1,2}:\d{2})?\s*:?\s*(.*)$/);
     if (!m) return catTu(tt, 110);
-    let p = (m[4] || "").replace(/…$/, "");
+    const raw = m[4] || "", cut = /…$/.test(raw);
+    let p = raw.replace(/…$/, "").trim();
     const than = String(nd || "").split("\n")[1] || "";
     if (than && p && than.slice(0, 16) === p.slice(0, 16)) p = than;
+    else if (cut && p) p += "…";
     return m[1] + (m[2] ? " " + m[2] : "") + ": " + catTu(p || than, 64);
   }
   var NHAN = /^(Địa điểm|Thành phần|Thời gian|Chủ trì|Chuẩn bị|Ghi chú|Lưu ý)\s*[:：]\s*(.+)$/i;
@@ -184,7 +186,7 @@
       const q = quyenPhat(), { cho, daPhat: daPhat2 } = chiaDS(tb);
       const the = (t, nhan = "") => {
         const c = chuaDoc(t);
-        return `<div class="card" data-tb="${t.id}" style="${c ? "border-color:var(--pri);border-width:2px" : ""}"><h3>${t.khan ? ic("cham") + " " : ""}${esc(tieuGon(t.tieu_de, t.noi_dung))}</h3><div class="mut">${esc(ten(t.nguoi_phat))} · ${fmt(t.tao_luc)} ${nhan}${c ? '<span class="tag red">Chưa đọc</span>' : ""}</div></div>`;
+        return `<div class="card tb ${c ? "tb-moi" : "tb-doc"}" data-tb="${t.id}"><h3>${c ? '<span class="tb-cham" aria-hidden="true"></span>' : ""}${t.khan ? ic("cham") + " " : ""}${esc(tieuGon(t.tieu_de, t.noi_dung))}</h3><div class="mut">${esc(ten(t.nguoi_phat))} · ${fmt(t.tao_luc)} ${nhan}${c ? '<span class="tag red">Chưa đọc</span>' : ""}</div></div>`;
       };
       khung().innerHTML = (q.phat ? `<button class="full" id="pt">${ic("loa", q.tuPhat ? "Phát thông báo" : "Soạn thông báo trình duyệt")}</button><div style="height:10px"></div>` : "") + (cho.length ? '<div class="muc"><b>Chưa phát</b></div><div class="luoi">' + cho.map((t) => the(t, t.trang_thai === "cho_duyet" ? '<span class="tag amb">Chờ duyệt</span> ' : '<span class="tag red">Bị trả lại</span> ')).join("") + '</div><div style="height:14px"></div>' : "") + '<div class="luoi">' + (daPhat2.map((t) => the(t)).join("") || '<p class="mut">Chưa có thông báo.</p>') + "</div>";
       $$("[data-tb]").forEach((c) => c.onclick = () => chiTiet(c.dataset.tb));

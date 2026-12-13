@@ -84,3 +84,16 @@ giao_dien.js  → nghiep_vu.js → du_lieu.js → Supabase (RLS + hàm SQL)
 - Hàm SQL mới: kiểm trên CSDL thật bằng khối `DO … RAISE EXCEPTION` (chạy rồi tự lùi, không để lại dữ liệu).
 - Trước khi đưa lên: mở mọi tab trên trình duyệt thật, cả máy đang giữ bản cũ.
 - Sau khi đưa lên: canh bảng lỗi (`loi_app`) 10 phút, có lỗi thì lùi bản ngay.
+
+## 7. Phiên bản và nhật ký thay đổi
+
+Từ 13/12/2026 app đánh số dạng **chính.phụ.vá**, bắt đầu từ **2.1.0** (anh Duy Linh chốt 12/12; các bản v208–v226 trước đó tính là đời 1 và 2.0).
+
+- **Vá (số cuối):** đợt chỉ sửa lỗi, không thêm gì người dùng phải học. 2.1.0 → 2.1.1.
+- **Phụ (số giữa):** đợt có tính năng mới hoặc đổi cách làm việc. 2.1.3 → 2.2.0.
+- **Chính (số đầu):** đổi lớn (cấu trúc dữ liệu, cách đăng nhập, bỏ chức năng). 2.4.1 → 3.0.0.
+- **Gộp theo đợt:** nhiều chỗ sửa gom vào một đợt phát hành, không phải mỗi lỗi một số. Sửa gấp vì sự cố đang chạy thì mới ra đợt vá riêng.
+- **Cách đổi số:** `tools/bump.sh va|phu|chinh` (hoặc `tools/bump.sh 2.1.0`). Số nằm ở 3 chỗ: `sw.js` (VS), `index.html` (?v= và B), `src/khung/giao_dien.js` (BAN); `tools/kiemtra.sh` chặn nếu lệch hoặc sai dạng.
+- **Nhật ký:** mỗi đợt ghi vào `docs/NHAT_KY.md`, mới nhất ở trên: số, ngày, mục Sửa lỗi / Thêm / Thay đổi, việc đã làm trên CSDL, cách quay lại.
+- **Tệp SQL của đợt** đặt tên theo số: `supabase/sql/2.1.0_<việc>.sql`, luôn có mục HOÀN TÁC.
+- **Biến PL/pgSQL** có tiền tố `v_` để không trùng tên cột (bài học 2.1.0: biến `ref` trùng cột `ref` làm nhắc việc lỗi).

@@ -24,4 +24,9 @@ kiem(/vpp_da_nhan_hang/.test(ee)&&/vpp_khoa_sau_nhan/.test(ee)&&!/^\s*(revoke|gr
 const vg=fs.readFileSync(d+'src/viec/giao_dien.js','utf8'), tg=fs.readFileSync(d+'src/thong_bao/giao_dien.js','utf8');
 kiem(!/id="nhanv"/.test(vg)&&/if \(q\.nhanViec\) NV\.nhanViec\(id/.test(vg),'v226: không còn nút Đã nhận việc, người nhận mở việc là tự ghi');
 kiem(/if \(NV\.tuGhiDaDoc\(ct\)\) ghiDoc\(\)/.test(tg)&&!/ic\('xong', 'Đã đọc'\)/.test(tg),'v226: không còn bấm Đã đọc, mở tin là tự ghi (lỗi mạng mới hiện nút thử lại)');
+
+// 2.1.0: thẻ thông báo phân biệt đã đọc / chưa đọc bằng lớp riêng, không dùng viền (viền xanh cũng hiện khi vừa chạm trên điện thoại)
+kiem(/tb-moi/.test(tg)&&/tb-doc/.test(tg)&&!/border-width:2px/.test(tg),'2.1.0: thẻ chưa đọc / đã đọc có lớp riêng, bỏ viền dày dễ lẫn');
+const css=fs.readFileSync(require('path').join(__dirname,'..','style.css'),'utf8');
+kiem(/@media \(hover:hover\)\{\.card\[data-id\]:hover/.test(css)&&/\.card\.tb-moi\{border-left:4px/.test(css),'2.1.0: viền xanh khi rê chuột chỉ trên máy có chuột, không dính lại trên điện thoại');
 ket('v224');

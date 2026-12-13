@@ -128,7 +128,7 @@ main{padding:16px;max-width:680px;margin:0 auto}
 /* Thẻ việc */
 .card{position:relative;background:var(--card);border:1px solid var(--vien-trong);border-radius:16px;padding:16px 18px;margin:0 0 12px;box-shadow:var(--sh)}
 .card[data-id],.card[data-tb],.card[data-ex],.card[data-lv]{cursor:pointer;touch-action:manipulation;transition:border-color .12s,background .12s}
-.card[data-id]:hover,.card[data-tb]:hover,.card[data-ex]:hover{border-color:var(--pri)}
+@media (hover:hover){.card[data-id]:hover,.card[data-tb]:hover,.card[data-ex]:hover{border-color:var(--pri)}}
 .card[data-id]:active,.card[data-tb]:active,.card[data-ex]:active{background:var(--soft)}
 
 .card h3{margin:0 0 6px;font-size:16px;font-weight:700;line-height:1.35;color:var(--pri2)}
@@ -703,3 +703,9 @@ i.ic[data-i=y-te]{--d:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org
      chữ trắng trên đó chỉ đạt ~2:1, đọc không nổi. */
   margin-left:8px;padding:0 5px;border-radius:10px;background:var(--red);color:var(--pri-tx);
   font-size:12px;font-weight:700;vertical-align:2px;font-variant-numeric:tabular-nums}
+
+/* 2.1.0: thẻ thông báo đã đọc / chưa đọc */
+.card.tb-moi{border-left:4px solid var(--pri);padding-left:15px}
+.card.tb-moi h3{font-weight:700}
+.tb-cham{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pri);margin-right:7px;vertical-align:middle}
+.card.tb-doc h3{font-weight:500;color:var(--mut)}
