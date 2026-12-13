@@ -14,9 +14,9 @@ for cap in "lich_truc:lich" "lich_ct:ct" "viec:viec" "thong_bao:thongbao" "vat_t
     --banner:js="// TỰ SINH từ src/$src/ bằng tools/thu_gon.sh — ĐỪNG SỬA TỆP NÀY, sửa trong src/$src/" --outfile="$out.js"
 done
 # v221: khung app. Lớp nghiệp vụ + dữ liệu (src/khung/nghiep_vu.js → du_lieu.js) đóng gói thành biến BVNV,
-# rồi ghép NGUYÊN VĂN giao diện khung (src/khung/giao_dien.js, script thường) phía sau → app.js. ĐỪNG SỬA app.js.
+# rồi ghép NGUYÊN VĂN vi tương tác (src/khung/hieu_ung.js, 2.2.0) + giao diện khung (src/khung/giao_dien.js, script thường) phía sau → app.js. ĐỪNG SỬA app.js.
 $ESB src/khung/nghiep_vu.js --bundle --format=iife --global-name=BVNV --charset=utf8 --legal-comments=none --log-level=warning --outfile=.khung_nv.tmp.js
-{ echo "// TỰ SINH từ src/khung/ bằng tools/thu_gon.sh — ĐỪNG SỬA TỆP NÀY, sửa trong src/khung/"; cat .khung_nv.tmp.js src/khung/giao_dien.js; } > app.js
+{ echo "// TỰ SINH từ src/khung/ bằng tools/thu_gon.sh — ĐỪNG SỬA TỆP NÀY, sửa trong src/khung/"; cat .khung_nv.tmp.js src/khung/hieu_ung.js src/khung/giao_dien.js; } > app.js
 rm -f .khung_nv.tmp.js
 for f in app lich ct viec thongbao kh tracuu vpp nd; do
   $ESB "$f.js" --minify-whitespace --minify-syntax --legal-comments=none --charset=utf8 --sourcemap --log-level=warning --outfile="$f.min.js"

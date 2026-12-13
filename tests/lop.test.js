@@ -78,6 +78,8 @@ console.log('Khung app (app.js)');
   const imp = t => [...t.matchAll(/from '([^']+)'/g)].map(x => x[1]);
   kiem(!goiMay.test(boChu(g)) && !/mayChu|BV_MAY_CHU|createClient|\.functions\b|\bsb\b/.test(boChu(g)), 'giao diện khung không gọi máy chủ, không giữ kết nối (trước v221: 34 chỗ)');
   kiem(imp(g).length === 0 && /const NV=BVNV;/.test(g), 'giao diện khung chỉ dùng nghiệp vụ khung qua BVNV');
+  const hu = doc('src/khung/hieu_ung.js');
+  kiem(imp(hu).length === 0 && !goiMay.test(boChu(hu)) && !/mayChu|BV_MAY_CHU|BVNV|\.functions\b|fetch\(/.test(boChu(hu)), 'vi tương tác (hieu_ung.js) chỉ là lớp giao diện: không import, không gọi máy chủ, không đụng nghiệp vụ');
   kiem(!/\bdocument\b|\bwindow\b|innerHTML|\$\(/.test(boChu(n)) && !goiMay.test(boChu(n)) && !/\.functions\b/.test(boChu(n)), 'nghiệp vụ khung không đụng màn hình, không gọi máy chủ');
   kiem(imp(n).every(x => /du_lieu|chung\/(ngay|phien)\.js/.test(x)), 'nghiệp vụ khung chỉ dùng lớp dữ liệu + phiên');
   kiem(!/\bdocument\b|innerHTML/.test(boChu(d)) && imp(d).every(x => /chung\/may_chu\.js/.test(x)), 'dữ liệu khung không đụng màn hình, không gọi ngược lên trên');
@@ -85,7 +87,7 @@ console.log('Khung app (app.js)');
   const args = ['--bundle', '--format=iife', '--global-name=BVNV', '--charset=utf8', '--legal-comments=none', path.join(R, 'src/khung/nghiep_vu.js'), '--outfile=' + tam, '--log-level=error'];
   try {
     execFileSync(eb, eb === 'npx' ? ['--yes', 'esbuild@0.24.0', ...args] : args, { stdio: 'pipe' });
-    kiem(doc('app.js').replace(/^\/\/ TỰ SINH.*\n/, '') === fs.readFileSync(tam, 'utf8') + g, 'app.js đúng là bản ghép mới nhất từ src/khung/ (không ai sửa tay)');
+    kiem(doc('app.js').replace(/^\/\/ TỰ SINH.*\n/, '') === fs.readFileSync(tam, 'utf8') + doc('src/khung/hieu_ung.js') + g, 'app.js đúng là bản ghép mới nhất từ src/khung/ (không ai sửa tay)');
   } catch (e) { kiem(false, 'gộp lại app.js được: ' + e.message.split('\n')[0]); }
 }
 

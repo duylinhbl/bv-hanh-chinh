@@ -193,6 +193,48 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
       await p.close();
     }
   }
+  // 3. 2.2.0 vi tương tác: thanh trượt dưới tab, số KPI chạy từ 0 lên, độ mượt khi CPU chậm 4 lần (giống điện thoại tầm trung).
+  {
+    const me = { id: 'u1', ho_ten: 'Nguyễn Văn Thử', auth_id: 'a1', vai_tro: 'quan_tri', la_quan_tri: true, hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null };
+    const { p, loi } = await moTab(b, me, 'toi', true);
+    // Ghi lại mọi giá trị ô KPI từ lúc trang mới nạp (trước khi app chạy).
+    // Chỉ ghi các lần đổi chữ trong ô (characterData): lần vẽ màn (childList) không tính, để thấy rõ từng bước chạy.
+    await p.addInitScript(() => { window.SO_KPI = {}; new MutationObserver(ms => { for (const m of ms) { const b = m.target.parentElement;
+      if (m.type !== 'characterData' || !b || !b.matches('.kpi b')) continue; const k = (b.nextElementSibling || {}).textContent || '?';
+      (window.SO_KPI[k] = window.SO_KPI[k] || []).push(m.target.nodeValue); } }).observe(document, { subtree: true, characterData: true }); });
+    await p.reload(); await p.waitForTimeout(1600);
+    const so = await p.evaluate(() => ({ ghi: window.SO_KPI, cuoi: [...document.querySelectorAll('.kpi b')].map(b => [(b.nextElementSibling || {}).textContent, b.textContent]) }));
+    const coSo = so.cuoi.filter(([, v]) => +v > 0);
+    if (!coSo.length) console.log('  - số KPI đều là 0 với dữ liệu giả: không có gì để chạy (' + JSON.stringify(so.cuoi) + ')');
+    else kiem(coSo.every(([k, v]) => { const d = (so.ghi[k] || []).map(x => +x.replace(/\D/g, '')); return d.length >= 2 && d[0] === 0 && d[d.length - 1] === +v && d.every((x, i) => !i || x >= d[i - 1]); }),
+      'số KPI chạy tăng dần từ 0 tới đúng số thật (' + coSo.map(([k]) => k + ': ' + (so.ghi[k] || []).join('>')).join('; ') + ')');
+    const viTriTt = sel => p.evaluate(s => { const k = document.querySelector(s), tt = k && k.querySelector(':scope > .tt'), on = k && k.querySelector(':scope > .on');
+      if (!tt || !on) return null; const x = +((tt.style.transform.match(/translate\(([-\d.]+)px/) || [])[1]);
+      return { x, dung: on.offsetLeft, mo: getComputedStyle(tt).opacity, nen: getComputedStyle(on).backgroundImage }; }, sel);
+    let nv = await viTriTt('nav');
+    kiem(nv && Math.abs(nv.x - nv.dung) < 1 && nv.mo === '1', 'thanh dưới: gạch sáng nằm đúng dưới tab đang mở' + JSON.stringify(nv));
+    let c2 = await viTriTt('.chon2');
+    kiem(c2 && Math.abs(c2.x - c2.dung) < 1 && c2.nen === 'none', 'Của tôi/Tôi giao: nền xanh là thanh trượt, nằm đúng tab đang chọn' + JSON.stringify(c2));
+    const x0 = c2 && c2.x;
+    await p.click('.chon2 [data-xem="giao"]'); await p.waitForTimeout(60);
+    const giua = await viTriTt('.chon2'); await p.waitForTimeout(600); c2 = await viTriTt('.chon2');
+    kiem(giua && c2 && Math.abs(c2.x - c2.dung) < 1 && c2.x > x0 && loi.length === 0, 'bấm Tôi giao: thanh trượt từ Của tôi sang, dừng đúng chỗ' + JSON.stringify({ x0, giua, c2 }) + (loi.length ? ' lỗi: ' + loi.join(' | ') : ''));
+    await p.click('nav button[data-t="ct"]'); await p.waitForTimeout(600); nv = await viTriTt('nav');
+    kiem(nv && Math.abs(nv.x - nv.dung) < 1 && loi.length === 0, 'chuyển sang tab Lịch: gạch sáng trượt theo' + JSON.stringify(nv));
+    // Độ mượt: CPU chậm 4 lần, chỉ dời thanh (không vẽ lại màn), đo khoảng cách giữa các khung hình.
+    const cdp = await p.context().newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const fps = await p.evaluate(() => new Promise(r => { const bs = [...document.querySelectorAll('nav > button')].filter(x => x.dataset.t !== 'moi'); const d = []; let t0 = 0, i = 0;
+      const doi = setInterval(() => { bs.forEach(x => x.classList.remove('on')); bs[i++ % bs.length].classList.add('on'); }, 200);
+      const f = t => { if (t0) d.push(t - t0); t0 = t; if (d.length < 90) requestAnimationFrame(f); else { clearInterval(doi); d.sort((a, b) => a - b); r({ giua: d[d.length >> 1], p95: d[Math.floor(d.length * .95)], cham: d.filter(x => x > 34).length }); } };
+      requestAnimationFrame(f); }));
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    kiem(fps.giua <= 20 && fps.cham <= 5, `thanh trượt mượt khi CPU chậm 4 lần: khung hình giữa ${fps.giua.toFixed(1)}ms, p95 ${fps.p95.toFixed(1)}ms, ${fps.cham}/90 khung chậm`);
+    // Giảm chuyển động: số hiện ngay, không chạy.
+    await p.emulateMedia({ reducedMotion: 'reduce' }); await p.reload(); await p.waitForTimeout(1200);
+    const so2 = await p.evaluate(() => window.SO_KPI);
+    kiem(!coSo.length || Object.keys(so2).length === 0, 'người bật giảm chuyển động: số hiện ngay, không chạy từng bước' + JSON.stringify(so2));
+    await p.close();
+  }
   // 2. Máy đang giữ bản cũ (v210) trong service worker, rồi có bản mới
   let cu = null; try { cu = fs.mkdtempSync(os.tmpdir() + '/v210-'); execSync(`git -C "${root}" archive d3e71d4 | tar -x -C "${cu}"`, { stdio: 'pipe' }) } catch (e) { cu = null }
   if (!cu) console.log('  - bỏ qua phần bản cũ: không lấy được v210 từ git');

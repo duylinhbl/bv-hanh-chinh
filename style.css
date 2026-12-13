@@ -127,7 +127,7 @@ main{padding:16px;max-width:680px;margin:0 auto}
 
 /* Thẻ việc */
 .card{position:relative;background:var(--card);border:1px solid var(--vien-trong);border-radius:16px;padding:16px 18px;margin:0 0 12px;box-shadow:var(--sh)}
-.card[data-id],.card[data-tb],.card[data-ex],.card[data-lv]{cursor:pointer;touch-action:manipulation;transition:border-color .12s,background .12s}
+.card[data-id],.card[data-tb],.card[data-ex],.card[data-lv]{cursor:pointer;touch-action:manipulation}   /* chuyển động: xem mục 2.2.0 cuối tệp */
 @media (hover:hover){.card[data-id]:hover,.card[data-tb]:hover,.card[data-ex]:hover{border-color:var(--pri)}}
 .card[data-id]:active,.card[data-tb]:active,.card[data-ex]:active{background:var(--soft)}
 
@@ -160,19 +160,20 @@ button{font:inherit;border:0;touch-action:manipulation;border-radius:12px;paddin
   color:var(--pri-tx);font-weight:650;letter-spacing:.2px;cursor:pointer;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 2px rgba(0,80,36,.22),
     0 6px 14px -5px rgba(0,120,52,.45);
-  transition:filter .14s,box-shadow .14s,transform .08s}
-button:hover{filter:brightness(1.06);
+  transition:filter .14s,box-shadow .14s,transform .18s cubic-bezier(.2,.8,.2,1)}
+/* 2.2.0: hover chỉ cho máy có chuột (điện thoại không còn dính trạng thái sau khi chạm); bấm thì lún rõ. */
+@media (hover:hover){button:hover{filter:brightness(1.06);transform:translateY(-2px);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 2px 4px rgba(0,80,36,.22),
-    0 10px 20px -6px rgba(0,120,52,.52)}
-button:active{transform:translateY(1px) scale(.995);
+    0 10px 20px -6px rgba(0,120,52,.52)}}
+button:active{transform:scale(.96);transition-duration:.06s;
   box-shadow:inset 0 2px 4px rgba(0,60,28,.28),0 1px 2px rgba(0,80,36,.25)}
 /* Bộ chọn này từng bị vỡ (v136-v169): một lần chèn xuống dòng biến 'button.sec'
    thành 'button .sec' nên mọi nút phụ hiện thành nút chính màu xanh đặc. */
 .sec{background:var(--card);color:var(--pri2);border:1.5px solid var(--pri);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(38,50,56,.08),0 4px 10px -6px rgba(0,120,52,.30)}
-.sec:hover{filter:none;background:var(--soft);
+@media (hover:hover){.sec:hover{filter:none;background:var(--soft);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(38,50,56,.10),0 8px 16px -8px rgba(0,120,52,.38)}
-button.sec:hover{background:var(--soft)}
+button.sec:hover{background:var(--soft)}}
 /* Xoá là việc nguy hiểm: để nút viền thay vì nút đặc, nó không được nổi ngang
    hành động thường. Đỏ gạch chỉ nằm ở chữ và đường viền; bấm vào mới đổi sang nền đỏ. */
 button.dng{background:var(--card);color:var(--red);border:1.5px solid var(--red);
@@ -709,3 +710,40 @@ i.ic[data-i=y-te]{--d:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org
 .card.tb-moi h3{font-weight:700}
 .tb-cham{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--pri);margin-right:7px;vertical-align:middle}
 .card.tb-doc h3{font-weight:500;color:var(--mut)}
+
+/* ---------- 2.2.0: vi tương tác (đi cùng src/khung/hieu_ung.js) ----------
+   Chỉ chuyển động transform/opacity để điện thoại giữ 60fps. Hover chỉ áp cho máy có chuột.
+   Người bật "giảm chuyển động" đã có luật chung ở trên (mọi transition ~0). */
+/* Thẻ bấm được: nâng 2px, bóng đậm dần bằng một lớp bóng phủ (đổi opacity, không vẽ lại bóng mỗi khung hình). */
+.card[data-id],.card[data-tb],.card[data-ex],.card[data-lv]{transition:border-color .16s,background .16s,transform .2s cubic-bezier(.2,.8,.2,1)}
+.card[data-id]::after,.card[data-tb]::after,.card[data-ex]::after,.card[data-lv]::after{content:"";position:absolute;inset:-1px;border-radius:inherit;
+  box-shadow:var(--sh2);opacity:0;transition:opacity .2s;pointer-events:none}
+@media (hover:hover){
+  .card[data-id]:hover,.card[data-tb]:hover,.card[data-ex]:hover,.card[data-lv]:hover{transform:translateY(-2px)}
+  .card[data-id]:hover::after,.card[data-tb]:hover::after,.card[data-ex]:hover::after,.card[data-lv]:hover::after{opacity:1}
+  .card[data-lv]:hover{border-color:var(--pri)}
+  nav button:hover{color:var(--pri2);transform:none;filter:none}
+  .chon2 button:hover{color:var(--tx);transform:none;filter:none}
+}
+.card[data-id]:active,.card[data-tb]:active,.card[data-ex]:active,.card[data-lv]:active{transform:scale(.985);transition-duration:.06s}
+.ds .vr:active{transform:scale(.99)}
+.ds .vr{transition:background .16s,transform .18s cubic-bezier(.2,.8,.2,1)}
+/* Nút ở thanh dưới: biểu tượng co lại khi bấm */
+nav button svg{transition:background .16s,transform .18s cubic-bezier(.2,.8,.2,1)}
+nav button:active svg{transform:scale(.88);transition-duration:.06s}
+nav button:active{transform:none}
+
+/* Thanh trượt dưới tab. JS gắn span.tt vào khung tab và lớp .co-tt vào khung. */
+.chon2,.vwtabs,.nh-t{position:relative}
+.tt{position:absolute;left:0;top:0;pointer-events:none;z-index:0;will-change:transform;
+  transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.tt-tren,.tt-duoi{width:100px;height:3px;border-radius:0 0 3px 3px;background:var(--pri);transform-origin:0 0}
+.tt-duoi{border-radius:3px 3px 0 0}
+.tt-doc{width:3px;height:100px;border-radius:0 3px 3px 0;background:var(--pri);transform-origin:0 0}
+.tt-nen{border-radius:10px;background:linear-gradient(160deg,var(--logo),var(--pri));
+  box-shadow:0 1px 2px rgba(0,80,36,.22),0 5px 12px -5px rgba(0,80,36,.40)}
+/* Khi đã có thanh trượt: nút đang chọn để trong suốt, nền do thanh trượt mang, chữ nằm trên thanh. */
+.chon2.co-tt button{position:relative;z-index:1;transition:color .2s}
+.chon2.co-tt button.on{background:none;box-shadow:none}
+nav.co-tt button.on svg{background:var(--soft)}
+@media (prefers-reduced-motion:reduce){.tt{transition:none}}

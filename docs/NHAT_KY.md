@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.2.0 (13/12/2026)
+
+**Thêm mới: vi tương tác** (CSS/JS thuần, `src/khung/hieu_ung.js` + mục 2.2.0 cuối `style.css`)
+- Thẻ việc/tin và nút: rê chuột thì nâng 2px, bóng đậm dần (chỉ máy có chuột; điện thoại không còn dính trạng thái sau khi chạm).
+- Bấm nút: lún rõ (thu nhỏ 4%); bấm thẻ: lún nhẹ; biểu tượng thanh dưới co lại khi bấm. iPhone cũng có hiệu ứng bấm.
+- Chuyển tab có thanh trượt: thanh dưới (gạch sáng trượt theo tab; máy tính là gạch dọc bên trái), Của tôi / Tôi giao (nền xanh trượt sang), tab bảng Excel, tháng ở Kế hoạch.
+- Số ở ô KPI (Quá hạn, Hôm nay, Đang mở; số tiền Kế hoạch) chạy tăng dần khi mở màn; số không đổi thì không chạy lại.
+- Chỉ chuyển động transform/opacity để giữ 60fps; đã đo khi giả lập CPU chậm 4 lần. Máy bật "giảm chuyển động" thì số hiện ngay, thanh nhảy thẳng.
+
+**CSDL:** không đổi. **Quay lại:** đưa main về bản 2.1.1 (10946bf).
+
 ## 2.1.1 (13/12/2026)
 
 **Sửa lỗi**

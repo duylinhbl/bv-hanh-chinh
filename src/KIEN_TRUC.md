@@ -28,3 +28,5 @@ Quy ước:
 Toàn app đã tách xong: 0 chỗ ngoài lớp dữ liệu gọi thẳng máy chủ (tests/lop.test.js quét mọi tệp trong src/ và ở gốc).
 Khung app: nghiep_vu.js + du_lieu.js đóng gói thành biến `BVNV` đặt đầu app.js; giao_dien.js (script thường) ghép nguyên văn phía sau, chỉ dùng `NV=BVNV`.
 Kết nối Supabase tạo 1 lần ở `chung/may_chu.js` (ketNoi), các màn dùng chung qua `globalThis.BV_MAY_CHU`.
+
+Vi tương tác (2.2.0): `src/khung/hieu_ung.js` là lớp giao diện dùng chung (không import, không gọi máy chủ), ghép vào app.js trước giao diện khung; tự gắn thanh trượt tab và chạy số KPI theo DOM, các màn không phải gọi.

@@ -161,7 +161,8 @@ kiem(/\.tb thead th\{[^}]*background:var\(--soft\)/.test(css),
 kiem(/^button\{[\s\S]*?background:linear-gradient\(180deg,var\(--logo\) 0%,var\(--pri\) 55%,var\(--pri2\) 100%\)/m.test(css),
   'nút chuyển sắc giữa ba sắc xanh, không phải mảng màu phẳng');
 kiem(/inset 0 1px 0 rgba\(255,255,255,\.28\)/.test(css), 'nút có vạch sáng mảnh ở mép trên');
-kiem(/button:active\{transform:translateY\(1px\) scale\(\.995\)/.test(css)
+// 2.2.0: lún rõ hơn (thu 4%) để có phản hồi khi bấm.
+kiem(/button:active\{transform:scale\(\.96\)/.test(css)
   && /button:active\{[^}]*inset 0 2px 4px/.test(css),
   'nhấn thì nút lún xuống và bóng thu vào trong');
 kiem(/\.sec\{[^}]*border:1\.5px solid var\(--pri\)/.test(css), 'nút phụ có viền xanh rõ');
