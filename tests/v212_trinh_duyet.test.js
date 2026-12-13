@@ -149,6 +149,8 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
     const nav = await p.evaluate(() => [...document.querySelectorAll('nav > button')].filter(x => x.offsetParent).map(x => { const r = x.getBoundingClientRect(), c = x.querySelector('span,small,i:not(:empty)');
       return { t: x.dataset.t, w: Math.round(r.width), h: Math.round(r.height), chu: !!(c && c.offsetWidth && getComputedStyle(c).display !== 'none') }; }));
     kiem(nav.length >= 5 && nav.length <= 7 && nav.every(n => n.w >= 44 && n.h >= 44) && !nav.some(n => n.t === 'tk'), '320px: thanh dưới ≤7 nút, mỗi nút ≥44×44, không còn nút Tôi' + JSON.stringify(nav));
+    const raNgoai = await p.evaluate(() => [...document.querySelectorAll('nav *')].filter(e => e.offsetWidth && !e.classList.contains('tt')).map(e => { const r = e.getBoundingClientRect(); return r.right > innerWidth + .5 || r.left < -.5 ? (e.className || e.tagName) + ' ' + Math.round(r.left) + '→' + Math.round(r.right) : ''; }).filter(Boolean));
+    kiem(raNgoai.length === 0, '320px: nút Giao việc (+) và mọi nhãn thanh dưới nằm gọn trong màn' + (raNgoai.length ? ' ' + raNgoai.join(', ') : ''));
     const hd = await p.evaluate(() => { const e = document.getElementById('hdtoi'); return e && { w: e.offsetWidth, role: e.getAttribute('role') }; });
     kiem(hd && hd.w > 0 && hd.role === 'button', 'tên người dùng trên đầu trang bấm được để mở Tài khoản');
     await p.click('#hdtoi'); await p.waitForTimeout(500);

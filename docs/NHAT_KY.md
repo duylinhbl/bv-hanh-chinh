@@ -8,7 +8,7 @@ Thử app theo 3 vai (người lần đầu, điện thoại màn nhỏ 320–36
 
 **Sửa lỗi / cải thiện**
 1. Màn đăng nhập: thêm 1 câu nói app làm gì và dòng "Quên mật khẩu? Báo phòng Tổ chức Hành chính để được đặt lại." (trước chỉ ghi "Quản lý hành chính").
-2. Thanh dưới trên điện thoại nhỏ: quản trị có 8 nút, chỉ còn biểu tượng, mỗi nút 40px. Nay "Tôi" (Tài khoản) chuyển lên đầu trang: bấm vào tên mình. Thanh dưới tối đa 7 nút, luôn có chữ, mỗi nút ≥44px. Số phiên bản ở đầu trang có nền tối để không bị dải trang trí che.
+2. Thanh dưới trên điện thoại nhỏ: quản trị có 8 nút, chỉ còn biểu tượng, mỗi nút 40px. Nay "Tôi" (Tài khoản) chuyển lên đầu trang: bấm vào tên mình. Thanh dưới tối đa 7 nút, luôn có chữ, mỗi nút ≥44px. Số phiên bản ở đầu trang có nền tối để không bị dải trang trí che. Màn ≤380px: nút "+" thu còn 44px, nhãn ghi "Giao", chữ 10px để 7 nhãn không chen nhau.
 3. Bảng "Việc trong năm" trên điện thoại: tên việc gãy ~10 dòng, cột trạng thái tràn mép phải. Nay mỗi việc là một dòng xếp chồng (tên việc đủ ngang, hạn và trạng thái ở dưới).
 4. Chi tiết việc: hạn ghi "10:00 11-12" không có năm, không cảnh báo. Nay ghi "10:00 · 11/12/2026" kèm nhãn đỏ "Quá hạn N ngày", vàng khi còn dưới 1 ngày.
 5. Vùng chạm trên điện thoại: nút hạn nhanh, ‹ › lịch, "Đổi trực", ô chọn năm, Của tôi/Tôi giao đều ≥44px; ô "+ Thêm người phối hợp" không còn bị cắt chữ.

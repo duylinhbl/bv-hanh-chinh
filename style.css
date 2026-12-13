@@ -785,3 +785,11 @@ header .hdr-top>small{background:rgba(0,60,28,.55);border-radius:99px;padding:2p
   .tb-nam td:nth-child(3)::before{content:"Hạn ";color:var(--mut);font-weight:400}
   .tb-nam td:nth-child(4){grid-column:2;text-align:right;white-space:nowrap}
 }
+
+/* 2.2.1: điện thoại ≤380px với 7 nút: nút + và nhãn nằm gọn trong ô 45px, nhãn không chen nhau */
+@media (max-width:380px){
+  nav button{font-size:10px;padding:4px 0;white-space:nowrap}
+  nav button>span{max-width:100%;overflow:hidden}
+  nav button[data-t=moi] i{width:44px;height:44px;margin-top:-14px;border-width:3px}
+  nav button[data-t=moi] .vh{display:none}
+}
