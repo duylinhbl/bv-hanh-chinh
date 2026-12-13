@@ -10,3 +10,6 @@ jobs:
         with: { node-version: 20 }
       - run: npm i --no-save playwright && npx playwright install --with-deps chromium
       - run: tests/chay_tat_ca.sh
+      # 2.2.1: khám màn nhỏ theo vai (tools/kham_man_nho.js), chỉ chạy khi lời commit có [kham]; không chặn kết quả kiểm thử.
+      - if: always() && contains(github.event.head_commit.message, '[kham]')
+        run: node tools/kham_man_nho.js || true

@@ -1,0 +1,58 @@
+// Bộ mở app trong trình duyệt với máy chủ giả, dùng chung cho tests/v212_trinh_duyet.test.js và tools/kham_man_nho.js (2.2.1).
+// tuy (tuỳ chọn): khach = chưa đăng nhập (ra màn đăng nhập); viec = danh sách việc giả thay cho 1 việc mặc định;
+// man = {width,height} cỡ màn. Không chạm máy chủ thật.
+const fs = require('fs'), path = require('path');
+const root = path.join(__dirname, '..');
+const BAN = fs.readFileSync(path.join(root, 'app.js'), 'utf8').match(/const BAN='([\d.]+)'/)[1];
+const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const defers = [...idx.matchAll(/<script defer src="([^"?]+)/g)].map(m => m[1]).filter(f => !/supabase|config/.test(f));
+const LOAI = { js: 'application/javascript; charset=utf-8', css: 'text/css; charset=utf-8', html: 'text/html; charset=utf-8', json: 'application/json', png: 'image/png', svg: 'image/svg+xml' };
+const vt = n => ({ id: 'v' + n, tieu_de: 'Việc ' + n, han: new Date(Date.now() + 864e5).toISOString(), trang_thai: 'moi', nguoi_nhan: 'u1', nguoi_giao: 'u2' });
+const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'z'};window.GOI=[];const GOP=${gop?'true':'false'};
+  const KD={me:${JSON.stringify(me)},viec:${JSON.stringify(ds)},ph:[],dem:2};
+  const q=t=>{GOI.push('from:'+t);const st={};const p=new Proxy(function(){},{get(_,k){
+    if(k==='then')return res=>res({data:st.single?null:[],error:null,count:0});
+    if(k==='single'||k==='maybeSingle')return()=>{st.single=true;return p};return()=>p}});return p};
+  window.supabase={createClient:()=>({from:q,rpc:async n=>{GOI.push('rpc:'+n);if(n==='khoi_dong')return{data:KD,error:null};
+      if(GOP&&n==='lich_truc_mo')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử'}],vi_tri:[{id:1,ten:'Trực chính'}],cam:[],duoc_xep:true,nhom:[],mine:[{ngay:'2099-01-02',vi_tri_id:1,thu_tu:1}],ky:[],doi:[],doi_duyet:[]},error:null};
+      if(GOP&&n==='lich_ct_mo')return{data:{quyen:true,ev:[],tp:[],tk:[]},error:null};
+      if(GOP&&n==='lich_ct_form')return{data:{khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'}],nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử'}],lanh_dao:[]},error:null};
+      if(GOP&&n==='viec_ds')return{data:{viec:${JSON.stringify(ds)},ph:[]},error:null};
+      if(GOP&&n==='viec_mo')return{data:{viec:${JSON.stringify(ds[0])},cn:[{id:9,nguoi_id:'u2',gio_bam:'2026-12-11T01:00:00Z',ghi_chu:'Đã xem hiện trường',trang_thai:null}],ph:['u2']},error:null};
+      if(GOP&&n==='viec_form')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử',khoa_phong:null},{id:'u2',ho_ten:'Sếp',khoa_phong:{ten:'KHOA NỘI'}}],loai:[{id:1,nhom:'Hành chính',ten:'Sửa chữa',buoc:[{ten:'Khảo sát'}],can_cu:null}]},error:null};
+      const TB1={id:'t1',tieu_de:'Họp giao ban',noi_dung:'Nội dung họp\\nĐịa điểm: Hội trường',nguoi_phat:'u2',tao_luc:'2026-12-11T01:00:00Z',trang_thai:'da_phat',khan:false,toan_vien:true};
+      if(GOP&&n==='thong_bao_ds')return{data:{tb:[{...TB1,la_nguoi_nhan:true,da_doc_luc:null}],chua_doc:1},error:null};
+      if(GOP&&n==='thong_bao_mo')return{data:{tb:TB1,la_nguoi_nhan:true,da_doc_luc:null,tinh_hinh:[],duyet_duoc:false},error:null};
+      if(GOP&&n==='thong_bao_form')return{data:{khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'}],pham_vi:[]},error:null};
+      const KY={id:'ky1',thang:'2099-01-01',trang_thai:'mo',han_dang_ky:null},DONG=[{ma:'A1',so_luong:2,so_luong_khoa:null,ghi_chu:'',ten:'Bút bi xanh',nhom:'VPP',dvt:'cây'}];
+      if(GOP&&n==='vat_tu_mo')return{data:{ky:KY,don:{id:'d1',ky_id:'ky1',khoa_phong_id:'k1',trang_thai:'nhap'},dong:DONG,gia:{A1:5000},to_khoa:{to_so:3,khoi:'VP',ten:'KHOA KHÁM BỆNH'},han_muc:{VPP:100000,DCHC:0,BM:0}},error:null};
+      if(GOP&&n==='vat_tu_qt')return{data:{la_tchc:true,ky_ds:[KY],ky:KY,tinh_hinh:[{khoa_phong_id:'k1',ten:'KHOA KHÁM BỆNH',to_so:3,khoi:'VP',dang_ky_id:'d1',trang_thai:'da_gui',chi_vpp:10000,hm_vpp:100000,chi_dchc:0,hm_dchc:0,chi_bm:0,hm_bm:0}]},error:null};
+      if(GOP&&n==='vat_tu_don')return{data:{don:{id:'d1',ky_id:'ky1',khoa_phong_id:'k1',trang_thai:'da_gui'},dong:DONG.map(x=>({...x,don_gia:5000}))},error:null};
+      if(GOP&&n==='vat_tu_gia')return{data:{ky_ds:[KY],ky:KY,dvt:['cây'],bang_gia:[{ma:'A1',ten:'Bút bi xanh',nhom:'VPP',dvt:'cây',dang_dung:true,don_gia:5000,gia_truoc:4800}]},error:null};
+      if(GOP&&n==='tai_khoan_mo')return{data:{xem_tc:true,chua_bat_push:[{ho_ten:'Người Chưa Bật',khoa:'KHOA NỘI',da_dang_nhap:true,so_may:0}],suc_khoe:{sao_luu:{luc:new Date().toISOString(),so_bang:58,so_dong:9000,so_tep:3,ok:true},kiem_thu:[{dot:'d',luc:new Date().toISOString(),ten:'A1',dat:true}],bao_cao:{tu:'2026-12-01',luc:'2026-12-08T01:00:00Z',ok:true,so_viec:31}}},error:null};
+      if(GOP&&n==='nguoi_dung_ds')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử',so_dien_thoai:'0909000111',vai_tro:'nhan_vien',la_quan_tri:true,hoat_dong:true,auth_id:'a1',khoa_phong_id:'k1'},{id:'u2',ho_ten:'Sếp',so_dien_thoai:'0909000222',vai_tro:'bgd',hoat_dong:true,auth_id:null,khoa_phong_id:null}],khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'}]},error:null};
+      if(GOP&&n==='ke_hoach_mo')return{data:{nhap_tc:true,dong:[{id:1,thu_tu:1,stt:'B',hang_muc:'TỔNG THU',cap:0,kh_nam:9e9},{id:2,thu_tu:2,stt:'II',hang_muc:'CHI THƯỜNG XUYÊN',cap:1,kh_nam:5e9},{id:3,thu_tu:3,stt:'5',hang_muc:'Điện',cap:2,kh_nam:1e8,thang:[1e6,2e6]},{id:4,thu_tu:4,stt:'D',hang_muc:'THU-CHI',cap:0,kh_nam:1}]},error:null};
+      if(GOP&&n==='tra_thuoc_mo')return{data:{quyen:true,tong:307,co_icd:true},error:null};
+      if(GOP&&n==='tra_icd')return{data:{ma:[{ma:'I10',ten:'Tăng huyết áp vô căn (nguyên phát)',k_chinh:false}],huy:[]},error:null};
+      if(GOP&&n==='doc_thong_bao')return{data:{da_doc_luc:'2026-12-12T03:00:00Z',chua_doc:0},error:null};
+      if(!GOP&&/_mo$/.test(n))return{data:null,error:{code:'PGRST202',message:'Could not find the function (chưa có hàm)'}};
+      return{data:n==='ds_nguoi_truc'?[]:null,error:null}},
+    functions:{invoke:async()=>({data:{}})},channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){},
+    auth:{getSession:async()=>{await new Promise(r=>setTimeout(r,${tuy.khach?0:800}));return{data:{session:${tuy.khach?'null':"{user:{id:'a1'}}"}},error:null}},signOut:async()=>{},onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}},
+    storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:'about:blank'}}),createSignedUrls:async()=>({data:[]}),upload:async()=>({})})}})};`; };
+
+async function moTab(b, me, hash, gop, tuy = {}) {
+  const p = await b.newPage({ viewport: tuy.man || { width: 400, height: 800 } }); const loi = [];
+  p.on('pageerror', e => { if (!/ServiceWorker|sw\.js/i.test(e.message)) loi.push(e.message.slice(0, 120)) });
+  const html = `<!doctype html><html><head><link rel="stylesheet" href="style.min.css"></head><body><div id="app"></div><div id="toast"></div>
+    <script>${gia(me, gop, tuy)}</script>${defers.map(f => `<script defer src="${f}?v=${BAN}"></script>`).join('')}</body></html>`;
+  await p.route('https://app.test/**', r => { const u = new URL(r.request().url()); const f = u.pathname.slice(1);
+    if (!f) return r.fulfill({ contentType: 'text/html; charset=utf-8', body: html });
+    const fp = path.join(root, f); return fs.existsSync(fp) ? r.fulfill({ contentType: LOAI[f.split('.').pop()] || 'text/plain', body: fs.readFileSync(fp) }) : r.fulfill({ status: 404, body: '' }) });
+  await p.goto('https://app.test/');
+  if (!tuy.khach) await p.evaluate(m => { localStorage.setItem('sb-x-auth-token', '{"user":{"id":"a1"}}'); localStorage.setItem('bv_danhba_v1', '[{"id":"u1","ho_ten":"Thử"},{"id":"u2","ho_ten":"Sếp"}]');
+    localStorage.setItem('bv_khoi_v1', JSON.stringify({ uid: 'a1', me: m, viec: [], ph: [], dem: 0 })) }, me);
+  await p.goto('https://app.test/#' + hash); await p.reload();
+  return { p, loi };
+}
+module.exports = { root, BAN, defers, LOAI, vt, gia, moTab };

@@ -1,0 +1,77 @@
+// 2.2.1: khám app trên màn nhỏ theo vai người dùng, bằng máy chủ giả (không chạm dữ liệu thật).
+// Chạy trên CI khi lời commit có "[kham]" (xem .github/workflows/kiem-thu.yml), hoặc tay: node tools/kham_man_nho.js [thư mục ảnh]
+// In ra từng màn: chữ/khối tràn ngang, ô bấm nhỏ hơn 44px, chữ bị cắt, chữ nhỏ hơn 12px; kèm ảnh JPEG (dòng KMN_ANH, chia khúc).
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const { moTab } = require('../tests/trinh_duyet_gia.js');
+const THU_MUC = process.argv[2] || '';
+const ngay = d => new Date(Date.now() + d * 864e5).toISOString();
+const VIEC = [
+  { id: 'v1', tieu_de: 'Khám sức khỏe định kỳ cho công nhân nông trường Bà Rịa - Kampong Thom đợt 2 năm 2026', han: ngay(-2), trang_thai: 'dang_lam', nguoi_nhan: 'u1', nguoi_giao: 'u2' },
+  { id: 'v2', tieu_de: 'Tổng hợp báo cáo chi phí tháng 12 gửi Tổng công ty', han: ngay(0.2), trang_thai: 'moi', nguoi_nhan: 'u1', nguoi_giao: 'u2' },
+  { id: 'v3', tieu_de: 'Sửa máy lạnh phòng Hành chính', han: ngay(1), trang_thai: 'moi', nguoi_nhan: 'u1', nguoi_giao: 'u1' },
+  { id: 'v4', tieu_de: 'Rà soát hồ sơ nhân sự hết hạn hợp đồng quý I/2027 và đề xuất ký tiếp', han: ngay(2), trang_thai: 'cho_xac_nhan', nguoi_nhan: 'u1', nguoi_giao: 'u2' },
+  { id: 'v5', tieu_de: 'Kiểm kê tài sản cố định cuối năm', han: ngay(20), trang_thai: 'dang_lam', nguoi_nhan: 'u1', nguoi_giao: 'u2' },
+];
+const VAI = {
+  quan_tri: { id: 'u1', ho_ten: 'Bùi Lê Duy Linh', chuc_vu: 'Trưởng phòng Tổ chức Hành chính', auth_id: 'a1', vai_tro: 'quan_tri', la_quan_tri: true, hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null },
+  nhan_vien: { id: 'u1', ho_ten: 'Nguyễn Thị Kim Hằng', chuc_vu: 'Điều dưỡng', auth_id: 'a1', vai_tro: 'nhan_vien', la_quan_tri: false, hoat_dong: true, khoa_phong_id: null, vat_tu: false, khoa_phong: null },
+};
+const MAN = [{ width: 320, height: 568 }, { width: 360, height: 740 }];
+const MAN_HINH = { toi: 'Việc của tôi', giao: 'Tôi giao', moi: 'Giao việc', chitiet: 'Chi tiết việc', ct: 'Lịch công tác', lt: 'Lịch trực', tc: 'Tra cứu', vt: 'Vật tư', tb: 'Tin', tk: 'Tôi' };
+
+// Khám một màn: chạy trong trang.
+const kham = () => {
+  const W = innerWidth, ds = [...document.querySelectorAll('body *')];
+  const thay = e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0; };
+  const trongCuon = e => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if ((o === 'auto' || o === 'scroll') && p.scrollWidth > p.clientWidth) return true; } return false; };
+  const ten = e => (e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '')) + ' «' + (e.textContent || e.value || e.placeholder || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 40) + '»';
+  const ngoai = [], nho = {}, cat = [];
+  let chuNho = 0;
+  for (const e of ds) {
+    if (!thay(e)) continue;
+    const r = e.getBoundingClientRect();
+    if ((r.right > W + 1 || r.left < -1) && !trongCuon(e) && getComputedStyle(e).position !== 'fixed') ngoai.push(ten(e) + ' ' + Math.round(r.left) + '→' + Math.round(r.right));
+    const bam = e.matches('button,a[href],input:not([type=hidden]),select,textarea,[role=tab],[data-id],[data-tb],[onclick],label[for]');
+    if (bam && (r.height < 44 || r.width < 44) && !e.closest('nav') ) { const k = ten(e).replace(/«.*»/, '') + ' ' + Math.round(r.width) + 'x' + Math.round(r.height); nho[k] = nho[k] || ten(e); }
+    const s = getComputedStyle(e);
+    if ((s.overflow === 'hidden' || s.overflowX === 'hidden') && e.scrollWidth > e.clientWidth + 2 && e.children.length === 0 && s.textOverflow !== 'ellipsis') cat.push(ten(e));
+    if (e.children.length === 0 && (e.textContent || '').trim() && parseFloat(s.fontSize) < 12) chuNho++;
+  }
+  // Nút thanh dưới khám riêng: cả khối nút là chỗ bấm
+  const nav = [...document.querySelectorAll('nav > button')].filter(thay).map(b => { const r = b.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height); });
+  return { tran: document.documentElement.scrollWidth - W, ngoai: ngoai.slice(0, 12), so_ngoai: ngoai.length, nho: Object.values(nho).length ? Object.entries(nho).slice(0, 15).map(([k]) => k) : [], so_nho: Object.keys(nho).length, cat: cat.slice(0, 8), chu_nho: chuNho, nav, chu: (document.querySelector('#nd') || document.body).innerText.replace(/\s+/g, ' ').slice(0, 300) };
+};
+
+const inAnh = async (p, ten) => {
+  const buf = await p.screenshot({ fullPage: true, type: 'jpeg', quality: 50 });
+  if (THU_MUC) { fs.mkdirSync(THU_MUC, { recursive: true }); fs.writeFileSync(path.join(THU_MUC, ten + '.jpg'), buf); }
+  const b64 = buf.toString('base64'), K = 7000;
+  for (let i = 0; i * K < b64.length; i++) console.log(`KMN_ANH ${ten} ${i} ${b64.slice(i * K, (i + 1) * K)}`);
+  console.log(`KMN_ANH_HET ${ten} ${Math.ceil(b64.length / K)}`);
+};
+
+(async () => {
+  const b = await chromium.launch();
+  for (const man of MAN) {
+    // Vai 1: người mở app lần đầu (chưa đăng nhập)
+    { const { p, loi } = await moTab(b, VAI.nhan_vien, 'toi', true, { khach: true, man, viec: VIEC });
+      await p.waitForSelector('#sdt', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(400);
+      console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai: 'khach', ten: 'dang_nhap', loi, ...(await p.evaluate(kham)) }));
+      await inAnh(p, `${man.width}_khach_dang_nhap`); await p.close(); }
+    for (const vai of ['quan_tri', 'nhan_vien']) {
+      const { p, loi } = await moTab(b, VAI[vai], 'toi', true, { man, viec: VIEC });
+      await p.waitForTimeout(1800);
+      const cac = vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
+      for (const t of cac) {
+        if (t === 'chitiet') { await p.evaluate(() => window.BVAPP.veTab('toi')); await p.waitForTimeout(500); await p.evaluate(() => window.BVAPP.chiTiet('v1')); await p.waitForSelector('#lui', { timeout: 3000 }).catch(() => {}); }
+        else await p.evaluate(x => window.BVAPP.veTab(x), t);
+        await p.waitForTimeout(900); await p.evaluate(() => scrollTo(0, 0));
+        console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, loi: loi.splice(0), ...(await p.evaluate(kham)) }));
+        await inAnh(p, `${man.width}_${vai}_${t}`);
+      }
+      await p.close();
+    }
+  }
+  await b.close();
+})().catch(e => { console.error(e); process.exit(1); });
