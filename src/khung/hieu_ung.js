@@ -40,7 +40,7 @@ const HIEU_UNG=(()=>{
     const bd=performance.now();
     // Đổi nodeValue của nút chữ (không thay nút) để bộ theo dõi DOM không bị gọi mỗi khung hình.
     const buoc=t=>{if(!b.isConnected)return;const k=diem((t-bd)/THOI_GIAN_SO);
-      nut.nodeValue=vietSo(tu+(goc.so-tu)*k,goc.nhom);if(k<1)requestAnimationFrame(buoc)};
+      const v=vietSo(tu+(goc.so-tu)*k,goc.nhom);if(nut.nodeValue!==v)nut.nodeValue=v;if(k<1)requestAnimationFrame(buoc)};   // số không đổi thì không ghi
     nut.nodeValue=vietSo(tu,goc.nhom);requestAnimationFrame(buoc);
   }
 

@@ -206,11 +206,12 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
     const so = await p.evaluate(() => ({ ghi: window.SO_KPI, cuoi: [...document.querySelectorAll('.kpi b')].map(b => [(b.nextElementSibling || {}).textContent, b.textContent]) }));
     const coSo = so.cuoi.filter(([, v]) => +v > 0);
     if (!coSo.length) console.log('  - số KPI đều là 0 với dữ liệu giả: không có gì để chạy (' + JSON.stringify(so.cuoi) + ')');
-    else kiem(coSo.every(([k, v]) => { const d = (so.ghi[k] || []).map(x => +x.replace(/\D/g, '')); return d.length >= 2 && d[0] === 0 && d[d.length - 1] === +v && d.every((x, i) => !i || x >= d[i - 1]); }),
+    else kiem(coSo.every(([k, v]) => { const d = (so.ghi[k] || []).map(x => +x.replace(/\D/g, '')); return d.length >= 2 && d[0] === 0 && d[d.length - 1] === +v && d.length < 30 && d.every((x, i) => !i || x >= d[i - 1]); }),
       'số KPI chạy tăng dần từ 0 tới đúng số thật (' + coSo.map(([k]) => k + ': ' + (so.ghi[k] || []).join('>')).join('; ') + ')');
     const viTriTt = sel => p.evaluate(s => { const k = document.querySelector(s), tt = k && k.querySelector(':scope > .tt'), on = k && k.querySelector(':scope > .on');
       if (!tt || !on) return null; const x = +((tt.style.transform.match(/translate\(([-\d.]+)px/) || [])[1]);
-      return { x, dung: on.offsetLeft, mo: getComputedStyle(tt).opacity, nen: getComputedStyle(on).backgroundImage }; }, sel);
+      const mt = getComputedStyle(tt).transform, dang = mt === 'none' ? 0 : +new DOMMatrix(mt).m41;   // vị trí đang vẽ thật (giữa chừng khi đang trượt)
+      return { x, dang, dung: on.offsetLeft, mo: getComputedStyle(tt).opacity, nen: getComputedStyle(on).backgroundImage }; }, sel);
     let nv = await viTriTt('nav');
     kiem(nv && Math.abs(nv.x - nv.dung) < 1 && nv.mo === '1', 'thanh dưới: gạch sáng nằm đúng dưới tab đang mở' + JSON.stringify(nv));
     let c2 = await viTriTt('.chon2');
@@ -218,7 +219,7 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
     const x0 = c2 && c2.x;
     await p.click('.chon2 [data-xem="giao"]'); await p.waitForTimeout(60);
     const giua = await viTriTt('.chon2'); await p.waitForTimeout(600); c2 = await viTriTt('.chon2');
-    kiem(giua && c2 && Math.abs(c2.x - c2.dung) < 1 && c2.x > x0 && loi.length === 0, 'bấm Tôi giao: thanh trượt từ Của tôi sang, dừng đúng chỗ' + JSON.stringify({ x0, giua, c2 }) + (loi.length ? ' lỗi: ' + loi.join(' | ') : ''));
+    kiem(giua && c2 && giua.dang > x0 + 1 && giua.dang < c2.x - 1 && Math.abs(c2.dang - c2.dung) < 1 && loi.length === 0, 'bấm Tôi giao: thanh trượt từ Của tôi sang, dừng đúng chỗ' + JSON.stringify({ x0, giua, c2 }) + (loi.length ? ' lỗi: ' + loi.join(' | ') : ''));
     await p.click('nav button[data-t="ct"]'); await p.waitForTimeout(600); nv = await viTriTt('nav');
     kiem(nv && Math.abs(nv.x - nv.dung) < 1 && loi.length === 0, 'chuyển sang tab Lịch: gạch sáng trượt theo' + JSON.stringify(nv));
     // Độ mượt: CPU chậm 4 lần, chỉ dời thanh (không vẽ lại màn), đo khoảng cách giữa các khung hình.
