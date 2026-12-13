@@ -65,11 +65,11 @@
   // src/tai_khoan/nghiep_vu.js
   var VAI = { nhan_vien: "Nhân viên", truong_khoa: "Trưởng khoa / ĐD trưởng", tchc: "Tổ chức Hành chính", bgd: "Ban Giám đốc" };
   var CO = [
-    ["la_quan_tri", "Quản trị", "Phân quyền, xoá được mọi mục, xem sức khỏe hệ thống"],
+    ["la_quan_tri", "Quản trị", "Phân quyền, xóa mọi mục, xem tình trạng hệ thống"],
     ["nhap_tc", "Nhập chi phí", "Nhập phiếu đề nghị thanh toán, quản lý vật tư"],
     ["duoc_xep_lich", "Xếp lịch trực", "Lập và công bố lịch trực"],
     ["duoc_nop_don", "Nộp đơn vật tư", "Gửi đơn vật tư thay khoa"],
-    ["khong_truc", "Không xếp trực", "Nghỉ phép, thai sản, hợp đồng — bỏ khỏi lịch trực"]
+    ["khong_truc", "Không xếp trực", "Nghỉ phép, thai sản, hợp đồng: không xếp vào lịch trực"]
   ];
   var SAO_LUU_HAN_MS = 36 * 36e5;
   var SDT_NGAN = 9;
@@ -172,8 +172,8 @@
   }
   var loiVN = (m) => {
     m = String(m || "");
-    if (/quản trị đang hoạt động/i.test(m)) return "Phải còn ít nhất một quản trị. Hãy chỉ định người khác trước.";
-    if (/row-level security|permission denied/i.test(m)) return "Chỉ quản trị mới sửa được phần này";
+    if (/quản trị đang hoạt động/i.test(m)) return "Phải còn ít nhất một quản trị. Chỉ định quản trị khác trước.";
+    if (/row-level security|permission denied/i.test(m)) return "Chức năng dành cho quản trị";
     if (/duplicate key/i.test(m)) return "Số điện thoại này đã có tài khoản";
     return m || "Không làm được, thử lại";
   };
@@ -219,7 +219,7 @@
   var conMoi = (l) => l === app().luot();
   var ic = (i, chu = "") => `<i class="ic" data-i="${i}"></i>${chu ? " " + chu : ""}`;
   var gio = (t) => t ? new Date(t).toLocaleString("vi-VN", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "chưa có";
-  var TT_PUSH = { bat: "Đang bật", tat: "Chưa bật", chan: "Đang bị chặn", ios: "Cần thêm app vào Màn hình chính", khong: "Máy không hỗ trợ" };
+  var TT_PUSH = { bat: "Đang bật", tat: "Chưa bật", chan: "Đang bị chặn", ios: "Cần thêm vào Màn hình chính", khong: "Thiết bị không hỗ trợ" };
   async function veTaiKhoan() {
     const l = app().luot(), me = app().me;
     khung().innerHTML = "Đang tải…";
@@ -241,7 +241,7 @@
     ganPush();
     ganChucNang();
   }
-  var thePush = (st) => `<h3>Thông báo trên máy này</h3><div class="mut">${TT_PUSH[st]}</div>${st === "tat" ? `<button class="full" id="bp">${ic("chuong", "Bật thông báo")}</button>` : st === "bat" ? `<button class="sec full" id="tp">${ic("tat-chuong", "Tắt thông báo trên máy này")}</button>` : ""}`;
+  var thePush = (st) => `<h3>Thông báo trên thiết bị này</h3><div class="mut">${TT_PUSH[st]}</div>${st === "tat" ? `<button class="full" id="bp">${ic("chuong", "Bật thông báo")}</button>` : st === "bat" ? `<button class="sec full" id="tp">${ic("tat-chuong", "Tắt thông báo trên thiết bị này")}</button>` : ""}`;
   function ganPush() {
     const veLai = async () => {
       const o = $("#tbmay");
@@ -265,13 +265,13 @@
       veLai();
     };
   }
-  var theChuaBat = ({ daDN, chuaDN }) => '<h3>Ai chưa bật thông báo</h3><div class="mut">' + (daDN.length ? "<b>Đã đăng nhập nhưng chưa bật (" + daDN.length + "):</b><br>" + daDN.map((x) => esc(x.ho_ten) + (x.khoa ? " · " + esc(x.khoa) : "")).join("<br>") + "<br><br>" : "") + "<b>Chưa đăng nhập lần nào:</b> " + chuaDN + " người</div>";
-  var theSucKhoe = (muc) => "<h3>Sức khỏe hệ thống</h3>" + muc.map((m) => `<div class="row" style="justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--vien)">
+  var theChuaBat = ({ daDN, chuaDN }) => '<h3>Người chưa bật thông báo</h3><div class="mut">' + (daDN.length ? "<b>Đã đăng nhập nhưng chưa bật (" + daDN.length + "):</b><br>" + daDN.map((x) => esc(x.ho_ten) + (x.khoa ? " · " + esc(x.khoa) : "")).join("<br>") + "<br><br>" : "") + "<b>Chưa đăng nhập lần nào:</b> " + chuaDN + " người</div>";
+  var theSucKhoe = (muc) => "<h3>Tình trạng hệ thống</h3>" + muc.map((m) => `<div class="row" style="justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--vien)">
     <span>${ic(m.dat ? "xong" : "canh-bao")}  ${esc(m.ten)}</span><span class="mut" style="text-align:right">${esc((m.luc ? gio(m.luc) + " · " : "") + m.chiTiet)}</span></div>` + (m.hong && m.hong.length ? `<div class="mut" style="padding:4px 0 8px">Lỗi: ${m.hong.map(esc).join("; ")}</div>` : "")).join("");
   var nutChucNang = (q, xemTC) => `<div class="card tkn"><h3 class="chimay">Chức năng</h3>${xemTC ? `<button class="full" id="kh">${ic("bieu-do", "Kế hoạch – sử dụng chi phí")}</button>` : ""}
   ${q.quanLyVatTu ? `<button class="sec full" id="vppq">${ic("thu-muc", "Quản lý kỳ vật tư")}</button><button class="sec full" id="vppg">${ic("bang", "Danh mục và giá vật tư")}</button>` : ""}
   ${q.loaiViec ? `<button class="sec full" id="lvds">${ic("thu-muc", "Danh mục loại việc")}</button>` : ""}
-  ${q.quanTri ? `<button class="sec full" id="ndql">${ic("nguoi", "Người dùng &amp; phân quyền")}</button>` : ""}
+  ${q.quanTri ? `<button class="sec full" id="ndql">${ic("nguoi", "Người dùng và phân quyền")}</button>` : ""}
   <button class="sec full" id="ra">${ic("ra", "Đăng xuất")}</button></div>`;
   function ganChucNang() {
     if ($("#kh")) $("#kh").onclick = () => app().moTep(["kh.js"], () => window.KH.ve());
@@ -283,7 +283,7 @@
   }
   var L = { loc: "", locKhoa: "", chuaTK: false, dangMo: null };
   async function veNguoiDung() {
-    if (!vaoDuoc(app().me)) return toast("Chỉ quản trị mới vào được");
+    if (!vaoDuoc(app().me)) return toast("Chức năng dành cho quản trị");
     khung().innerHTML = '<p class="mut">Đang tải danh sách…</p>';
     Object.assign(L, { loc: "", locKhoa: "", chuaTK: false, dangMo: null });
     try {
@@ -297,7 +297,7 @@
     const { ds, khoa } = nguoi(), l = locNguoi(ds, L), qt = demQuanTri(ds), ctk = demChuaTK(ds);
     const nhan = (n) => nhanQuyen(n).map(([t, k]) => `<span class="tag${k ? " " + k : ""}">${esc(t)}</span>`).join(" ");
     khung().innerHTML = `<div class="card">
-    <h3>Người dùng &amp; phân quyền</h3>
+    <h3>Người dùng và phân quyền</h3>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px">
       <input id="ndtim" placeholder="Tìm theo tên hoặc số điện thoại" value="${esc(L.loc)}" style="flex:1;min-width:180px">
       <select id="ndkhoa" aria-label="Lọc theo khoa" style="width:auto">
@@ -311,7 +311,7 @@
       <div class="n"><h3>${esc(n.ho_ten)}</h3>
         <div class="mut">${esc(VAI[n.vai_tro] || n.vai_tro)}${n.khoa_phong_id ? " · " + esc(tenKhoa(n.khoa_phong_id)) : ""}</div>
         ${nhan(n) ? `<div class="row" style="gap:4px;margin-top:5px">${nhan(n)}</div>` : ""}</div>
-      <div class="p"><span>${esc(n.so_dien_thoai || "")}</span></div></div>`).join("") : '<div class="ds-trong">Không có ai khớp.</div>'}</div>
+      <div class="p"><span>${esc(n.so_dien_thoai || "")}</span></div></div>`).join("") : '<div class="ds-trong">Không tìm thấy.</div>'}</div>
     <button class="full" id="ndthem" style="margin-top:14px">Thêm người</button>
   </div>
   <div id="ndkhung"></div>`;
@@ -335,7 +335,7 @@
     $$("[data-nd]").forEach((el) => el.onclick = () => moNguoi(el.dataset.nd));
     if (L.dangMo) moNguoi(L.dangMo, true);
   }
-  var chonKhoa = (id, chon) => `<select id="${id}"><option value="">— chưa gắn —</option>${nguoi().khoa.map((k) => `<option value="${k.id}" ${k.id === chon ? "selected" : ""}>${esc(k.ten)}</option>`).join("")}</select>`;
+  var chonKhoa = (id, chon) => `<select id="${id}"><option value="">Chưa gắn</option>${nguoi().khoa.map((k) => `<option value="${k.id}" ${k.id === chon ? "selected" : ""}>${esc(k.ten)}</option>`).join("")}</select>`;
   var chonVai = (id, chon) => `<select id="${id}">${Object.entries(VAI).map(([k, t]) => `<option value="${k}" ${k === chon ? "selected" : ""}>${t}</option>`).join("")}</select>`;
   function moNguoi(id, giuChoCu) {
     const n = timNguoi(id);
@@ -359,7 +359,7 @@
       <span><b>${t}</b><em>${g}</em></span></label>`).join("")}
     <button class="full" id="ndluu">Lưu</button>
     <div class="muc"><b>Tài khoản đăng nhập</b></div>
-    <label for="ndsdt">Số điện thoại — cũng là tên đăng nhập</label>
+    <label for="ndsdt">Số điện thoại (tên đăng nhập)</label>
     <div class="row">
       <input id="ndsdt" type="tel" inputmode="numeric" autocomplete="off" value="${esc(n.so_dien_thoai || "")}">
       <button class="sec" id="ndlusdt">Đổi số</button>
@@ -428,7 +428,7 @@
     <label for="ndtcv">Chức vụ</label>
     <input id="ndtcv" placeholder="để trống cũng được">
     <button class="full" id="ndtluu">Tạo tài khoản</button>
-    <p class="mut">Mật khẩu tạm hiện một lần, người nhận phải đổi khi đăng nhập.</p>
+    <p class="mut">Mật khẩu tạm chỉ hiện một lần. Người dùng đổi mật khẩu khi đăng nhập.</p>
     <div id="ndbao"></div>
   </div>`;
     $("#ndct").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -477,7 +477,7 @@
     el.innerHTML = `<div class="luu-mk"><b>Mật khẩu tạm của ${esc(ten)}</b>
     <div class="mk">${esc(mk)}</div>
     <button class="sec" id="ndchep">Sao chép</button>
-    <p>Đọc cho người này. Đóng là không xem lại được.</p></div>`;
+    <p>Cung cấp mật khẩu cho người dùng. Sau khi đóng sẽ không xem lại được.</p></div>`;
     $("#ndchep").onclick = async () => {
       try {
         await navigator.clipboard.writeText(mk);
@@ -488,14 +488,14 @@
         const s = getSelection();
         s.removeAllRanges();
         s.addRange(r);
-        toast("Chọn rồi, bấm giữ để chép");
+        toast("Đã chọn. Bấm giữ để sao chép");
       }
     };
   }
   async function veLoaiViec() {
     const so = document.createElement("div");
     so.className = "vw";
-    so.innerHTML = `<div class="vwh"><b>${ic("thu-muc", "Danh mục loại việc")}</b><span><button class="sec" id="lvx">✕ Đóng</button></span></div><div class="vwb" id="lvb" style="overflow:auto;padding:14px"></div>`;
+    so.innerHTML = `<div class="vwh"><b>${ic("thu-muc", "Danh mục loại việc")}</b><span><button class="sec" id="lvx">Đóng</button></span></div><div class="vwb" id="lvb" style="overflow:auto;padding:14px"></div>`;
     document.body.appendChild(so);
     $("#lvx").onclick = () => so.remove();
     const k = $("#lvb");
@@ -509,11 +509,11 @@
     const o = (x) => `<div class="card" data-id="${x.id || ""}"><label class="mut">Nhóm</label><input class="lv_n" value="${esc(x.nhom || "")}"><label class="mut">Tên loại việc</label><input class="lv_t" value="${esc(x.ten || "")}">
    <label class="mut">Thư mục Drive tham khảo (dán link, chỉ đọc)</label><input class="lv_f" value="${esc(x.thu_muc_goc || "")}">
    <label class="mut">Từ khóa giúp AI nhận ra</label><input class="lv_g" value="${esc(x.goi_y || "")}">
-   <label class="mut">Các bước phải làm — mỗi dòng một bước, dạng: <b>Tên bước | gợi ý cho người làm | nút</b> (nút để trống, hoặc ghi <b>ai</b> / <b>doi_chieu</b>). Để trống cả ô thì việc chạy kiểu cũ.</label>
+   <label class="mut">Các bước thực hiện: mỗi dòng một bước, theo dạng <b>Tên bước | gợi ý cho người làm | nút</b> (nút để trống, hoặc ghi <b>ai</b> / <b>doi_chieu</b>). Để trống nếu không chia bước.</label>
    <textarea class="lv_b" rows="6" placeholder="Lấy mẫu kỳ trước | Mở thư mục Drive, chọn báo cáo kỳ gần nhất | ai">${esc(buocThanhChu(x.buoc))}</textarea>
    <label><input type="checkbox" class="lv_h" ${x.hoat_dong === false ? "" : "checked"}> Đang dùng</label>
    <div style="margin-top:6px"><button class="lv_s">${ic("luu", "Lưu")}</button> ${x.id ? '<button class="sec dng lv_d">Xóa</button>' : ""}</div></div>`;
-    k.innerHTML = `<p class="mut">Mỗi loại việc gắn một thư mục Drive để AI lấy mẫu và hồ sơ căn cứ (chỉ đọc, app không ghi vào), và một bộ bước phải làm. Việc giao theo loại nào sẽ chạy đúng các bước của loại đó.</p><button class="full" id="lvm">${ic("them", "Thêm loại việc")}</button><div id="lvl">${ds.map(o).join("")}</div>`;
+    k.innerHTML = `<p class="mut">Mỗi loại việc gắn một thư mục Drive để AI lấy mẫu và hồ sơ căn cứ (chỉ đọc) và một bộ bước thực hiện. Việc giao theo loại nào thực hiện theo các bước của loại đó.</p><button class="full" id="lvm">${ic("them", "Thêm loại việc")}</button><div id="lvl">${ds.map(o).join("")}</div>`;
     const gan = (c) => {
       const v = (s) => c.querySelector(s).value;
       c.querySelector(".lv_s").onclick = async () => {

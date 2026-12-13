@@ -53,7 +53,7 @@ const path = require('path'), root = path.join(__dirname, '..');
   const up = c.find(x => x[0] === 'update' && x[1] === 'viec');
   kiem(up && up[2].cac_buoc[2].xong === true && up[2].cac_buoc[2].ghi === 'Đã soạn xong bản nháp' && up[2].cac_buoc[2].boi === 'u1' && up[2].cac_buoc[3].xong === false, 'ghi xong bước 3: lưu người ghi, thời điểm và ghi chú, không đụng bước 4');
   const ins = c.find(x => x[0] === 'insert' && x[1] === 'cap_nhat_hien_trang');
-  kiem(ins && ins[2].buoc === 2 && /Xong bước 3\. Soạn báo cáo/.test(ins[2].ghi_chu) && !ins[2].trang_thai, 'dòng thời gian ghi đúng bước, chưa báo hoàn thành vì còn bước 4');
+  kiem(ins && ins[2].buoc === 2 && /Hoàn thành bước 3\. Soạn báo cáo/.test(ins[2].ghi_chu) && !ins[2].trang_thai, 'dòng thời gian ghi đúng bước, chưa báo hoàn thành vì còn bước 4');
 
   // bước cuối -> báo hoàn thành
   await p.waitForSelector('.bnow', { timeout: 5000 });

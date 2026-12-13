@@ -793,3 +793,12 @@ header .hdr-top>small{background:rgba(0,60,28,.55);border-radius:99px;padding:2p
   nav button[data-t=moi] i{width:44px;height:44px;margin-top:-14px;border-width:3px}
   nav button[data-t=moi] .vh{display:none}
 }
+
+/* 2.3.0: tìm và lọc việc theo năm; thẻ đề nghị gia hạn. */
+.loc-viec{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.loc-viec input{flex:1 1 180px;min-height:44px;margin:0}
+.loc-viec select{flex:0 1 190px;min-height:44px;margin:0}
+@media (max-width:380px){.loc-viec input,.loc-viec select{flex:1 1 100%}}
+#bnamdem{font-size:13px}
+#giahan .gh-ds{margin-top:8px;font-size:13px}
+#giahan textarea{min-height:64px}

@@ -2,6 +2,24 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.3.0 (14/12/2026)
+
+**Thêm mới**
+1. Tìm và lọc việc: ở "Danh sách việc theo năm" có ô tìm (tên việc, nội dung, tên người chủ trì hoặc người giao; nhập không dấu, nhiều từ thì khớp đủ các từ) và ô lọc tình trạng (Tất cả, Chưa hoàn thành, Quá hạn, Chờ xác nhận, Đề nghị gia hạn, Đã hoàn thành). Dòng đếm "Tìm thấy k/n việc". Điều kiện lọc giữ nguyên khi đổi năm.
+2. Đề nghị gia hạn: người chủ trì (việc có hạn, đang mở, không tự giao) bấm "Đề nghị gia hạn" ở chi tiết việc, chọn hạn mới và ghi lý do. Người giao nhận thông báo, mở việc thấy thẻ đề nghị, bấm "Đồng ý gia hạn" (hạn tự đổi) hoặc "Không đồng ý" (phải ghi lý do). Người đề nghị được rút khi chưa duyệt. Mỗi việc chỉ một đề nghị chờ duyệt; các đề nghị cũ hiện kèm tình trạng. Việc có đề nghị chờ duyệt ghi "Đề nghị gia hạn" trên thẻ và trong bảng năm.
+
+**Thay đổi: câu chữ theo văn phong phần mềm hành chính** (mọi màn, thông báo đẩy, câu báo lỗi)
+- Bỏ xưng hô (tôi, bạn, anh/chị), bỏ emoji, bỏ gạch dài nối câu, bỏ khẩu ngữ (gõ, nhé, nhớ, "app").
+- Tên gọi chính: Của tôi → Việc được giao; Tôi giao → Việc đã giao; Tên việc → Tên công việc; Người nhận → Người chủ trì; Hạn/Đến hạn → Hạn hoàn thành; Đang làm → Đang thực hiện; Đã đóng → Hoàn thành; Báo xong → Báo hoàn thành; Giao bởi → Người giao; Sức khỏe hệ thống → Tình trạng hệ thống.
+- Đầu màn Việc ghi thứ, ngày thay cho lời chào.
+- Có bài kiểm thử tĩnh `tests/cau_chu.test.js` chặn các mẫu trên quay lại.
+
+**CSDL** (`supabase/sql/2.3.0_gia_han_cau_chu.sql`)
+- Bảng mới `viec_gia_han` (RLS theo quyền xem việc), 3 hàm `viec_xin_gia_han`, `viec_huy_gia_han`, `viec_duyet_gia_han`; `viec_mo`, `viec_ds` trả thêm `gh`. Kiểm thử máy chủ A15.
+- Câu chữ trong các hàm nhắc việc, nhắc lịch, nhắc vật tư, đổi trực, báo lỗi. Định nghĩa 25 hàm trước khi sửa lưu ở bảng `sao_luu_ham_230`.
+
+**Quay lại:** đưa main về bản 2.2.1 (763d3b4); chạy mục HOÀN TÁC trong tệp SQL (khôi phục 25 hàm từ `sao_luu_ham_230`, xóa 3 hàm và bảng `viec_gia_han`). Bản 2.2.1 chạy được với máy chủ 2.3.0 nếu chỉ quay lại phần app.
+
 ## 2.2.1 (14/12/2026)
 
 Thử app theo 3 vai (người lần đầu, điện thoại màn nhỏ 320–360px, chuyên gia sản phẩm), sửa 5 điểm yếu lớn nhất:

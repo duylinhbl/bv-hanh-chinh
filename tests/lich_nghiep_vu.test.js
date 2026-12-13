@@ -122,6 +122,6 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   kiem(loi === 'Chọn ngày', 'thiếu ngày → báo, không gửi');
   sb = sbGia({ 'from:lich_cong_tac': { data: [], error: null } }); MC.datMayChu(sb);
   loi = ''; try { await CT.xoa('e1'); } catch (e) { loi = e.message; }
-  kiem(/không phải do bạn tạo/.test(loi), 'xóa lịch người khác: máy chủ chặn, báo rõ');
+  kiem(/chỉ người tạo được xóa/.test(loi), 'xóa lịch người khác: máy chủ chặn, báo rõ');
   ket('lich_nghiep_vu');
 })().catch(e => { console.log('✗ lỗi chạy:', e); process.exit(1); });

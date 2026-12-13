@@ -277,7 +277,7 @@
   }
   async function xoa(id) {
     const n = await xoaLich(id);
-    if (!n) throw new Error("Không xóa được: mục này không phải do bạn tạo");
+    if (!n) throw new Error("Không xóa được: chỉ người tạo được xóa");
   }
 
   // src/chung/khung.js
@@ -326,10 +326,10 @@
     const the = (e) => {
       const ps = s.tp[e.id] || [], toiCo = ps.includes(s.toiId);
       return `<div class="card" data-ex="${e.id}" style="cursor:pointer;${toiCo ? "border-color:var(--pri);border-width:2px;" : ""}${e.huy ? "opacity:.55;" : ""}">
-    <div style="${e.huy ? "text-decoration:line-through" : ""}"><b>${gioTxt(e)}</b> · ${esc(ngan(e.noi_dung, 60))} ${e.huy ? '<span class="tag red">Đã hủy</span>' : toiCo ? '<span class="tag grn">Có tên bạn</span>' : ""}${e.toan_vien ? '<span class="tag">Toàn viện</span>' : ""}</div>
+    <div style="${e.huy ? "text-decoration:line-through" : ""}"><b>${gioTxt(e)}</b> · ${esc(ngan(e.noi_dung, 60))} ${e.huy ? '<span class="tag red">Đã hủy</span>' : toiCo ? '<span class="tag grn">Có tham dự</span>' : ""}${e.toan_vien ? '<span class="tag">Toàn viện</span>' : ""}</div>
     <div class="ct" id="ct-${e.id}" style="display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:8px">
       <div style="white-space:pre-wrap">${esc(e.noi_dung)}</div>${e.dia_diem ? `<div class="mut" style="white-space:pre-wrap"><i class="ic" data-i="vi-tri"></i> ${esc(e.dia_diem)}</div>` : ""}
-      <div class="mut"><i class="ic" data-i="nguoi"></i> ${ps.length ? ps.map((i) => esc(tenNguoi(i))).join(", ") : "—"}</div>
+      <div class="mut"><i class="ic" data-i="nguoi"></i> ${ps.length ? ps.map((i) => esc(tenNguoi(i))).join(", ") : "Chưa có thành phần"}</div>
       ${duocSuaXoa(e, { id: s.toiId, la_quan_tri: s.laQT }) ? `<div class="row" style="margin-top:6px">${!e.huy ? `<button class="sec" data-sua="${e.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ""}<button class="sec dng" data-xoa="${e.id}" style="margin-left:6px"><i class="ic" data-i="xoa"></i> Xóa</button></div>` : ""}</div></div>`;
     };
     khung().innerHTML = `<div class="ctwrap"><div class="ctl"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="sec" id="pv">‹</button><b>Tháng ${view.m + 1}/${view.y}</b><button class="sec" id="nx">›</button></div>
@@ -430,21 +430,21 @@
     let sel = new Set(e ? e.tp : []), kh = new Set(e && e.khoa ? e.khoa : []);
     const ui = () => {
       khung().innerHTML = `<button class="sec" id="lui">← Quay lại</button><div class="card" style="margin-top:10px">
-    ${sua ? "" : `<label>Dán nhanh (app tự tách ngày, giờ, địa điểm, thành phần)</label><textarea id="dan" placeholder="Ví dụ: Họp giao ban 8h-9h ngày 12/11 tại phòng họp. Thành phần: BS Quốc, DS Thành, KHTH"></textarea><button class="sec" id="pt" style="margin-top:6px"><i class="ic" data-i="ai"></i> Phân tích</button>${ghi ? `<div class="mut" style="margin-top:6px">${esc(ghi)}</div>` : ""}
+    ${sua ? "" : `<label>Nhập nhanh (tự tách ngày, giờ, địa điểm, thành phần)</label><textarea id="dan" placeholder="Ví dụ: Họp giao ban 8h-9h ngày 12/11 tại phòng họp. Thành phần: BS Quốc, DS Thành, KHTH"></textarea><button class="sec" id="pt" style="margin-top:6px"><i class="ic" data-i="ai"></i> Phân tích</button>${ghi ? `<div class="mut" style="margin-top:6px">${esc(ghi)}</div>` : ""}
     ${amb.map((a, i) => `<div class="card" style="margin:8px 0"><div class="mut">Có nhiều người tên "${esc(a.tok)}", chọn đúng người:</div>${a.ids.map((id) => {
         const p = PL.find((x) => x.id === id);
         return `<button class="sec" data-pick="${i}|${id}" style="margin:4px 4px 0 0">${esc(p.ho_ten)} · ${esc(khoaNgan(p.khoa))}${p.nam_sinh ? " · " + p.nam_sinh : ""}</button>`;
       }).join("")}</div>`).join("")}
-    ${thieu.length ? `<div class="banner">Không tìm thấy: ${thieu.map(esc).join(", ")}. Thêm tay ở phần Thành phần bên dưới.</div>` : ""}`}
+    ${thieu.length ? `<div class="banner">Không tìm thấy: ${thieu.map(esc).join(", ")}. Chọn thêm ở mục Thành phần tham dự.</div>` : ""}`}
     <label>Ngày</label><input id="ng" type="date" value="${e ? e.ngay : chon}">
     <label>Giờ</label><input id="gio" placeholder="8h-9h" value="${e && (e.gio_bd || e.gio_kt) ? gioTxt(e).replace("đến ", "-") : ""}">
     <label>Nội dung</label><textarea id="nd2">${e ? esc(e.noi_dung || "") : ""}</textarea><label>Địa điểm</label><input id="dd" value="${e ? esc(e.dia_diem || "") : ""}">
     <label>Thành phần tham dự</label>
-    <div class="mut">Khoa/phòng — nhắn trưởng khoa và ĐD trưởng:</div>
+    <div class="mut">Khoa/phòng (thông báo đến trưởng khoa và điều dưỡng trưởng):</div>
     <div id="kchips" style="margin:4px 0">${[...kh].map((i) => {
         const k = ks.find((x) => x.id === i);
         const l = lanhDaoKhoa(LD, i);
-        return `<span class="tag" data-xk="${i}" style="margin:2px;padding:4px 10px">${esc(k ? k.ten : "?")}${l ? " → " + esc(l) : ""} ✕</span>`;
+        return `<span class="tag" data-xk="${i}" style="margin:2px;padding:4px 10px">${esc(k ? k.ten : "?")}${l ? ": " + esc(l) : ""} ✕</span>`;
       }).join("") || '<span class="mut">Chưa chọn</span>'}</div>
     <input id="timk" placeholder="Gõ tên khoa/phòng để thêm…"><div id="kqk"></div>
     <div class="mut" style="margin-top:8px">Từng người:</div><div id="chips" style="margin:4px 0">${[...sel].map((i) => `<span class="tag" data-x="${i}" style="margin:2px;padding:4px 10px">${esc(tenNguoi(i))} ✕</span>`).join("") || '<span class="mut">Chưa chọn</span>'}</div>
@@ -516,12 +516,12 @@
           return;
         }
         chon = ngay;
-        toast(huy ? "Đã hủy lịch, đã báo thành phần" : "Đã lưu, đã nhắn thành phần");
+        toast(huy ? "Đã hủy lịch và gửi thông báo đến thành phần" : "Đã lưu và gửi thông báo đến thành phần");
         quayLai();
       };
       $("#luu").onclick = () => gui(false);
       if ($("#huy")) $("#huy").onclick = () => {
-        if (confirm("Hủy lịch này và báo cho thành phần?")) gui(true);
+        if (confirm("Hủy lịch và thông báo đến thành phần tham dự?")) gui(true);
       };
     };
     const keep = () => {

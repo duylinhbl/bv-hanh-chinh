@@ -10,11 +10,11 @@ import { toi } from '../chung/phien.js';
 export const VAI = { nhan_vien: 'Nhân viên', truong_khoa: 'Trưởng khoa / ĐD trưởng', tchc: 'Tổ chức Hành chính', bgd: 'Ban Giám đốc' };
 // Các cờ quyền bật/tắt riêng, không nằm trong vai trò: [cột, tên, giải thích].
 export const CO = [
-  ['la_quan_tri', 'Quản trị', 'Phân quyền, xoá được mọi mục, xem sức khỏe hệ thống'],
+  ['la_quan_tri', 'Quản trị', 'Phân quyền, xóa mọi mục, xem tình trạng hệ thống'],
   ['nhap_tc', 'Nhập chi phí', 'Nhập phiếu đề nghị thanh toán, quản lý vật tư'],
   ['duoc_xep_lich', 'Xếp lịch trực', 'Lập và công bố lịch trực'],
   ['duoc_nop_don', 'Nộp đơn vật tư', 'Gửi đơn vật tư thay khoa'],
-  ['khong_truc', 'Không xếp trực', 'Nghỉ phép, thai sản, hợp đồng — bỏ khỏi lịch trực'],
+  ['khong_truc', 'Không xếp trực', 'Nghỉ phép, thai sản, hợp đồng: không xếp vào lịch trực'],
 ];
 const SAO_LUU_HAN_MS = 36 * 3600e3;   // sao lưu cũ hơn 36 giờ là có vấn đề
 const SDT_NGAN = 9, SDT_DAI = 11;
@@ -112,8 +112,8 @@ export async function quanTri(action, than, { napLai = true } = {}) {
 
 export const loiVN = m => {
   m = String(m || '');
-  if (/quản trị đang hoạt động/i.test(m)) return 'Phải còn ít nhất một quản trị. Hãy chỉ định người khác trước.';
-  if (/row-level security|permission denied/i.test(m)) return 'Chỉ quản trị mới sửa được phần này';
+  if (/quản trị đang hoạt động/i.test(m)) return 'Phải còn ít nhất một quản trị. Chỉ định quản trị khác trước.';
+  if (/row-level security|permission denied/i.test(m)) return 'Chức năng dành cho quản trị';
   // Lỗi trùng khoá của CSDL (tiếng Anh, khó đọc) → câu tiếng Việt. Câu tiếng Việt máy chủ đã viết thì giữ nguyên.
   if (/duplicate key/i.test(m)) return 'Số điện thoại này đã có tài khoản';
   return m || 'Không làm được, thử lại';

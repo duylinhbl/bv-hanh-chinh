@@ -342,6 +342,6 @@ kiem(/don && don\.trang_thai === 'da_gui' && nop/.test(js) && /nop = NV\.duocNop
   'chỉ hiện nút Sửa lại khi đơn ở trạng thái đã gửi, và chỉ cho người được nộp đơn');
 kiem(/da_duyet[\s\S]{0,900}nhờ phòng trả lại đơn/.test(js) && /id=\"vnhan\"/.test(js),
   'phòng đã duyệt thì nói rõ phải nhờ phòng trả lại; khoa có nút xác nhận đã nhận hàng (v224e)');
-kiem(/Đã thu hồi, sửa xong nhớ gửi lại/.test(js), 'thu hồi xong nhắc gửi lại');
+kiem(/Đã thu hồi\. Sửa xong gửi lại/.test(js), 'thu hồi xong nhắc gửi lại');
 
 ket('Đặt văn phòng phẩm');

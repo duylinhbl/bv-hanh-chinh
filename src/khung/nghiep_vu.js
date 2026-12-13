@@ -113,7 +113,7 @@ export async function tinhHang() { const ds = await qAll(); return { ds, cho: ds
 // Trả '' nếu xoá được, hoặc câu báo. Xoá việc thì dọn luôn tệp của việc (lỗi thì để lượt quét đêm nhặt).
 export async function xoaMuc(bang, id) {
   let n; try { n = await DL.xoaMuc(bang, id); } catch (e) { return 'Lỗi: ' + e.message; }
-  if (!n) return 'Không xóa được: mục này không phải do bạn tạo';
+  if (!n) return 'Không xóa được: chỉ người tạo được xóa';
   if (bang === 'viec') try { await DL.xoaTep((await DL.dsTepCua(String(id))).map(f => id + '/' + f.name)); } catch (_) {}
   return '';
 }
@@ -135,9 +135,9 @@ export async function goiVB(body) {
   if (r.loi === undefined) return r.data || { loi: 'Không có phản hồi' };
   let m = r.loi; const st = r.trangThai;
   if (r.chiTiet) m = r.chiTiet.loi || m;
-  else if (st === 546 || st === 504) m = 'AI soạn lâu quá nên máy chủ cắt ngang. Bồ bấm "Soạn văn bản" lại, hoặc rút gọn ý chính cho ngắn hơn.';
-  else if (st === 502 || st === 503) m = 'Máy chủ AI đang bận. Bồ bấm soạn lại sau ít phút.';
-  else if (st) m = 'Máy chủ báo lỗi ' + st + '. Bấm soạn lại, còn lỗi thì báo quản trị.';
+  else if (st === 546 || st === 504) m = 'Quá thời gian soạn thảo. Bấm "Soạn văn bản" lại hoặc rút gọn ý chính.';
+  else if (st === 502 || st === 503) m = 'Máy chủ AI đang bận. Soạn lại sau ít phút.';
+  else if (st) m = 'Máy chủ báo lỗi ' + st + '. Soạn lại; nếu vẫn lỗi, báo quản trị.';
   return { loi: m };
 }
 export const thuMucDC = DL.viecThuMucDC, moTroLy = DL.moTroLy, moSoan = DL.moSoan;

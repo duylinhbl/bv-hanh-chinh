@@ -105,5 +105,5 @@ export function luu(v, idSua, sel, kh, huy) {
 }
 export async function xoa(id) {
   const n = await DL.xoaLich(id);
-  if (!n) throw new Error('Không xóa được: mục này không phải do bạn tạo');
+  if (!n) throw new Error('Không xóa được: chỉ người tạo được xóa');
 }

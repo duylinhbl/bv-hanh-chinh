@@ -16,7 +16,7 @@ const fn  = G('supabase/functions/quan-tri-nd/index.ts');
 console.log('Người dùng & phân quyền');
 
 // ---------- ai được vào ----------
-kiem(/if \(!NV\.vaoDuoc\(A\(\)\.me\)\) return toast\('Chỉ quản trị/.test(js) && /export const vaoDuoc = \(me = toi\(\)\) => !!me\.la_quan_tri;/.test(js), 'không phải quản trị thì không vào được màn');
+kiem(/if \(!NV\.vaoDuoc\(A\(\)\.me\)\) return toast\('Chức năng dành cho quản trị/.test(js) && /export const vaoDuoc = \(me = toi\(\)\) => !!me\.la_quan_tri;/.test(js), 'không phải quản trị thì không vào được màn');
 kiem(/q\.quanTri \? `<button class="sec full" id="ndql"/.test(js) && /quanTri: !!me\.la_quan_tri,/.test(js),
   'nút chỉ hiện với quản trị');
 kiem(/la_quan_tri \|\| !toi\.hoat_dong\) return tra\(\{ loi: 'Chỉ quản trị/.test(fn),

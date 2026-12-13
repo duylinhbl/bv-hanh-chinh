@@ -64,7 +64,7 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
         if (gop) kiem(loi.length === 0 && /Việc 1/.test(n3) && /Đã xem hiện trường/.test(n3) && /Phối hợp:/.test(n3) && g.filter(x => x === 'rpc:viec_mo').length === 1 && !gDoc.some(x => VLE.test(x)) && !!(await p.$('#gui')), `${vai}: chi tiết việc 1 lượt viec_mo, đủ cập nhật + phối hợp + ô gửi` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
         else kiem(loi.length === 0 && !!(await p.$('#lui')) && g.includes('from:viec'), `${vai}: chi tiết việc khi máy chủ chưa có hàm mới: lùi về hỏi lẻ, không lỗi` + (loi.length ? ': ' + loi.join(' | ') : ''));
         await p.click('#lui').catch(() => {}); await p.waitForTimeout(500);
-        kiem(loi.length === 0 && /Cần làm|Sắp tới hạn/.test((await p.textContent('#nd').catch(() => '')) || ''), `${vai}: Quay lại từ chi tiết về danh sách việc`);
+        kiem(loi.length === 0 && /Sắp đến hạn/.test((await p.textContent('#nd').catch(() => '')) || ''), `${vai}: Quay lại từ chi tiết về danh sách việc`);
         // v216: màn Thông báo tách 3 lớp — danh sách 1 lượt, chi tiết 1 lượt, Đã đọc 1 lượt (kèm số chưa đọc).
         const TLE = /^from:thong_bao/;
         await p.evaluate(() => { GOI.length = 0; window.BVAPP.veTab('tb'); }); await p.waitForTimeout(700);
@@ -73,11 +73,11 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
         else kiem(loi.length === 0 && g.includes('from:thong_bao'), `${vai}: máy chủ chưa có hàm Thông báo mới thì lùi về hỏi lẻ, không lỗi` + (loi.length ? ': ' + loi.join(' | ') : ''));
         if (gop) {
           // v226: mở tin ra là tự ghi đã đọc (không còn nút "Đã đọc"): mở = 1 lượt thong_bao_mo + 1 lượt doc_thong_bao.
-          await p.evaluate(() => { GOI.length = 0; }); await p.click('[data-tb]').catch(() => {}); await p.waitForFunction(() => /Bạn đã đọc lúc/.test(document.querySelector('#nd').textContent), null, { timeout: 4000 }).catch(() => {});
+          await p.evaluate(() => { GOI.length = 0; }); await p.click('[data-tb]').catch(() => {}); await p.waitForFunction(() => /Đã đọc lúc/.test(document.querySelector('#nd').textContent), null, { timeout: 4000 }).catch(() => {});
           g = await p.evaluate(() => GOI.slice()); n4 = (await p.textContent('#nd').catch(() => '')) || '';
           const dem = await p.evaluate(() => { const e = document.querySelector('#dem'); return e ? e.style.display : 'none'; });
           kiem(loi.length === 0 && /Hội trường/.test(n4) && g.filter(x => x === 'rpc:thong_bao_mo').length === 1 && g.filter(x => x === 'rpc:doc_thong_bao').length === 1 && g.length === 2, `${vai}: chi tiết thông báo 1 lượt thong_bao_mo, tách mục Địa điểm` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
-          kiem(loi.length === 0 && /Bạn đã đọc lúc/.test(n4) && !/id="doc"/.test(await p.innerHTML('#nd').catch(() => '')) && dem === 'none', `${vai}: mở tin là tự ghi đã đọc, không phải bấm, số chưa đọc về 0` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',') + ' dem=' + dem));
+          kiem(loi.length === 0 && /Đã đọc lúc/.test(n4) && !/id="doc"/.test(await p.innerHTML('#nd').catch(() => '')) && dem === 'none', `${vai}: mở tin là tự ghi đã đọc, không phải bấm, số chưa đọc về 0` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',') + ' dem=' + dem));
           await p.click('#lui').catch(() => {}); await p.waitForTimeout(500);
           kiem(loi.length === 0 && /Họp giao ban/.test((await p.textContent('#nd').catch(() => '')) || ''), `${vai}: Quay lại từ chi tiết về danh sách thông báo`);
           if (vai === "quan_tri") { await p.evaluate(() => { GOI.length = 0; }); await p.click('#pt').catch(() => {}); await p.waitForSelector('#ph', { timeout: 3000 }).catch(() => {});
@@ -106,7 +106,7 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
         // v218: màn Tài khoản 1 lượt tai_khoan_mo; Người dùng & phân quyền 1 lượt nguoi_dung_ds.
         await p.evaluate(() => { GOI.length = 0; window.BVAPP.veTab('tk'); }); await p.waitForSelector('#ra', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(300);
         g = await p.evaluate(() => GOI.slice()); let n6 = (await p.textContent('#nd').catch(() => '')) || '';
-        if (gop) kiem(loi.length === 0 && /Sức khỏe hệ thống/.test(n6) && /Người Chưa Bật/.test(n6) && /Kế hoạch/.test(n6) && g.join() === 'rpc:tai_khoan_mo', `${vai}: tab Tài khoản 1 lượt tai_khoan_mo (sức khỏe, ai chưa bật, nút Kế hoạch)` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+        if (gop) kiem(loi.length === 0 && /Tình trạng hệ thống/.test(n6) && /Người Chưa Bật/.test(n6) && /Kế hoạch/.test(n6) && g.join() === 'rpc:tai_khoan_mo', `${vai}: tab Tài khoản 1 lượt tai_khoan_mo (sức khỏe, ai chưa bật, nút Kế hoạch)` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
         else kiem(loi.length === 0 && g.includes('rpc:xem_tai_chinh') && !!(await p.$('#ra')), `${vai}: máy chủ chưa có tai_khoan_mo thì lùi về hỏi lẻ, vẫn có nút Đăng xuất` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
         if (gop) {
           await p.evaluate(() => { GOI.length = 0; }); await p.click('#ndql').catch(() => {}); await p.waitForSelector('[data-nd]', { timeout: 3000 }).catch(() => {});
@@ -190,11 +190,11 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
     let nv = await viTriTt('nav');
     kiem(nv && Math.abs(nv.x - nv.dung) < 1 && nv.mo === '1', 'thanh dưới: gạch sáng nằm đúng dưới tab đang mở' + JSON.stringify(nv));
     let c2 = await viTriTt('.chon2');
-    kiem(c2 && Math.abs(c2.x - c2.dung) < 1 && c2.nen === 'none', 'Của tôi/Tôi giao: nền xanh là thanh trượt, nằm đúng tab đang chọn' + JSON.stringify(c2));
+    kiem(c2 && Math.abs(c2.x - c2.dung) < 1 && c2.nen === 'none', 'Việc được giao/Việc đã giao: nền xanh là thanh trượt, nằm đúng tab đang chọn' + JSON.stringify(c2));
     const x0 = c2 && c2.x;
     await p.click('.chon2 [data-xem="giao"]'); await p.waitForTimeout(60);
     const giua = await viTriTt('.chon2'); await p.waitForTimeout(600); c2 = await viTriTt('.chon2');
-    kiem(giua && c2 && giua.dang > x0 + 1 && giua.dang < c2.x - 1 && Math.abs(c2.dang - c2.dung) < 1 && loi.length === 0, 'bấm Tôi giao: thanh trượt từ Của tôi sang, dừng đúng chỗ' + JSON.stringify({ x0, giua, c2 }) + (loi.length ? ' lỗi: ' + loi.join(' | ') : ''));
+    kiem(giua && c2 && giua.dang > x0 + 1 && giua.dang < c2.x - 1 && Math.abs(c2.dang - c2.dung) < 1 && loi.length === 0, 'bấm Việc đã giao: thanh trượt từ Việc được giao sang, dừng đúng chỗ' + JSON.stringify({ x0, giua, c2 }) + (loi.length ? ' lỗi: ' + loi.join(' | ') : ''));
     await p.click('nav button[data-t="ct"]'); await p.waitForTimeout(600); nv = await viTriTt('nav');
     kiem(nv && Math.abs(nv.x - nv.dung) < 1 && loi.length === 0, 'chuyển sang tab Lịch: gạch sáng trượt theo' + JSON.stringify(nv));
     // Độ mượt: CPU chậm 4 lần, chỉ dời thanh (không vẽ lại màn), đo khoảng cách giữa các khung hình.

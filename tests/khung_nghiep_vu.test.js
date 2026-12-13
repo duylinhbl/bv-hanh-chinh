@@ -67,7 +67,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   may({ 'from:viec': { data: [{ id: 5 }], error: null } }, { storage: { from: () => ({ list: async () => ({ data: [{ name: 'a.jpg' }] }), remove: async ds => { xoa.push(...ds); return {}; } }) } });
   kiem(await NV.xoaMuc('viec', 5) === '' && xoa.join() === '5/a.jpg', 'xoá việc thì dọn luôn tệp của việc');
   may({ 'from:thong_bao': { data: [], error: null } });
-  kiem(await NV.xoaMuc('thong_bao', 9) === 'Không xóa được: mục này không phải do bạn tạo', 'không phải của mình (RLS xoá 0 dòng) thì báo rõ');
+  kiem(await NV.xoaMuc('thong_bao', 9) === 'Không xóa được: chỉ người tạo được xóa', 'không phải của mình (RLS xoá 0 dòng) thì báo rõ');
   kiem(NV.kiemTep({ name: 'a.exe', size: 1 }) && NV.kiemTep({ name: 'a.pdf', size: 26 * 1024 * 1024 }) === 'File quá 25 MB' && NV.kiemTep({ name: 'a.xlsx', size: 9 }) === null, 'luật tệp: chỉ Word/Excel/PDF, tối đa 25 MB');
 
   console.log('Nhật ký lỗi');
@@ -80,7 +80,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   console.log('Trợ lý AI, soạn văn bản');
   const loiHam = (st, j) => ({ functions: { invoke: async () => ({ data: null, error: { message: 'non-2xx', context: { status: st, json: async () => { if (!j) throw 0; return j; } } } }) } });
   may({}, loiHam(546));
-  kiem(/AI soạn lâu quá/.test((await NV.goiVB({})).loi), 'soạn văn bản quá giờ: báo bấm lại');
+  kiem(/Quá thời gian soạn thảo/.test((await NV.goiVB({})).loi), 'soạn văn bản quá giờ: báo bấm lại');
   may({}, loiHam(400, { loi: 'Thiếu mẫu' }));
   kiem((await NV.goiVB({})).loi === 'Thiếu mẫu' && (await NV.goiAI({})).loi === 'Thiếu mẫu', 'máy chủ có câu báo thì hiện đúng câu đó');
   may({}, loiHam(400, { loi: 'Dữ liệu sai' }));

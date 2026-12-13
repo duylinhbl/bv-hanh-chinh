@@ -71,7 +71,7 @@ const path = require('path'), root = path.join(__dirname, '..');
   await p.evaluate(() => { window.confirm = () => true; window.xoaDuoc = false; window.daSau = false; });
   await p.evaluate(() => window.BVAPP.xoaMuc('viec', 'v1', 'hoi?', () => { window.daSau = true; }));
   let c2 = await p.evaluate(() => ({ calls: window.calls.filter(x => x[0] === 'delete'), sau: window.daSau, toast: document.querySelector('#toast').textContent }));
-  kiem(c2.calls.length === 1 && c2.calls[0][1] === 'viec' && !c2.sau && /không phải do bạn tạo/.test(c2.toast), 'xóa việc của người khác: máy chủ trả 0 dòng, app báo không có quyền');
+  kiem(c2.calls.length === 1 && c2.calls[0][1] === 'viec' && !c2.sau && /chỉ người tạo được xóa/.test(c2.toast), 'xóa việc của người khác: máy chủ trả 0 dòng, app báo không có quyền');
   await p.evaluate(() => { window.xoaDuoc = true; return window.BVAPP.xoaMuc('viec', 'v1', 'hoi?', () => { window.daSau = true; }); });
   c2 = await p.evaluate(() => ({ sau: window.daSau, toast: document.querySelector('#toast').textContent }));
   kiem(c2.sau && /Đã xóa/.test(c2.toast), 'xóa việc mình giao: xóa được và quay lại danh sách');

@@ -8,24 +8,24 @@ const thieuHam = e => e && (e.code === 'PGRST202' || /Could not find the functio
 // Danh sách việc cả năm ('toi' | 'giao'): 1 lượt viec_ds. Máy chủ chưa có hàm thì lùi về 2 lượt song song.
 export async function dsViec(pv, toiId) {
   const r = await sb().rpc('viec_ds', { p_pv: pv });
-  if (!r.error && r.data) return { viec: r.data.viec || [], ph: r.data.ph || [] };
+  if (!r.error && r.data) return { viec: r.data.viec || [], ph: r.data.ph || [], gh: r.data.gh || [] };
   if (r.error && !thieuHam(r.error)) throw r.error;
   let q = sb().from('viec').select('*').neq('trang_thai', 'huy').order('han', { nullsFirst: false }).limit(500);
   if (pv === 'toi') q = q.eq('nguoi_nhan', toiId);
   const [a, b] = await Promise.all([q, pv === 'toi' ? sb().from('viec_phoi_hop').select('viec(*)').eq('nguoi_id', toiId) : { data: [] }]);
-  return { viec: lay(a) || [], ph: b.error ? [] : (b.data || []).map(x => x.viec) };
+  return { viec: lay(a) || [], ph: b.error ? [] : (b.data || []).map(x => x.viec), gh: [] };
 }
 
-// Chi tiết 1 việc: việc + cập nhật + người phối hợp, 1 lượt viec_mo (lùi: 3 lượt song song).
+// Chi tiết 1 việc: việc + cập nhật + người phối hợp + đề nghị gia hạn, 1 lượt viec_mo (lùi: 3 lượt song song).
 export async function moViec(id) {
   const r = await sb().rpc('viec_mo', { p_id: id });
-  if (!r.error && r.data) return { viec: r.data.viec || null, cn: r.data.cn || [], ph: r.data.ph || [] };
+  if (!r.error && r.data) return { viec: r.data.viec || null, cn: r.data.cn || [], ph: r.data.ph || [], gh: r.data.gh || [] };
   if (r.error && !thieuHam(r.error)) throw r.error;
   const [v, cn, ph] = await Promise.all([
     sb().from('viec').select('*').eq('id', id).maybeSingle(),
     sb().from('cap_nhat_hien_trang').select('*').eq('viec_id', id).order('gio_bam', { ascending: false }),
     sb().from('viec_phoi_hop').select('nguoi_id').eq('viec_id', id)]);
-  return { viec: v.data || null, cn: cn.data || [], ph: (ph.data || []).map(x => x.nguoi_id) };
+  return { viec: v.data || null, cn: cn.data || [], ph: (ph.data || []).map(x => x.nguoi_id), gh: [] };
 }
 
 // Dữ liệu form giao việc: người nhận + loại việc, 1 lượt viec_form (lùi: 2 lượt).
@@ -49,6 +49,10 @@ export async function taiTep(duongDan, tep, mime) {
 }
 export const boTepKhoiViec = id => sb().from('viec').update({ file_path: null, file_ten: null }).eq('id', id).then(lay);
 export const doiHan = (id, han) => sb().from('viec').update({ han }).eq('id', id).then(lay);
+// Gia hạn (2.3.0): chủ trì đề nghị / rút; người giao duyệt. Quyền kiểm ở máy chủ.
+export const xinGiaHan = (viecId, han, lyDo) => sb().rpc('viec_xin_gia_han', { p_viec_id: viecId, p_han_de_nghi: han, p_ly_do: lyDo }).then(lay);
+export const huyGiaHan = id => sb().rpc('viec_huy_gia_han', { p_id: id }).then(lay);
+export const duyetGiaHan = (id, dongY, yKien) => sb().rpc('viec_duyet_gia_han', { p_id: id, p_dong_y: dongY, p_y_kien: yKien || null }).then(lay);
 export const luuBuoc = (id, buoc) => sb().from('viec').update({ cac_buoc: buoc }).eq('id', id).then(lay);
 export const themPhoiHop = (id, nguoiId) => sb().from('viec_phoi_hop').insert({ viec_id: id, nguoi_id: nguoiId }).then(lay);
 export const boPhoiHop = (id, nguoiId) => sb().from('viec_phoi_hop').delete().eq('viec_id', id).eq('nguoi_id', nguoiId).then(lay);

@@ -31,5 +31,5 @@ const css=fs.readFileSync(require('path').join(__dirname,'..','style.css'),'utf8
 kiem(/@media \(hover:hover\)\{\.card\[data-id\]:hover/.test(css)&&/\.card\.tb-moi\{border-left:4px/.test(css),'2.1.0: viền xanh khi rê chuột chỉ trên máy có chuột, không dính lại trên điện thoại');
 // 2.1.1: thêm người phối hợp ở chi tiết việc không lấy danh bạ lưu trên máy (A().DB), chọn khoa/phòng → người
 kiem(!/A\(\)\.DB/.test(vg)&&/NV\.moChonPH\(\)/.test(vg)&&/function oChonPH\(/.test(vg)&&(vg.match(/oChonPH\(/g)||[]).length>=3,'2.1.1: thêm phối hợp (giao việc và chi tiết) dùng chung ô chọn khoa/phòng → người, danh sách từ máy chủ');
-kiem(/Đã đủ \$\{NV\.TOI_DA_PH\} người phối hợp \(tối đa/.test(vg),'2.1.1: đủ người phối hợp thì nói rõ, không giấu ô thêm');
+kiem(/Đã đủ \$\{NV\.TOI_DA_PH\} người phối hợp\. Bỏ bớt/.test(vg),'2.1.1: đủ người phối hợp thì nói rõ, không giấu ô thêm');
 ket('v224');

@@ -77,9 +77,9 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(!('so_dien_thoai' in up), 'không ghi thẳng số điện thoại (số là tên đăng nhập)');
   kiem(NV.timNguoi('b').ho_ten === 'Trần Thị Bình Mới' && dong.la_quan_tri, 'vá dòng tại chỗ, không hỏi lại');
   may({ 'from:nguoi_dung': { data: null, error: { message: 'Phải còn ít nhất 1 quản trị đang hoạt động' } } });
-  kiem(await sai(() => NV.luuNguoi('a', { ho_ten: 'Nguyễn Văn Ấn' })) === 'Phải còn ít nhất một quản trị. Hãy chỉ định người khác trước.', 'chạm chốt quản trị cuối cùng: báo tiếng Việt dễ hiểu');
+  kiem(await sai(() => NV.luuNguoi('a', { ho_ten: 'Nguyễn Văn Ấn' })) === 'Phải còn ít nhất một quản trị. Chỉ định quản trị khác trước.', 'chạm chốt quản trị cuối cùng: báo tiếng Việt dễ hiểu');
   kiem(NV.loiVN('duplicate key value violates unique constraint "nd_sdt"') === 'Số điện thoại này đã có tài khoản', 'lỗi trùng khoá tiếng Anh: đổi thành câu tiếng Việt');
-  kiem(NV.loiVN('new row violates row-level security policy') === 'Chỉ quản trị mới sửa được phần này', 'lỗi RLS: báo chỉ quản trị');
+  kiem(NV.loiVN('new row violates row-level security policy') === 'Chức năng dành cho quản trị', 'lỗi RLS: báo chỉ quản trị');
 
   console.log('Tài khoản đăng nhập (qua máy chủ quản trị)');
   kiem(NV.kiemSoMoi(DS[0], '0909 111 222') === 'Số không đổi' && NV.kiemSoMoi(DS[0], '0909') === 'Số điện thoại phải có 9-11 chữ số' && NV.kiemSoMoi(DS[0], '0988777666') === null, 'đổi số: chặn số trùng, sai độ dài');

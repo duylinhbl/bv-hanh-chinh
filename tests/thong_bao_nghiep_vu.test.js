@@ -71,7 +71,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   await NV.duyet('t1', true, '');
   kiem(sb.goi[0].p.p_dong_y === true && sb.goi[0].p.p_id === 't1', 'duyệt: gửi đúng tham số');
   may({ 'from:thong_bao': { data: [], error: null } });
-  kiem(/không phải do bạn tạo/.test(await sai(() => NV.xoa('t1'))), 'xoá tin người khác (RLS chặn, 0 dòng): báo rõ');
+  kiem(/chỉ người tạo được xóa/.test(await sai(() => NV.xoa('t1'))), 'xoá tin người khác (RLS chặn, 0 dòng): báo rõ');
   may({ 'from:thong_bao': { data: [{ id: 't1' }], error: null } });
   kiem(await sai(() => NV.xoa('t1')) === '', 'xoá tin của mình: được');
 
@@ -98,7 +98,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(/tiêu đề/.test(await sai(() => NV.thamSoPhat({ tieuDe: ' ', noiDung: 'B', toanVien: true }, QTV))), 'thiếu tiêu đề: chặn');
   kiem(/nội dung/i.test(await sai(() => NV.thamSoPhat({ tieuDe: 'A', noiDung: '', toanVien: true }, QTV))), 'thiếu nội dung: chặn');
   kiem(/khoa\/phòng/.test(await sai(() => NV.thamSoPhat({ tieuDe: 'A', noiDung: 'B', toanVien: false, khoa: [] }, QTV))), 'chọn khoa mà chưa tick khoa nào: chặn');
-  kiem(/chưa được phát/.test(await sai(() => NV.thamSoPhat({ tieuDe: 'A', noiDung: 'B', toanVien: true }, QX))), 'không có quyền phát: chặn ngay ở app');
+  kiem(/chưa có quyền phát/.test(await sai(() => NV.thamSoPhat({ tieuDe: 'A', noiDung: 'B', toanVien: true }, QX))), 'không có quyền phát: chặn ngay ở app');
   PH.datToi({ id: 'tk', vai_tro: 'truong_khoa', khoa_phong_id: 'k1' });
   sb = may({ 'rpc:phat_thong_bao': { data: 'id', error: null } });
   await NV.phat({ tieuDe: 'A', noiDung: 'B', toanVien: true, suaId: 't3' });

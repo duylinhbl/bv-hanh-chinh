@@ -2251,3 +2251,8 @@ Kiểm: `kiem_thu()` 25/25 sau từng bước; `tests/lop.test.js` thêm phần 
 - Dời hạn là mốc mới, được nhắc lại (khoá chống trùng = id việc @ mốc hạn). Việc đã huỷ không còn bị nhắc.
 - Bấm thông báo nhắc hạn trước đây mở `./?viec=` mà app chỉ hiểu `./?v=` nên về trang chủ; nay máy chủ gửi `./?v=`, app hiểu cả hai.
 - Còn lại ngoài tầm sửa mã: 76/96 người chưa có máy nào đăng ký nhận thông báo (push_log 'khong_may'); iPhone phải thêm app vào Màn hình chính mới bật được.
+
+## 2.3.0 – Đề nghị gia hạn, tìm lọc việc, văn phong (14/12/2026)
+- Gia hạn: chỉ người chủ trì (không tự giao) đề nghị, khi việc có hạn và đang Mới/Đang thực hiện. Hạn đề nghị phải sau hạn cũ, có lý do. Mỗi việc 1 đề nghị chờ duyệt (chỉ mục duy nhất trên CSDL). Người giao duyệt: Đồng ý thì máy chủ đổi `viec.han` trong cùng giao dịch; Không đồng ý phải ghi lý do. Người đề nghị rút được khi chưa duyệt. Mọi bước đều gửi thông báo đẩy cho bên kia. Người nhận vẫn không tự dời hạn (trigger `viec_bao_ve_cot`).
+- Tìm lọc: chạy trên máy với danh sách năm đã tải, không hỏi thêm máy chủ.
+- Văn phong: câu chữ theo phần mềm hành chính, không xưng hô, không emoji, không gạch dài, không khẩu ngữ. `tests/cau_chu.test.js` soát tự động.

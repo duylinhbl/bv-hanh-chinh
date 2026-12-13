@@ -66,7 +66,7 @@ export async function duyet(id, dongY, yKien) {
   await DL.duyetTB(id, dongY, y);
 }
 export async function xoa(id) {
-  if (!(await DL.xoaTB(id))) throw new Error('Không xóa được: mục này không phải do bạn tạo');
+  if (!(await DL.xoaTB(id))) throw new Error('Không xóa được: chỉ người tạo được xóa');
 }
 
 // ---- form ----
@@ -83,7 +83,7 @@ export function thamSoPhat(f, q = quyenPhat(), me = toi()) {
   const tieuDe = String(f.tieuDe || '').trim(), noiDung = String(f.noiDung || '').trim();
   if (!tieuDe) throw new Error('Nhập tiêu đề');
   if (!noiDung) throw new Error('Nhập nội dung');
-  if (!q.phat) throw new Error('Bạn chưa được phát thông báo');
+  if (!q.phat) throw new Error('Tài khoản chưa có quyền phát thông báo');
   const chiKhoa = q.pv === 'khoa';
   const toanVien = chiKhoa ? false : !!f.toanVien;
   const khoa = chiKhoa ? [me.khoa_phong_id] : (f.khoa || []);

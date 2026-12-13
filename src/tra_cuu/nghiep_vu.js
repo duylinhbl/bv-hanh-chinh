@@ -11,7 +11,7 @@ export const tien = n => n == null ? '' : Number(n).toLocaleString('vi-VN') + ' 
 
 // Bốn nhánh của đầu mối. Mỗi danh mục phải ghi rõ LẤY TỪ ĐÂU, NGÀY NÀO (bảng tra_cuu_nguon).
 export const NHANH = [
-  { ma: 'icd10', ten: 'ICD-10', mo: 'Mã bệnh chuẩn — tra theo mã hoặc tên bệnh, gõ không dấu cũng ra', coMan: true },
+  { ma: 'icd10', ten: 'ICD-10', mo: 'Mã bệnh chuẩn: tra theo mã hoặc tên bệnh, nhập không dấu được', coMan: true },
   { ma: 'thuoc', ten: 'Thuốc & BHYT', mo: 'Thuốc bệnh viện đang dùng, kèm mã ICD-10 thanh toán bảo hiểm', coMan: true },
   { ma: 'phac_do', ten: 'Phác đồ điều trị', mo: 'Phác đồ của bệnh viện', cho: 'phòng KHTH' },
   { ma: 'quy_trinh_kt', ten: 'Quy trình & danh mục kỹ thuật', mo: 'Quy trình kỹ thuật và danh mục kỹ thuật của bệnh viện', cho: 'phòng KHTH' }];
@@ -27,7 +27,7 @@ export async function traIcd() { const k = khongDau(ICD.q); return DL.traIcd(k, 
 // Sáu cờ quy tắc của TT 06/2026 (chặn xuất toán) → nhãn hiện trên thẻ.
 export const CO_ICD = [
   ['k_chinh', 'red', 'KHÔNG được dùng làm bệnh chính'],
-  ['k_dung', 'red', 'KHÔNG dùng — đã có mã 4–5 ký tự cụ thể hơn'],
+  ['k_dung', 'red', 'Không dùng: đã có mã 4–5 ký tự cụ thể hơn'],
   ['k_kkhich', 'amb', 'Không khuyến khích làm bệnh chính'],
   ['tu_vong', 'amb', 'Chỉ dùng mã hoá nguyên nhân tử vong'],
   ['nu', 'bq', 'Chỉ/chủ yếu ở nữ'],
@@ -36,8 +36,8 @@ export const coCua = r => CO_ICD.filter(([k]) => r[k]);
 
 // ---- Thuốc & BHYT ----
 // Mã ICD không do app sinh ra: người có quyền CHỌN từ danh mục, mỗi mã ghi người gắn và ngày gắn.
-export const DAC_BIET = { 'THUỐC GÂY NGHIỆN': 'Thuốc gây nghiện — kê đơn và quản lý theo quy chế riêng',
-  'THUỐC HƯỚNG THẦN': 'Thuốc hướng thần — kê đơn và quản lý theo quy chế riêng' };
+export const DAC_BIET = { 'THUỐC GÂY NGHIỆN': 'Thuốc gây nghiện: kê đơn và quản lý theo quy chế riêng',
+  'THUỐC HƯỚNG THẦN': 'Thuốc hướng thần: kê đơn và quản lý theo quy chế riêng' };
 export const TH = { q: '', nhom: '', quyen: null, tong: null, coIcd: null, dangXem: null };
 export async function moThuoc() {
   if (TH.quyen === null || TH.tong === null) Object.assign(TH, await DL.moThuoc());

@@ -30,7 +30,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   const b = NV.bangNam([{ han: '2025-05-01T00:00:00Z', trang_thai: 'da_dong' }, { han: '2026-05-01T00:00:00Z', trang_thai: 'moi' }, { han: null, tao_luc: '2026-01-02T00:00:00Z', trang_thai: 'da_dong' }], null, 2026);
   kiem(b.nams.join() === '2026,2025' && b.ds.length === 2 && b.mo === 1, 'bảng năm: năm theo hạn (chưa có hạn thì ngày tạo), đếm việc còn mở');
   kiem(NV.bangNam([], null, 2026).nams.join() === '2026', 'năm nay luôn có trong ô chọn');
-  kiem(NV.loiChao(8) === 'Chào buổi sáng' && NV.loiChao(20) === 'Chào buổi tối' && NV.tenGoi('Bùi Lê Duy Linh') === 'Linh', 'lời chào theo giờ, gọi tên riêng');
+  kiem(NV.ngayHomNay(new Date(2026, 11, 14, 8)) === 'Thứ Hai, 14/12/2026' && NV.ngayHomNay(new Date(2026, 11, 13, 20)) === 'Chủ nhật, 13/12/2026', 'đầu màn Việc ghi thứ, ngày (không lời chào)');
 
   console.log('Quy trình theo bước');
   const vb = { id: 'vb', trang_thai: 'dang_lam', cac_buoc: [{ ten: 'Khảo sát', xong: true }, { ten: 'Lập dự toán', xong: false }, { ten: 'Trình ký', xong: false }] };
@@ -38,9 +38,9 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(/ghi lý do/.test(loi), 'bỏ qua bước mà không ghi lý do thì chặn');
   const r1 = NV.ghiBuoc(vb, false, ' xong dự toán ', 'toi', 'T');
   kiem(r1.i === 1 && r1.M[1].xong && r1.M[1].boi === 'toi' && r1.M[1].ghi === 'xong dự toán' && !r1.xongHet && r1.trangThai === null, 'xong bước giữa: ghi người, giờ, ghi chú; chưa báo hoàn thành');
-  kiem(r1.ghiChu === '✓ Xong bước 2. Lập dự toán — xong dự toán' && vb.cac_buoc[1].xong === false, 'dòng nhật ký đúng mẫu; không sửa thẳng dữ liệu gốc');
+  kiem(r1.ghiChu === 'Hoàn thành bước 2. Lập dự toán: xong dự toán' && vb.cac_buoc[1].xong === false, 'dòng nhật ký đúng mẫu; không sửa thẳng dữ liệu gốc');
   const r2 = NV.ghiBuoc({ ...vb, cac_buoc: r1.M }, true, 'GĐ đi vắng', 'toi');
-  kiem(r2.xongHet && r2.trangThai === 'cho_xac_nhan' && r2.M[2].bo_qua === true && /^⤼ Bỏ qua bước 3/.test(r2.ghiChu), 'bước cuối (kể cả bỏ qua có lý do) → báo hoàn thành, chờ xác nhận');
+  kiem(r2.xongHet && r2.trangThai === 'cho_xac_nhan' && r2.M[2].bo_qua === true && /^Bỏ qua bước 3/.test(r2.ghiChu), 'bước cuối (kể cả bỏ qua có lý do) → báo hoàn thành, chờ xác nhận');
   kiem(NV.buocTuLoai({ buoc: [{ ten: 'A', nut: 'ai' }] })[0].nut === 'ai' && NV.buocTuLoai({ buoc: [] }) === null && NV.buocTuLoai(null) === null, 'loại việc không có bước thì việc không chạy theo bước');
 
   console.log('Quyền trên một việc');
@@ -66,7 +66,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(!q.capNhat && q.ghiThemBuoc && q.duocLam, 'việc theo bước: ghi bước thay cho ô cập nhật trạng thái');
 
   console.log('Form giao việc');
-  kiem(NV.kiemForm({ tt: '', nn: 'x', han: 'h' }) === 'Nhập tên việc' && NV.kiemForm({ tt: 'a', nn: '', han: 'h' }) === 'Chọn người nhận'
+  kiem(NV.kiemForm({ tt: '', nn: 'x', han: 'h' }) === 'Nhập tên công việc' && NV.kiemForm({ tt: 'a', nn: '', han: 'h' }) === 'Chọn người chủ trì'
     && /Chọn hạn/.test(NV.kiemForm({ tt: 'a', nn: 'x', han: '' })) && /Tối đa 5/.test(NV.kiemForm({ tt: 'a', nn: 'x', han: 'h', ph: [1, 2, 3, 4, 5, 6] })) && NV.kiemForm({ tt: 'a', nn: 'x', han: 'h', ph: [] }) === null, 'kiểm form đủ 4 lỗi');
   kiem(NV.hanSau(0, new Date(2026, 11, 11, 9)) === '2026-12-11T17:00' && NV.hanSau(0, new Date(2026, 11, 11, 18)) === '2026-12-12T17:00' && NV.hanSau(1, new Date(2026, 11, 31, 9)) === '2027-01-01T17:00', 'hạn nhanh: 17h, quá 17h thì sang ngày sau, qua năm đúng');
   kiem(NV.oNgayGio(null, new Date(2026, 11, 11, 9, 5).getTime()) === '2026-12-12T09:05', 'đổi hạn việc chưa có hạn: gợi ý giờ này ngày mai');
@@ -124,7 +124,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   const p = sb.goi[0].p;
   kiem(sb.goi.length === 1 && sb.goi[0].ten === 'giao_viec' && kho.length === 0, 'giao việc + phối hợp: 1 lượt trong 1 giao dịch (trước 3 lượt nối đuôi, hỏng giữa chừng là mất phối hợp)');
   kiem(p.p_id === 'u1' && p.p_tieu_de === 'Sửa đèn hành lang' && p.p_uu_tien === 2 && p.p_loai_viec_id === 3 && p.p_thu_muc_dc === 'QĐ 1' && p.p_cac_buoc[0].ten === 'Khảo sát' && p.p_cac_buoc[0].xong === false && p.p_phoi_hop.join() === 'duc' && p.p_file_path === null && p.p_han === new Date('2026-12-12T17:00').toISOString(), 'gửi đủ tham số: loại việc → căn cứ + các bước, hạn ra giờ chuẩn');
-  kiem(bao === 'Đã giao việc cho 2 người. Lưu ý: người nhận chưa bật thông báo trên máy, hãy nhắc họ.', 'báo số người và nhắc khi người nhận chưa bật thông báo');
+  kiem(bao === 'Đã giao việc cho 2 người. Người chủ trì chưa bật nhận thông báo trên thiết bị.', 'báo số người và nhắc khi người nhận chưa bật thông báo');
   bao = await NV.giao({ ...F, nn: 'toi', ph: [], lcv: '' }, null, LV, uid, null, x => x);
   kiem(bao === 'Đã giao việc.' && sb.goi[1].p.p_cac_buoc === null && sb.goi[1].p.p_loai_viec_id === null, 'tự giao cho mình: không nhắc thông báo; chưa xếp loại thì không có bước');
   const tep = { name: 'Du toan.xlsx' };
@@ -133,10 +133,10 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(/^u\d+\/giao-u\d+\.xlsx$/.test(pt.p_file_path) && pt.p_file_ten === 'Du toan.xlsx' && kho.length === 1 && kho[0][1] === 'upload' && kho[0][2] === pt.p_file_path && kho[0][4].contentType === 'mime-x' && bao === 'Đã giao việc.', 'có tệp: tải lên đúng thư mục việc sau khi tạo việc');
   sb = may({ 'rpc:giao_viec': p => ({ data: { id: p.p_id, so_may: 1 }, error: null }), 'kho:upload': { data: null, error: { message: 'quá tải' } }, 'from:viec': { data: null, error: null } });
   bao = await NV.giao({ ...F, nn: 'duc', ph: [] }, tep, LV, uid, 'x', x => 'xlsx');
-  kiem(/file đính kèm chưa tải lên được/.test(bao) && sb.goi.some(x => x.ten === 'viec' && JSON.stringify(x.chuoi).includes('"file_path":null')), 'tải tệp hỏng: việc vẫn giao, gỡ tệp khỏi việc và báo gửi lại');
+  kiem(/Tệp đính kèm chưa tải lên được/.test(bao) && sb.goi.some(x => x.ten === 'viec' && JSON.stringify(x.chuoi).includes('"file_path":null')), 'tải tệp hỏng: việc vẫn giao, gỡ tệp khỏi việc và báo gửi lại');
   sb = may({});
   loi = ''; try { await NV.giao({ ...F, tt: '' }, null, LV, uid); } catch (e) { loi = e.message; }
-  kiem(loi === 'Nhập tên việc' && sb.goi.length === 0, 'form sai: chặn trước khi hỏi máy chủ');
+  kiem(loi === 'Nhập tên công việc' && sb.goi.length === 0, 'form sai: chặn trước khi hỏi máy chủ');
   sb = may({ 'rpc:giao_viec': { data: null, error: { message: 'Tối đa 5 người phối hợp' } } });
   loi = ''; try { await NV.giao(F, null, LV, uid); } catch (e) { loi = e.message; }
   kiem(loi === 'Tối đa 5 người phối hợp', 'máy chủ từ chối thì báo đúng lý do');
@@ -144,28 +144,28 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   console.log('Cập nhật hiện trạng (qua hàng đợi)');
   let gps = 0; const tb = { uid, layViTri: async () => { gps++; return { vi_do: 10.9, kinh_do: 106.5 }; }, nen: async () => 'BLOB' };
   bao = await NV.capNhat('v1', { trangThai: 'dang_lam', ghiChu: 'đang làm', f: null }, tb);
-  kiem(gps === 0 && bao === 'Đã gửi', 'cập nhật thường: KHÔNG lấy GPS (anh Linh 11/12)');
+  kiem(gps === 0 && bao === 'Đã gửi cập nhật', 'cập nhật thường: KHÔNG lấy GPS (anh Linh 11/12)');
   bao = await NV.capNhat('v1', { trangThai: 'cho_xac_nhan', ghiChu: null, f: { name: 'a.jpg', type: 'image/jpeg' } }, tb);
   kiem(gps === 1 && bao === 'Đã báo hoàn thành (có vị trí)', 'báo hoàn thành: lấy GPS một lần');
   HQ.ket = true;
   bao = await NV.capNhat('v1', { trangThai: null, ghiChu: 'x', f: { name: 'b.pdf', type: 'application/pdf' } }, tb);
-  kiem(bao === 'Đã lưu, sẽ gửi khi có mạng' && HQ[0].tep && HQ[0].tep_ten === 'b.pdf' && HQ[0].anh === null, 'mất mạng: giữ trong hàng đợi; tệp PDF đi đường tệp, không nén như ảnh');
+  kiem(bao === 'Đã lưu, tự gửi khi có kết nối' && HQ[0].tep && HQ[0].tep_ten === 'b.pdf' && HQ[0].anh === null, 'mất mạng: giữ trong hàng đợi; tệp PDF đi đường tệp, không nén như ảnh');
   kiem(await NV.chotViec('v2', 'da_dong', 'ok', uid) === false, 'xác nhận đóng mà còn kẹt hàng đợi → báo chưa gửi được');
   HQ.ket = false; HQ.length = 0;
   kiem(await NV.chotViec('v2', 'da_dong', 'ok', uid) === true, 'gửi được → đóng việc');
   // v226: người nhận mở việc là tự ghi đã nhận; mở lại nhiều lần trong phiên không ghi trùng, không lấy GPS
   HQ.length = 0; gps = 0;
   const nh1 = await NV.nhanViec('v9', tb), nh2 = await NV.nhanViec('v9', tb);
-  kiem(nh1 === 'Đã gửi' && nh2 === null && gps === 0, 'mở việc mới: tự ghi đã nhận 1 lần, mở lại không ghi trùng, không lấy GPS');
+  kiem(nh1 === 'Đã gửi cập nhật' && nh2 === null && gps === 0, 'mở việc mới: tự ghi đã nhận 1 lần, mở lại không ghi trùng, không lấy GPS');
 
   loi = ''; try { await NV.capNhat('v1', { trangThai: null, ghiChu: null, f: null }, tb); } catch (e) { loi = e.message; }
-  kiem(loi === 'Chưa có nội dung', 'không có gì để gửi thì chặn');
+  kiem(loi === 'Chưa nhập nội dung cập nhật', 'không có gì để gửi thì chặn');
 
   console.log('Ghi bước, hạn, phối hợp, xoá');
   sb = may({ 'from:viec': { data: null, error: null } });
   gps = 0;
   bao = await NV.lamBuoc({ ...vb, cac_buoc: r1.M }, false, '', null, tb);
-  kiem(bao === 'Xong cả quy trình, đã báo hoàn thành' && gps === 1 && sb.goi.length === 1, 'xong bước cuối: lưu bước 1 lượt rồi báo hoàn thành có GPS');
+  kiem(bao === 'Đã hoàn thành các bước và báo hoàn thành' && gps === 1 && sb.goi.length === 1, 'xong bước cuối: lưu bước 1 lượt rồi báo hoàn thành có GPS');
   gps = 0; bao = await NV.lamBuoc(vb, false, '', null, tb);
   kiem(bao === 'Đã ghi bước 2' && gps === 0, 'bước giữa: không GPS');
   loi = ''; try { await NV.doiHan('v1', ''); } catch (e) { loi = e.message; }
@@ -180,7 +180,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(c1.length === 1 && c2 === c1 && sb.goi.filter(x => x.ten === 'viec_form').length === 1, '2.1.1: mở ô thêm phối hợp hỏi máy chủ 1 lượt viec_form, mở lại trong 10 phút không hỏi lại');
   sb = may({ 'from:viec': { data: [], error: null } });
   loi = ''; try { await NV.xoa('v1'); } catch (e) { loi = e.message; }
-  kiem(/không phải do bạn tạo/.test(loi), 'xoá việc người khác tạo: máy chủ chặn, báo rõ');
+  kiem(/chỉ người giao việc được xóa/.test(loi), 'xoá việc người khác tạo: máy chủ chặn, báo rõ');
   kho.length = 0;
   sb = may({ 'from:viec': { data: [{ id: 'v1' }], error: null }, 'kho:list': { data: [{ name: 'a.jpg' }], error: null } });
   await NV.xoa('v1');
@@ -195,5 +195,52 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
     const x = NV.moTaHan({ han, trang_thai: 'moi' }, new Date(2026, 11, 1, 10, 0).getTime());
     kiem(x.muc === '' && x.con === 'Còn 10 ngày', '2.2.1: còn xa hạn thì không tô màu');
     kiem(NV.moTaHan({ han, trang_thai: 'da_dong' }, bay).con === '' && NV.moTaHan({ han: null }) === null, '2.2.1: việc đã đóng không báo quá hạn; không có hạn thì không vẽ'); }
+  console.log('2.3.0: tìm, lọc việc và đề nghị gia hạn');
+  { const T = { u1: 'Nguyễn Thị Thảo', u2: 'Trần Văn Quốc' }, ten = id => T[id] || '';
+    const L = [{ id: 'a', tieu_de: 'Sửa máy lạnh phòng mổ', nguoi_nhan: 'u1', nguoi_giao: 'toi', trang_thai: 'dang_lam', han: iso(-5) },
+      { id: 'b', tieu_de: 'Lập dự toán VPP', mo_ta: 'quý I', nguoi_nhan: 'u2', nguoi_giao: 'toi', trang_thai: 'cho_xac_nhan', han: iso(30) },
+      { id: 'c', tieu_de: 'Báo cáo tháng', nguoi_nhan: 'u2', nguoi_giao: 'toi', trang_thai: 'da_dong', han: iso(-50) },
+      { id: 'd', tieu_de: 'Kiểm kê', nguoi_nhan: 'u1', nguoi_giao: 'toi', trang_thai: 'moi', han: iso(48) }];
+    const id = x => x.map(v => v.id).join();
+    kiem(id(NV.locViec(L, { tu: 'may lanh' }, ten, NOW)) === 'a', 'tìm không dấu theo tên việc');
+    kiem(id(NV.locViec(L, { tu: 'quoc' }, ten, NOW)) === 'b,c' && id(NV.locViec(L, { tu: 'quy i' }, ten, NOW)) === 'b', 'tìm theo tên người chủ trì và nội dung');
+    kiem(id(NV.locViec(L, { tu: 'thao kiem' }, ten, NOW)) === 'd', 'nhiều từ: việc phải khớp đủ các từ');
+    kiem(id(NV.locViec(L, { tt: 'qua_han' }, ten, NOW)) === 'a' && id(NV.locViec(L, { tt: 'chua_xong' }, ten, NOW)) === 'a,b,d'
+      && id(NV.locViec(L, { tt: 'cho_xac_nhan' }, ten, NOW)) === 'b' && id(NV.locViec(L, { tt: 'da_dong' }, ten, NOW)) === 'c', 'lọc theo tình trạng: quá hạn, chưa hoàn thành, chờ xác nhận, đã hoàn thành');
+    kiem(id(NV.locViec(L, {}, ten, NOW)) === 'a,b,c,d' && id(NV.locViec(L, { tu: '  ' }, ten, NOW)) === 'a,b,c,d', 'không nhập gì thì giữ nguyên danh sách');
+    const G = NV.ganGiaHan(L, ['d']);
+    kiem(G[3].ghCho === true && !G[0].ghCho && L[3].ghCho === undefined, 'gắn cờ đề nghị gia hạn, không sửa danh sách gốc');
+    kiem(id(NV.locViec(G, { tt: 'gia_han' }, ten, NOW)) === 'd', 'lọc việc có đề nghị gia hạn chờ duyệt');
+    kiem(NV.LOC_TT.length === 6 && NV.LOC_TT.every(([, t]) => !/[Tt]ôi|bạn/.test(t)), 'các mục lọc dùng văn phong hành chính');
+
+    const v = { id: 'v', nguoi_giao: 'sep', nguoi_nhan: 'toi', trang_thai: 'dang_lam', han: iso(2) };
+    const q1 = NV.quyen(v, TOI, [], []);
+    kiem(q1.xinGiaHan && !q1.duyetGiaHan && !q1.rutGiaHan, 'chủ trì được đề nghị gia hạn');
+    const gh = [{ id: 'g1', trang_thai: 'cho_duyet', nguoi_xin: 'toi' }];
+    const q2 = NV.quyen(v, TOI, [], gh);
+    kiem(!q2.xinGiaHan && q2.rutGiaHan && q2.ghCho.id === 'g1', 'đang có đề nghị chờ duyệt: không gửi thêm, được rút');
+    const q3 = NV.quyen(v, { id: 'sep', vai_tro: 'tchc' }, [], gh);
+    kiem(q3.duyetGiaHan && !q3.xinGiaHan && !q3.rutGiaHan, 'người giao được duyệt đề nghị');
+    kiem(!NV.quyen({ ...v, han: null }, TOI).xinGiaHan && !NV.quyen({ ...v, trang_thai: 'cho_xac_nhan' }, TOI).xinGiaHan
+      && !NV.quyen({ ...v, nguoi_giao: 'toi' }, TOI).xinGiaHan, 'không đề nghị khi chưa có hạn, đã báo hoàn thành hoặc tự giao');
+    kiem(!NV.quyen({ ...v, trang_thai: 'da_dong' }, { id: 'sep' }, [], gh).duyetGiaHan, 'việc đã đóng thì không duyệt');
+
+    kiem(NV.kiemGiaHan(v, '', 'x', NOW) === 'Chọn hạn đề nghị', 'chưa chọn hạn thì chặn');
+    kiem(NV.kiemGiaHan(v, iso(1), 'x', NOW) === 'Hạn đề nghị phải sau hạn hiện tại' && NV.kiemGiaHan(v, iso(-1), 'x', NOW) === 'Hạn đề nghị phải sau hạn hiện tại', 'hạn đề nghị phải sau hạn cũ và sau hiện tại');
+    kiem(NV.kiemGiaHan(v, iso(30), '  ', NOW) === 'Nhập lý do gia hạn' && NV.kiemGiaHan(v, iso(30), 'Chờ vật tư', NOW) === null, 'phải có lý do');
+
+    sb = may({ 'rpc:viec_xin_gia_han': { data: 'g9', error: null }, 'rpc:viec_duyet_gia_han': { data: null, error: null }, 'rpc:viec_huy_gia_han': { data: null, error: null } });
+    const han = new Date(Date.now() + 864e5 * 5).toISOString();
+    await NV.xinGiaHan({ ...v, han: new Date(Date.now() + 864e5).toISOString() }, han, '  Chờ vật tư  ');
+    const g0 = sb.goi.find(x => x.ten === 'viec_xin_gia_han');
+    kiem(g0 && g0.p.p_viec_id === 'v' && g0.p.p_ly_do === 'Chờ vật tư' && g0.p.p_han_de_nghi === han, 'gửi đề nghị: 1 lượt viec_xin_gia_han, lý do đã cắt khoảng trắng');
+    let e1 = ''; try { await NV.duyetGiaHan('g9', false, ' '); } catch (e) { e1 = e.message; }
+    kiem(e1 === 'Nhập lý do không đồng ý' && !sb.goi.some(x => x.ten === 'viec_duyet_gia_han'), 'không đồng ý thì phải ghi lý do, chưa gọi máy chủ');
+    await NV.duyetGiaHan('g9', true);
+    const g1 = sb.goi.find(x => x.ten === 'viec_duyet_gia_han');
+    kiem(g1 && g1.p.p_id === 'g9' && g1.p.p_dong_y === true && g1.p.p_y_kien === null, 'đồng ý gia hạn: 1 lượt viec_duyet_gia_han');
+    await NV.huyGiaHan('g9');
+    kiem(sb.goi.some(x => x.ten === 'viec_huy_gia_han' && x.p.p_id === 'g9'), 'rút đề nghị: 1 lượt viec_huy_gia_han');
+    kiem(NV.TEN_GH.cho_duyet === 'Chờ duyệt' && NV.TEN_GH.tu_choi === 'Không đồng ý', 'tên tình trạng đề nghị'); }
   ket('viec_nghiep_vu');
 })().catch(e => { console.error(e); process.exit(1); });

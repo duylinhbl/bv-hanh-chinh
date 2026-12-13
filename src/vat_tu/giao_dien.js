@@ -8,7 +8,7 @@ const moMan = f => { const a = app(); return a && a.moMan ? a.moMan(f) : f(); };
 const ban = (nut, b) => { const f = app().ban; if (f && nut) f(nut, b); };
 const the = h => `<div class="card">${h}</div>`;
 const loi = e => '<p class="mut">Lỗi: ' + esc((e && e.message) || e) + '</p>';
-const luiQT = () => '<button class="sec" id="vluiq" style="margin-bottom:10px">← Tôi</button>';
+const luiQT = () => '<button class="sec" id="vluiq" style="margin-bottom:10px">← Tài khoản</button>';
 const vuotChu = v => v.map(x => `${x.nhom} vượt ${tien(x.du)}`).join(' · ');
 
 // ================================================================ màn khoa: đơn vật tư tháng
@@ -46,7 +46,7 @@ const nhanTT = don => !don ? '<span class="tag">Chưa lập</span>'
   : ({ nhap: '<span class="tag">Đang nhập</span>', da_gui: '<span class="tag bq">Đã gửi, chờ duyệt</span>',
        da_duyet: don.nhan_hang_luc ? '<span class="tag grn">Khoa đã nhận hàng</span>' : '<span class="tag grn">Phòng đã duyệt</span>', tra_lai: '<span class="tag red">Phòng trả lại</span>' })[don.trang_thai] || '';
 const gioVN = x => new Date(x).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
-const dongNhanHang = d => d && d.nhan_hang_luc ? `<p class="mut">✓ Khoa đã nhận hàng lúc ${gioVN(d.nhan_hang_luc)}${d.nhan_hang_ghi ? `. <b style="color:#b45309">Báo thiếu/sai: ${esc(d.nhan_hang_ghi)}</b>` : ''}</p>` : '';
+const dongNhanHang = d => d && d.nhan_hang_luc ? `<p class="mut">Khoa đã nhận hàng lúc ${gioVN(d.nhan_hang_luc)}${d.nhan_hang_ghi ? `. <b style="color:#b45309">Báo thiếu/sai: ${esc(d.nhan_hang_ghi)}</b>` : ''}</p>` : '';
 
 // Thanh tổng dính đáy: đang chọn hàng vẫn thấy mình tiêu tới đâu so với định mức.
 function veTong() {
@@ -211,7 +211,7 @@ async function nhanHang() {
 
 async function thuHoi() {
   const nut = $('#vthu');
-  try { ban(nut, true); await NV.thuHoiDon(); toast('Đã thu hồi, sửa xong nhớ gửi lại'); ve(); }
+  try { ban(nut, true); await NV.thuHoiDon(); toast('Đã thu hồi. Sửa xong gửi lại'); ve(); }
   catch (e) { toast(e.message || e); ban(nut, false); }
 }
 
@@ -521,7 +521,7 @@ async function inCapPhat() {
       <div class="in-dau">BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG</div>
       <div class="in-to">TỔ ${t.to}</div>
       <h1 class="in-tieu">PHIẾU CẤP PHÁT</h1>
-      <div class="in-giua">Đối tượng xuất: ${esc(t.khoa)} — ${TEN_IN[t.nhom]}</div>
+      <div class="in-giua">Đối tượng xuất: ${esc(t.khoa)}, ${TEN_IN[t.nhom]}</div>
       <table class="in-bang in-cp"><thead><tr>
         <th style="width:7%">STT</th><th>Tên hàng và quy cách phẩm chất</th>
         <th style="width:11%">Đơn vị tính</th><th style="width:10%">Số lượng</th>

@@ -29,7 +29,7 @@ kiem(/if\(loiMang&&daVe\)return toast/.test(kd)&&/if\(!session&&se&&daVe\)return
 kiem((app.match(/xoaKhoi\(\)|NV\.dangXuat\(\)/g)||[]).length>=4&&/dangXuat:async\(\)=>\{await NV\.dangXuat\(\)/.test(app)&&/await DL\.dangXuat\(\); xoaKhoi\(\);/.test((fs.readFileSync(require('path').join(__dirname,'..','src/khung/nghiep_vu.js'),'utf8')+fs.readFileSync(require('path').join(__dirname,'..','src/khung/du_lieu.js'),'utf8'))),'đăng xuất / bị khoá / mất phiên đều xoá bản lưu trên máy (máy dùng chung)');
 const vg=R('src/viec/giao_dien.js');   // v215: màn Việc ở src/viec/
 kiem(/toi:\(\)=>\{const s=SAN;SAN=null;return viec\(V=>V\.dsToi\(s\)\)\}/.test(app)&&/const pst = A\(\)\.push\.trangThai\(\);/.test(vg)&&vg.indexOf('push.trangThai()')<vg.indexOf('await NV.moDanhSach')&&/A\(\)\.push\.the\(pst\)/.test(vg),'màn Việc dùng dữ liệu có sẵn; trạng thái thông báo hỏi song song');
-kiem(/if \(!san\) A\(\)\.luuKhoi\(\{ viec: s\.tho\.viec, ph: s\.tho\.ph \}\)/.test(vg),'tải mới danh sách việc thì cập nhật bản lưu');
+kiem(/if \(!san\) A\(\)\.luuKhoi\(\{ viec: s\.tho\.viec, ph: s\.tho\.ph, gh: s\.tho\.gh \|\| \[\] \}\)/.test(vg),'tải mới danh sách việc thì cập nhật bản lưu');
 kiem(/s&&s\.dem!=null\?datDem\(s\.dem\):demTB\(\)/.test(app),'số tin chưa đọc lấy luôn từ khoi_dong');
 kiem(/security invoker/.test(sql)&&!/security definer/i.test(sql),'khoi_dong chạy bằng quyền người gọi (RLS như hỏi lẻ)');
 kiem(/revoke all on function public\.khoi_dong\(\) from public, anon/.test(sql),'người chưa đăng nhập không gọi được khoi_dong');

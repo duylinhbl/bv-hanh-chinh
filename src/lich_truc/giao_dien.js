@@ -13,7 +13,7 @@ async function ve() {
   khung().innerHTML = 'Đang tải…';
   try {
     const s = S = await NV.moManHinh(), vtn = NV.danhBa().tenViTri;
-    khung().innerHTML = doiHtml(s, vtn) + `<div class="luoi l2"><div class="card"><h3>Ca trực sắp tới của tôi</h3>${s.caCuaToi.map(r => `<div class="row" style="justify-content:space-between;padding:4px 0"><b>${thuNgay(r.ngay)}</b><span>${esc(vtn[r.vi_tri_id] || '')} ${r.ngay > s.hom ? `<button class="sec" style="padding:4px 10px;font-size:13px" data-dt="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}"><i class="ic" data-i="lam-moi"></i> Đổi trực</button>` : ''}</span></div>`).join('') || '<p class="mut">Chưa có ca nào được công bố.</p>'}</div>
+    khung().innerHTML = doiHtml(s, vtn) + `<div class="luoi l2"><div class="card"><h3>Ca trực sắp tới</h3>${s.caCuaToi.map(r => `<div class="row" style="justify-content:space-between;padding:4px 0"><b>${thuNgay(r.ngay)}</b><span>${esc(vtn[r.vi_tri_id] || '')} ${r.ngay > s.hom ? `<button class="sec" style="padding:4px 10px;font-size:13px" data-dt="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}"><i class="ic" data-i="lam-moi"></i> Đổi trực</button>` : ''}</span></div>`).join('') || '<p class="mut">Chưa có ca nào được công bố.</p>'}</div>
     <div class="card"><h3>Lịch trực toàn viện</h3>${s.ky.map(k => `<div class="row" style="justify-content:space-between;padding:6px 0"><span>${dm(k.tu_ngay)} – ${dm(k.den_ngay)} ${nutKy(k)}</span><span><button class="sec" data-xem="${k.id}"><i class="ic" data-i="xem"></i> Xem</button> ${s.duocXep ? `<button data-sua="${k.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ''} ${s.laQT ? `<button class="dng" data-xoa="${k.id}"><i class="ic" data-i="xoa"></i> Xóa</button>` : ''}</span></div>`).join('') || '<p class="mut">Chưa có kỳ lịch.</p>'}
     ${s.duocXep ? '<button class="full" id="moiky"><i class="ic" data-i="lich"></i> Tạo kỳ lịch mới</button>' : ''}</div></div>`;
     ganDoi();
@@ -46,7 +46,7 @@ function ganDoi() {
   $$('[data-da]').forEach(b => b.onclick = async () => {
     const [ma, id] = b.dataset.da.split('|');
     let yKien = null;
-    if (ma.endsWith('0')) yKien = prompt('Lý do (có thể để trống):') || null;
+    if (ma.endsWith('0')) yKien = prompt('Lý do (không bắt buộc):') || null;
     if (ma === 'k1' && !confirm('Xác nhận đổi? Lịch trực sẽ được cập nhật ngay.')) return;
     if (ma === 'h' && !confirm('Hủy yêu cầu đổi trực này?')) return;
     b.disabled = true;
@@ -57,9 +57,9 @@ function ganDoi() {
 function formDoi(key) {
   const [ng, vt] = key.split('|'), vtn = NV.danhBa().tenViTri, me = S.toiId;
   khung().innerHTML = `${quayLai}<div class="card" style="margin-top:10px"><h3><i class="ic" data-i="lam-moi"></i> Đổi trực</h3>
-   <div class="mut">Ca của bạn: <b>${thuNgay(ng)} · ${esc(vtn[vt] || '')}</b></div>
+   <div class="mut">Ca hiện tại: <b>${thuNgay(ng)} · ${esc(vtn[vt] || '')}</b></div>
    <label>Đổi với ai</label><input id="nq" placeholder="Gõ tên để lọc…" autocomplete="off"><select id="nb"></select>
-   <label>Ca của người đó mà bạn sẽ nhận lại</label><select id="cb"></select>
+   <label>Ca nhận lại (của người được đề nghị)</label><select id="cb"></select>
    <label>Lý do</label><textarea id="ld"></textarea>
    <button class="full" id="gd"><i class="ic" data-i="gui"></i> Gửi đề nghị đổi trực</button><p class="mut" id="loi"></p></div>`;
   let luot = 0;
@@ -74,7 +74,7 @@ function formDoi(key) {
   };
   const dien = q => {
     const l = NV.nguoiDoiDuoc(q, me);
-    $('#nb').innerHTML = l.map(p => `<option value="${p.id}">${esc(p.ho_ten)}${p.khoa ? ' · ' + esc(NV.khoaNgan(p.khoa)) : ''}${p.nam_sinh ? ' · ' + p.nam_sinh : ''}</option>`).join('') || '<option value="">Không có ai khớp</option>';
+    $('#nb').innerHTML = l.map(p => `<option value="${p.id}">${esc(p.ho_ten)}${p.khoa ? ' · ' + esc(NV.khoaNgan(p.khoa)) : ''}${p.nam_sinh ? ' · ' + p.nam_sinh : ''}</option>`).join('') || '<option value="">Không tìm thấy</option>';
     if (q && l.length) $('#nb').value = l[0].id;
     caB();
   };
@@ -86,7 +86,7 @@ function formDoi(key) {
     $('#gd').disabled = true;
     try { await NV.guiDoi(key, nguoiB, caNhan, lyDo); }
     catch (e) { if ($('#gd')) { $('#gd').disabled = false; $('#loi').textContent = e.message; } return; }
-    toast('Đã gửi đề nghị, người kia sẽ nhận thông báo'); lui();
+    toast('Đã gửi đề nghị đổi trực'); lui();
   };
 }
 
@@ -118,11 +118,11 @@ async function soan(ky) {
   let tatca = false;
   const opt = (vt, cur) => {
     const o = p => `<option value="${p.id}" ${p.id === cur ? 'selected' : ''}>${esc(NV.tenNgan(p.id))} · ${esc(NV.khoaNgan(p.khoa))}${p.nam_sinh ? ' · ' + p.nam_sinh : ''}${p.khong_truc ? ' (không trực)' : ''}</option>`;
-    return `<option value="">—</option>${NV.ungVien(vt, cur, tatca).map(o).join('')}`;
+    return `<option value="">Trống</option>${NV.ungVien(vt, cur, tatca).map(o).join('')}`;
   };
   const nhomOpt = (v, n) => {
     const cur = Array.from({ length: v.so_nguoi }, (_, i) => m[`${n}|${v.id}|${i}`] || '').join(',');
-    return '<option value="">— Chọn nhóm —</option>' + NV.nhomCuaViTri(v.id).map(g => {
+    return '<option value="">Chọn nhóm</option>' + NV.nhomCuaViTri(v.id).map(g => {
       const ds = g.thanh_vien.slice(0, v.so_nguoi);
       return `<option value="${g.id}" ${ds.join(',') === cur ? 'selected' : ''}>${esc(g.ten)} · NT ${esc(C.NAME[ds[0]] || '?')}: ${esc(ds.map(i => C.NAME[i] || '?').join(', '))}</option>`;
     }).join('');
@@ -149,7 +149,7 @@ async function soan(ky) {
     });
     const baoNgay = async (n, cu) => {
       const moi = NV.canhBao(m, n).filter(x => !cu.includes(x));
-      if (moi.length) await hop(`Sai quy tắc trực — ${thuNgay(n)}`, moi, [['OK', '', true]]);
+      if (moi.length) await hop(`Sai quy tắc trực: ${thuNgay(n)}`, moi, [['OK', '', true]]);
     };
     $$('[data-k]').forEach(s => s.onchange = async () => {
       const n = s.dataset.k.split('|')[0], cu = NV.canhBao(m, n);
@@ -168,7 +168,7 @@ async function soan(ky) {
     $('#cp').onclick = async () => {
       let src; try { src = await NV.chepTuKyTruoc(ky); } catch (e) { return toast('Lỗi: ' + e.message); }
       if (!src) return toast('Chưa có kỳ trước');
-      m = src; dung(); toast('Đã chép, kiểm tra lại rồi Lưu');
+      m = src; dung(); toast('Đã sao chép. Kiểm tra lại rồi bấm Lưu');
     };
     const nut = () => [$('#luu'), $('#cb')].filter(Boolean);
     const sv = async () => {
@@ -176,8 +176,8 @@ async function soan(ky) {
       $('#loi').textContent = ''; nut().forEach(b => b.disabled = true);
       try {
         const bao = await NV.luuKy(ky, m0, m);
-        m0 = { ...m }; toast(bao ? `Đã lưu, đã báo ${bao} người bị thay đổi` : 'Đã lưu'); return true;
-      } catch (e) { if ($('#loi')) $('#loi').textContent = 'Lỗi lưu: ' + e.message; return false; }
+        m0 = { ...m }; toast(bao ? `Đã lưu và gửi thông báo đến ${bao} người có thay đổi` : 'Đã lưu'); return true;
+      } catch (e) { if ($('#loi')) $('#loi').textContent = 'Không lưu được: ' + e.message; return false; }
       finally { nut().forEach(b => b.disabled = false); }
     };
     $('#luu').onclick = sv;
@@ -190,7 +190,7 @@ async function soan(ky) {
       }
       if (!await sv()) return;
       try { await NV.congBo(ky); } catch (e) { if ($('#loi')) $('#loi').textContent = e.message; return; }
-      ky.trang_thai = 'cong_bo'; toast('Đã công bố và báo cho người có ca'); lui();
+      ky.trang_thai = 'cong_bo'; toast('Đã công bố và gửi thông báo đến người có ca'); lui();
     };
   };
   dung();

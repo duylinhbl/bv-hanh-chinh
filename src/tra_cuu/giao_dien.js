@@ -20,7 +20,7 @@ function the(nh) {
   const g = NV.nguonCua(nh.ma), san = NV.sanSang(nh);
   const phu = san
     ? `<div class="mut" style="margin-top:6px">${esc(NV.so(g.so_dong))} mục · ${esc(g.ban || '')}${g.cap_nhat ? ' · cập nhật ' + esc(NV.ngayVN(g.cap_nhat)) : ''}</div>`
-    : `<div class="mut" style="margin-top:6px">Chưa có dữ liệu${nh.cho ? ` — đang chờ ${esc(nh.cho)} cung cấp` : ''}.</div>`;
+    : `<div class="mut" style="margin-top:6px">Chưa có dữ liệu${nh.cho ? `, đang chờ ${esc(nh.cho)} cung cấp` : ''}.</div>`;
   return `<div class="card${san ? ' v' : ''}"${san ? ` data-nh="${nh.ma}"` : ''}>
     <h3>${esc(nh.ten)}${san ? '' : ' <span class="tag amb">chưa có</span>'}</h3>
     <p class="mut" style="margin:4px 0 0">${esc(nh.mo)}</p>${phu}</div>`;
@@ -33,7 +33,7 @@ async function veIcd() {
   const g = NV.nguonCua('icd10'), st = NV.ICD;
   n.innerHTML = `<button class="sec" id="tcve" style="margin-bottom:10px">← Tra cứu</button>
   <div class="card"><h3>Tra cứu mã bệnh ICD-10</h3>
-    <label for="iq">Mã bệnh hoặc tên bệnh <small class="mut">(gõ không dấu cũng ra)</small>
+    <label for="iq">Mã bệnh hoặc tên bệnh <small class="mut">(nhập không dấu được)</small>
       <input id="iq" placeholder="vd: K59.1, tieu chay, tang huyet ap" value="${esc(st.q)}"></label>
     <label style="display:flex;align-items:center;gap:8px">
       <input type="checkbox" id="ibc" ${st.bc ? 'checked' : ''}> Chỉ mã dùng được làm bệnh chính</label>
@@ -54,14 +54,14 @@ async function chayIcd() {
   const canhBao = kq.huy.length ? `<div class="card" style="border-left:4px solid var(--red)">
     <h3 style="margin:0;color:var(--red)"><i class="ic" data-i="canh-bao"></i> ${kq.huy.length} mã dưới đây ĐÃ HUỶ</h3>
     <p class="mut" style="margin:6px 0">Theo Thông tư 06/2026/TT-BYT (hiệu lực 01/7/2026).
-      Phải chọn mã khác trong danh mục hiện hành thay thế, dùng tiếp là bị xuất toán.</p>
-    ${kq.huy.map(x => `<div class="mut">• <b>${esc(x.ma)}</b> — ${esc(x.ten || '')}</div>`).join('')}
+      Phải chọn mã khác trong danh mục hiện hành thay thế, nếu tiếp tục dùng sẽ bị xuất toán.</p>
+    ${kq.huy.map(x => `<div class="mut">• <b>${esc(x.ma)}</b>: ${esc(x.ten || '')}</div>`).join('')}
   </div>` : '';
-  if (!kq.ma.length) { o.innerHTML = canhBao + '<p class="mut">Không có mã nào đang hiệu lực khớp. Thử gõ tên bệnh thay vì mã, hoặc ngược lại.</p>'; return; }
+  if (!kq.ma.length) { o.innerHTML = canhBao + '<p class="mut">Không tìm thấy mã đang hiệu lực. Tìm theo tên bệnh thay vì mã, hoặc ngược lại.</p>'; return; }
   o.innerHTML = canhBao + `<p class="mut">${kq.ma.length >= NV.GH_ICD ? 'Hiện ' + NV.GH_ICD + ' mã đầu, gõ thêm cho gọn.' : kq.ma.length + ' mã.'}</p>` + kq.ma.map(dongIcd).join('');
 }
 const dongIcd = r => `<div class="card">
-  <h3 style="margin:0">${esc(r.ma)} — ${esc(r.ten)}</h3>
+  <h3 style="margin:0">${esc(r.ma)}: ${esc(r.ten)}</h3>
   ${r.ten_en ? `<div class="mut" style="margin-top:2px">${esc(r.ten_en)}</div>` : ''}
   <div class="row" style="margin-top:6px">
     ${r.ten_nhom3 ? `<span class="tag">${esc(r.ten_nhom3)}</span>` : ''}
@@ -77,7 +77,7 @@ async function veThuoc() {
   let th; try { th = await NV.moThuoc(); } catch (e) { n.innerHTML = baoLoi(e); return; }
   n.innerHTML = `<button class="sec" id="tlen" style="margin-bottom:10px">← Tra cứu</button>
   <div class="card"><h3><i class="ic" data-i="thuoc"></i> Tra cứu thuốc bệnh viện</h3>
-    <label for="tq">Tên thuốc, hoạt chất hoặc mã ATC <small class="mut">(gõ không dấu cũng ra)</small></label>
+    <label for="tq">Tên thuốc, hoạt chất hoặc mã ATC <small class="mut">(nhập không dấu được)</small></label>
     <input id="tq" placeholder="vd: amlodipin, morphin, C09AA" value="${esc(th.q)}" autocomplete="off">
     <label for="tnhom">Nhóm</label>
     <select id="tnhom">
@@ -99,7 +99,7 @@ async function chayThuoc() {
   const o = $('#tkq'); if (!o) return; o.innerHTML = '<p class="mut">Đang tra…</p>';
   let ds; try { ds = await NV.timThuoc(); } catch (e) { if ($('#tkq')) o.innerHTML = baoLoi(e); return; }
   if (!$('#tkq')) return;
-  if (!ds.length) { o.innerHTML = '<p class="mut">Không có thuốc nào khớp. Thử gõ hoạt chất thay vì tên biệt dược.</p>'; return; }
+  if (!ds.length) { o.innerHTML = '<p class="mut">Không tìm thấy thuốc. Tìm theo hoạt chất thay vì tên biệt dược.</p>'; return; }
   o.innerHTML = `<p class="mut">${ds.length >= NV.GH_THUOC ? 'Hiện ' + NV.GH_THUOC + ' thuốc đầu, gõ thêm cho gọn.' : ds.length + ' thuốc.'}</p>` + ds.map(dongThuoc).join('');
   o.querySelectorAll('[data-id]').forEach(el => el.onclick = () => moMan(() => chiTietThuoc(el.dataset.id)));
 }
@@ -163,22 +163,22 @@ async function formGan(t) {
     o.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); return;
   }
   o.innerHTML = `<div class="card"><h3>Gắn mã ICD-10 cho ${esc(t.ten)}</h3>
-    <label for="tim">Tìm mã bệnh <small class="mut">(gõ mã hoặc tên bệnh, không dấu cũng ra)</small></label>
+    <label for="tim">Tìm mã bệnh <small class="mut">(nhập mã hoặc tên bệnh, không dấu được)</small></label>
     <input id="tim" placeholder="vd: K59 hoặc tieu chay" autocomplete="off">
     <div id="tgoi"></div>
     <label for="tcd">Chỉ định ghi trên thẻ <small class="mut">(để trống thì lấy tên bệnh)</small></label>
     <input id="tcd" placeholder="vd: Tiêu chảy chức năng" autocomplete="off">
-    <div class="row" style="gap:8px;margin-top:8px"><button id="tluu" disabled>Lưu mã</button><button class="sec" id="thuy">Thôi</button></div>
-    <p class="mut" style="margin-top:8px">Mã gắn ở đây ghi kèm tên anh/chị và ngày gắn. Khoa Dược duyệt lại trước khi bác sĩ dùng.</p>
+    <div class="row" style="gap:8px;margin-top:8px"><button id="tluu" disabled>Lưu mã</button><button class="sec" id="thuy">Hủy</button></div>
+    <p class="mut" style="margin-top:8px">Mã gắn được ghi kèm người gắn và ngày gắn. Khoa Dược duyệt trước khi áp dụng.</p>
   </div>`;
   let chon = null, hen;
   const tim = $('#tim'), goi = $('#tgoi');
   tim.oninput = () => { clearTimeout(hen); hen = setTimeout(async () => {
     const ds = await NV.goiYIcd(tim.value).catch(() => []);
     if (tim.value.trim().length < 2) { goi.innerHTML = ''; return; }
-    goi.innerHTML = ds.map(x => `<button type="button" class="chip them" data-ma="${esc(x.ma)}" data-ten="${esc(x.ten)}">${esc(x.ma)} — ${esc(x.ten)}</button>`).join('') || '<p class="mut">Không có mã nào khớp.</p>';
+    goi.innerHTML = ds.map(x => `<button type="button" class="chip them" data-ma="${esc(x.ma)}" data-ten="${esc(x.ten)}">${esc(x.ma)}: ${esc(x.ten)}</button>`).join('') || '<p class="mut">Không tìm thấy mã.</p>';
     goi.querySelectorAll('[data-ma]').forEach(b => b.onclick = () => {
-      chon = { ma: b.dataset.ma, ten: b.dataset.ten }; tim.value = chon.ma + ' — ' + chon.ten; goi.innerHTML = ''; $('#tluu').disabled = false; });
+      chon = { ma: b.dataset.ma, ten: b.dataset.ten }; tim.value = chon.ma + ': ' + chon.ten; goi.innerHTML = ''; $('#tluu').disabled = false; });
   }, 250); };
   $('#thuy').onclick = () => { o.innerHTML = ''; };
   $('#tluu').onclick = async () => {

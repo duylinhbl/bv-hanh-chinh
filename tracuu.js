@@ -96,7 +96,7 @@
   var so = (n) => Number(n || 0).toLocaleString("vi-VN");
   var tien = (n) => n == null ? "" : Number(n).toLocaleString("vi-VN") + " đ";
   var NHANH = [
-    { ma: "icd10", ten: "ICD-10", mo: "Mã bệnh chuẩn — tra theo mã hoặc tên bệnh, gõ không dấu cũng ra", coMan: true },
+    { ma: "icd10", ten: "ICD-10", mo: "Mã bệnh chuẩn: tra theo mã hoặc tên bệnh, nhập không dấu được", coMan: true },
     { ma: "thuoc", ten: "Thuốc & BHYT", mo: "Thuốc bệnh viện đang dùng, kèm mã ICD-10 thanh toán bảo hiểm", coMan: true },
     { ma: "phac_do", ten: "Phác đồ điều trị", mo: "Phác đồ của bệnh viện", cho: "phòng KHTH" },
     { ma: "quy_trinh_kt", ten: "Quy trình & danh mục kỹ thuật", mo: "Quy trình kỹ thuật và danh mục kỹ thuật của bệnh viện", cho: "phòng KHTH" }
@@ -120,7 +120,7 @@
   }
   var CO_ICD = [
     ["k_chinh", "red", "KHÔNG được dùng làm bệnh chính"],
-    ["k_dung", "red", "KHÔNG dùng — đã có mã 4–5 ký tự cụ thể hơn"],
+    ["k_dung", "red", "Không dùng: đã có mã 4–5 ký tự cụ thể hơn"],
     ["k_kkhich", "amb", "Không khuyến khích làm bệnh chính"],
     ["tu_vong", "amb", "Chỉ dùng mã hoá nguyên nhân tử vong"],
     ["nu", "bq", "Chỉ/chủ yếu ở nữ"],
@@ -128,8 +128,8 @@
   ];
   var coCua = (r) => CO_ICD.filter(([k]) => r[k]);
   var DAC_BIET = {
-    "THUỐC GÂY NGHIỆN": "Thuốc gây nghiện — kê đơn và quản lý theo quy chế riêng",
-    "THUỐC HƯỚNG THẦN": "Thuốc hướng thần — kê đơn và quản lý theo quy chế riêng"
+    "THUỐC GÂY NGHIỆN": "Thuốc gây nghiện: kê đơn và quản lý theo quy chế riêng",
+    "THUỐC HƯỚNG THẦN": "Thuốc hướng thần: kê đơn và quản lý theo quy chế riêng"
   };
   var TH = { q: "", nhom: "", quyen: null, tong: null, coIcd: null, dangXem: null };
   async function moThuoc2() {
@@ -206,7 +206,7 @@
   }
   function the(nh) {
     const g = nguonCua(nh.ma), san = sanSang(nh);
-    const phu = san ? `<div class="mut" style="margin-top:6px">${esc(so(g.so_dong))} mục · ${esc(g.ban || "")}${g.cap_nhat ? " · cập nhật " + esc(ngayVN(g.cap_nhat)) : ""}</div>` : `<div class="mut" style="margin-top:6px">Chưa có dữ liệu${nh.cho ? ` — đang chờ ${esc(nh.cho)} cung cấp` : ""}.</div>`;
+    const phu = san ? `<div class="mut" style="margin-top:6px">${esc(so(g.so_dong))} mục · ${esc(g.ban || "")}${g.cap_nhat ? " · cập nhật " + esc(ngayVN(g.cap_nhat)) : ""}</div>` : `<div class="mut" style="margin-top:6px">Chưa có dữ liệu${nh.cho ? `, đang chờ ${esc(nh.cho)} cung cấp` : ""}.</div>`;
     return `<div class="card${san ? " v" : ""}"${san ? ` data-nh="${nh.ma}"` : ""}>
     <h3>${esc(nh.ten)}${san ? "" : ' <span class="tag amb">chưa có</span>'}</h3>
     <p class="mut" style="margin:4px 0 0">${esc(nh.mo)}</p>${phu}</div>`;
@@ -222,7 +222,7 @@
     const g = nguonCua("icd10"), st = ICD;
     n.innerHTML = `<button class="sec" id="tcve" style="margin-bottom:10px">← Tra cứu</button>
   <div class="card"><h3>Tra cứu mã bệnh ICD-10</h3>
-    <label for="iq">Mã bệnh hoặc tên bệnh <small class="mut">(gõ không dấu cũng ra)</small>
+    <label for="iq">Mã bệnh hoặc tên bệnh <small class="mut">(nhập không dấu được)</small>
       <input id="iq" placeholder="vd: K59.1, tieu chay, tang huyet ap" value="${esc(st.q)}"></label>
     <label style="display:flex;align-items:center;gap:8px">
       <input type="checkbox" id="ibc" ${st.bc ? "checked" : ""}> Chỉ mã dùng được làm bệnh chính</label>
@@ -257,17 +257,17 @@
     const canhBao = kq.huy.length ? `<div class="card" style="border-left:4px solid var(--red)">
     <h3 style="margin:0;color:var(--red)"><i class="ic" data-i="canh-bao"></i> ${kq.huy.length} mã dưới đây ĐÃ HUỶ</h3>
     <p class="mut" style="margin:6px 0">Theo Thông tư 06/2026/TT-BYT (hiệu lực 01/7/2026).
-      Phải chọn mã khác trong danh mục hiện hành thay thế, dùng tiếp là bị xuất toán.</p>
-    ${kq.huy.map((x) => `<div class="mut">• <b>${esc(x.ma)}</b> — ${esc(x.ten || "")}</div>`).join("")}
+      Phải chọn mã khác trong danh mục hiện hành thay thế, nếu tiếp tục dùng sẽ bị xuất toán.</p>
+    ${kq.huy.map((x) => `<div class="mut">• <b>${esc(x.ma)}</b>: ${esc(x.ten || "")}</div>`).join("")}
   </div>` : "";
     if (!kq.ma.length) {
-      o.innerHTML = canhBao + '<p class="mut">Không có mã nào đang hiệu lực khớp. Thử gõ tên bệnh thay vì mã, hoặc ngược lại.</p>';
+      o.innerHTML = canhBao + '<p class="mut">Không tìm thấy mã đang hiệu lực. Tìm theo tên bệnh thay vì mã, hoặc ngược lại.</p>';
       return;
     }
     o.innerHTML = canhBao + `<p class="mut">${kq.ma.length >= GH_ICD ? "Hiện " + GH_ICD + " mã đầu, gõ thêm cho gọn." : kq.ma.length + " mã."}</p>` + kq.ma.map(dongIcd).join("");
   }
   var dongIcd = (r) => `<div class="card">
-  <h3 style="margin:0">${esc(r.ma)} — ${esc(r.ten)}</h3>
+  <h3 style="margin:0">${esc(r.ma)}: ${esc(r.ten)}</h3>
   ${r.ten_en ? `<div class="mut" style="margin-top:2px">${esc(r.ten_en)}</div>` : ""}
   <div class="row" style="margin-top:6px">
     ${r.ten_nhom3 ? `<span class="tag">${esc(r.ten_nhom3)}</span>` : ""}
@@ -288,7 +288,7 @@
     }
     n.innerHTML = `<button class="sec" id="tlen" style="margin-bottom:10px">← Tra cứu</button>
   <div class="card"><h3><i class="ic" data-i="thuoc"></i> Tra cứu thuốc bệnh viện</h3>
-    <label for="tq">Tên thuốc, hoạt chất hoặc mã ATC <small class="mut">(gõ không dấu cũng ra)</small></label>
+    <label for="tq">Tên thuốc, hoạt chất hoặc mã ATC <small class="mut">(nhập không dấu được)</small></label>
     <input id="tq" placeholder="vd: amlodipin, morphin, C09AA" value="${esc(th.q)}" autocomplete="off">
     <label for="tnhom">Nhóm</label>
     <select id="tnhom">
@@ -327,7 +327,7 @@
     }
     if (!$("#tkq")) return;
     if (!ds.length) {
-      o.innerHTML = '<p class="mut">Không có thuốc nào khớp. Thử gõ hoạt chất thay vì tên biệt dược.</p>';
+      o.innerHTML = '<p class="mut">Không tìm thấy thuốc. Tìm theo hoạt chất thay vì tên biệt dược.</p>';
       return;
     }
     o.innerHTML = `<p class="mut">${ds.length >= GH_THUOC ? "Hiện " + GH_THUOC + " thuốc đầu, gõ thêm cho gọn." : ds.length + " thuốc."}</p>` + ds.map(dongThuoc).join("");
@@ -412,13 +412,13 @@
       return;
     }
     o.innerHTML = `<div class="card"><h3>Gắn mã ICD-10 cho ${esc(t.ten)}</h3>
-    <label for="tim">Tìm mã bệnh <small class="mut">(gõ mã hoặc tên bệnh, không dấu cũng ra)</small></label>
+    <label for="tim">Tìm mã bệnh <small class="mut">(nhập mã hoặc tên bệnh, không dấu được)</small></label>
     <input id="tim" placeholder="vd: K59 hoặc tieu chay" autocomplete="off">
     <div id="tgoi"></div>
     <label for="tcd">Chỉ định ghi trên thẻ <small class="mut">(để trống thì lấy tên bệnh)</small></label>
     <input id="tcd" placeholder="vd: Tiêu chảy chức năng" autocomplete="off">
-    <div class="row" style="gap:8px;margin-top:8px"><button id="tluu" disabled>Lưu mã</button><button class="sec" id="thuy">Thôi</button></div>
-    <p class="mut" style="margin-top:8px">Mã gắn ở đây ghi kèm tên anh/chị và ngày gắn. Khoa Dược duyệt lại trước khi bác sĩ dùng.</p>
+    <div class="row" style="gap:8px;margin-top:8px"><button id="tluu" disabled>Lưu mã</button><button class="sec" id="thuy">Hủy</button></div>
+    <p class="mut" style="margin-top:8px">Mã gắn được ghi kèm người gắn và ngày gắn. Khoa Dược duyệt trước khi áp dụng.</p>
   </div>`;
     let chon = null, hen;
     const tim = $("#tim"), goi = $("#tgoi");
@@ -430,10 +430,10 @@
           goi.innerHTML = "";
           return;
         }
-        goi.innerHTML = ds.map((x) => `<button type="button" class="chip them" data-ma="${esc(x.ma)}" data-ten="${esc(x.ten)}">${esc(x.ma)} — ${esc(x.ten)}</button>`).join("") || '<p class="mut">Không có mã nào khớp.</p>';
+        goi.innerHTML = ds.map((x) => `<button type="button" class="chip them" data-ma="${esc(x.ma)}" data-ten="${esc(x.ten)}">${esc(x.ma)}: ${esc(x.ten)}</button>`).join("") || '<p class="mut">Không tìm thấy mã.</p>';
         goi.querySelectorAll("[data-ma]").forEach((b) => b.onclick = () => {
           chon = { ma: b.dataset.ma, ten: b.dataset.ten };
-          tim.value = chon.ma + " — " + chon.ten;
+          tim.value = chon.ma + ": " + chon.ten;
           goi.innerHTML = "";
           $("#tluu").disabled = false;
         });

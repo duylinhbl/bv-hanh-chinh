@@ -518,7 +518,7 @@
   };
   var the = (h) => `<div class="card">${h}</div>`;
   var loi = (e) => '<p class="mut">Lỗi: ' + esc(e && e.message || e) + "</p>";
-  var luiQT = () => '<button class="sec" id="vluiq" style="margin-bottom:10px">← Tôi</button>';
+  var luiQT = () => '<button class="sec" id="vluiq" style="margin-bottom:10px">← Tài khoản</button>';
   var vuotChu = (v) => v.map((x) => `${x.nhom} vượt ${tien2(x.du)}`).join(" · ");
   var tim = { q: "", nhom: "" };
   datNghe({ bao: toast, veLai: (ma) => {
@@ -565,7 +565,7 @@
     tra_lai: '<span class="tag red">Phòng trả lại</span>'
   }[don2.trang_thai] || "";
   var gioVN = (x) => new Date(x).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
-  var dongNhanHang = (d) => d && d.nhan_hang_luc ? `<p class="mut">✓ Khoa đã nhận hàng lúc ${gioVN(d.nhan_hang_luc)}${d.nhan_hang_ghi ? `. <b style="color:#b45309">Báo thiếu/sai: ${esc(d.nhan_hang_ghi)}</b>` : ""}</p>` : "";
+  var dongNhanHang = (d) => d && d.nhan_hang_luc ? `<p class="mut">Khoa đã nhận hàng lúc ${gioVN(d.nhan_hang_luc)}${d.nhan_hang_ghi ? `. <b style="color:#b45309">Báo thiếu/sai: ${esc(d.nhan_hang_ghi)}</b>` : ""}</p>` : "";
   function veTong() {
     const o = $("#vtong");
     if (!o) return;
@@ -777,7 +777,7 @@
     try {
       ban(nut, true);
       await thuHoiDon();
-      toast("Đã thu hồi, sửa xong nhớ gửi lại");
+      toast("Đã thu hồi. Sửa xong gửi lại");
       ve();
     } catch (e) {
       toast(e.message || e);
@@ -1168,7 +1168,7 @@
       <div class="in-dau">BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG</div>
       <div class="in-to">TỔ ${t.to}</div>
       <h1 class="in-tieu">PHIẾU CẤP PHÁT</h1>
-      <div class="in-giua">Đối tượng xuất: ${esc(t.khoa)} — ${TEN_IN2[t.nhom]}</div>
+      <div class="in-giua">Đối tượng xuất: ${esc(t.khoa)}, ${TEN_IN2[t.nhom]}</div>
       <table class="in-bang in-cp"><thead><tr>
         <th style="width:7%">STT</th><th>Tên hàng và quy cách phẩm chất</th>
         <th style="width:11%">Đơn vị tính</th><th style="width:10%">Số lượng</th>

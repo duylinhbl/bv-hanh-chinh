@@ -126,7 +126,7 @@
     await duyetTB(id, dongY, y);
   }
   async function xoa(id) {
-    if (!await xoaTB(id)) throw new Error("Không xóa được: mục này không phải do bạn tạo");
+    if (!await xoaTB(id)) throw new Error("Không xóa được: chỉ người tạo được xóa");
   }
   var KHOA = null;
   async function moForm(suaId, bay = Date.now()) {
@@ -139,7 +139,7 @@
     const tieuDe = String(f.tieuDe || "").trim(), noiDung = String(f.noiDung || "").trim();
     if (!tieuDe) throw new Error("Nhập tiêu đề");
     if (!noiDung) throw new Error("Nhập nội dung");
-    if (!q.phat) throw new Error("Bạn chưa được phát thông báo");
+    if (!q.phat) throw new Error("Tài khoản chưa có quyền phát thông báo");
     const chiKhoa = q.pv === "khoa";
     const toanVien = chiKhoa ? false : !!f.toanVien;
     const khoa = chiKhoa ? [me.khoa_phong_id] : f.khoa || [];
@@ -175,7 +175,7 @@
   var fmt = (s) => app().fmt(s);
   var quayVe = () => app().quayLai();
   var ic = (i, chu = "") => `<i class="ic" data-i="${i}"></i>${chu ? " " + chu : ""}`;
-  var docLuc = (luc) => `<div class="mut">${ic("xong")} Bạn đã đọc lúc ${fmt(luc)}</div>`;
+  var docLuc = (luc) => `<div class="mut">${ic("xong")} Đã đọc lúc ${fmt(luc)}</div>`;
   async function ve() {
     const l = app().luot();
     khung().innerHTML = "Đang tải…";
@@ -308,10 +308,10 @@
     const chon = new Set(f.phamVi), toanCu = chiKhoa ? false : cu ? cu.toan_vien : true;
     const tenKhoa = f.khoa.find((k) => k.id === me.khoa_phong_id);
     khung().innerHTML = `<button class="sec" id="lui">← Quay lại</button><div class="card" style="margin-top:10px"><label>Tiêu đề</label><input id="tt" value="${cu ? esc(cu.tieu_de) : ""}"><label>Nội dung</label><textarea id="nd2" style="min-height:140px">${cu ? esc(cu.noi_dung) : ""}</textarea>
-  ${chiKhoa ? `<label>Nơi nhận</label><div class="mut">Trong ${esc(tenKhoa ? tenKhoa.ten : "khoa/phòng của bạn")} — trưởng khoa không gửi ra toàn viện.</div>` : `<label>Nơi nhận</label><select id="pv"><option value="all"${toanCu ? " selected" : ""}>Toàn viện</option><option value="chon"${toanCu ? "" : " selected"}>Chọn khoa/phòng…</option></select>
+  ${chiKhoa ? `<label>Nơi nhận</label><div class="mut">Trong ${esc(tenKhoa ? tenKhoa.ten : "khoa/phòng phụ trách")}. Trưởng khoa chỉ gửi trong khoa/phòng.</div>` : `<label>Nơi nhận</label><select id="pv"><option value="all"${toanCu ? " selected" : ""}>Toàn viện</option><option value="chon"${toanCu ? "" : " selected"}>Chọn khoa/phòng…</option></select>
   <div id="ks" style="display:${toanCu ? "none" : "block"}">${f.khoa.map((k) => `<label style="font-weight:400;margin:6px 0"><input type="checkbox" value="${k.id}" style="width:auto"${chon.has(k.id) ? " checked" : ""}> ${esc(k.ten)}</label>`).join("")}</div>`}
   <label style="font-weight:400"><input id="kh" type="checkbox" style="width:auto"${cu && cu.khan ? " checked" : ""}> Khẩn (nhắc lại sớm)</label>
-  ${q.tuPhat ? "" : '<div class="mut">Tin sẽ chuyển cho trưởng bộ phận xem trước; duyệt xong app mới gửi đi.</div>'}
+  ${q.tuPhat ? "" : '<div class="mut">Thông báo được chuyển trưởng bộ phận duyệt trước khi phát.</div>'}
   <button class="full" id="ph">${ic("loa", q.tuPhat ? "Phát thông báo" : "Gửi trưởng bộ phận duyệt")}</button><p class="mut" id="loi"></p></div>`;
     $("#lui").onclick = quayVe;
     if ($("#pv")) $("#pv").onchange = () => {

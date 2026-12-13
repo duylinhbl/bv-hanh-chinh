@@ -55,7 +55,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   sb = may({}, (ten, b) => { lan++; if (lan === 2) return { data: null, error: { message: 'Failed to fetch' } }; return { data: { ok: true, rq: b.rq, links: ['x'] }, error: null }; });
   const rqs = new Map();
   let kq = await NV.ghiPhieu(G, rqs);
-  kiem(kq.xong.length === 1 && /bấm lại: hệ thống không cộng đôi/.test(kq.loi) && kq.vua.rqs.length === 1, 'mất mạng giữa chừng: báo đã ghi 1/2, dặn bấm lại');
+  kiem(kq.xong.length === 1 && /bấm lại: hệ thống không ghi trùng/.test(kq.loi) && kq.vua.rqs.length === 1, 'mất mạng giữa chừng: báo đã ghi 1/2, dặn bấm lại');
   const rq2 = rqs.get('7|3');
   kq = await NV.ghiPhieu(G, rqs);
   const p = sb.goi.filter(g => g.loai === 'fn').map(g => g.p);

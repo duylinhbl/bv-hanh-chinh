@@ -44,11 +44,11 @@ const xa = n => new Date(Math.min(Date.now() + n * 864e5, cuoiNam)).toISOString(
   kiem(/\+2 việc nữa/.test(trai.replace(/\s+/g, ' ')), 'màn Việc: báo ngắn gọn còn bao nhiêu việc chưa hiện');
   kiem(!/Đang hiện tối đa/.test(trai), 'màn Việc: không còn câu chú thích dài');
   const cot = await p.$$eval('.tb thead th', ts => ts.map(x => x.textContent));
-  kiem(cot.join('|') === 'STT|Nội dung|Đến hạn|Tình trạng', 'bảng năm đủ 4 cột STT, Nội dung, Đến hạn, Tình trạng');
+  kiem(cot.join('|') === 'STT|Nội dung|Hạn hoàn thành|Tình trạng', 'bảng năm đủ 4 cột STT, Nội dung, Hạn hoàn thành, Tình trạng');
   let hang = await p.$$eval('.tb tbody tr', rs => rs.map(r => [...r.children].map(c => c.textContent)));
   kiem(hang.length === 6 && hang[0][0] === '1' && hang[5][0] === '6', 'bảng năm liệt kê đủ 6 việc trong năm, có đánh số thứ tự');
-  kiem(hang.some(r => /Hạn 40 ngày nữa/.test(r[1])) && hang.some(r => /Việc đã xong/.test(r[1]) && /Đã đóng/.test(r[3])), 'bảng năm có cả việc hạn xa và việc đã đóng kèm tình trạng');
-  kiem(hang.some(r => /chưa có/.test(r[2])), 'việc không có hạn ghi rõ "chưa có" ở cột Đến hạn');
+  kiem(hang.some(r => /Hạn 40 ngày nữa/.test(r[1])) && hang.some(r => /Việc đã xong/.test(r[1]) && /Hoàn thành/.test(r[3])), 'bảng năm có cả việc hạn xa và việc đã hoàn thành kèm tình trạng');
+  kiem(hang.some(r => /Chưa có hạn/.test(r[2])), 'việc không có hạn ghi rõ "Chưa có hạn" ở cột Hạn hoàn thành');
   kiem(!/chưa có việc nào/.test(phai), 'không liệt kê các tháng trống');
   kiem(await p.$('#dshan') === null, 'bỏ nút phải bấm mới xem được danh sách');
   const tieu = await p.$$eval('.hai>div:first-child .vr h3', es => es.map(e => e.textContent));
@@ -56,13 +56,13 @@ const xa = n => new Date(Math.min(Date.now() + n * 864e5, cuoiNam)).toISOString(
   kiem(tieu.length <= 6, 'không đổ quá 6 thẻ việc ra màn hình');
 
   // Nhân viên thường không có hai mục chọn; đổi vai rồi vẽ lại để thử đường bấm.
-  kiem(await p.$('[data-xem]') === null, 'nhân viên thường không thấy mục chọn Tôi giao');
+  kiem(await p.$('[data-xem]') === null, 'nhân viên thường không thấy mục chọn Việc đã giao');
   await p.evaluate(() => { window.BVAPP.me.vai_tro = 'truong_khoa'; window.BVAPP.veTab('toi') });
   await p.waitForSelector('[data-xem="giao"]', { timeout: 5000 });
-  kiem(await p.$eval('[data-xem="toi"]', e => e.classList.contains('on')), 'đang ở Của tôi thì mục đó nổi lên');
+  kiem(await p.$eval('[data-xem="toi"]', e => e.classList.contains('on')), 'đang ở Việc được giao thì mục đó nổi lên');
   await p.click('[data-xem="giao"]'); await p.waitForTimeout(300);
   kiem(await p.$eval('[data-xem="giao"]', e => e.getAttribute('aria-selected')) === 'true',
-    'bấm Tôi giao thì chuyển sang danh sách việc mình giao');
+    'bấm Việc đã giao thì chuyển sang danh sách việc đã giao');
   kiem(await p.$eval('nav button[data-t="toi"]', e => e.classList.contains('on')),
     'xem việc mình giao thì nút Việc dưới thanh vẫn sáng');
 

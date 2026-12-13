@@ -75,9 +75,9 @@ export async function phanLoai(ds, { b64_doc, text_doc, mime_doc }) {
 // Kiểm trước khi ghi. F: hồ sơ đã thả; chon: khoản đang chọn; tay: số nhập tay.
 export function kiemGhi(F, chon, tay) {
   if (F.some(x => x.up === 'dang')) return 'Đợi hồ sơ tải lên xong (vài giây)';
-  if (F.some(x => x.up === 'loi')) return 'Có hồ sơ chưa tải lên được, bỏ nó rồi thả lại';
-  if (F.some(x => x.ia === 'dang')) return 'Đợi app đọc xong phiếu (vài giây)';
-  if (F.some(x => !(x.so > 0))) return 'Có hồ sơ chưa có số tiền, nhập hoặc bỏ nó đi';
+  if (F.some(x => x.up === 'loi')) return 'Có hồ sơ chưa tải lên được. Bỏ hồ sơ đó và tải lại';
+  if (F.some(x => x.ia === 'dang')) return 'Đang đọc phiếu, chờ vài giây';
+  if (F.some(x => !(x.so > 0))) return 'Có hồ sơ chưa có số tiền. Nhập số tiền hoặc bỏ hồ sơ';
   if (F.some(x => !(x.muc || chon))) return 'Có hồ sơ chưa chọn hạng mục';
   if (tay > 0 && !chon) return 'Chọn khoản chi cho số nhập tay';
   if (!F.length && !(tay > 0)) return 'Thả hồ sơ hoặc nhập số tiền';
@@ -102,7 +102,7 @@ export async function ghiPhieu(G, rqs) {
     const r = await DL.khGhi({ id: g.r.id, thang: g.th, items: g.items, rq });
     if (r.loi) {
       if (/Mã phiếu/.test(r.loi)) rqs.delete(g.k);
-      loi = r.loi + (r.matMang && !/Mã phiếu/.test(r.loi) ? ' — nếu mất mạng, bấm lại: hệ thống không cộng đôi' : '');
+      loi = r.loi + (r.matMang && !/Mã phiếu/.test(r.loi) ? '. Nếu mất kết nối, bấm lại: hệ thống không ghi trùng' : '');
       break;
     }
     xong.push({ g, rq: r.data.rq || rq, trung: r.data.trung, links: r.data.links, kiem: r.data.kiem });
