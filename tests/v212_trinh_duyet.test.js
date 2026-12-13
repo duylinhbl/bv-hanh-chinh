@@ -47,7 +47,7 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
         if (gop) kiem(g.filter(x => x === 'rpc:viec_ds').length >= 1 && g.filter(x => x === 'rpc:viec_form').length === 1 && !g.some(x => VLE.test(x)), `${vai}: Việc / Tôi giao / Giao việc mỗi màn 1 lượt, không hỏi lẻ bảng` + (g.some(x => VLE.test(x)) ? ' — có: ' + g.filter(x => VLE.test(x)).join(',') : ''));
         else kiem(g.some(x => x === 'from:loai_viec'), `${vai}: máy chủ chưa có hàm Việc mới thì lùi về hỏi lẻ, form vẫn mở`);
         if (gop) { const nn = await p.evaluate(() => { window.BVAPP.veTab('moi'); return new Promise(r => setTimeout(() => r([...document.querySelectorAll('#nn option')].map(o => o.textContent).join('|') + '#' + document.querySelectorAll('#lcv option').length), 500)); });
-          kiem(/Nguyễn Văn Thử \(tôi\)/.test(nn) && /Sếp · NỘI/.test(nn) && /#2$/.test(nn) && (await p.evaluate(() => GOI.filter(x => x === 'rpc:viec_form').length)) === 1, `${vai}: form giao việc có người nhận + loại việc, mở lại không hỏi lại máy chủ (` + nn + ')'); }
+          kiem(/Nguyễn Văn Thử \(tự giao\)/.test(nn) && /Sếp · NỘI/.test(nn) && /#2$/.test(nn) && (await p.evaluate(() => GOI.filter(x => x === 'rpc:viec_form').length)) === 1, `${vai}: form giao việc có người nhận + loại việc, mở lại không hỏi lại máy chủ (` + nn + ')'); }
         // 2.1.1: người phối hợp chọn 2 bước, khoa/phòng → người; chọn xong hiện thành thẻ, khoa hết người thì không còn trong danh sách.
         if (gop && vai !== 'nhan_vien') { const ph = await p.evaluate(async () => { const k = document.querySelector('#phk'); if (!k) return 'không có #phk';
             const ko = [...k.options].map(o => o.textContent).join('|'); k.value = 'KHOA NỘI'; k.dispatchEvent(new Event('change'));

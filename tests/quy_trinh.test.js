@@ -63,7 +63,7 @@ const path = require('path'), root = path.join(__dirname, '..');
   c = await p.evaluate(() => window.calls);
   const ins2 = c.find(x => x[0] === 'insert' && x[1] === 'cap_nhat_hien_trang');
   kiem(ins2 && ins2[2].trang_thai === 'cho_xac_nhan', 'xong bước cuối thì tự báo hoàn thành, chờ người giao xác nhận');
-  kiem(/Đã xong cả 4 bước/.test(await p.textContent('#nd')), 'xong hết thì hiện rõ đã qua đủ các bước');
+  kiem(/Đã hoàn thành 4 bước/.test(await p.textContent('#nd')), 'xong hết thì hiện rõ đã qua đủ các bước');
   kiem(errs.length === 0, 'không có lỗi JS' + (errs.length ? ': ' + errs[0] : ''));
   if (process.env.SHOT) { await p.addStyleTag({ path: path.join(root, 'style.css') });
     await p.evaluate(() => { const v = window.BVAPP.sb.from('viec'); }); }

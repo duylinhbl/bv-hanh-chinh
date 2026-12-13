@@ -102,7 +102,7 @@ window.BVAPP={sb:{from:q,rpc:()=>Promise.resolve({data:true,error:null})},
   await p.fill('#iq', ''); await p.click('#igo');
   await p.waitForFunction(() => /O80/.test(document.querySelector('#ikq').textContent), null, { timeout: 3000 });
   const kqc = await p.innerHTML('#ikq');
-  kiem(/KHÔNG dùng — đã có mã 4–5 ký tự cụ thể hơn/.test(kqc) && /Chỉ\/chủ yếu ở nữ/.test(kqc),
+  kiem(/Không dùng: đã có mã 4–5 ký tự cụ thể hơn/.test(kqc) && /Chỉ\/chủ yếu ở nữ/.test(kqc),
     'hiện cờ quy tắc dùng mã (cột 24–29 của thông tư)');
   kiem(/KHÔNG được dùng làm bệnh chính/.test(kqc), 'cảnh báo mã không được dùng làm bệnh chính');
 
