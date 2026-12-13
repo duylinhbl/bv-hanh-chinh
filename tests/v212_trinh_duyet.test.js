@@ -141,6 +141,31 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
       await p.close();
     }
   }
+  // 4. 2.2.1 màn nhỏ 320px: thanh dưới đủ chữ, mỗi nút ≥44px; "Tôi" lên đầu trang; không trang nào tràn ngang; màn đăng nhập nói app làm gì.
+  {
+    const me = { id: 'u1', ho_ten: 'Bùi Lê Duy Linh', auth_id: 'a1', vai_tro: 'quan_tri', la_quan_tri: true, hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null };
+    const man = { width: 320, height: 568 };
+    const { p, loi } = await moTab(b, me, 'toi', true, { man });
+    const nav = await p.evaluate(() => [...document.querySelectorAll('nav > button')].filter(x => x.offsetParent).map(x => { const r = x.getBoundingClientRect(), c = x.querySelector('span,small,i:not(:empty)');
+      return { t: x.dataset.t, w: Math.round(r.width), h: Math.round(r.height), chu: !!(c && c.offsetWidth && getComputedStyle(c).display !== 'none') }; }));
+    kiem(nav.length >= 5 && nav.length <= 7 && nav.every(n => n.w >= 44 && n.h >= 44) && !nav.some(n => n.t === 'tk'), '320px: thanh dưới ≤7 nút, mỗi nút ≥44×44, không còn nút Tôi' + JSON.stringify(nav));
+    const hd = await p.evaluate(() => { const e = document.getElementById('hdtoi'); return e && { w: e.offsetWidth, role: e.getAttribute('role') }; });
+    kiem(hd && hd.w > 0 && hd.role === 'button', 'tên người dùng trên đầu trang bấm được để mở Tài khoản');
+    await p.click('#hdtoi'); await p.waitForTimeout(500);
+    kiem(await p.evaluate(() => location.hash === '#tk' && document.getElementById('hdtoi').classList.contains('on')), 'bấm tên trên đầu trang mở Tài khoản');
+    const tran = [];
+    for (const t of ['toi', 'giao', 'ct', 'lt', 'vt', 'tb', 'tk']) {
+      await p.evaluate(x => window.BVAPP.veTab(x), t); await p.waitForTimeout(500);
+      const w = await p.evaluate(() => document.documentElement.scrollWidth); if (w > 321) tran.push(t + ':' + w);
+    }
+    kiem(tran.length === 0 && loi.length === 0, '320px: không màn nào tràn ngang' + (tran.length ? ' ' + tran.join(',') : '') + (loi.length ? ' lỗi: ' + loi.join(' | ') : ''));
+    await p.close();
+    const k = await moTab(b, me, 'toi', true, { man, khach: true });
+    await k.p.waitForSelector('.login', { timeout: 4000 }).catch(() => {});
+    const gt = await k.p.evaluate(() => ({ gt: (document.querySelector('.login .gioi-thieu') || {}).textContent || '', quen: (document.querySelector('.login .quen') || {}).textContent || '' }));
+    kiem(/giao và theo dõi việc/i.test(gt.gt) && /quên mật khẩu/i.test(gt.quen), 'màn đăng nhập nói app làm gì và chỉ chỗ khi quên mật khẩu');
+    await k.p.close();
+  }
   // 3. 2.2.0 vi tương tác: thanh trượt dưới tab, số KPI chạy từ 0 lên, độ mượt khi CPU chậm 4 lần (giống điện thoại tầm trung).
   {
     const me = { id: 'u1', ho_ten: 'Nguyễn Văn Thử', auth_id: 'a1', vai_tro: 'quan_tri', la_quan_tri: true, hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null };

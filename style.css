@@ -747,3 +747,41 @@ nav button:active{transform:none}
 .chon2.co-tt button.on{background:none;box-shadow:none}
 nav.co-tt button.on svg{background:var(--soft)}
 @media (prefers-reduced-motion:reduce){.tt{transition:none}}
+
+/* ---------- 2.2.1: sửa theo khám màn nhỏ 3 vai (tools/kham_man_nho.js) ---------- */
+/* Đầu trang: bấm tên để vào Tài khoản (thay nút "Tôi" ở thanh dưới); số phiên bản có nền, không bị dải trang trí che. */
+header .ten[data-t]{cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}
+header .ten .chev{width:15px;height:15px;margin-left:3px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.75;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+header .ten[data-t]:active .chev,header .ten.on .chev{transform:translateX(3px)}
+header .ten[data-t]:focus-visible{outline:2px solid #fff;outline-offset:3px}
+header .hdr-top>small{background:rgba(0,60,28,.55);border-radius:99px;padding:2px 8px;margin-top:2px}
+/* Đăng nhập: một câu nói app để làm gì + lối khi quên mật khẩu */
+.login .gioi-thieu{margin:10px auto 4px;max-width:320px;font-size:14px;line-height:1.45;color:var(--mut)}
+.login .quen{margin-top:14px;font-size:13px}
+/* Tiêu đề mục: chữ phụ dài thì xuống dòng, tiêu đề không bị bẻ đôi ("Cần / làm") */
+.muc{flex-wrap:wrap;row-gap:2px}
+.muc>b{white-space:nowrap}
+/* Chi tiết việc: hạn đủ ngày/năm, nhãn Quá hạn / Còn … */
+.han-ct{font-weight:600;color:var(--tx)}
+.tag.han-qua{background:var(--red-nhat);color:var(--red);font-weight:700}
+.tag.han-gan{background:var(--non-nhat);color:var(--pri2);font-weight:700}
+.tag.han-thuong{background:var(--soft);color:var(--mut)}
+@media (max-width:860px){
+  /* Ô bấm trên điện thoại cao/rộng tối thiểu 44px (chuẩn chạm ngón tay) */
+  button,.muc select,.chon2 button{min-height:44px}
+  #pv,#nx{min-width:44px}
+  .card button.sec,.row>button.sec{min-height:44px}
+}
+@media (max-width:560px){
+  /* Bảng "Việc trong năm" trên điện thoại: mỗi việc một khối (tên đủ rộng, hạn + tình trạng một dòng), không tràn mép phải */
+  .tb-nam thead{display:none}
+  .tb-nam,.tb-nam tbody{display:block;width:100%}
+  .tb-nam tbody tr{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:3px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+  .tb-nam tbody tr:last-child{border-bottom:0}
+  .tb-nam td{display:block;padding:0;border:0;min-width:0}
+  .tb-nam td:first-child{display:none}
+  .tb-nam td:nth-child(2){grid-column:1/-1;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+  .tb-nam td:nth-child(3){grid-column:1;font-size:13px}
+  .tb-nam td:nth-child(3)::before{content:"Hạn ";color:var(--mut);font-weight:400}
+  .tb-nam td:nth-child(4){grid-column:2;text-align:right;white-space:nowrap}
+}

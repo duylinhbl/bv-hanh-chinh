@@ -8,6 +8,17 @@ const DONG = ['da_dong', 'huy'];
 
 // ---- Danh sách ----
 export const qua = (v, bay = Date.now()) => !!v.han && Date.parse(v.han) < bay && !DONG.includes(v.trang_thai);
+// 2.2.1: mô tả hạn cho màn chi tiết: "10:00 · 11/12/2026" + "Quá hạn 2 ngày" / "Còn 3 giờ" / "Còn 5 ngày".
+// muc: 'qua' (đỏ), 'gan' (≤ 24 giờ, vàng), '' (thường). Việc đã xong/đã đóng thì không nhắc còn/quá.
+export function moTaHan(v, bay = Date.now()) {
+  if (!v || !v.han) return null;
+  const d = new Date(v.han), h2 = n => String(n).padStart(2, '0');
+  const chu = `${h2(d.getHours())}:${h2(d.getMinutes())} · ${h2(d.getDate())}/${h2(d.getMonth() + 1)}/${d.getFullYear()}`;
+  if (DONG.includes(v.trang_thai)) return { chu, muc: '', con: '' };
+  const ms = d.getTime() - bay, gio = Math.abs(ms) / 36e5, ngay = Math.floor(gio / 24);
+  const bao = ngay >= 1 ? ngay + ' ngày' : Math.max(1, Math.floor(gio)) + ' giờ';
+  return ms < 0 ? { chu, muc: 'qua', con: 'Quá hạn ' + bao } : { chu, muc: gio <= 24 ? 'gan' : '', con: 'Còn ' + bao };
+}
 export const thuHan = v => v.han ? Date.parse(v.han) : 9e15;
 // Việc mình PHỐI HỢP (chủ trì là người khác).
 export const chuanPH = (d, toiId) => (d || []).filter(v => v && v.trang_thai !== 'huy' && v.nguoi_nhan !== toiId).map(v => ({ ...v, ph: true }));

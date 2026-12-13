@@ -9,6 +9,8 @@ const ten = id => A().ten(id);
 const conMoi = l => l === A().luot();   // người dùng chưa đổi màn trong lúc chờ mạng
 const thietBi = () => ({ uid: A().uid, layViTri: A().viTri, nen: A().nen });
 
+// 2.2.1: dòng hạn ở chi tiết việc: giờ · ngày/tháng/năm, kèm nhãn Quá hạn / Còn … (đỏ/vàng).
+const veHan = h => `Hạn <b class="han-ct">${h.chu}</b>${h.con ? ` <span class="tag han-${h.muc || 'thuong'}">${h.con}</span>` : ''}`;
 // ---- khối dùng chung của hai danh sách ----
 const laLanhDao = () => me().vai_tro !== 'nhan_vien';
 const chonXem = cur => !laLanhDao() ? '' : `<div class="chon2" role="tablist" aria-label="Xem việc">`
@@ -72,7 +74,7 @@ function veBangNam(pv, nam, data) {
 // khoa: khoa/phòng chọn sẵn (vừa chọn xong một người thì giữ khoa đó để chọn tiếp). chon(id, khoa) khi chọn được người.
 function oChonPH(box, ds, loaiTru, khoa, chon) {
   const ks = NV.dsKhoaPH(ds, loaiTru);
-  box.innerHTML = `<select id="phk" aria-label="Khoa/phòng của người phối hợp"><option value="">+ Thêm người phối hợp: chọn khoa/phòng…</option>${ks.map(k => `<option value="${esc(k.ten)}">${esc(k.ten)} (${k.so})</option>`).join('')}</select>`
+  box.innerHTML = `<select id="phk" aria-label="Khoa/phòng của người phối hợp"><option value="">Chọn khoa/phòng…</option>${ks.map(k => `<option value="${esc(k.ten)}">${esc(k.ten)} (${k.so})</option>`).join('')}</select>`
     + `<select id="phn" aria-label="Người phối hợp" style="margin-top:6px" disabled><option value="">Chọn khoa/phòng trước</option></select>`;
   const k = box.querySelector('#phk'), n = box.querySelector('#phn');
   const veNguoi = () => {
@@ -165,7 +167,7 @@ async function veChiTiet(id) {
       <button class="sec" id="bbo" style="width:100%;margin-top:6px">⤼ Bỏ qua bước này</button>` : '<p class="mut">Chỉ người nhận hoặc người giao việc mới ghi được bước.</p>'}</div>`);
   khung().innerHTML = `<button class="sec" id="lui">← Quay lại</button>
   <div class="card" style="margin-top:10px"><h3>${esc(v.tieu_de)}</h3>${tag(v.trang_thai)}<p>${esc(v.mo_ta || '')}</p>
-  <div class="mut">Giao: ${esc(ten(v.nguoi_giao))} → ${esc(ten(v.nguoi_nhan))}${PHs.length ? ' (chủ trì)' : ''}${v.han ? '<br>Hạn ' + fmt(v.han) : '<br><b style="color:#b45309"><i class="ic" data-i="canh-bao"></i> Chưa có hạn nên app không nhắc được</b>'}${q.doiHan ? ` · <a href="#" id="dhan"><i class="ic" data-i="cho"></i> ${v.han ? 'Đổi' : 'Đặt'} hạn</a><div id="hanbox" style="display:none;margin-top:6px"><input id="han2" type="datetime-local"> <button class="sec" id="luuhan">Lưu hạn</button></div>` : ''}</div>${v.file_path ? `<p>${tepLink(v.file_path, v.file_ten)}</p>` : ''}</div>
+  <div class="mut">Giao: ${esc(ten(v.nguoi_giao))} → ${esc(ten(v.nguoi_nhan))}${PHs.length ? ' (chủ trì)' : ''}${v.han ? '<br>' + veHan(NV.moTaHan(v)) : '<br><b style="color:#b45309"><i class="ic" data-i="canh-bao"></i> Chưa có hạn nên app không nhắc được</b>'}${q.doiHan ? ` · <a href="#" id="dhan"><i class="ic" data-i="cho"></i> ${v.han ? 'Đổi' : 'Đặt'} hạn</a><div id="hanbox" style="display:none;margin-top:6px"><input id="han2" type="datetime-local"> <button class="sec" id="luuhan">Lưu hạn</button></div>` : ''}</div>${v.file_path ? `<p>${tepLink(v.file_path, v.file_ten)}</p>` : ''}</div>
   ${thanhBuoc}${cardBuoc}
   ${q.capNhat ? `<div class="card"><label>Cập nhật hiện trạng</label><select id="st"><option value="">Giữ nguyên trạng thái</option>${q.opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
   <label>Ghi chú</label><textarea id="gc"></textarea><label><i class="ic" data-i="dinh-kem"></i> Ảnh hoặc file Word / Excel / PDF (chụp ảnh tại chỗ hoặc chọn file, tối đa 25 MB)</label><input id="dk" type="file" accept="image/*,.doc,.docx,.xls,.xlsx,.pdf">

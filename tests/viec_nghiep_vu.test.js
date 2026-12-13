@@ -186,5 +186,14 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   await NV.xoa('v1');
   kiem(kho.some(k => k[1] === 'remove' && k[2][0] === 'v1/a.jpg'), 'xoá được thì dọn tệp của việc');
   kiem(NV.baoCaoWord({ file_path: 'v/x.docx', file_ten: 'x.docx' }, [{ file_path: 'v/y.docx', file_ten: 'Bao cao.docx' }]).file_path === 'v/y.docx' && NV.baoCaoWord({}, []) === null, 'đối chiếu: lấy báo cáo Word mới nhất');
+  // 2.2.1: hạn ở chi tiết việc có năm và báo quá hạn / còn bao lâu
+  { const han = new Date(2026, 11, 11, 10, 0).toISOString(), bay = new Date(2026, 11, 13, 9, 0).getTime();
+    const h = NV.moTaHan({ han, trang_thai: 'dang_lam' }, bay);
+    kiem(h.chu === '10:00 · 11/12/2026' && h.muc === 'qua' && h.con === 'Quá hạn 1 ngày', '2.2.1: hạn có đủ năm, quá hạn ghi rõ số ngày');
+    const g = NV.moTaHan({ han, trang_thai: 'moi' }, new Date(2026, 11, 11, 7, 30).getTime());
+    kiem(g.muc === 'gan' && g.con === 'Còn 2 giờ', '2.2.1: còn dưới 1 ngày thì báo gần hạn theo giờ');
+    const x = NV.moTaHan({ han, trang_thai: 'moi' }, new Date(2026, 11, 1, 10, 0).getTime());
+    kiem(x.muc === '' && x.con === 'Còn 10 ngày', '2.2.1: còn xa hạn thì không tô màu');
+    kiem(NV.moTaHan({ han, trang_thai: 'da_dong' }, bay).con === '' && NV.moTaHan({ han: null }) === null, '2.2.1: việc đã đóng không báo quá hạn; không có hạn thì không vẽ'); }
   ket('viec_nghiep_vu');
 })().catch(e => { console.error(e); process.exit(1); });

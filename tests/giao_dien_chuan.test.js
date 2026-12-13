@@ -255,7 +255,7 @@ kiem(!/class="tag red">Gấp/.test(app) && !/class="tag red">Quá hạn/.test(ap
 
 // ---- Giao việc ra khỏi thanh điều hướng (v128) ----
 kiem(!/data-t="giao"/.test(app), 'thanh điều hướng không còn nút Giao riêng');
-kiem(/const soNut=6\+\(TRA_CUU/.test(app), 'đếm lại số nút sau khi bỏ nút Giao');
+kiem(/const soNut=5\+\(TRA_CUU/.test(app), 'đếm lại số nút sau khi bỏ nút Giao');
 kiem(/\['toi', 'Của tôi'\], \['giao', 'Tôi giao'\]/.test(doc('src/viec/giao_dien.js')) && /data-xem="\$\{k\}"/.test(doc('src/viec/giao_dien.js')),
   'màn Việc có hai mục chọn Của tôi · Tôi giao');
 kiem(/\.chon2\{display:grid/.test(css), 'hai mục chọn nằm chung một khối');
@@ -329,5 +329,13 @@ kiem(mani.icons.filter(i => i.type === 'image/png')
 ['icon-maskable-192.png','icon-maskable-512.png'].forEach(f =>
   kiem(fs.existsSync(path.join(root, f)) && doc('sw.js').includes(f),
     `${f} có thật và nằm trong danh sách cache của service worker`));
+
+// ---- 2.2.1: 5 điểm yếu sau khi thử app bằng 3 vai người dùng ----
+const kg = doc('src/khung/giao_dien.js'), vg = doc('src/viec/giao_dien.js'), c221 = css.slice(css.indexOf('2.2.1'));
+kiem(/class="gioi-thieu"[^<]*Giao và theo dõi việc/.test(kg) && /class="mut quen"[^<]*Quên mật khẩu/.test(kg), '2.2.1 (1): màn đăng nhập nói app làm gì, chỉ chỗ khi quên mật khẩu');
+kiem(!/<button data-t="tk"/.test(kg) && /id="hdtoi" data-t="tk" role="button" tabindex="0"/.test(kg), '2.2.1 (2): "Tôi" lên đầu trang (bấm tên), thanh dưới bớt 1 nút');
+kiem(c221.length > 10 && /@media ?\(max-width:560px\) ?\{[^@]*\.tb-nam thead\{display:none/.test(c221), '2.2.1 (3): bảng việc trong năm thành dòng xếp chồng trên điện thoại');
+kiem(/veHan\(NV\.moTaHan\(v\)\)/.test(vg) && /\.tag\.han-qua\{/.test(c221), '2.2.1 (4): chi tiết việc ghi hạn đủ năm, tô đỏ khi quá hạn');
+kiem(/@media ?\(max-width:860px\) ?\{[^@]*min-height:44px/.test(c221) && /Chọn khoa\/phòng…/.test(vg) && !/Thêm người phối hợp: chọn khoa/.test(vg), '2.2.1 (5): nút trên điện thoại ≥44px, ô chọn phối hợp không bị cắt chữ');
 
 ket('giao_dien_chuan');

@@ -528,7 +528,7 @@ const HIEU_UNG=(()=>{
 })();
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='2.2.0';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='2.2.1';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 // v221: khung app tách 3 lớp. Tệp này là GIAO DIỆN khung; luật + máy chủ ở src/khung/nghiep_vu.js → du_lieu.js,
 // đóng gói thành biến BVNV ngay trước tệp này trong app.js (tools/thu_gon.sh). Ở đây không có kết nối máy chủ.
 const NV=BVNV;NV.ketNoi(BV);
@@ -606,9 +606,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)day()});
 // ---- đăng nhập ----
 function manHinhDangNhap(){
   app.innerHTML=`<div class="login"><img class="lg" src="logo.png" alt="" width="36" height="36"><h1>Bệnh viện Đa khoa Cao su Dầu Tiếng</h1><div class="mut">Quản lý hành chính</div>
+  <p class="gioi-thieu">Giao và theo dõi việc, lịch công tác, lịch trực, thông báo và vật tư của bệnh viện. Đăng nhập bằng số điện thoại.</p>
   <label for="sdt">Số điện thoại</label><input id="sdt" name="sdt" inputmode="tel" autocomplete="username" spellcheck="false" enterkeyhint="next" placeholder="vd: 0909…">
   <label for="mk">Mật khẩu</label><input id="mk" name="mk" type="password" autocomplete="current-password" enterkeyhint="go">
-  <button class="full" id="vao"><i class="ic" data-i="khoa"></i> Đăng nhập</button><p class="mut" id="loi" role="alert"></p></div>`;
+  <button class="full" id="vao"><i class="ic" data-i="khoa"></i> Đăng nhập</button><p class="mut" id="loi" role="alert"></p><p class="mut quen">Quên mật khẩu? Báo phòng Tổ chức Hành chính để được đặt lại.</p></div>`;
   // Enter ở ô mật khẩu là đăng nhập luôn, khỏi phải với tay bấm nút
   $('#mk').onkeydown=e=>{if(e.key==='Enter')$('#vao').click()};
   $('#sdt').onkeydown=e=>{if(e.key==='Enter')$('#mk').focus()};
@@ -673,15 +674,17 @@ function khung(){
   const lanh=me.vai_tro!=='nhan_vien';
   // Ai thấy menu Vật tư: trưởng khoa (gồm điều dưỡng trưởng), TCHC, BGĐ, quản trị, người nhập TC.
   const vt=thayVatTu(me);
-  // Quá 6 nút thì nhãn chữ chen nhau không đọc nổi — bỏ chữ, chỉ còn biểu tượng.
-  const soNut=6+(TRA_CUU?1:0)+(vt?1:0);
+  // Quá 7 nút thì nhãn chữ chen nhau không đọc nổi — bỏ chữ, chỉ còn biểu tượng.
+  // 2.2.1: "Tôi" chuyển lên đầu trang (bấm vào tên), thanh dưới tối đa 7 nút nên luôn có chữ, mỗi ô rộng ≥ 44px ở màn 320px.
+  const soNut=5+(TRA_CUU?1:0)+(vt?1:0);
   const navCls=soNut>7?' class="gon"':'';
   // Menu Tra cứu (tracuu.js, tự sinh từ src/tra_cuu/): đầu mối + ICD-10 + Thuốc & BHYT.
   // v220: bỏ tc.js (từ điển dữ liệu y tế, chưa từng gắn vào menu); các bảng tu_dien_* vẫn để nguyên trên máy chủ.
-  app.innerHTML=`<header><div class="hdr-top"><img class="lg" src="logo.png" alt="" width="42" height="42"><span class="ten">${esc(me.ho_ten)}<small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v${BAN}</small></div><div class="hdr-chao" id="chao"></div></header>
+  app.innerHTML=`<header><div class="hdr-top"><img class="lg" src="logo.png" alt="" width="42" height="42"><span class="ten" id="hdtoi" data-t="tk" role="button" tabindex="0" aria-label="Tài khoản của tôi: ${esc(me.ho_ten)}">${esc(me.ho_ten)}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v${BAN}</small></div><div class="hdr-chao" id="chao"></div></header>
   <main id="nd"></main>
-  <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button><button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button><button data-t="tk"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Tôi</span></button></nav>`;
+  <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button><button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao việc</span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
+  const hd=$('#hdtoi');hd.onclick=()=>doiTab('tk');hd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doiTab('tk')}};
   const h=(location.hash||'').slice(1); if(h&&h!==tab&&['toi','giao','ct','lt','tc','vt','tb','moi','tk'].includes(h))tab=h;
   datGoc();   // v224: mục gốc + 1 bước tab, để Back ở gốc không thoát nhầm
   // v210: KHÔNG giữ kết nối realtime (websocket) suốt phiên nữa — trăm người mở app là trăm kết nối
@@ -797,6 +800,7 @@ function ve(){
   LUOT++;chao('');   // mỗi lần đổi màn thì xoá lời chào, màn nào cần sẽ tự đặt lại
   // Màn Giao nay nằm trong màn Việc nên nút Việc vẫn sáng khi đang xem việc mình giao.
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===(tab==='giao'?'toi':tab)));
+  const hd=$('#hdtoi');if(hd)hd.classList.toggle('on',tab==='tk');
   if(tab==='tc'&&!TRA_CUU)tab='toi';
   if(tab==='vt'&&!thayVatTu(me))tab='toi';
   if(tab==='giao'&&me.vai_tro==='nhan_vien')tab='toi';

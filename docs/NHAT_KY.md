@@ -2,6 +2,21 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.2.1 (14/12/2026)
+
+Thử app theo 3 vai (người lần đầu, điện thoại màn nhỏ 320–360px, chuyên gia sản phẩm), sửa 5 điểm yếu lớn nhất:
+
+**Sửa lỗi / cải thiện**
+1. Màn đăng nhập: thêm 1 câu nói app làm gì và dòng "Quên mật khẩu? Báo phòng Tổ chức Hành chính để được đặt lại." (trước chỉ ghi "Quản lý hành chính").
+2. Thanh dưới trên điện thoại nhỏ: quản trị có 8 nút, chỉ còn biểu tượng, mỗi nút 40px. Nay "Tôi" (Tài khoản) chuyển lên đầu trang: bấm vào tên mình. Thanh dưới tối đa 7 nút, luôn có chữ, mỗi nút ≥44px. Số phiên bản ở đầu trang có nền tối để không bị dải trang trí che.
+3. Bảng "Việc trong năm" trên điện thoại: tên việc gãy ~10 dòng, cột trạng thái tràn mép phải. Nay mỗi việc là một dòng xếp chồng (tên việc đủ ngang, hạn và trạng thái ở dưới).
+4. Chi tiết việc: hạn ghi "10:00 11-12" không có năm, không cảnh báo. Nay ghi "10:00 · 11/12/2026" kèm nhãn đỏ "Quá hạn N ngày", vàng khi còn dưới 1 ngày.
+5. Vùng chạm trên điện thoại: nút hạn nhanh, ‹ › lịch, "Đổi trực", ô chọn năm, Của tôi/Tôi giao đều ≥44px; ô "+ Thêm người phối hợp" không còn bị cắt chữ.
+
+**Kiểm thử thêm:** bài màn nhỏ 320px trong trình duyệt (nút thanh dưới, bấm tên mở Tài khoản, không màn nào tràn ngang, màn đăng nhập), moTaHan, 5 kiểm tra tĩnh. Công cụ chụp màn nhỏ `tools/kham_man_nho.js` (chạy ở CI khi commit có "[kham]").
+
+**CSDL:** không đổi. **Quay lại:** đưa main về bản 2.2.0 (be3ccdc).
+
 ## 2.2.0 (13/12/2026)
 
 **Thêm mới: vi tương tác** (CSS/JS thuần, `src/khung/hieu_ung.js` + mục 2.2.0 cuối `style.css`)
