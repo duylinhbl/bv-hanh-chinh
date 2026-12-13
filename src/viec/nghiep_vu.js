@@ -79,6 +79,17 @@ export const khoaNgan = u => ((u.khoa_phong && u.khoa_phong.ten) || '').replace(
 export const nguoiNhanDuoc = (ds, me) => ds.filter(u => me.vai_tro !== 'nhan_vien' || u.id === me.id);
 export const locNguoi = (ds, q) => { const x = boDau(q); return ds.filter(u => !x || boDau(u.ho_ten + ' ' + khoaNgan(u)).includes(x)); };
 export const ungVienPH = (ds, me, nn, PH) => ds.filter(u => u.id !== me.id && u.id !== nn && !PH.includes(u.id));
+// 2.1.1: chọn người phối hợp 2 bước, khoa/phòng trước rồi người trong khoa/phòng đó (danh sách ~100 người, rà tên lâu).
+export const KHONG_KHOA = '(Chưa xếp khoa/phòng)';
+export const tenKhoa = u => (u && u.khoa_phong && u.khoa_phong.ten) || KHONG_KHOA;
+// Các khoa/phòng còn người chọn được (bỏ người trong loaiTru), kèm số người, xếp theo tên.
+export function dsKhoaPH(ds, loaiTru = []) {
+  const dem = new Map();
+  (ds || []).forEach(u => { if (!loaiTru.includes(u.id)) dem.set(tenKhoa(u), (dem.get(tenKhoa(u)) || 0) + 1); });
+  return [...dem].sort((a, b) => a[0].localeCompare(b[0], 'vi')).map(([ten, so]) => ({ ten, so }));
+}
+export const nguoiTrongKhoa = (ds, khoa, loaiTru = []) => (ds || []).filter(u => tenKhoa(u) === khoa && !loaiTru.includes(u.id));
+export const duPH = PHs => PHs.length >= TOI_DA_PH;
 const oNgay = d => { const z = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
 // Hạn mặc định: sau n ngày, lúc 17h; đã quá 17h hôm nay thì sang ngày sau. Dạng ô datetime-local.
 export function hanSau(n, bay = new Date()) {
@@ -114,6 +125,8 @@ export async function moForm(bay = Date.now()) {
   return { nguoi: nguoiNhanDuoc(FORM.nguoi, toi()), loai: FORM.loai };
 }
 export const quenForm = () => { FORM = null; };
+// Danh sách người để chọn phối hợp ở chi tiết việc: dùng chung bản viec_form đã lưu 10 phút (không lấy danh bạ trên máy).
+export async function moChonPH(bay = Date.now()) { if (!FORM || bay - FORM.luc > 10 * 60e3) FORM = { luc: bay, ...(await DL.duLieuForm()) }; return FORM.nguoi; }
 export const nhomLoai = LV => { const g = {}; (LV || []).forEach(l => { (g[l.nhom] = g[l.nhom] || []).push(l); }); return g; };
 export const soMayPush = id => DL.soMayPush(id);
 
@@ -164,7 +177,7 @@ export async function chotViec(id, trangThai, ghiChu, uid, viTriLoi) {
   return con === 0;
 }
 export async function doiHan(id, oGiaTri) { if (!oGiaTri) throw new Error('Chọn hạn'); await DL.doiHan(id, new Date(oGiaTri).toISOString()); }
-export async function themPH(id, nguoiId, PHs) { if (PHs.length >= TOI_DA_PH) throw new Error('Tối đa ' + TOI_DA_PH + ' người phối hợp'); await DL.themPhoiHop(id, nguoiId); }
+export async function themPH(id, nguoiId, PHs) { if (duPH(PHs)) throw new Error('Việc này đã đủ ' + TOI_DA_PH + ' người phối hợp (tối đa ' + TOI_DA_PH + ')'); if (PHs.includes(nguoiId)) throw new Error('Người này đã phối hợp'); await DL.themPhoiHop(id, nguoiId); }
 export const boPH = (id, nguoiId) => DL.boPhoiHop(id, nguoiId);
 export async function xoa(id) { if (!(await DL.xoaViec(id))) throw new Error('Không xóa được: mục này không phải do bạn tạo'); }
 // Đối chiếu báo cáo: báo cáo Word mới nhất trong các cập nhật, không có thì tệp của việc.

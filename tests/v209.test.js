@@ -60,7 +60,7 @@ kiem(/perform gui_push\(array\[new\.nguoi_id\]/.test(ph),'báo push cho người
 kiem(/alter policy anh_them[\s\S]{0,300}la_phoi_hop\(v\.id\)/.test(ph),'người phối hợp tải ảnh/file được');
 kiem(/kiem_thu_pq_p12/.test(ph)&&/P12/.test(ph),'kiểm thử đêm có P12');
 kiem(/ph: PH\.slice\(\)/.test(fv)&&fv.indexOf('ph: PH.slice()')<fv.indexOf('await NV.giao('),'chụp danh sách phối hợp TRƯỚC mọi await');
-kiem(/PH\.length >= NV\.TOI_DA_PH/.test(fv)&&/\$\{nv \? '' :/.test(fv)&&/TOI_DA_PH = 5/.test(vn),'giao diện: tối đa 5, nhân viên không có ô phối hợp');
+kiem(/NV\.duPH\(PH\)/.test(fv)&&/\$\{nv \? '' :/.test(fv)&&/TOI_DA_PH = 5/.test(vn),'giao diện: tối đa 5, nhân viên không có ô phối hợp');
 kiem(/p_phoi_hop: F\.ph/.test(vn)&&/insert into viec_phoi_hop/.test(s15),'giao việc kèm người phối hợp (v215: cùng 1 giao dịch trên máy chủ)');
 kiem(/function public\.viec_mo[\s\S]*?viec_phoi_hop[\s\S]*?\$\$;/.test(s15)&&/rpc\('viec_mo'/.test(vd),'chi tiết tải danh sách phối hợp cùng lượt');
 kiem(/capNhat: \(laNhan \|\| opts\.length > 0 \|\| phMo\) && !B/.test(vn)&&/ghiThemBuoc: !!B && \([^\n]*\|\| phMo\)/.test(vn),'người phối hợp thấy ô gửi cập nhật');

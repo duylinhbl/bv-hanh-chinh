@@ -68,6 +68,24 @@ function veBangNam(pv, nam, data) {
   o.querySelectorAll('tr[data-id]').forEach(r => r.onclick = () => chiTiet(r.dataset.id));
 }
 
+// 2.1.1: ô chọn người phối hợp 2 bước (khoa/phòng → người), dùng chung cho form giao việc và chi tiết việc.
+// khoa: khoa/phòng chọn sẵn (vừa chọn xong một người thì giữ khoa đó để chọn tiếp). chon(id, khoa) khi chọn được người.
+function oChonPH(box, ds, loaiTru, khoa, chon) {
+  const ks = NV.dsKhoaPH(ds, loaiTru);
+  box.innerHTML = `<select id="phk" aria-label="Khoa/phòng của người phối hợp"><option value="">+ Thêm người phối hợp: chọn khoa/phòng…</option>${ks.map(k => `<option value="${esc(k.ten)}">${esc(k.ten)} (${k.so})</option>`).join('')}</select>`
+    + `<select id="phn" aria-label="Người phối hợp" style="margin-top:6px" disabled><option value="">Chọn khoa/phòng trước</option></select>`;
+  const k = box.querySelector('#phk'), n = box.querySelector('#phn');
+  const veNguoi = () => {
+    const ng = NV.nguoiTrongKhoa(ds, k.value, loaiTru);
+    n.innerHTML = `<option value="">${k.value ? 'Chọn người (' + ng.length + ')…' : 'Chọn khoa/phòng trước'}</option>` + ng.map(u => `<option value="${u.id}">${esc(u.ho_ten)}${u.chuc_vu ? ' · ' + esc(u.chuc_vu) : ''}</option>`).join('');
+    n.disabled = !k.value;
+  };
+  if (khoa && ks.some(x => x.ten === khoa)) k.value = khoa;
+  veNguoi();
+  k.onchange = veNguoi;
+  n.onchange = () => { if (n.value) chon(n.value, k.value, n); };
+}
+
 // ---- Form giao việc ----
 async function formViec() {
   const l = A().luot(), m = me(); khung().innerHTML = 'Đang tải…';
@@ -78,7 +96,7 @@ async function formViec() {
   khung().innerHTML = `<div class="card fgiao"><div class="f r2"><label>Việc cần làm</label><input id="tt"></div><div class="f r2"><label>Mô tả</label><textarea id="ms"></textarea></div>
   <div class="f"><label>Người nhận ${nv ? '' : '(chỉ hiện người trong khoa/phòng bạn phụ trách)'}</label>
   <input id="nq" placeholder="Gõ tên để lọc…" autocomplete="off"><select id="nn"></select><div id="pcb" class="mut" style="margin-top:6px"></div></div>
-  ${nv ? '' : `<div class="f r2"><label>Người phối hợp (không bắt buộc, tối đa ${NV.TOI_DA_PH})</label><select id="phc"></select><div id="phds" class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"></div><div class="mut">Người nhận ở trên là người chủ trì, báo hoàn thành. Người phối hợp xem được việc và gửi ghi chú, ảnh, file.</div></div>`}
+  ${nv ? '' : `<div class="f r2"><label>Người phối hợp (không bắt buộc, tối đa ${NV.TOI_DA_PH})</label><div id="phc"></div><div id="phds" class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"></div><div class="mut">Người nhận ở trên là người chủ trì, báo hoàn thành. Người phối hợp xem được việc và gửi ghi chú, ảnh, file.</div></div>`}
   <div class="f"><label>Hạn</label><input id="han" type="datetime-local"><div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">${[['Hôm nay 17h', 0], ['Ngày mai', 1], ['3 ngày', 3], ['1 tuần', 7], ['1 tháng', 30]].map(x => `<button type="button" class="sec" data-hn="${x[1]}" style="padding:6px 10px">${x[0]}</button>`).join('')}</div></div>
   <div class="f"><label>Mức độ</label><select id="ut"><option value="1">Thường</option><option value="2">Gấp</option><option value="0">Thấp</option></select></div>
   <div class="f"><label>Loại việc</label><select id="lcv"></select><div class="mut" id="lcvb"></div></div>
@@ -103,14 +121,14 @@ async function formViec() {
   $('#han').value = NV.hanSau(1);
   // Người phối hợp (chủ trì vẫn là MỘT người ở ô Người nhận).
   const PH = [], tenU = id => (ds.find(u => u.id === id) || {}).ho_ten || ten(id);
+  let khPH = '';
   const vePH = () => {
     const c = $('#phc'); if (!c) return; const nn = $('#nn').value, i = PH.indexOf(nn); if (i >= 0) PH.splice(i, 1);
-    c.innerHTML = `<option value="">${PH.length >= NV.TOI_DA_PH ? 'Đã đủ ' + NV.TOI_DA_PH + ' người phối hợp' : '+ Thêm người phối hợp…'}</option>` + NV.ungVienPH(ds, m, nn, PH).map(u => `<option value="${u.id}">${esc(u.ho_ten)}${NV.khoaNgan(u) ? ' · ' + esc(NV.khoaNgan(u)) : ''}</option>`).join('');
-    c.disabled = PH.length >= NV.TOI_DA_PH;
+    if (NV.duPH(PH)) c.innerHTML = `<div class="mut">Đã đủ ${NV.TOI_DA_PH} người phối hợp (tối đa ${NV.TOI_DA_PH}). Bỏ bớt một người để thêm người khác.</div>`;
+    else oChonPH(c, ds, [m.id, nn, ...PH], khPH, (id, kh) => { khPH = kh; if (!PH.includes(id)) PH.push(id); vePH(); });
     $('#phds').innerHTML = PH.map(id => `<button type="button" class="sec" data-bph="${id}" style="padding:4px 10px">${esc(tenU(id))} ✕</button>`).join('');
     $$('[data-bph]').forEach(b => b.onclick = () => { PH.splice(PH.indexOf(b.dataset.bph), 1); vePH(); });
   };
-  if ($('#phc')) $('#phc').onchange = () => { const x = $('#phc').value; if (x && PH.length < NV.TOI_DA_PH && !PH.includes(x)) PH.push(x); vePH(); };
   dien(''); $('#nq').oninput = () => { dien($('#nq').value); pcb(); vePH(); }; $('#nn').onchange = () => { pcb(); vePH(); }; pcb(); vePH();
   $('#g').onclick = async () => {
     const nut = $('#g'); if (nut.disabled) return;
@@ -167,13 +185,24 @@ async function veChiTiet(id) {
   $('#lui').onclick = A().quayLai;
   // Dòng "Phối hợp": người giao thêm/bớt được khi việc còn mở; máy chủ kiểm phạm vi và tối đa 5.
   if (PHs.length || q.suaPH) {
-    const ung = Object.values(A().DB).filter(u => ![v.nguoi_nhan, v.nguoi_giao, ...PHs].includes(u.id));
-    the1().insertAdjacentHTML('beforeend', `<div class="mut" id="phx" style="margin-top:6px"><b>Phối hợp:</b> ${PHs.length ? PHs.map(p => esc(ten(p)) + (q.suaPH ? ` <a href="#" data-xph="${p}" aria-label="Bỏ ${esc(ten(p))}">✕</a>` : '')).join(', ') : 'chưa có'}${q.suaPH && PHs.length < NV.TOI_DA_PH ? `<select id="phth" style="margin-top:6px"><option value="">+ Thêm người phối hợp</option>${ung.map(u => `<option value="${u.id}">${esc(u.ho_ten)}</option>`).join('')}</select>` : ''}</div>`);
+    // 2.1.1: trước đây ô thêm lấy người từ danh bạ lưu trên máy (có máy chỉ còn vài người nên ô trống, không thêm được).
+    // Nay bấm nút mới hỏi danh sách người (viec_form, lưu 10 phút) rồi chọn khoa/phòng → người.
+    const them = q.suaPH ? (NV.duPH(PHs) ? `<div class="mut" style="margin-top:6px">Đã đủ ${NV.TOI_DA_PH} người phối hợp (tối đa ${NV.TOI_DA_PH}). Bỏ bớt một người để thêm người khác.</div>`
+      : `<button type="button" class="sec" id="phth" style="width:auto;margin-top:8px">+ Thêm người phối hợp</button><div id="phchon" style="margin-top:6px"></div>`) : '';
+    the1().insertAdjacentHTML('beforeend', `<div class="mut" id="phx" style="margin-top:6px"><b>Phối hợp:</b> ${PHs.length ? PHs.map(p => esc(ten(p)) + (q.suaPH ? ` <a href="#" data-xph="${p}" aria-label="Bỏ ${esc(ten(p))}">✕</a>` : '')).join(', ') : 'chưa có'}${them}</div>`);
     $$('[data-xph]').forEach(a => a.onclick = async e => { e.preventDefault(); if (!confirm('Bỏ ' + ten(a.dataset.xph) + ' khỏi danh sách phối hợp?')) return;
       try { await NV.boPH(id, a.dataset.xph); toast('Đã bỏ'); veChiTiet(id); } catch (er) { toast('Không bỏ được: ' + er.message); } });
-    if ($('#phth')) $('#phth').onchange = async () => { const s2 = $('#phth'), n = s2.value; if (!n) return; s2.disabled = true;
-      try { await NV.themPH(id, n, PHs); toast('Đã thêm ' + ten(n) + ', app đã báo cho họ'); veChiTiet(id); }
-      catch (er) { toast('Không thêm được: ' + er.message); if (s2.isConnected) { s2.disabled = false; s2.value = ''; } } };
+    if ($('#phth')) $('#phth').onclick = async () => {
+      const b = $('#phth'), l2 = A().luot(); b.disabled = true; b.textContent = 'Đang tải danh sách…';
+      let ds; try { ds = await NV.moChonPH(); } catch (er) { if (b.isConnected) { b.disabled = false; b.textContent = '+ Thêm người phối hợp'; } return toast('Chưa tải được danh sách người: ' + er.message); }
+      if (!conMoi(l2) || !$('#phchon')) return;
+      b.remove();
+      oChonPH($('#phchon'), ds, [v.nguoi_nhan, v.nguoi_giao, ...PHs], '', async (n, _kh, s2) => {
+        const tenN = (ds.find(u => u.id === n) || {}).ho_ten || ten(n); s2.disabled = true;
+        try { await NV.themPH(id, n, PHs); toast('Đã thêm ' + tenN + ', app đã báo cho họ'); veChiTiet(id); }
+        catch (er) { toast('Không thêm được: ' + er.message); if (s2.isConnected) { s2.disabled = false; s2.value = ''; } }
+      });
+    };
   }
   if (q.soanAI) { the1().insertAdjacentHTML('beforeend', '<button class="sec" id="tlmo" style="width:auto;margin-top:8px"><i class="ic" data-i="ai"></i> Soạn văn bản cùng AI</button>'); $('#tlmo').onclick = () => A().troLy(id); }
   if (q.xacNhan) {

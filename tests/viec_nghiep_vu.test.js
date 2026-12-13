@@ -75,6 +75,11 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(NV.khoaNgan(nguoi[0]) === 'TỔ CHỨC HÀNH CHÍNH' && NV.khoaNgan(nguoi[2]) === '', 'tên khoa gọn');
   kiem(NV.nguoiNhanDuoc(nguoi, { id: 'thao', vai_tro: 'nhan_vien' }).map(u => u.id).join() === 'thao', 'nhân viên chỉ tự giao cho mình');
   kiem(NV.ungVienPH(nguoi, TOI, 'thao', []).map(u => u.id).join() === 'duc', 'người phối hợp: không phải mình, không phải người chủ trì');
+  // 2.1.1: chọn phối hợp theo khoa/phòng
+  const ks = NV.dsKhoaPH(nguoi, ['toi']);
+  kiem(ks.map(k => k.ten + ':' + k.so).join() === '(Chưa xếp khoa/phòng):1,KHOA NỘI:1', '2.1.1: danh sách khoa/phòng để chọn phối hợp, bỏ người đã loại, có số người, người chưa xếp khoa vẫn chọn được');
+  kiem(NV.nguoiTrongKhoa(nguoi, 'KHOA NỘI', []).map(u => u.id).join() === 'thao' && NV.nguoiTrongKhoa(nguoi, 'KHOA NỘI', ['thao']).length === 0 && NV.nguoiTrongKhoa(nguoi, NV.KHONG_KHOA, []).map(u => u.id).join() === 'duc', '2.1.1: chọn khoa/phòng thì chỉ hiện người trong đó, trừ người đã có');
+  kiem(!NV.duPH([1, 2, 3, 4]) && NV.duPH([1, 2, 3, 4, 5]), '2.1.1: 4 người phối hợp vẫn thêm được, 5 là đủ');
 
   console.log('Lượt hỏi máy chủ');
   let sb = may({ 'rpc:viec_ds': p => ({ data: { viec: p.p_pv === 'toi' ? [{ id: 'v1', nguoi_nhan: 'toi', trang_thai: 'moi', han: iso(2) }] : [{ id: 'g1', tu_giao: true, nguoi_giao: 'nv' }, { id: 'g2', nguoi_giao: 'toi' }], ph: p.p_pv === 'toi' ? [{ id: 'p1', nguoi_nhan: 'sep', trang_thai: 'moi', han: iso(1) }] : [] }, error: null }) });
@@ -166,7 +171,13 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   loi = ''; try { await NV.doiHan('v1', ''); } catch (e) { loi = e.message; }
   kiem(loi === 'Chọn hạn', 'đổi hạn trống thì chặn');
   loi = ''; try { await NV.themPH('v1', 'x', [1, 2, 3, 4, 5]); } catch (e) { loi = e.message; }
-  kiem(/Tối đa 5/.test(loi), 'đủ 5 người phối hợp thì không thêm');
+  kiem(/đã đủ 5 người phối hợp \(tối đa 5\)/.test(loi), 'đủ 5 người phối hợp thì không thêm, báo rõ lý do');
+  loi = ''; try { await NV.themPH('v1', 'x', ['x']); } catch (e) { loi = e.message; }
+  kiem(loi === 'Người này đã phối hợp', '2.1.1: thêm trùng người đã phối hợp thì chặn');
+  // 2.1.1: danh sách người cho ô thêm phối hợp ở chi tiết lấy từ viec_form (lưu chung 10 phút với form giao việc), không lấy danh bạ trên máy
+  NV.quenForm(); sb = may({ 'rpc:viec_form': { data: { nguoi: [{ id: 'a', ho_ten: 'A', khoa_phong: { ten: 'KHOA NỘI' } }], loai: [] }, error: null } });
+  const c1 = await NV.moChonPH(1000), c2 = await NV.moChonPH(2000);
+  kiem(c1.length === 1 && c2 === c1 && sb.goi.filter(x => x.ten === 'viec_form').length === 1, '2.1.1: mở ô thêm phối hợp hỏi máy chủ 1 lượt viec_form, mở lại trong 10 phút không hỏi lại');
   sb = may({ 'from:viec': { data: [], error: null } });
   loi = ''; try { await NV.xoa('v1'); } catch (e) { loi = e.message; }
   kiem(/không phải do bạn tạo/.test(loi), 'xoá việc người khác tạo: máy chủ chặn, báo rõ');

@@ -100,6 +100,13 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
         else kiem(g.some(x => x === 'from:loai_viec'), `${vai}: máy chủ chưa có hàm Việc mới thì lùi về hỏi lẻ, form vẫn mở`);
         if (gop) { const nn = await p.evaluate(() => { window.BVAPP.veTab('moi'); return new Promise(r => setTimeout(() => r([...document.querySelectorAll('#nn option')].map(o => o.textContent).join('|') + '#' + document.querySelectorAll('#lcv option').length), 500)); });
           kiem(/Nguyễn Văn Thử \(tôi\)/.test(nn) && /Sếp · NỘI/.test(nn) && /#2$/.test(nn) && (await p.evaluate(() => GOI.filter(x => x === 'rpc:viec_form').length)) === 1, `${vai}: form giao việc có người nhận + loại việc, mở lại không hỏi lại máy chủ (` + nn + ')'); }
+        // 2.1.1: người phối hợp chọn 2 bước, khoa/phòng → người; chọn xong hiện thành thẻ, khoa hết người thì không còn trong danh sách.
+        if (gop && vai !== 'nhan_vien') { const ph = await p.evaluate(async () => { const k = document.querySelector('#phk'); if (!k) return 'không có #phk';
+            const ko = [...k.options].map(o => o.textContent).join('|'); k.value = 'KHOA NỘI'; k.dispatchEvent(new Event('change'));
+            const n = document.querySelector('#phn'); const no = [...n.options].map(o => o.textContent).join('|'); n.value = 'u2'; n.dispatchEvent(new Event('change'));
+            await new Promise(r => setTimeout(r, 100)); const k2 = document.querySelector('#phk');
+            return ko + '#' + no + '#' + document.querySelector('#phds').textContent.trim() + '#' + (k2 ? [...k2.options].length : -1); });
+          kiem(/KHOA NỘI \(1\)/.test(ph) && /#Chọn người \(1\)…\|Sếp#/.test(ph) && /#Sếp ✕#1$/.test(ph), `${vai}: form giao việc chọn phối hợp theo khoa/phòng rồi người (` + ph + ')'); }
         await p.evaluate(() => window.BVAPP.veTab('toi')); await p.waitForTimeout(500);
         await p.evaluate(() => { GOI.length = 0; window.BVAPP.chiTiet('v1'); }); await p.waitForSelector('#lui', { timeout: 3000 }).catch(() => {}); await p.waitForTimeout(400);
         g = await p.evaluate(() => GOI.slice()); const n3 = (await p.textContent('#nd').catch(() => '')) || '';

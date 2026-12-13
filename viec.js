@@ -173,7 +173,17 @@
     const x = boDau(q);
     return ds.filter((u) => !x || boDau(u.ho_ten + " " + khoaNgan(u)).includes(x));
   };
-  var ungVienPH = (ds, me2, nn, PH) => ds.filter((u) => u.id !== me2.id && u.id !== nn && !PH.includes(u.id));
+  var KHONG_KHOA = "(Chưa xếp khoa/phòng)";
+  var tenKhoa = (u) => u && u.khoa_phong && u.khoa_phong.ten || KHONG_KHOA;
+  function dsKhoaPH(ds, loaiTru = []) {
+    const dem2 = /* @__PURE__ */ new Map();
+    (ds || []).forEach((u) => {
+      if (!loaiTru.includes(u.id)) dem2.set(tenKhoa(u), (dem2.get(tenKhoa(u)) || 0) + 1);
+    });
+    return [...dem2].sort((a, b) => a[0].localeCompare(b[0], "vi")).map(([ten2, so]) => ({ ten: ten2, so }));
+  }
+  var nguoiTrongKhoa = (ds, khoa, loaiTru = []) => (ds || []).filter((u) => tenKhoa(u) === khoa && !loaiTru.includes(u.id));
+  var duPH = (PHs) => PHs.length >= TOI_DA_PH;
   var oNgay = (d) => {
     const z = (x) => String(x).padStart(2, "0");
     return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`;
@@ -209,6 +219,10 @@
   async function moForm(bay = Date.now()) {
     if (!FORM || bay - FORM.luc > 10 * 6e4) FORM = { luc: bay, ...await duLieuForm() };
     return { nguoi: nguoiNhanDuoc(FORM.nguoi, toi()), loai: FORM.loai };
+  }
+  async function moChonPH(bay = Date.now()) {
+    if (!FORM || bay - FORM.luc > 10 * 6e4) FORM = { luc: bay, ...await duLieuForm() };
+    return FORM.nguoi;
   }
   var nhomLoai = (LV) => {
     const g = {};
@@ -282,7 +296,8 @@
     await doiHan(id, new Date(oGiaTri).toISOString());
   }
   async function themPH(id, nguoiId, PHs) {
-    if (PHs.length >= TOI_DA_PH) throw new Error("Tối đa " + TOI_DA_PH + " người phối hợp");
+    if (duPH(PHs)) throw new Error("Việc này đã đủ " + TOI_DA_PH + " người phối hợp (tối đa " + TOI_DA_PH + ")");
+    if (PHs.includes(nguoiId)) throw new Error("Người này đã phối hợp");
     await themPhoiHop(id, nguoiId);
   }
   var boPH = (id, nguoiId) => boPhoiHop(id, nguoiId);
@@ -368,6 +383,22 @@
     if (nsel) nsel.onchange = () => veBangNam(pv, +nsel.value, data);
     o.querySelectorAll("tr[data-id]").forEach((r) => r.onclick = () => chiTiet(r.dataset.id));
   }
+  function oChonPH(box, ds, loaiTru, khoa, chon) {
+    const ks = dsKhoaPH(ds, loaiTru);
+    box.innerHTML = `<select id="phk" aria-label="Khoa/phòng của người phối hợp"><option value="">+ Thêm người phối hợp: chọn khoa/phòng…</option>${ks.map((k2) => `<option value="${esc(k2.ten)}">${esc(k2.ten)} (${k2.so})</option>`).join("")}</select><select id="phn" aria-label="Người phối hợp" style="margin-top:6px" disabled><option value="">Chọn khoa/phòng trước</option></select>`;
+    const k = box.querySelector("#phk"), n = box.querySelector("#phn");
+    const veNguoi = () => {
+      const ng = nguoiTrongKhoa(ds, k.value, loaiTru);
+      n.innerHTML = `<option value="">${k.value ? "Chọn người (" + ng.length + ")…" : "Chọn khoa/phòng trước"}</option>` + ng.map((u) => `<option value="${u.id}">${esc(u.ho_ten)}${u.chuc_vu ? " · " + esc(u.chuc_vu) : ""}</option>`).join("");
+      n.disabled = !k.value;
+    };
+    if (khoa && ks.some((x) => x.ten === khoa)) k.value = khoa;
+    veNguoi();
+    k.onchange = veNguoi;
+    n.onchange = () => {
+      if (n.value) chon(n.value, k.value, n);
+    };
+  }
   async function formViec() {
     const l = app().luot(), m = me();
     khung().innerHTML = "Đang tải…";
@@ -383,7 +414,7 @@
     khung().innerHTML = `<div class="card fgiao"><div class="f r2"><label>Việc cần làm</label><input id="tt"></div><div class="f r2"><label>Mô tả</label><textarea id="ms"></textarea></div>
   <div class="f"><label>Người nhận ${nv ? "" : "(chỉ hiện người trong khoa/phòng bạn phụ trách)"}</label>
   <input id="nq" placeholder="Gõ tên để lọc…" autocomplete="off"><select id="nn"></select><div id="pcb" class="mut" style="margin-top:6px"></div></div>
-  ${nv ? "" : `<div class="f r2"><label>Người phối hợp (không bắt buộc, tối đa ${TOI_DA_PH})</label><select id="phc"></select><div id="phds" class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"></div><div class="mut">Người nhận ở trên là người chủ trì, báo hoàn thành. Người phối hợp xem được việc và gửi ghi chú, ảnh, file.</div></div>`}
+  ${nv ? "" : `<div class="f r2"><label>Người phối hợp (không bắt buộc, tối đa ${TOI_DA_PH})</label><div id="phc"></div><div id="phds" class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"></div><div class="mut">Người nhận ở trên là người chủ trì, báo hoàn thành. Người phối hợp xem được việc và gửi ghi chú, ảnh, file.</div></div>`}
   <div class="f"><label>Hạn</label><input id="han" type="datetime-local"><div class="row" style="margin-top:6px;gap:6px;flex-wrap:wrap">${[["Hôm nay 17h", 0], ["Ngày mai", 1], ["3 ngày", 3], ["1 tuần", 7], ["1 tháng", 30]].map((x) => `<button type="button" class="sec" data-hn="${x[1]}" style="padding:6px 10px">${x[0]}</button>`).join("")}</div></div>
   <div class="f"><label>Mức độ</label><select id="ut"><option value="1">Thường</option><option value="2">Gấp</option><option value="0">Thấp</option></select></div>
   <div class="f"><label>Loại việc</label><select id="lcv"></select><div class="mut" id="lcvb"></div></div>
@@ -416,23 +447,23 @@
     });
     $("#han").value = hanSau(1);
     const PH = [], tenU = (id) => (ds.find((u) => u.id === id) || {}).ho_ten || ten(id);
+    let khPH = "";
     const vePH = () => {
       const c = $("#phc");
       if (!c) return;
       const nn = $("#nn").value, i = PH.indexOf(nn);
       if (i >= 0) PH.splice(i, 1);
-      c.innerHTML = `<option value="">${PH.length >= TOI_DA_PH ? "Đã đủ " + TOI_DA_PH + " người phối hợp" : "+ Thêm người phối hợp…"}</option>` + ungVienPH(ds, m, nn, PH).map((u) => `<option value="${u.id}">${esc(u.ho_ten)}${khoaNgan(u) ? " · " + esc(khoaNgan(u)) : ""}</option>`).join("");
-      c.disabled = PH.length >= TOI_DA_PH;
+      if (duPH(PH)) c.innerHTML = `<div class="mut">Đã đủ ${TOI_DA_PH} người phối hợp (tối đa ${TOI_DA_PH}). Bỏ bớt một người để thêm người khác.</div>`;
+      else oChonPH(c, ds, [m.id, nn, ...PH], khPH, (id, kh) => {
+        khPH = kh;
+        if (!PH.includes(id)) PH.push(id);
+        vePH();
+      });
       $("#phds").innerHTML = PH.map((id) => `<button type="button" class="sec" data-bph="${id}" style="padding:4px 10px">${esc(tenU(id))} ✕</button>`).join("");
       $$("[data-bph]").forEach((b) => b.onclick = () => {
         PH.splice(PH.indexOf(b.dataset.bph), 1);
         vePH();
       });
-    };
-    if ($("#phc")) $("#phc").onchange = () => {
-      const x = $("#phc").value;
-      if (x && PH.length < TOI_DA_PH && !PH.includes(x)) PH.push(x);
-      vePH();
     };
     dien("");
     $("#nq").oninput = () => {
@@ -518,8 +549,8 @@
     }
     $("#lui").onclick = app().quayLai;
     if (PHs.length || q.suaPH) {
-      const ung = Object.values(app().DB).filter((u) => ![v.nguoi_nhan, v.nguoi_giao, ...PHs].includes(u.id));
-      the1().insertAdjacentHTML("beforeend", `<div class="mut" id="phx" style="margin-top:6px"><b>Phối hợp:</b> ${PHs.length ? PHs.map((p) => esc(ten(p)) + (q.suaPH ? ` <a href="#" data-xph="${p}" aria-label="Bỏ ${esc(ten(p))}">✕</a>` : "")).join(", ") : "chưa có"}${q.suaPH && PHs.length < TOI_DA_PH ? `<select id="phth" style="margin-top:6px"><option value="">+ Thêm người phối hợp</option>${ung.map((u) => `<option value="${u.id}">${esc(u.ho_ten)}</option>`).join("")}</select>` : ""}</div>`);
+      const them = q.suaPH ? duPH(PHs) ? `<div class="mut" style="margin-top:6px">Đã đủ ${TOI_DA_PH} người phối hợp (tối đa ${TOI_DA_PH}). Bỏ bớt một người để thêm người khác.</div>` : `<button type="button" class="sec" id="phth" style="width:auto;margin-top:8px">+ Thêm người phối hợp</button><div id="phchon" style="margin-top:6px"></div>` : "";
+      the1().insertAdjacentHTML("beforeend", `<div class="mut" id="phx" style="margin-top:6px"><b>Phối hợp:</b> ${PHs.length ? PHs.map((p) => esc(ten(p)) + (q.suaPH ? ` <a href="#" data-xph="${p}" aria-label="Bỏ ${esc(ten(p))}">✕</a>` : "")).join(", ") : "chưa có"}${them}</div>`);
       $$("[data-xph]").forEach((a) => a.onclick = async (e) => {
         e.preventDefault();
         if (!confirm("Bỏ " + ten(a.dataset.xph) + " khỏi danh sách phối hợp?")) return;
@@ -531,21 +562,37 @@
           toast("Không bỏ được: " + er.message);
         }
       });
-      if ($("#phth")) $("#phth").onchange = async () => {
-        const s2 = $("#phth"), n = s2.value;
-        if (!n) return;
-        s2.disabled = true;
+      if ($("#phth")) $("#phth").onclick = async () => {
+        const b = $("#phth"), l2 = app().luot();
+        b.disabled = true;
+        b.textContent = "Đang tải danh sách…";
+        let ds;
         try {
-          await themPH(id, n, PHs);
-          toast("Đã thêm " + ten(n) + ", app đã báo cho họ");
-          veChiTiet(id);
+          ds = await moChonPH();
         } catch (er) {
-          toast("Không thêm được: " + er.message);
-          if (s2.isConnected) {
-            s2.disabled = false;
-            s2.value = "";
+          if (b.isConnected) {
+            b.disabled = false;
+            b.textContent = "+ Thêm người phối hợp";
           }
+          return toast("Chưa tải được danh sách người: " + er.message);
         }
+        if (!conMoi(l2) || !$("#phchon")) return;
+        b.remove();
+        oChonPH($("#phchon"), ds, [v.nguoi_nhan, v.nguoi_giao, ...PHs], "", async (n, _kh, s2) => {
+          const tenN = (ds.find((u) => u.id === n) || {}).ho_ten || ten(n);
+          s2.disabled = true;
+          try {
+            await themPH(id, n, PHs);
+            toast("Đã thêm " + tenN + ", app đã báo cho họ");
+            veChiTiet(id);
+          } catch (er) {
+            toast("Không thêm được: " + er.message);
+            if (s2.isConnected) {
+              s2.disabled = false;
+              s2.value = "";
+            }
+          }
+        });
       };
     }
     if (q.soanAI) {

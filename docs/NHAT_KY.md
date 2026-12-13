@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.1.1 (13/12/2026)
+
+**Sửa lỗi**
+- Việc: ở việc đã giao, ô "+ Thêm người phối hợp" có máy không hiện ai để chọn (lấy danh sách từ danh bạ lưu trên máy). Nay bấm nút thì hỏi danh sách người từ máy chủ (1 lượt, dùng lại 10 phút).
+- Việc: đủ 5 người phối hợp thì app nói rõ "Đã đủ 5 người phối hợp (tối đa 5)", không lặng lẽ giấu ô thêm; thêm trùng người thì báo.
+
+**Thay đổi**
+- Chọn người phối hợp (lúc giao việc và lúc thêm vào việc đã giao) đi 2 bước: chọn khoa/phòng trước, rồi chọn người trong khoa/phòng đó. Chọn xong một người thì giữ khoa/phòng đó để chọn tiếp.
+
+**CSDL:** không đổi. **Quay lại:** đưa main về bản 2.1.0 (3f86e69).
+
 ## 2.1.0 (13/12/2026)
 
 **Sửa lỗi**
