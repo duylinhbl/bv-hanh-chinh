@@ -2,7 +2,8 @@
 // Tạm mượn từ app.js qua BVAPP; khi tách app.js sẽ chuyển hẳn về đây.
 const B = () => window.BVAPP;
 export const $ = s => document.querySelector(s);
-export const $$ = s => document.querySelectorAll(s);
+// 2.6.1: trả mảng (không phải NodeList) để .map/.filter dùng được, tránh lỗi như Lưu nhóm tua trực bản 2.4.0.
+export const $$ = s => [...document.querySelectorAll(s)];
 export const esc = s => B().esc(s);
 export const toast = m => B().toast(m);
 export const hop = (tieu, dong, nut) => B().hop(tieu, dong, nut);

@@ -350,7 +350,7 @@
   // src/chung/khung.js
   var B = () => window.BVAPP;
   var $ = (s) => document.querySelector(s);
-  var $$ = (s) => document.querySelectorAll(s);
+  var $$ = (s) => [...document.querySelectorAll(s)];
   var esc = (s) => B().esc(s);
   var toast = (m) => B().toast(m);
   var hop = (tieu, dong, nut) => B().hop(tieu, dong, nut);

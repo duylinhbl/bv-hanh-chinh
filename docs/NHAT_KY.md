@@ -2,6 +2,20 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.6.1 (15/12/2026)
+
+**Sửa lỗi**
+1. Kiểm thử hệ thống vẫn chạy 03:30 mỗi đêm, nhưng kết quả chỉ báo cho người có quyền Quản trị lúc 07:00 sáng (trước: báo ngay lúc 03:30, đổ chuông ban đêm). Mỗi đợt báo tối đa 1 lần, chỉ báo khi danh sách lỗi khác đợt trước. Đợt đêm 15/12 đã báo lúc 03:30 nên 07:00 không báo lại.
+2. Lỗi L1 đêm 15/12 ("map is not a function" khi bấm Lưu ở màn Nhóm tua trực, ghi từ bản 2.4.0) đã sửa ở 2.4.1. Nay hàm chọn nhiều phần tử `$$` trả mảng cho mọi màn, để lỗi cùng loại không xảy ra lại.
+
+**CSDL** (`supabase/sql/2.6.1_bao_kiem_thu_7h.sql`)
+- `kiem_thu_va_bao()` chỉ chạy và ghi `kiem_thu_log`. Hàm mới `bao_kiem_thu()`, cron `bao-kiem-thu-sang` (00:00 UTC = 07:00), bảng `kiem_thu_da_bao` ghi đợt đã xét.
+- `kiem_thu` A22 mới: có lịch báo 07:00, kiểm thử đêm không tự gửi thông báo. Bản cũ ở `sao_luu_ham_261`.
+
+**Kiểm thử:** `tests/v261.test.js`.
+
+**Quay lại:** chạy khối HOÀN TÁC cuối tệp SQL, rồi đưa main về 2.6.0 (d3f47a7).
+
 ## 2.6.0 (14/12/2026)
 
 **Thay đổi cách phân quyền**
