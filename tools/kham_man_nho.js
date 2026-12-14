@@ -14,8 +14,8 @@ const VIEC = [
   { id: 'v5', tieu_de: 'Kiểm kê tài sản cố định cuối năm', han: ngay(20), trang_thai: 'dang_lam', nguoi_nhan: 'u1', nguoi_giao: 'u2' },
 ];
 const VAI = {
-  quan_tri: { id: 'u1', ho_ten: 'Bùi Lê Duy Linh', chuc_vu: 'Trưởng phòng Tổ chức Hành chính', auth_id: 'a1', vai_tro: 'quan_tri', la_quan_tri: true, hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null },
-  nhan_vien: { id: 'u1', ho_ten: 'Nguyễn Thị Kim Hằng', chuc_vu: 'Điều dưỡng', auth_id: 'a1', vai_tro: 'nhan_vien', la_quan_tri: false, hoat_dong: true, khoa_phong_id: null, vat_tu: false, khoa_phong: null },
+  quan_tri: { id: 'u1', ho_ten: 'Bùi Lê Duy Linh', chuc_vu: 'Trưởng phòng Tổ chức Hành chính', auth_id: 'a1', vai_tro: 'tchc', la_quan_tri: true, quyen: ['quan_tri', 'toan_vien', 'quan_ly_vat_tu'], hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null },
+  nhan_vien: { id: 'u1', ho_ten: 'Nguyễn Thị Kim Hằng', chuc_vu: 'Điều dưỡng', auth_id: 'a1', vai_tro: 'nhan_vien', la_quan_tri: false, quyen: [], hoat_dong: true, khoa_phong_id: null, vat_tu: false, khoa_phong: null },
 };
 const MAN = [{ width: 320, height: 568 }, { width: 360, height: 740 }];
 const MAN_HINH = { toi: 'Việc của tôi', giao: 'Tôi giao', moi: 'Giao việc', chitiet: 'Chi tiết việc', ct: 'Lịch công tác', lt: 'Lịch trực', tc: 'Tra cứu', vt: 'Vật tư', tb: 'Tin', tk: 'Tôi' };

@@ -14,7 +14,7 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
   const b = await chromium.launch();
   // 1. Mở thẳng vào từng tab khi có bản lưu (đúng tình huống màn Lịch trắng của v211)
   for (const vai of ['nhan_vien', 'quan_tri']) {
-    const me = { id: 'u1', ho_ten: 'Nguyễn Văn Thử', auth_id: 'a1', vai_tro: vai, la_quan_tri: vai === 'quan_tri', hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null };
+    const me = { id: 'u1', ho_ten: 'Nguyễn Văn Thử', auth_id: 'a1', vai_tro: vai, la_quan_tri: vai === 'quan_tri', ...(vai === 'quan_tri' ? { quyen: ['quan_tri', 'toan_vien', 'quan_ly_vat_tu'] } : {}), hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null };
     for (const t of ['ct', 'lt', 'toi']) {
       const gop = vai === 'quan_tri'; // quản trị: máy chủ có hàm gộp mới; nhân viên: máy chủ chưa có → lùi về cách cũ
       const { p, loi } = await moTab(b, me, t, gop);
@@ -152,7 +152,7 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
   }
   // 4. 2.2.1 màn nhỏ 320px: thanh dưới đủ chữ, mỗi nút ≥44px; "Tôi" lên đầu trang; không trang nào tràn ngang; màn đăng nhập nói app làm gì.
   {
-    const me = { id: 'u1', ho_ten: 'Bùi Lê Duy Linh', auth_id: 'a1', vai_tro: 'quan_tri', la_quan_tri: true, hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null };
+    const me = { id: 'u1', ho_ten: 'Bùi Lê Duy Linh', auth_id: 'a1', vai_tro: 'tchc', la_quan_tri: true, quyen: ['quan_tri', 'toan_vien', 'quan_ly_vat_tu'], hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null };
     const man = { width: 320, height: 568 };
     const { p, loi } = await moTab(b, me, 'toi', true, { man });
     const nav = await p.evaluate(() => [...document.querySelectorAll('nav > button')].filter(x => x.offsetParent).map(x => { const r = x.getBoundingClientRect(), c = x.querySelector('span,small,i:not(:empty)');
@@ -179,7 +179,7 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
   }
   // 3. 2.2.0 vi tương tác: thanh trượt dưới tab, số KPI chạy từ 0 lên, độ mượt khi CPU chậm 4 lần (giống điện thoại tầm trung).
   {
-    const me = { id: 'u1', ho_ten: 'Nguyễn Văn Thử', auth_id: 'a1', vai_tro: 'quan_tri', la_quan_tri: true, hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null };
+    const me = { id: 'u1', ho_ten: 'Nguyễn Văn Thử', auth_id: 'a1', vai_tro: 'tchc', la_quan_tri: true, quyen: ['quan_tri', 'toan_vien', 'quan_ly_vat_tu'], hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null };
     const { p, loi } = await moTab(b, me, 'toi', true);
     // Ghi lại mọi giá trị ô KPI từ lúc trang mới nạp (trước khi app chạy).
     // Chỉ ghi các lần đổi chữ trong ô (characterData): lần vẽ màn (childList) không tính, để thấy rõ từng bước chạy.
