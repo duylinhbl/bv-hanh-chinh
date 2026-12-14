@@ -10,11 +10,12 @@ const LOAI = { js: 'application/javascript; charset=utf-8', css: 'text/css; char
 const vt = n => ({ id: 'v' + n, tieu_de: 'Việc ' + n, han: new Date(Date.now() + 864e5).toISOString(), trang_thai: 'moi', nguoi_nhan: 'u1', nguoi_giao: 'u2' });
 const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'z'};window.GOI=[];const GOP=${gop?'true':'false'};
   const KD={me:${JSON.stringify(me)},viec:${JSON.stringify(ds)},ph:[],dem:2};
+  const BANG={nhom_truc:[{id:7,vi_tri_id:1,ten:'N1',thanh_vien:['u1'],thu_tu:1}]};
   const q=t=>{GOI.push('from:'+t);const st={};const p=new Proxy(function(){},{get(_,k){
-    if(k==='then')return res=>res({data:st.single?null:[],error:null,count:0});
+    if(k==='then')return res=>res({data:st.single?null:(BANG[t]||[]),error:null,count:0});
     if(k==='single'||k==='maybeSingle')return()=>{st.single=true;return p};return()=>p}});return p};
   window.supabase={createClient:()=>({from:q,rpc:async n=>{GOI.push('rpc:'+n);if(n==='khoi_dong')return{data:KD,error:null};
-      if(GOP&&n==='lich_truc_mo')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử'}],vi_tri:[{id:1,ten:'Trực chính'}],cam:[],duoc_xep:true,nhom:[],mine:[{ngay:'2099-01-02',vi_tri_id:1,thu_tu:1}],ky:[],doi:[],doi_duyet:[]},error:null};
+      if(GOP&&n==='lich_truc_mo')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử',khoa:'KHOA KHÁM BỆNH'},{id:'u3',ho_ten:'Trần Thị Tua',khoa:'KHOA KHÁM BỆNH'},{id:'u4',ho_ten:'Lê Nghỉ',khoa:'KHOA KHÁM BỆNH',khong_truc:true}],vi_tri:[{id:1,ten:'Trực chính',nhom:'truc',so_nguoi:2,goi_y_khoa:['KHOA KHÁM BỆNH']},{id:2,ten:'Sản',nhom:'truc',so_nguoi:2,goi_y_khoa:['KHOA SẢN']}],cam:[],duoc_xep:${tuy.xepLich===false?'false':'true'},nhom:[{id:7,vi_tri_id:1,ten:'N1',thanh_vien:['u1'],thu_tu:1}],mine:[{ngay:'2099-01-02',vi_tri_id:1,thu_tu:1}],ky:[],doi:[],doi_duyet:[]},error:null};
       if(GOP&&n==='lich_ct_mo')return{data:{quyen:true,ev:[],tp:[],tk:[]},error:null};
       if(GOP&&n==='lich_ct_form')return{data:{khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'}],nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử'}],lanh_dao:[]},error:null};
       if(GOP&&n==='viec_ds')return{data:{viec:${JSON.stringify(ds)},ph:[]},error:null};

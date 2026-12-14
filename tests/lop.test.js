@@ -115,5 +115,15 @@ console.log('Sửa DB v222');
   const sm = doc('supabase/functions/soan-mau/index.ts');
   kiem(/select\('tieu_de,loai_viec_id'\)/.test(sm) && /from\('loai_viec'\)\.select\('nhom'\)/.test(sm), 'soan-mau lưu Drive theo loai_viec.nhom');
   ['v222a_vpp_cap_phat_ten_nguoi_nhan', 'v222b_viec_gop_loai', 'v222c_xoa_nap_tam'].forEach(f => kiem(fs.existsSync(path.join(R, 'supabase/sql/' + f + '.sql')) && /HOÀN TÁC|rollback|hoàn tác/i.test(doc('supabase/sql/' + f + '.sql')), 'có tệp ' + f + '.sql kèm cách hoàn tác'));
+  // $$ trả về NodeList: có forEach nhưng KHÔNG có map/filter/slice.
+  // Lỗi thật 14/12 (2.4.0): $$('[data-tv]').map(...) làm hỏng màn Nhóm tua trực trên máy chị Thu Hương.
+  const xauNodeList = /\$\$\([^)]*\)\s*\.\s*(map|filter|slice|reduce|find|some|every|sort)\b/;
+  const quetJs = t => fs.readdirSync(path.join(R, t), { withFileTypes: true })
+    .flatMap(e => e.isDirectory() ? quetJs(t + '/' + e.name) : /\.js$/.test(e.name) ? [t + '/' + e.name] : []);
+  const viPham = quetJs('src').filter(f => xauNodeList.test(boChu(doc(f))));
+  kiem(viPham.length === 0,
+    'không gọi map/filter/... thẳng trên $$() — NodeList không có, phải [...$$()] trước'
+    + (viPham.length ? ' — vi phạm: ' + viPham.join(', ') : ''));
+
 }
 ket('lop');

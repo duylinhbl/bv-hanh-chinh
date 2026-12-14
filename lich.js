@@ -436,7 +436,7 @@
     <button class="full" id="nluu">Lưu</button><p class="mut" id="loi"></p></div>`;
     $("#lui").onclick = quayLai;
     $("#nluu").onclick = async () => {
-      const b = $("#nluu"), ten = $("#ntn").value, ids = $$("[data-tv]").map((s) => s.value).filter(Boolean);
+      const b = $("#nluu"), ten = $("#ntn").value, ids = [...$$("[data-tv]")].map((s) => s.value).filter(Boolean);
       $("#loi").textContent = "";
       try {
         b.disabled = true;

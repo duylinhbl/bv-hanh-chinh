@@ -72,7 +72,8 @@ function formNhom(n, viTriId) {
     <button class="full" id="nluu">Lưu</button><p class="mut" id="loi"></p></div>`;
   $('#lui').onclick = lui;
   $('#nluu').onclick = async () => {
-    const b = $('#nluu'), ten = $('#ntn').value, ids = $$('[data-tv]').map(s => s.value).filter(Boolean);
+    // $$ trả về NodeList — KHÔNG có .map, phải trải ra mảng trước.
+    const b = $('#nluu'), ten = $('#ntn').value, ids = [...$$('[data-tv]')].map(s => s.value).filter(Boolean);
     $('#loi').textContent = '';
     try {
       b.disabled = true;

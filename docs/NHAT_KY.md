@@ -2,6 +2,18 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.4.1 (14/12/2026)
+
+**Sửa lỗi**
+1. Màn "Nhóm tua trực" trắng màn khi bấm Lưu, báo `$$("[data-tv]").map is not a function`. Nguyên nhân: `$$()` trả về NodeList — có `forEach` nhưng KHÔNG có `map`. Sửa thành `[...$$()]`.
+
+**Kiểm thử thêm** (hai lớp, vì lỗi này lọt qua mọi bài kiểm cũ)
+- `tests/lop.test.js`: quét toàn bộ `src/`, cấm gọi `map/filter/slice/reduce/find/some/every/sort` thẳng trên `$$()`.
+- `tests/nhom_tua.test.js` (12 mục, trình duyệt thật): mở màn bằng vai trưởng khoa, kiểm chỉ thấy vị trí trực của khoa mình, mở form sửa, **bấm Lưu** (đúng chỗ vỡ), lưu nhóm rỗng phải báo tại màn, và nhân viên thường không thấy nút.
+- Máy chủ giả dùng chung (`tests/trinh_duyet_gia.js`) nay trả dữ liệu nhóm tua và bảng `nhom_truc`, thêm tuỳ chọn `xepLich` để đóng vai trưởng khoa không có quyền xếp lịch.
+
+**Bài học:** lớp nghiệp vụ kiểm bằng node đủ cho luật, không đủ cho DOM. Màn mới có nút bấm phải có ít nhất một bài mở trên trình duyệt và bấm thật.
+
 ## 2.4.0 (14/12/2026)
 
 **Thêm mới**
