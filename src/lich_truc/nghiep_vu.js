@@ -100,18 +100,21 @@ export function nhatKyThayDoi(ky, m0, m1, c = C) {
 }
 
 // ---------- Đổi trực ----------
-export const TRANG_THAI_DOI = { cho_b: ['Chờ người kia trả lời', 'amb'], cho_duyet: ['Chờ trưởng khoa/BGĐ duyệt', 'amb'], cho_khth: ['Chờ KHTH xác nhận', 'amb'], da_doi: ['Đã đổi', 'grn'], tu_choi: ['Bị từ chối', 'red'], huy: ['Đã hủy', ''] };
-// Yêu cầu đổi trực người này được thấy.
-export function doiDuocThay(dts, dds, me, duocXep, laQT) {
-  return dts.filter(x => x.nguoi_a === me || x.nguoi_b === me || dds.some(d => d.doi_id === x.id && d.nguoi_id === me) || duocXep || laQT);
+/* Quy trình đổi trực 2.5.0 (anh Duy Linh 14/12/2026): người được đề nghị đồng ý → phòng KHTH duyệt → lịch đổi ngay.
+   Trưởng khoa, điều dưỡng trưởng khoa của hai người và Ban Giám đốc chỉ nhận thông báo (máy chủ gửi khi duyệt). */
+export const TRANG_THAI_DOI = { cho_b: ['Chờ người được đề nghị trả lời', 'amb'], cho_khth: ['Chờ phòng KHTH duyệt', 'amb'], da_doi: ['Đã đổi', 'grn'], tu_choi: ['Không đồng ý', 'red'], huy: ['Đã hủy', ''] };
+export const DANG_CHO_DOI = ['cho_b', 'cho_khth'];
+export const QUY_TRINH_DOI = 'Người được đề nghị đồng ý, phòng KHTH duyệt thì lịch đổi ngay. Trưởng khoa, điều dưỡng trưởng khoa và Ban Giám đốc nhận thông báo.';
+// Đề nghị đổi trực người này được thấy: hai bên, người xếp lịch (KHTH), quản trị.
+export function doiDuocThay(dts, me, duocXep, laQT) {
+  return dts.filter(x => x.nguoi_a === me || x.nguoi_b === me || duocXep || laQT);
 }
-// Nút người này được bấm trên 1 yêu cầu: [mã, nhãn, kiểu]. Mã: b1/b0 d1/d0 k1/k0 h.
-export function hanhDongDoi(x, dds, me, duocXep) {
-  const du = dds.filter(d => d.doi_id === x.id), act = [];
-  if (x.trang_thai === 'cho_b' && x.nguoi_b === me) act.push(['b1', 'Đồng ý', ''], ['b0', 'Từ chối', 'sec']);
-  if (x.trang_thai === 'cho_duyet' && du.some(d => d.nguoi_id === me && !d.kq)) act.push(['d1', 'Đồng ý', ''], ['d0', 'Không đồng ý', 'sec']);
-  if (x.trang_thai === 'cho_khth' && duocXep) act.push(['k1', 'Xác nhận đổi lịch', ''], ['k0', 'Không chấp thuận', 'sec']);
-  if (x.nguoi_a === me && ['cho_b', 'cho_duyet', 'cho_khth'].includes(x.trang_thai)) act.push(['h', 'Hủy yêu cầu', 'sec']);
+// Nút người này được bấm trên 1 đề nghị: [mã, nhãn, kiểu]. Mã: b1/b0 k1/k0 h.
+export function hanhDongDoi(x, me, duocXep) {
+  const act = [];
+  if (x.trang_thai === 'cho_b' && x.nguoi_b === me) act.push(['b1', 'Đồng ý', ''], ['b0', 'Không đồng ý', 'sec']);
+  if (x.trang_thai === 'cho_khth' && duocXep) act.push(['k1', 'Duyệt đổi trực', ''], ['k0', 'Không đồng ý', 'sec']);
+  if (x.nguoi_a === me && DANG_CHO_DOI.includes(x.trang_thai)) act.push(['h', 'Hủy đề nghị', 'sec']);
   return act;
 }
 export const boDau = t => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
@@ -125,10 +128,9 @@ export function nguoiDoiDuoc(q, me, c = C) {
 export async function moManHinh() {
   const hom = homNay(), t = toi(), o = await DL.moManHinh(hom, t.id);
   C = dungDanhBa(o);
-  const doi = o.doi || [], duyet = o.doi_duyet || [];
   return {
     hom, laQT: !!t.la_quan_tri, duocXep: C.duocXep, caCuaToi: o.mine || [], ky: o.ky || [],
-    doi: doiDuocThay(doi, duyet, t.id, C.duocXep, !!t.la_quan_tri), duyet, toiId: t.id,
+    doi: doiDuocThay(o.doi || [], t.id, C.duocXep, !!t.la_quan_tri), toiId: t.id,
   };
 }
 /* ---------- Nhóm tua trực (2.4.0) ----------

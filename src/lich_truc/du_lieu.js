@@ -18,8 +18,7 @@ export async function moManHinh(hom, toiId) {
     sb().from('lich_truc_ky').select('*').order('tu_ngay', { ascending: false }).limit(12)]);
   const doi = lay(await sb().from('doi_truc').select('*')
     .gte('tao_luc', new Date(Date.now() - 45 * 864e5).toISOString()).order('tao_luc', { ascending: false }).limit(40)) || [];
-  const doi_duyet = doi.length ? (lay(await sb().from('doi_truc_duyet').select('*').in('doi_id', doi.map(x => x.id))) || []) : [];
-  return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi, doi_duyet };
+  return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi };
 }
 
 // Các ca trong 1 kỳ.
@@ -66,9 +65,10 @@ export async function xoaNhom(id) {
 }
 
 export async function taoDoi(p) { return lay(await sb().rpc('tao_doi_truc', p)); }
-// Trả lời / duyệt / hủy 1 yêu cầu đổi trực. buoc: b (người kia), d (trưởng khoa/BGĐ), k (KHTH), h (hủy).
+// Trả lời / duyệt / hủy 1 đề nghị đổi trực (2.5.0). buoc: b (người được đề nghị), k (phòng KHTH duyệt), h (hủy).
+// Trưởng khoa, điều dưỡng trưởng khoa, BGĐ chỉ nhận thông báo do máy chủ gửi khi KHTH duyệt, không có bước duyệt.
 export async function xuLyDoi(buoc, id, dongY, yKien) {
-  const goi = { b: 'tra_loi_doi_b', d: 'duyet_doi_truc', k: 'khth_duyet_doi' }[buoc];
+  const goi = { b: 'tra_loi_doi_b', k: 'khth_duyet_doi' }[buoc];
   if (buoc === 'h') return lay(await sb().rpc('huy_doi_truc', { p_id: id }));
   if (!goi) throw new Error('Bước không hợp lệ');
   const p = { p_id: id, p_dong_y: dongY };

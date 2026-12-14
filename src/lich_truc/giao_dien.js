@@ -90,11 +90,10 @@ function doiHtml(s, vtn) {
   if (!s.doi.length) return '';
   const ht = id => esc(NV.hoTen(id));
   const cards = s.doi.map(x => {
-    const du = s.duyet.filter(d => d.doi_id === x.id), t = NV.TRANG_THAI_DOI[x.trang_thai] || [x.trang_thai, ''];
-    const act = NV.hanhDongDoi(x, s.duyet, s.toiId, s.duocXep);
-    return `<div class="card" style="border-left:5px solid var(--gold)"><div class="row" style="justify-content:space-between"><b><i class="ic" data-i="lam-moi"></i> ${ht(x.nguoi_a)} ⇄ ${ht(x.nguoi_b)}</b><span class="tag ${t[1]}">${t[0]}</span></div>
+    const t = NV.TRANG_THAI_DOI[x.trang_thai] || [x.trang_thai, ''];
+    const act = NV.hanhDongDoi(x, s.toiId, s.duocXep);
+    return `<div class="card" style="border-left:5px solid var(--gold)"><div class="row" style="justify-content:space-between"><b><i class="ic" data-i="lam-moi"></i> ${ht(x.nguoi_a)} đổi với ${ht(x.nguoi_b)}</b><span class="tag ${t[1]}">${t[0]}</span></div>
       <div class="mut">${ht(x.nguoi_a)}: ${esc(caTxt(x.ngay_a, x.vt_a, vtn))}<br>${x.ngay_b ? ht(x.nguoi_b) + ': ' + esc(caTxt(x.ngay_b, x.vt_b, vtn)) : ht(x.nguoi_b) + ' trực thay (không trả ca)'}${x.ly_do ? '<br>Lý do: ' + esc(x.ly_do) : ''}${x.y_kien_tu_choi ? '<br><span style="color:var(--red)">' + esc(x.y_kien_tu_choi) + '</span>' : ''}</div>
-      ${du.length ? `<div class="mut" style="margin-top:4px">${du.map(d => (d.kq === 'dong_y' ? '<i class="ic" data-i="xong"></i> ' : d.kq === 'tu_choi' ? '<i class="ic" data-i="loi"></i> ' : '<i class="ic" data-i="o-trong"></i> ') + ' ' + ht(d.nguoi_id) + (d.nhom === 'bgd' ? ' (BGĐ)' : '')).join(' · ')}</div>` : ''}
       ${act.length ? `<div class="row" style="margin-top:8px">${act.map(a => `<button class="${a[2]}" data-da="${a[0]}|${x.id}">${a[1]}</button>`).join('')}</div>` : ''}</div>`;
   }).join('');
   return `<div class="card" style="padding:10px 12px 2px"><h3>Đổi trực</h3>${cards}</div>`;
@@ -104,8 +103,8 @@ function ganDoi() {
     const [ma, id] = b.dataset.da.split('|');
     let yKien = null;
     if (ma.endsWith('0')) yKien = prompt('Lý do (không bắt buộc):') || null;
-    if (ma === 'k1' && !confirm('Xác nhận đổi? Lịch trực sẽ được cập nhật ngay.')) return;
-    if (ma === 'h' && !confirm('Hủy yêu cầu đổi trực này?')) return;
+    if (ma === 'k1' && !confirm('Duyệt đổi trực? Lịch trực được cập nhật ngay; trưởng khoa, điều dưỡng trưởng khoa và Ban Giám đốc nhận thông báo.')) return;
+    if (ma === 'h' && !confirm('Hủy đề nghị đổi trực này?')) return;
     b.disabled = true;
     try { await NV.xuLyDoi(ma, id, yKien); } catch (e) { b.disabled = false; return toast('Lỗi: ' + e.message); }
     toast('Đã ghi nhận'); ve();
@@ -118,7 +117,7 @@ function formDoi(key) {
    <label>Đổi với ai</label><input id="nq" placeholder="Gõ tên để lọc…" autocomplete="off"><select id="nb"></select>
    <label>Ca nhận lại (của người được đề nghị)</label><select id="cb"></select>
    <label>Lý do</label><textarea id="ld"></textarea>
-   <button class="full" id="gd"><i class="ic" data-i="gui"></i> Gửi đề nghị đổi trực</button><p class="mut" id="loi"></p></div>`;
+   <button class="full" id="gd"><i class="ic" data-i="gui"></i> Gửi đề nghị đổi trực</button><p class="mut">${esc(NV.QUY_TRINH_DOI)}</p><p class="mut" id="loi"></p></div>`;
   let luot = 0;
   const caB = async () => {
     const b = $('#nb').value, l = ++luot;

@@ -46,18 +46,22 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
 
   console.log('Lịch trực — đổi trực');
   const x = { id: 'd1', nguoi_a: 'an1', nguoi_b: 'binh', trang_thai: 'cho_b' };
-  kiem(NV.hanhDongDoi(x, [], 'binh', false).map(a => a[0]).join() === 'b1,b0', 'người được hỏi đổi: Đồng ý / Từ chối');
-  kiem(NV.hanhDongDoi(x, [], 'an1', false).map(a => a[0]).join() === 'h', 'người gửi: chỉ Hủy');
-  kiem(NV.hanhDongDoi({ ...x, trang_thai: 'cho_duyet' }, [{ doi_id: 'd1', nguoi_id: 'tk' }], 'tk', false).map(a => a[0]).join() === 'd1,d0', 'trưởng khoa chưa duyệt: Đồng ý / Không đồng ý');
-  kiem(NV.hanhDongDoi({ ...x, trang_thai: 'cho_duyet' }, [{ doi_id: 'd1', nguoi_id: 'tk', kq: 'dong_y' }], 'tk', false).length === 0, 'đã duyệt rồi thì hết nút');
-  kiem(NV.hanhDongDoi({ ...x, trang_thai: 'cho_khth' }, [], 'khth', true).map(a => a[0]).join() === 'k1,k0', 'KHTH: Xác nhận / Không chấp thuận');
-  kiem(NV.hanhDongDoi({ ...x, trang_thai: 'da_doi' }, [], 'an1', true).length === 0, 'đã đổi xong thì không còn nút');
-  kiem(NV.doiDuocThay([x, { id: 'd2', nguoi_a: 'q', nguoi_b: 'r' }], [], 'binh', false, false).length === 1, 'nhân viên chỉ thấy yêu cầu có mình');
+  kiem(NV.hanhDongDoi(x, 'binh', false).map(a => a[0]).join() === 'b1,b0', 'người được đề nghị: Đồng ý / Không đồng ý');
+  kiem(NV.hanhDongDoi(x, 'an1', false).map(a => a[0]).join() === 'h', 'người gửi: chỉ Hủy');
+  kiem(NV.hanhDongDoi(x, 'khth', true).length === 0, '2.5.0: KHTH chưa duyệt được khi người kia chưa đồng ý');
+  kiem(NV.hanhDongDoi({ ...x, trang_thai: 'cho_khth' }, 'khth', true).map(a => a[0]).join() === 'k1,k0', '2.5.0: người kia đồng ý xong là tới thẳng phòng KHTH duyệt');
+  kiem(NV.hanhDongDoi({ ...x, trang_thai: 'cho_khth' }, 'tk', false).length === 0, '2.5.0: trưởng khoa / BGĐ không có nút duyệt (chỉ nhận thông báo)');
+  kiem(NV.hanhDongDoi({ ...x, trang_thai: 'cho_khth' }, 'an1', false).map(a => a[0]).join() === 'h', 'người gửi hủy được khi đang chờ KHTH');
+  kiem(NV.hanhDongDoi({ ...x, trang_thai: 'da_doi' }, 'an1', true).length === 0, 'đã đổi xong thì không còn nút');
+  kiem(!('cho_duyet' in NV.TRANG_THAI_DOI) && NV.TRANG_THAI_DOI.cho_khth[0] === 'Chờ phòng KHTH duyệt', '2.5.0: bỏ bước chờ trưởng khoa/BGĐ duyệt');
+  kiem(/phòng KHTH duyệt/.test(NV.QUY_TRINH_DOI) && /Ban Giám đốc nhận thông báo/.test(NV.QUY_TRINH_DOI), 'form đổi trực ghi rõ quy trình');
+  kiem(NV.doiDuocThay([x, { id: 'd2', nguoi_a: 'q', nguoi_b: 'r' }], 'binh', false, false).length === 1, 'nhân viên chỉ thấy đề nghị có mình');
+  kiem(NV.doiDuocThay([x, { id: 'd2', nguoi_a: 'q', nguoi_b: 'r' }], 'khth', true, false).length === 2, 'phòng KHTH thấy mọi đề nghị');
   kiem(NV.nguoiDoiDuoc('noi', 'an1').every(p => p.id !== 'an1' && !p.khong_truc && /NỘI/.test(p.khoa)), 'lọc người đổi trực theo khoa, gõ không dấu, bỏ chính mình và người không trực');
 
   console.log('Lịch trực — thao tác qua lớp dữ liệu');
   PH.datToi({ id: 'an1', la_quan_tri: false });
-  const goc = { nguoi, vi_tri: C.VT, cam: [], duoc_xep: false, nhom: [], mine: [{ ngay: '2026-12-30', vi_tri_id: 2, thu_tu: 0 }], ky: [{ id: 'k1', tu_ngay: '2026-12-07', den_ngay: '2026-12-20', trang_thai: 'cong_bo' }], doi: [x], doi_duyet: [] };
+  const goc = { nguoi, vi_tri: C.VT, cam: [], duoc_xep: false, nhom: [], mine: [{ ngay: '2026-12-30', vi_tri_id: 2, thu_tu: 0 }], ky: [{ id: 'k1', tu_ngay: '2026-12-07', den_ngay: '2026-12-20', trang_thai: 'cong_bo' }], doi: [x] };
   let sb = sbGia({ 'rpc:lich_truc_mo': { data: goc } }); MC.datMayChu(sb);
   let s = await NV.moManHinh();
   kiem(sb.goi.length === 1 && s.ky.length === 1 && s.caCuaToi.length === 1 && s.doi.length === 1, 'mở màn: đúng 1 lượt hỏi (lich_truc_mo)');
@@ -83,6 +87,10 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   sb = sbGia({ 'rpc:tra_loi_doi_b': { data: null, error: null }, 'rpc:huy_doi_truc': { data: null, error: null } }); MC.datMayChu(sb);
   await NV.xuLyDoi('b0', 'd1', 'bận'); await NV.xuLyDoi('h', 'd1');
   kiem(sb.goi[0].p.p_dong_y === false && sb.goi[0].p.p_y_kien === 'bận' && sb.goi[1].ten === 'huy_doi_truc', 'từ chối gửi kèm lý do; hủy gọi đúng hàm');
+  sb = sbGia({ 'rpc:khth_duyet_doi': { data: null, error: null } }); MC.datMayChu(sb);
+  await NV.xuLyDoi('k1', 'd1');
+  let loiD = ''; try { await NV.xuLyDoi('d1', 'd1'); } catch (e) { loiD = e.message; }
+  kiem(sb.goi.length === 1 && sb.goi[0].ten === 'khth_duyet_doi' && sb.goi[0].p.p_dong_y === true && /không hợp lệ/.test(loiD), '2.5.0: KHTH duyệt gọi khth_duyet_doi; bước duyệt cũ của trưởng khoa không còn');
   sb = sbGia({ 'rpc:tao_doi_truc': { data: 'x', error: null } }); MC.datMayChu(sb);
   await NV.guiDoi(`${N}|2|0`, 'binh', '', 'việc nhà');
   const td2 = sb.goi[0].p;
@@ -137,7 +145,7 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
       { id: 5, ten: 'ĐD Cấp cứu', nhom: 'truc', so_nguoi: 3, goi_y_khoa: ['KHOA HSCC'] },
       { id: 9, ten: 'Sản', nhom: 'truc', so_nguoi: 2, goi_y_khoa: ['KHOA SẢN'] },
       { id: 21, ten: 'Giặt đồ', nhom: 'cbvc', so_nguoi: 1 }],
-    cam: [], duoc_xep: false, nhom: [], mine: [], ky: [], doi: [], doi_duyet: [],
+    cam: [], duoc_xep: false, nhom: [], mine: [], ky: [], doi: [],
   });
   NV.datDanhBa(Cn);
 

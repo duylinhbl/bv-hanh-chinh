@@ -2,6 +2,23 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.5.0 (14/12/2026)
+
+**Thay đổi quy trình**
+1. Đổi trực: người được đề nghị đồng ý, phòng KHTH duyệt là lịch đổi ngay. Trưởng khoa, điều dưỡng trưởng khoa của hai người và Ban Giám đốc nhận thông báo, không phải duyệt. Trước đây cần thêm trưởng khoa và cả hai BGĐ duyệt nên tài xế đổi ngoài app, lịch công bố lệch thực tế.
+2. Form đổi trực ghi rõ quy trình mới; thẻ đổi trực ghi "A đổi với B", tình trạng "Chờ người được đề nghị trả lời", "Chờ phòng KHTH duyệt".
+
+**Sửa câu chữ:** thông báo đổi trực bỏ "của anh/chị", ký hiệu ⇄ và →; mỗi thông báo ghi rõ ca nào chuyển cho ai.
+
+**CSDL** (`supabase/sql/2.5.0_doi_truc_khth_duyet.sql`)
+- Hàm mới `mo_ta_doi_truc`; viết lại `tao_doi_truc`, `tra_loi_doi_b`, `khth_duyet_doi`, `huy_doi_truc`, `lich_truc_mo`.
+- Bỏ `doi_truc_duyet`, `duyet_doi_truc`, `la_nguoi_duyet_doi`, trạng thái `cho_duyet` (bảng rỗng).
+- Bỏ 3 chính sách cho ghi thẳng `lich_truc`: mọi thay đổi lịch trực đi qua hàm máy chủ có kiểm quyền và nhật ký.
+- `kiem_thu` A16: chạy trọn quy trình đổi trực trên ca giả rồi hoàn tác. Bản hàm cũ lưu ở `sao_luu_ham_250`.
+- Vá kèm: bảng sao lưu `sao_luu_ham_231` (2.4.0) còn quyền ghi cho người chưa đăng nhập, làm A2 đỏ; đã khoá.
+
+**Quay lại:** đưa main về 2.4.1 (904d186); chạy mục HOÀN TÁC trong tệp SQL trên.
+
 ## 2.4.1 (14/12/2026)
 
 **Sửa lỗi**

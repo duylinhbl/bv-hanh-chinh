@@ -26,8 +26,7 @@
       sb().from("lich_truc_ky").select("*").order("tu_ngay", { ascending: false }).limit(12)
     ]);
     const doi = lay(await sb().from("doi_truc").select("*").gte("tao_luc", new Date(Date.now() - 45 * 864e5).toISOString()).order("tao_luc", { ascending: false }).limit(40)) || [];
-    const doi_duyet = doi.length ? lay(await sb().from("doi_truc_duyet").select("*").in("doi_id", doi.map((x) => x.id))) || [] : [];
-    return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi, doi_duyet };
+    return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi };
   }
   async function caTrongKy(tu, den) {
     return lay(await sb().from("lich_truc").select("ngay,vi_tri_id,thu_tu,nguoi_id").gte("ngay", tu).lte("ngay", den).limit(5e3)) || [];
@@ -77,7 +76,7 @@
     return lay(await sb().rpc("tao_doi_truc", p));
   }
   async function xuLyDoi(buoc, id, dongY, yKien) {
-    const goi = { b: "tra_loi_doi_b", d: "duyet_doi_truc", k: "khth_duyet_doi" }[buoc];
+    const goi = { b: "tra_loi_doi_b", k: "khth_duyet_doi" }[buoc];
     if (buoc === "h") return lay(await sb().rpc("huy_doi_truc", { p_id: id }));
     if (!goi) throw new Error("Bước không hợp lệ");
     const p = { p_id: id, p_dong_y: dongY };
@@ -239,16 +238,17 @@
     const ng = [...new Set(Object.keys(a1).map((k) => k.split("|")[0]))];
     return { tu: ky.tu_ngay, den: ky.den_ngay, trang_thai: ky.trang_thai, anh_chup: Object.entries(a1), them, bo, doi, ngay_con_canh_bao: ng.filter((n) => canhBao(m1, n, c).length) };
   }
-  var TRANG_THAI_DOI = { cho_b: ["Chờ người kia trả lời", "amb"], cho_duyet: ["Chờ trưởng khoa/BGĐ duyệt", "amb"], cho_khth: ["Chờ KHTH xác nhận", "amb"], da_doi: ["Đã đổi", "grn"], tu_choi: ["Bị từ chối", "red"], huy: ["Đã hủy", ""] };
-  function doiDuocThay(dts, dds, me, duocXep, laQT) {
-    return dts.filter((x) => x.nguoi_a === me || x.nguoi_b === me || dds.some((d) => d.doi_id === x.id && d.nguoi_id === me) || duocXep || laQT);
+  var TRANG_THAI_DOI = { cho_b: ["Chờ người được đề nghị trả lời", "amb"], cho_khth: ["Chờ phòng KHTH duyệt", "amb"], da_doi: ["Đã đổi", "grn"], tu_choi: ["Không đồng ý", "red"], huy: ["Đã hủy", ""] };
+  var DANG_CHO_DOI = ["cho_b", "cho_khth"];
+  var QUY_TRINH_DOI = "Người được đề nghị đồng ý, phòng KHTH duyệt thì lịch đổi ngay. Trưởng khoa, điều dưỡng trưởng khoa và Ban Giám đốc nhận thông báo.";
+  function doiDuocThay(dts, me, duocXep, laQT) {
+    return dts.filter((x) => x.nguoi_a === me || x.nguoi_b === me || duocXep || laQT);
   }
-  function hanhDongDoi(x, dds, me, duocXep) {
-    const du = dds.filter((d) => d.doi_id === x.id), act = [];
-    if (x.trang_thai === "cho_b" && x.nguoi_b === me) act.push(["b1", "Đồng ý", ""], ["b0", "Từ chối", "sec"]);
-    if (x.trang_thai === "cho_duyet" && du.some((d) => d.nguoi_id === me && !d.kq)) act.push(["d1", "Đồng ý", ""], ["d0", "Không đồng ý", "sec"]);
-    if (x.trang_thai === "cho_khth" && duocXep) act.push(["k1", "Xác nhận đổi lịch", ""], ["k0", "Không chấp thuận", "sec"]);
-    if (x.nguoi_a === me && ["cho_b", "cho_duyet", "cho_khth"].includes(x.trang_thai)) act.push(["h", "Hủy yêu cầu", "sec"]);
+  function hanhDongDoi(x, me, duocXep) {
+    const act = [];
+    if (x.trang_thai === "cho_b" && x.nguoi_b === me) act.push(["b1", "Đồng ý", ""], ["b0", "Không đồng ý", "sec"]);
+    if (x.trang_thai === "cho_khth" && duocXep) act.push(["k1", "Duyệt đổi trực", ""], ["k0", "Không đồng ý", "sec"]);
+    if (x.nguoi_a === me && DANG_CHO_DOI.includes(x.trang_thai)) act.push(["h", "Hủy đề nghị", "sec"]);
     return act;
   }
   var boDau = (t) => (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
@@ -259,15 +259,13 @@
   async function moManHinh2() {
     const hom = homNay(), t = toi(), o = await moManHinh(hom, t.id);
     C = dungDanhBa(o);
-    const doi = o.doi || [], duyet = o.doi_duyet || [];
     return {
       hom,
       laQT: !!t.la_quan_tri,
       duocXep: C.duocXep,
       caCuaToi: o.mine || [],
       ky: o.ky || [],
-      doi: doiDuocThay(doi, duyet, t.id, C.duocXep, !!t.la_quan_tri),
-      duyet,
+      doi: doiDuocThay(o.doi || [], t.id, C.duocXep, !!t.la_quan_tri),
       toiId: t.id
     };
   }
@@ -455,11 +453,10 @@
     if (!s.doi.length) return "";
     const ht = (id) => esc(hoTen(id));
     const cards = s.doi.map((x) => {
-      const du = s.duyet.filter((d) => d.doi_id === x.id), t = TRANG_THAI_DOI[x.trang_thai] || [x.trang_thai, ""];
-      const act = hanhDongDoi(x, s.duyet, s.toiId, s.duocXep);
-      return `<div class="card" style="border-left:5px solid var(--gold)"><div class="row" style="justify-content:space-between"><b><i class="ic" data-i="lam-moi"></i> ${ht(x.nguoi_a)} ⇄ ${ht(x.nguoi_b)}</b><span class="tag ${t[1]}">${t[0]}</span></div>
+      const t = TRANG_THAI_DOI[x.trang_thai] || [x.trang_thai, ""];
+      const act = hanhDongDoi(x, s.toiId, s.duocXep);
+      return `<div class="card" style="border-left:5px solid var(--gold)"><div class="row" style="justify-content:space-between"><b><i class="ic" data-i="lam-moi"></i> ${ht(x.nguoi_a)} đổi với ${ht(x.nguoi_b)}</b><span class="tag ${t[1]}">${t[0]}</span></div>
       <div class="mut">${ht(x.nguoi_a)}: ${esc(caTxt(x.ngay_a, x.vt_a, vtn))}<br>${x.ngay_b ? ht(x.nguoi_b) + ": " + esc(caTxt(x.ngay_b, x.vt_b, vtn)) : ht(x.nguoi_b) + " trực thay (không trả ca)"}${x.ly_do ? "<br>Lý do: " + esc(x.ly_do) : ""}${x.y_kien_tu_choi ? '<br><span style="color:var(--red)">' + esc(x.y_kien_tu_choi) + "</span>" : ""}</div>
-      ${du.length ? `<div class="mut" style="margin-top:4px">${du.map((d) => (d.kq === "dong_y" ? '<i class="ic" data-i="xong"></i> ' : d.kq === "tu_choi" ? '<i class="ic" data-i="loi"></i> ' : '<i class="ic" data-i="o-trong"></i> ') + " " + ht(d.nguoi_id) + (d.nhom === "bgd" ? " (BGĐ)" : "")).join(" · ")}</div>` : ""}
       ${act.length ? `<div class="row" style="margin-top:8px">${act.map((a) => `<button class="${a[2]}" data-da="${a[0]}|${x.id}">${a[1]}</button>`).join("")}</div>` : ""}</div>`;
     }).join("");
     return `<div class="card" style="padding:10px 12px 2px"><h3>Đổi trực</h3>${cards}</div>`;
@@ -469,8 +466,8 @@
       const [ma, id] = b.dataset.da.split("|");
       let yKien = null;
       if (ma.endsWith("0")) yKien = prompt("Lý do (không bắt buộc):") || null;
-      if (ma === "k1" && !confirm("Xác nhận đổi? Lịch trực sẽ được cập nhật ngay.")) return;
-      if (ma === "h" && !confirm("Hủy yêu cầu đổi trực này?")) return;
+      if (ma === "k1" && !confirm("Duyệt đổi trực? Lịch trực được cập nhật ngay; trưởng khoa, điều dưỡng trưởng khoa và Ban Giám đốc nhận thông báo.")) return;
+      if (ma === "h" && !confirm("Hủy đề nghị đổi trực này?")) return;
       b.disabled = true;
       try {
         await xuLyDoi2(ma, id, yKien);
@@ -489,7 +486,7 @@
    <label>Đổi với ai</label><input id="nq" placeholder="Gõ tên để lọc…" autocomplete="off"><select id="nb"></select>
    <label>Ca nhận lại (của người được đề nghị)</label><select id="cb"></select>
    <label>Lý do</label><textarea id="ld"></textarea>
-   <button class="full" id="gd"><i class="ic" data-i="gui"></i> Gửi đề nghị đổi trực</button><p class="mut" id="loi"></p></div>`;
+   <button class="full" id="gd"><i class="ic" data-i="gui"></i> Gửi đề nghị đổi trực</button><p class="mut">${esc(QUY_TRINH_DOI)}</p><p class="mut" id="loi"></p></div>`;
     let luot = 0;
     const caB = async () => {
       const b = $("#nb").value, l = ++luot;
