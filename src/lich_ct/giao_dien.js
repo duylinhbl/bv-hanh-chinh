@@ -80,13 +80,13 @@ async function form(e) {
     <label>Giờ</label><input id="gio" placeholder="8h-9h" value="${e && (e.gio_bd || e.gio_kt) ? NV.gioTxt(e).replace('đến ', '-') : ''}">
     <label>Nội dung</label><textarea id="nd2">${e ? esc(e.noi_dung || '') : ''}</textarea><label>Địa điểm</label><input id="dd" value="${e ? esc(e.dia_diem || '') : ''}">
     <label>Thành phần tham dự</label>
-    <div class="mut">Khoa/phòng (thông báo đến trưởng khoa và điều dưỡng trưởng):</div>
-    <div id="kchips" style="margin:4px 0">${[...kh].map(i => { const k = ks.find(x => x.id === i); const l = NV.lanhDaoKhoa(LD, i); return `<span class="tag" data-xk="${i}" style="margin:2px;padding:4px 10px">${esc(k ? k.ten : '?')}${l ? ': ' + esc(l) : ''} ✕</span>`; }).join('') || '<span class="mut">Chưa chọn</span>'}</div>
-    <input id="timk" placeholder="Gõ tên khoa/phòng để thêm…"><div id="kqk"></div>
+    <label class="o-tick o-tv"><input id="rt" type="checkbox" ${e && e.toan_vien ? 'checked' : ''}> Toàn viện</label>
+    <div class="mut" id="rtgc"${e && e.toan_vien ? '' : ' hidden'}>Mọi tài khoản xem được lịch này.</div>
+    <div id="kwrap"${e && e.toan_vien ? ' hidden' : ''}><div class="mut" style="margin-top:8px">Khoa/phòng (thông báo đến trưởng khoa và điều dưỡng trưởng):</div>
+    <div class="ds-tick">${ks.map(k => `<label class="o-tick"><input type="checkbox" data-k="${k.id}" ${kh.has(k.id) ? 'checked' : ''}> ${esc(k.ten)}</label>`).join('')}</div>
+    <div class="mut" id="kln">${esc(NV.nguoiNhanKhoa(LD, ks, kh))}</div></div>
     <div class="mut" style="margin-top:8px">Từng người:</div><div id="chips" style="margin:4px 0">${[...sel].map(i => `<span class="tag" data-x="${i}" style="margin:2px;padding:4px 10px">${esc(NV.tenNguoi(i))} ✕</span>`).join('') || '<span class="mut">Chưa chọn</span>'}</div>
     <input id="tim" placeholder="Gõ tên để thêm…"><div id="kq"></div>
-    <label style="font-weight:400;margin-top:10px"><input id="rt" type="checkbox" style="width:auto" ${e && e.toan_vien ? 'checked' : ''}> Toàn viện</label>
-    <div class="mut"></div>
     <button class="full" id="luu">${sua ? '<i class="ic" data-i="luu"></i> Lưu và nhắn người liên quan' : '<i class="ic" data-i="luu"></i> Tạo lịch và nhắn thành phần'}</button>${sua ? '<button class="full dng" id="huy"><i class="ic" data-i="loi"></i> Hủy lịch này</button>' : ''}<p class="mut" id="loi"></p></div>`;
     $('#lui').onclick = quayLai;
     if ($('#pt')) $('#pt').onclick = () => {
@@ -96,12 +96,8 @@ async function form(e) {
       ui();
     };
     $$('[data-pick]').forEach(b => b.onclick = () => { const [i, id] = b.dataset.pick.split('|'); keep(); sel.add(id); amb.splice(+i, 1); ui(); });
-    $$('[data-xk]').forEach(c => c.onclick = () => { kh.delete(c.dataset.xk); keep(); ui(); });
-    $('#timk').oninput = () => {
-      const q = NV.f($('#timk').value.trim());
-      $('#kqk').innerHTML = q ? ks.filter(k => NV.f(k.ten).includes(q) && !kh.has(k.id)).slice(0, 8).map(k => `<div class="card" data-ak="${k.id}" style="padding:8px 12px;margin:4px 0">${esc(k.ten)}</div>`).join('') : '';
-      $$('[data-ak]').forEach(c => c.onclick = () => { kh.add(c.dataset.ak); keep(); ui(); });
-    };
+    $$('[data-k]').forEach(c => c.onchange = () => { kh = NV.datKhoa(kh, c.dataset.k, c.checked); $('#kln').textContent = NV.nguoiNhanKhoa(LD, ks, kh); });
+    $('#rt').onchange = () => { $('#kwrap').hidden = $('#rt').checked; $('#rtgc').hidden = !$('#rt').checked; };
     $$('[data-x]').forEach(c => c.onclick = () => { sel.delete(c.dataset.x); keep(); ui(); });
     $('#tim').oninput = () => {
       $('#kq').innerHTML = NV.timTrongDanhBa($('#tim').value, sel).map(p => `<div class="card" data-a="${p.id}" style="padding:8px 12px;margin:4px 0">${esc(p.ho_ten)} <span class="mut">${esc(p.chuc_vu || '')}</span></div>`).join('');

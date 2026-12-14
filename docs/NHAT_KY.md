@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.5.1 (14/12/2026)
+
+**Cải tiến**
+1. Lịch công tác, mục Thành phần tham dự: khoa/phòng chọn bằng ô tick (toàn bộ danh sách khoa/phòng), thay cho ô gõ tên. Ô "Toàn viện" chuyển lên đầu mục; tick Toàn viện thì ẩn danh sách khoa/phòng để tránh chọn trùng.
+2. Dưới danh sách ghi rõ trưởng khoa, điều dưỡng trưởng sẽ nhận thông báo theo các khoa/phòng đã tick.
+3. Ô tick cao tối thiểu 44px, 2 cột trên điện thoại, 3 cột trên máy tính. Mục "Từng người" giữ nguyên.
+
+**Kiểm thử:** `tests/lich_ct_o_tick.test.js` (mới), thêm bài vào `tests/lich_nghiep_vu.test.js` và `tests/v212_trinh_duyet.test.js` (trình duyệt: đo chiều cao ô tick, tick Toàn viện ẩn danh sách).
+
+**CSDL:** không đổi. **Quay lại:** đưa main về 2.5.0 (2607a0c).
+
 ## 2.5.0 (14/12/2026)
 
 **Thay đổi quy trình**

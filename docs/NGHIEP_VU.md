@@ -2266,3 +2266,8 @@ Bối cảnh: tới 14/12 chưa có lượt đổi trực nào qua app; tài x�
 - Thông báo khi duyệt: hai người đổi; trưởng khoa và điều dưỡng trưởng khoa (vai trò truong_khoa, tchc) của khoa hai người; toàn bộ BGĐ.
 - Bỏ bảng `doi_truc_duyet`, hàm `duyet_doi_truc`, `la_nguoi_duyet_doi`, trạng thái `cho_duyet` (bảng rỗng, không mất dữ liệu).
 - `lich_truc` không còn ghi thẳng được từ app; mọi thay đổi đi qua `luu_lich_truc` / `khth_duyet_doi` / `xoa_ky_truc` (đều kiểm quyền; lịch đã công bố và đổi trực có nhật ký trong `nhat_ky_hoc`).
+
+## 2.5.1 – Lịch công tác: chọn khoa/phòng bằng ô tick (14/12/2026)
+- Yêu cầu anh Linh 14/12: người lập lịch (Thảo) tick khoa/phòng thay vì nhớ tên để gõ.
+- Thành phần tham dự: Toàn viện (ở đầu) → danh sách ô tick khoa/phòng → từng người. Tick Toàn viện thì ẩn danh sách khoa/phòng; khoa đã tick trước đó vẫn được giữ và gửi kèm (lãnh đạo khoa vẫn chỉ nhận 1 thông báo cho mỗi lịch).
+- Thông báo theo khoa/phòng không đổi: trưởng khoa và điều dưỡng trưởng (vai trò truong_khoa) cùng BGĐ của khoa/phòng đã tick.

@@ -29,6 +29,8 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
         if (t === 'ct' && gop) { // v214: form Lịch công tác 1 lượt lich_ct_form, mở lại không hỏi nữa
           for (let i = 0; i < 2; i++) { await p.click('#them'); await p.waitForSelector('#nd2', { timeout: 3000 }).catch(() => {}); if (!i) await p.click('#lui'); await p.waitForTimeout(300); }
           const g2 = await p.evaluate(() => GOI);
+          { const o = await p.$$eval('.ds-tick label.o-tick', l => l.map(x => x.getBoundingClientRect().height)); await p.click('#rt'); const an = await p.$eval('#kwrap', x => x.hidden && getComputedStyle(x).display === 'none'); await p.click('#rt');
+            kiem(o.length === 1 && o[0] >= 44 && an && !(await p.$('#timk')), `${vai}: form Lịch công tác: khoa/phòng là ô tick cao ≥44px, tick Toàn viện ẩn danh sách khoa` + ` (${o.join(',')}/${an})`); }
           kiem(loi.length === 0 && await p.$('#nd2') && g2.filter(x => x === 'rpc:lich_ct_form').length === 1 && !g2.includes('rpc:ds_khoa'), `${vai}: form Lịch công tác mở bằng 1 lượt lich_ct_form, mở lại không hỏi nữa` + (loi.length ? ': ' + loi.join(' | ') : ''));
         }
         if (t === 'lt' && gop) { await p.click('#moiky').catch(() => {}); await p.waitForSelector('#tu', { timeout: 3000 }).catch(() => {});

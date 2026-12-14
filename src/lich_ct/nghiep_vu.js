@@ -96,6 +96,13 @@ export async function moForm() {
   return { ks: FORM.khoa || [], PL: FORM.nguoi || [], LD: FORM.lanh_dao || [], khoa: biDanhKhoa(FORM.khoa) };
 }
 export const lanhDaoKhoa = (LD, khoaId) => (LD || []).filter(x => x.khoa_id === khoaId).map(x => x.ho_ten).join(', ');
+// 2.5.1: Thành phần tham dự chọn khoa/phòng bằng ô tick (thay ô gõ tên).
+export const datKhoa = (kh, id, co) => { const s = new Set(kh); if (co) s.add(id); else s.delete(id); return s; };
+// Dòng tóm tắt dưới danh sách ô tick: lãnh đạo khoa/phòng sẽ nhận thông báo.
+export function nguoiNhanKhoa(LD, ks, kh) {
+  const ten = (ks || []).filter(k => kh.has(k.id)).map(k => lanhDaoKhoa(LD, k.id)).filter(Boolean).join(', ');
+  return kh.size ? 'Nhận thông báo: ' + (ten || 'khoa/phòng đã chọn chưa có trưởng khoa, điều dưỡng trưởng') : 'Chưa chọn khoa/phòng';
+}
 
 // Lưu (hoặc hủy) lịch và nhắn thành phần. v: giá trị đã đọc từ form.
 export function luu(v, idSua, sel, kh, huy) {

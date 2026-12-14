@@ -128,6 +128,13 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   kiem(lp.p_id === null && lp.p_gio_bd === '08:00' && lp.p_gio_kt === '09:00' && lp.p_nguoi[0] === 'u1' && lp.p_khoa[0] === 'kb' && lp.p_toan_vien && !lp.p_huy, 'lưu lịch: đúng tham số cho luu_lich_cong_tac');
   loi = ''; try { CT.luu({ ngay: '', gio: '' }, null, new Set(), new Set(), false); } catch (e) { loi = e.message; }
   kiem(loi === 'Chọn ngày', 'thiếu ngày → báo, không gửi');
+  // 2.5.1: khoa/phòng chọn bằng ô tick
+  const ks1 = [{ id: 'kb', ten: 'KHOA KHÁM BỆNH' }, { id: 'kn', ten: 'KHOA NỘI' }, { id: 'kd', ten: 'KHOA DƯỢC' }], LD1 = [{ khoa_id: 'kn', ho_ten: 'BS Lộc' }, { khoa_id: 'kn', ho_ten: 'ĐD Phượng' }, { khoa_id: 'kb', ho_ten: 'BS A' }];
+  const k0 = new Set(['kb']), k1 = CT.datKhoa(k0, 'kn', true), k2 = CT.datKhoa(k1, 'kb', false), k3 = CT.datKhoa(k1, 'kn', true);
+  kiem(k0.size === 1 && k1.size === 2 && [...k2].join() === 'kn' && k3.size === 2, 'tick/bỏ tick khoa: trả tập mới, không trùng, không sửa tập cũ');
+  kiem(CT.nguoiNhanKhoa(LD1, ks1, new Set()) === 'Chưa chọn khoa/phòng', 'chưa tick khoa: ghi rõ chưa chọn');
+  kiem(CT.nguoiNhanKhoa(LD1, ks1, new Set(['kn', 'kb'])) === 'Nhận thông báo: BS A, BS Lộc, ĐD Phượng', 'tick khoa: liệt kê trưởng khoa, điều dưỡng trưởng theo thứ tự danh sách khoa');
+  kiem(/chưa có trưởng khoa/.test(CT.nguoiNhanKhoa(LD1, ks1, new Set(['kd']))), 'khoa chưa có lãnh đạo: ghi rõ, không để trống');
   sb = sbGia({ 'from:lich_cong_tac': { data: [], error: null } }); MC.datMayChu(sb);
   loi = ''; try { await CT.xoa('e1'); } catch (e) { loi = e.message; }
   kiem(/chỉ người tạo được xóa/.test(loi), 'xóa lịch người khác: máy chủ chặn, báo rõ');

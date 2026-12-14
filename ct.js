@@ -270,6 +270,16 @@
     return { ks: FORM.khoa || [], PL: FORM.nguoi || [], LD: FORM.lanh_dao || [], khoa: biDanhKhoa(FORM.khoa) };
   }
   var lanhDaoKhoa = (LD, khoaId) => (LD || []).filter((x) => x.khoa_id === khoaId).map((x) => x.ho_ten).join(", ");
+  var datKhoa = (kh, id, co) => {
+    const s = new Set(kh);
+    if (co) s.add(id);
+    else s.delete(id);
+    return s;
+  };
+  function nguoiNhanKhoa(LD, ks, kh) {
+    const ten = (ks || []).filter((k) => kh.has(k.id)).map((k) => lanhDaoKhoa(LD, k.id)).filter(Boolean).join(", ");
+    return kh.size ? "Nhận thông báo: " + (ten || "khoa/phòng đã chọn chưa có trưởng khoa, điều dưỡng trưởng") : "Chưa chọn khoa/phòng";
+  }
   function luu(v, idSua, sel, kh, huy) {
     const g = gioParse(v.gio);
     if (!v.ngay) throw new Error("Chọn ngày");
@@ -440,17 +450,13 @@
     <label>Giờ</label><input id="gio" placeholder="8h-9h" value="${e && (e.gio_bd || e.gio_kt) ? gioTxt(e).replace("đến ", "-") : ""}">
     <label>Nội dung</label><textarea id="nd2">${e ? esc(e.noi_dung || "") : ""}</textarea><label>Địa điểm</label><input id="dd" value="${e ? esc(e.dia_diem || "") : ""}">
     <label>Thành phần tham dự</label>
-    <div class="mut">Khoa/phòng (thông báo đến trưởng khoa và điều dưỡng trưởng):</div>
-    <div id="kchips" style="margin:4px 0">${[...kh].map((i) => {
-        const k = ks.find((x) => x.id === i);
-        const l = lanhDaoKhoa(LD, i);
-        return `<span class="tag" data-xk="${i}" style="margin:2px;padding:4px 10px">${esc(k ? k.ten : "?")}${l ? ": " + esc(l) : ""} ✕</span>`;
-      }).join("") || '<span class="mut">Chưa chọn</span>'}</div>
-    <input id="timk" placeholder="Gõ tên khoa/phòng để thêm…"><div id="kqk"></div>
+    <label class="o-tick o-tv"><input id="rt" type="checkbox" ${e && e.toan_vien ? "checked" : ""}> Toàn viện</label>
+    <div class="mut" id="rtgc"${e && e.toan_vien ? "" : " hidden"}>Mọi tài khoản xem được lịch này.</div>
+    <div id="kwrap"${e && e.toan_vien ? " hidden" : ""}><div class="mut" style="margin-top:8px">Khoa/phòng (thông báo đến trưởng khoa và điều dưỡng trưởng):</div>
+    <div class="ds-tick">${ks.map((k) => `<label class="o-tick"><input type="checkbox" data-k="${k.id}" ${kh.has(k.id) ? "checked" : ""}> ${esc(k.ten)}</label>`).join("")}</div>
+    <div class="mut" id="kln">${esc(nguoiNhanKhoa(LD, ks, kh))}</div></div>
     <div class="mut" style="margin-top:8px">Từng người:</div><div id="chips" style="margin:4px 0">${[...sel].map((i) => `<span class="tag" data-x="${i}" style="margin:2px;padding:4px 10px">${esc(tenNguoi(i))} ✕</span>`).join("") || '<span class="mut">Chưa chọn</span>'}</div>
     <input id="tim" placeholder="Gõ tên để thêm…"><div id="kq"></div>
-    <label style="font-weight:400;margin-top:10px"><input id="rt" type="checkbox" style="width:auto" ${e && e.toan_vien ? "checked" : ""}> Toàn viện</label>
-    <div class="mut"></div>
     <button class="full" id="luu">${sua ? '<i class="ic" data-i="luu"></i> Lưu và nhắn người liên quan' : '<i class="ic" data-i="luu"></i> Tạo lịch và nhắn thành phần'}</button>${sua ? '<button class="full dng" id="huy"><i class="ic" data-i="loi"></i> Hủy lịch này</button>' : ""}<p class="mut" id="loi"></p></div>`;
       $("#lui").onclick = quayLai;
       if ($("#pt")) $("#pt").onclick = () => {
@@ -473,19 +479,13 @@
         amb.splice(+i, 1);
         ui();
       });
-      $$("[data-xk]").forEach((c) => c.onclick = () => {
-        kh.delete(c.dataset.xk);
-        keep();
-        ui();
+      $$("[data-k]").forEach((c) => c.onchange = () => {
+        kh = datKhoa(kh, c.dataset.k, c.checked);
+        $("#kln").textContent = nguoiNhanKhoa(LD, ks, kh);
       });
-      $("#timk").oninput = () => {
-        const q = f($("#timk").value.trim());
-        $("#kqk").innerHTML = q ? ks.filter((k) => f(k.ten).includes(q) && !kh.has(k.id)).slice(0, 8).map((k) => `<div class="card" data-ak="${k.id}" style="padding:8px 12px;margin:4px 0">${esc(k.ten)}</div>`).join("") : "";
-        $$("[data-ak]").forEach((c) => c.onclick = () => {
-          kh.add(c.dataset.ak);
-          keep();
-          ui();
-        });
+      $("#rt").onchange = () => {
+        $("#kwrap").hidden = $("#rt").checked;
+        $("#rtgc").hidden = !$("#rt").checked;
       };
       $$("[data-x]").forEach((c) => c.onclick = () => {
         sel.delete(c.dataset.x);
