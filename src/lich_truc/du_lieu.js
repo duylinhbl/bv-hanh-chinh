@@ -46,6 +46,25 @@ export function ghiNhatKy(nguoiLuu, duLieu) {
 export async function caSapToi(nguoiId, hom) {
   return lay(await sb().from('lich_truc').select('ngay,vi_tri_id,thu_tu').eq('nguoi_id', nguoiId).gt('ngay', hom).order('ngay').limit(30)) || [];
 }
+// ---------- Nhóm tua trực (2.4.0) ----------
+// Quyền thật nằm ở RLS của nhom_truc (hàm duoc_sua_nhom): khoa chỉ sửa được nhóm của
+// vị trí trực thuộc khoa mình, KHTH và quản trị sửa được tất cả.
+export async function dsNhom() {
+  return lay(await sb().from('nhom_truc').select('id,vi_tri_id,ten,thanh_vien,thu_tu').order('vi_tri_id').order('thu_tu')) || [];
+}
+export async function themNhom(viTriId, ten, thanhVien) {
+  return lay(await sb().from('nhom_truc').insert({ vi_tri_id: viTriId, ten, thanh_vien: thanhVien }).select().single());
+}
+export async function suaNhom(id, ten, thanhVien) {
+  return lay(await sb().from('nhom_truc').update({ ten, thanh_vien: thanhVien }).eq('id', id).select().single());
+}
+export async function xoaNhom(id) {
+  const r = await sb().from('nhom_truc').delete().eq('id', id).select('id');
+  const d = lay(r);
+  if (!d || !d.length) throw new Error('Không xóa được nhóm này: nhóm không còn, hoặc không thuộc khoa được phân công');
+  return d;
+}
+
 export async function taoDoi(p) { return lay(await sb().rpc('tao_doi_truc', p)); }
 // Trả lời / duyệt / hủy 1 yêu cầu đổi trực. buoc: b (người kia), d (trưởng khoa/BGĐ), k (KHTH), h (hủy).
 export async function xuLyDoi(buoc, id, dongY, yKien) {

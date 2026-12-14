@@ -131,6 +131,59 @@ export async function moManHinh() {
     doi: doiDuocThay(doi, duyet, t.id, C.duocXep, !!t.la_quan_tri), duyet, toiId: t.id,
   };
 }
+/* ---------- Nhóm tua trực (2.4.0) ----------
+   Anh Duy Linh 14/12: khoa sắp xếp lại nhân sự tua thì tự điều chỉnh, không báo lại KHTH.
+   Ẩn/hiện ở đây chỉ cho gọn mắt; chặn thật nằm ở RLS nhom_truc (hàm duoc_sua_nhom). */
+
+// Vị trí trực mà người đang đăng nhập được sửa nhóm.
+export function viTriSuaDuoc(c = C, me = toi()) {
+  if (!me) return [];
+  const coNhom = c.VT.filter(v => v.nhom === 'truc');
+  if (c.duocXep) return coNhom;                       // KHTH và quản trị: tất cả
+  // Hồ sơ đăng nhập chỉ có khoa_phong_id; TÊN khoa lấy từ danh bạ trực (ds_nguoi_truc).
+  const khoaToi = (c.PM[me.id] || {}).khoa;
+  if (me.vai_tro !== 'truong_khoa' || !khoaToi) return [];
+  return coNhom.filter(v => (v.goi_y_khoa || []).includes(khoaToi));
+}
+export const suaNhomDuoc = (c = C, me = toi()) => viTriSuaDuoc(c, me).length > 0;
+
+// Người có thể xếp vào tua của một vị trí: còn làm, không để "không xếp trực".
+// Ưu tiên người của khoa mà vị trí đó phục vụ, còn lại xếp sau để vẫn chọn được khi thiếu người.
+export function ungVienNhom(vt, c = C) {
+  const khoa = vt.goi_y_khoa || [];
+  const duoc = c.P.filter(p => !p.khong_truc);
+  const trong = duoc.filter(p => khoa.includes(p.khoa));
+  return trong.length ? [...trong, ...duoc.filter(p => !khoa.includes(p.khoa))] : duoc;
+}
+
+// Kiểm trước khi gửi: báo ngay tại màn thay vì để máy chủ ném lỗi khó hiểu.
+export function kiemNhom(ten, ids, vt) {
+  const t = String(ten || '').trim();
+  if (!t) return 'Nhóm phải có tên';
+  const ds = (ids || []).filter(Boolean);
+  if (!ds.length) return 'Nhóm phải có ít nhất một người';
+  if (new Set(ds).size !== ds.length) return 'Một người có tên hai lần trong nhóm';
+  if (vt && ds.length > vt.so_nguoi) return `Vị trí ${vt.ten} mỗi ca chỉ xếp ${vt.so_nguoi} người`;
+  return null;
+}
+
+export async function moNhom() {
+  const nhom = await DL.dsNhom();
+  const vt = viTriSuaDuoc();
+  return {
+    viTri: vt,
+    nhomTheoViTri: Object.fromEntries(vt.map(v => [v.id, nhom.filter(g => g.vi_tri_id === v.id)])),
+  };
+}
+export async function luuNhom(id, viTriId, ten, ids) {
+  const vt = C.VT.find(v => v.id === viTriId);
+  const loi = kiemNhom(ten, ids, vt);
+  if (loi) throw new Error(loi);
+  const t = String(ten).trim(), ds = ids.filter(Boolean);
+  return id ? DL.suaNhom(id, t, ds) : DL.themNhom(viTriId, t, ds);
+}
+export const xoaNhom = id => DL.xoaNhom(id);
+
 export const moKy = async ky => thanhBang(await DL.caTrongKy(ky.tu_ngay, ky.den_ngay));
 export const taoKy = (tu, den) => DL.taoKy(tu, den);
 export async function xoaKy(ky) {

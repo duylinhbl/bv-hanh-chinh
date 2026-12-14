@@ -123,5 +123,50 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   sb = sbGia({ 'from:lich_cong_tac': { data: [], error: null } }); MC.datMayChu(sb);
   loi = ''; try { await CT.xoa('e1'); } catch (e) { loi = e.message; }
   kiem(/chỉ người tạo được xóa/.test(loi), 'xóa lịch người khác: máy chủ chặn, báo rõ');
+  console.log('Nhóm tua trực — khoa tự sửa (2.4.0)');
+  // Vị trí 5 thuộc KHOA HSCC, vị trí 9 thuộc KHOA SẢN; vị trí 2 không gắn khoa nào.
+  const Cn = NV.dungDanhBa({
+    nguoi: [
+      { id: 'huong', ho_ten: 'Nguyễn Thu Hương', chuc_vu: 'ĐD trưởng khoa CC', khoa: 'KHOA HSCC' },
+      { id: 'tien', ho_ten: 'Phạm Thủy Tiên', chuc_vu: 'Điều dưỡng', khoa: 'KHOA HSCC' },
+      { id: 'nghi', ho_ten: 'Lê Thị Nghỉ', chuc_vu: 'Điều dưỡng', khoa: 'KHOA HSCC', khong_truc: true },
+      { id: 'yen', ho_ten: 'Ngô Thị Hải Yến', chuc_vu: 'NHS', khoa: 'KHOA SẢN' },
+      { id: 'nv', ho_ten: 'Trần Nhân Viên', chuc_vu: 'Điều dưỡng', khoa: 'KHOA HSCC' }],
+    vi_tri: [
+      { id: 2, ten: 'Trực viện', nhom: 'truc', so_nguoi: 2 },
+      { id: 5, ten: 'ĐD Cấp cứu', nhom: 'truc', so_nguoi: 3, goi_y_khoa: ['KHOA HSCC'] },
+      { id: 9, ten: 'Sản', nhom: 'truc', so_nguoi: 2, goi_y_khoa: ['KHOA SẢN'] },
+      { id: 21, ten: 'Giặt đồ', nhom: 'cbvc', so_nguoi: 1 }],
+    cam: [], duoc_xep: false, nhom: [], mine: [], ky: [], doi: [], doi_duyet: [],
+  });
+  NV.datDanhBa(Cn);
+
+  PH.datToi({ id: 'huong', vai_tro: 'truong_khoa' });
+  let vt = NV.viTriSuaDuoc(Cn).map(v => v.id);
+  kiem(vt.length === 1 && vt[0] === 5, 'ĐD trưởng HSCC chỉ sửa được nhóm của vị trí thuộc khoa mình');
+  kiem(NV.suaNhomDuoc(Cn), 'có vị trí sửa được thì hiện nút Nhóm tua trực');
+
+  PH.datToi({ id: 'yen', vai_tro: 'truong_khoa' });
+  kiem(NV.viTriSuaDuoc(Cn).map(v => v.id).join() === '9', 'phụ trách khoa Sản chỉ sửa được nhóm khoa Sản');
+
+  PH.datToi({ id: 'nv', vai_tro: 'nhan_vien' });
+  kiem(NV.viTriSuaDuoc(Cn).length === 0 && !NV.suaNhomDuoc(Cn), 'nhân viên thường không sửa nhóm, không thấy nút');
+
+  const Cx = NV.dungDanhBa({ ...Cn.goc || {}, nguoi: [], vi_tri: Cn.VT, cam: [], duoc_xep: true, nhom: [] });
+  NV.datDanhBa(Cx); PH.datToi({ id: 'khth', vai_tro: 'nhan_vien', duoc_xep_lich: true });
+  kiem(NV.viTriSuaDuoc(Cx).map(v => v.id).join() === '2,5,9',
+    'KHTH sửa được nhóm mọi vị trí trực, trừ vị trí CBVC làm ngày');
+
+  NV.datDanhBa(Cn); PH.datToi({ id: 'huong', vai_tro: 'truong_khoa' });
+  const vt5 = Cn.VT.find(v => v.id === 5);
+  kiem(NV.ungVienNhom(vt5).map(p => p.id).indexOf('yen') > 0, 'người cùng khoa xếp trước, khoa khác vẫn chọn được khi thiếu');
+  kiem(!NV.ungVienNhom(vt5).some(p => p.id === 'nghi'), 'người đang để "không xếp trực" không vào danh sách tua');
+
+  kiem(NV.kiemNhom('', ['tien'], vt5) === 'Nhóm phải có tên', 'nhóm không tên: chặn');
+  kiem(/ít nhất một người/.test(NV.kiemNhom('N1', [], vt5)), 'nhóm rỗng: chặn');
+  kiem(/hai lần/.test(NV.kiemNhom('N1', ['tien', 'tien'], vt5)), 'một người hai lần: chặn');
+  kiem(/chỉ xếp 3 người/.test(NV.kiemNhom('N1', ['a', 'b', 'c', 'd'], vt5)), 'quá số người một ca: chặn');
+  kiem(NV.kiemNhom('N1', ['tien', 'huong'], vt5) === null, 'nhóm hợp lệ: cho qua');
+
   ket('lich_nghiep_vu');
 })().catch(e => { console.log('✗ lỗi chạy:', e); process.exit(1); });

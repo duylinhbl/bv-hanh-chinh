@@ -2,6 +2,25 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.4.0 (14/12/2026)
+
+**Thêm mới**
+1. Khoa tự sửa nhóm tua trực. Trưởng khoa / điều dưỡng trưởng mở Lịch trực, bấm "Nhóm tua trực": xem, đổi tên, đổi người, thêm và xoá nhóm của ĐÚNG những vị trí trực thuộc khoa mình. Trước đây chỉ KHTH sửa được nên khoa đổi người trong tua là phải báo KHTH sửa hộ. KHTH và quản trị vẫn sửa được mọi vị trí. Sửa hay xoá nhóm KHÔNG đụng tới lịch đã công bố: nhóm chỉ là khuôn để xếp nhanh, lịch lưu từng người cụ thể.
+2. Thêm 5 nhân viên vệ sinh (công ty Nano) vào danh bạ để phòng KHTH xếp được chỗ trực Giặt đồ; không cấp tài khoản đăng nhập.
+
+**Thay đổi**
+- Cờ mới ở hồ sơ người dùng đánh dấu người có trong danh bạ và lịch trực nhưng không cấp tài khoản (nhân viên nhà thầu). Bài kiểm đêm P4 chỉ còn đòi tài khoản với người có dùng app, nên thôi báo đỏ giả mỗi đêm. P4 hiện vẫn đỏ với chị Nguyễn Thị Kim Hằng — lỗi thật, chưa có số điện thoại.
+
+**CSDL** (`supabase/sql/2.4.0_khoa_tu_sua_nhom_tua.sql`, `supabase/sql/2.3.1_nguoi_khong_dung_app.sql`)
+- Hàm `duoc_sua_nhom(p_vi_tri)`; ba chính sách ghi của `nhom_truc` chuyển từ `duoc_xep()` sang hàm này.
+- Trigger `tr_nhom_truc_kiem`: nhóm phải có tên, ít nhất một người, không quá số người một ca, không trùng người, không xếp người đã nghỉ hoặc đang để "không xếp trực". Không ép thành viên cùng khoa, vì KHTH vốn được xếp người khoa khác khi thiếu.
+- Kiểm trên CSDL thật bằng khối `DO` (7 mục, tự lùi): đúng khoa sửa được, khoa khác bị chặn, nhân viên thường bị chặn, RLS chặn thật chứ không chỉ ẩn nút.
+- Cờ `dung_app` trên `nguoi_dung`; `kiem_thu_pq` mục P4 sửa bằng cách lấy định nghĩa đang chạy rồi thay đúng hai chuỗi, không gõ lại thân hàm (gõ lại là cách dễ làm mất các mục P5–P13). Bản cũ lưu ở `sao_luu_ham_231`.
+
+**Kiểm thử:** `lich_nghiep_vu` thêm 13 mục (ai sửa được vị trí nào, danh sách ứng viên, 5 luật kiểm nhóm). Toàn bộ các bộ đều đạt.
+
+**Quay lại:** đưa main về 2.3.0 (84abe45); chạy mục HOÀN TÁC trong hai tệp SQL trên.
+
 ## 2.3.0 (14/12/2026)
 
 **Thêm mới**

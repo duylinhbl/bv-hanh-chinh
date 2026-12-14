@@ -15,7 +15,8 @@ async function ve() {
     const s = S = await NV.moManHinh(), vtn = NV.danhBa().tenViTri;
     khung().innerHTML = doiHtml(s, vtn) + `<div class="luoi l2"><div class="card"><h3>Ca trực sắp tới</h3>${s.caCuaToi.map(r => `<div class="row" style="justify-content:space-between;padding:4px 0"><b>${thuNgay(r.ngay)}</b><span>${esc(vtn[r.vi_tri_id] || '')} ${r.ngay > s.hom ? `<button class="sec" style="padding:4px 10px;font-size:13px" data-dt="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}"><i class="ic" data-i="lam-moi"></i> Đổi trực</button>` : ''}</span></div>`).join('') || '<p class="mut">Chưa có ca nào được công bố.</p>'}</div>
     <div class="card"><h3>Lịch trực toàn viện</h3>${s.ky.map(k => `<div class="row" style="justify-content:space-between;padding:6px 0"><span>${dm(k.tu_ngay)} – ${dm(k.den_ngay)} ${nutKy(k)}</span><span><button class="sec" data-xem="${k.id}"><i class="ic" data-i="xem"></i> Xem</button> ${s.duocXep ? `<button data-sua="${k.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ''} ${s.laQT ? `<button class="dng" data-xoa="${k.id}"><i class="ic" data-i="xoa"></i> Xóa</button>` : ''}</span></div>`).join('') || '<p class="mut">Chưa có kỳ lịch.</p>'}
-    ${s.duocXep ? '<button class="full" id="moiky"><i class="ic" data-i="lich"></i> Tạo kỳ lịch mới</button>' : ''}</div></div>`;
+    ${s.duocXep ? '<button class="full" id="moiky"><i class="ic" data-i="lich"></i> Tạo kỳ lịch mới</button>' : ''}
+    ${NV.suaNhomDuoc() ? '<button class="sec full" id="nhomtua" style="margin-top:8px"><i class="ic" data-i="nguoi"></i> Nhóm tua trực</button>' : ''}</div></div>`;
     ganDoi();
     // v224: mỗi màn con là một bước lịch sử, phím Back về lại màn chính Lịch trực.
     $$('[data-dt]').forEach(b => b.onclick = () => moMan(() => formDoi(b.dataset.dt)));
@@ -24,7 +25,62 @@ async function ve() {
     $$('[data-sua]').forEach(b => b.onclick = () => moMan(() => soan(kmap[b.dataset.sua])));
     $$('[data-xoa]').forEach(b => b.onclick = () => xoaKy(kmap[b.dataset.xoa]));
     if ($('#moiky')) $('#moiky').onclick = () => moMan(() => kyMoi(s.ky));
+    if ($('#nhomtua')) $('#nhomtua').onclick = () => moMan(() => manNhom());
   } catch (e) { khung().innerHTML = baoLoi(e); }
+}
+
+/* ---------- Nhóm tua trực ----------
+   Khoa tự sắp xếp lại người trong tua, không phải báo KHTH sửa hộ (anh Duy Linh 14/12). */
+async function manNhom() {
+  khung().innerHTML = 'Đang tải…';
+  try {
+    const g = await NV.moNhom(), vtn = NV.danhBa().tenViTri;
+    if (!g.viTri.length) { khung().innerHTML = `${quayLai}<div class="card" style="margin-top:10px"><p class="mut">Không có vị trí trực nào thuộc khoa này.</p></div>`; $('#lui').onclick = lui; return; }
+    khung().innerHTML = `${quayLai}
+    <div class="card" style="margin-top:10px"><h3>Nhóm tua trực</h3></div>
+    ${g.viTri.map(v => `<div class="card"><h3>${esc(v.ten)}<span class="mut" style="font-weight:400;font-size:13px"> · mỗi ca ${v.so_nguoi} người</span></h3>
+      ${(g.nhomTheoViTri[v.id] || []).map(n => `<div class="row" style="justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)">
+        <span><b>${esc(n.ten)}</b><br><span class="mut">${esc((n.thanh_vien || []).map(i => NV.hoTen(i)).join(', '))}</span></span>
+        <span><button class="sec" data-sn="${n.id}"><i class="ic" data-i="soan"></i> Sửa</button>
+        <button class="dng" data-xn="${n.id}"><i class="ic" data-i="xoa"></i> Xóa</button></span></div>`).join('')
+      || '<p class="mut">Chưa có nhóm tua nào.</p>'}
+      <button class="sec full" data-tn="${v.id}" style="margin-top:8px"><i class="ic" data-i="them"></i> Thêm nhóm</button></div>`).join('')}`;
+    $('#lui').onclick = lui;
+    const nmap = {};
+    g.viTri.forEach(v => (g.nhomTheoViTri[v.id] || []).forEach(n => { nmap[n.id] = n; }));
+    $$('[data-tn]').forEach(b => b.onclick = () => moMan(() => formNhom(null, +b.dataset.tn)));
+    $$('[data-sn]').forEach(b => b.onclick = () => moMan(() => formNhom(nmap[b.dataset.sn], nmap[b.dataset.sn].vi_tri_id)));
+    $$('[data-xn]').forEach(b => b.onclick = async () => {
+      const n = nmap[b.dataset.xn];
+      if (!await hop(`Xóa nhóm ${n.ten}?`, ['Lịch trực đã công bố giữ nguyên, chỉ bỏ khuôn xếp nhanh.'],
+        [['Quay lại', 'sec', false], ['Xóa', 'dng', true]])) return;
+      try { await NV.xoaNhom(n.id); toast('Đã xóa nhóm'); manNhom(); } catch (e) { toast(e.message); }
+    });
+  } catch (e) { khung().innerHTML = baoLoi(e); }
+}
+
+function formNhom(n, viTriId) {
+  const vt = NV.danhBa().VT.find(v => v.id === viTriId);
+  const uv = NV.ungVienNhom(vt);
+  const dang = (n && n.thanh_vien) || [];
+  const o = i => `<select data-tv="${i}"><option value="">—</option>${uv.map(p => `<option value="${p.id}" ${dang[i] === p.id ? 'selected' : ''}>${esc(p.ho_ten)}${p.khoa ? ' · ' + esc(NV.khoaNgan(p.khoa)) : ''}</option>`).join('')}</select>`;
+  khung().innerHTML = `${quayLai}<div class="card" style="margin-top:10px">
+    <h3>${n ? 'Sửa nhóm' : 'Thêm nhóm'} · ${esc(vt.ten)}</h3>
+    <label for="ntn">Tên nhóm</label><input id="ntn" value="${n ? esc(n.ten) : ''}" placeholder="N1">
+    <label>Người trong tua (tối đa ${vt.so_nguoi})</label>
+    ${Array.from({ length: vt.so_nguoi }, (_, i) => o(i)).join('')}
+    <button class="full" id="nluu">Lưu</button><p class="mut" id="loi"></p></div>`;
+  $('#lui').onclick = lui;
+  $('#nluu').onclick = async () => {
+    const b = $('#nluu'), ten = $('#ntn').value, ids = $$('[data-tv]').map(s => s.value).filter(Boolean);
+    $('#loi').textContent = '';
+    try {
+      b.disabled = true;
+      await NV.luuNhom(n ? n.id : null, viTriId, ten, ids);
+      toast(n ? 'Đã lưu nhóm' : 'Đã thêm nhóm');
+      lui();
+    } catch (e) { $('#loi').textContent = e.message; } finally { b.disabled = false; }
+  };
 }
 
 // ---------- Đổi trực ----------
