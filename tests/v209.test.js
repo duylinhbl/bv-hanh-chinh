@@ -39,10 +39,10 @@ kiem(/p\.catch\(\(\)=>\{\}\)/.test(app)&&!/let idb=moIdb\(\);/.test(app),'#26 l�
 kiem(/IndexedDB không phản hồi/.test(app),'#26 máy treo IndexedDB (không báo lỗi) cũng có hạn chờ 3 giây');
 
 console.log('3. Menu Vật tư chỉ cho người lên vật tư');
-kiem(/const thayVatTu=m=>!!m&&!!\(m\.la_quan_tri\|\|m\.nhap_tc\|\|m\.duoc_nop_don\)/.test(app),'một luật duy nhất: quản trị, người nhập chi phí, người có cờ Nộp đơn vật tư');
+kiem(/const thayVatTu=NV\.thayVatTu;/.test(app)&&/\["quan_tri", "quan_ly_vat_tu", "nhap_tai_chinh", "lap_don_vat_tu"\]\.some\(\(q\) => coQuyen\(q, m\)\)/.test(app),'một luật duy nhất: quản trị, quản lý vật tư, nhập tài chính, lập đơn vật tư (2.6.0)');
 kiem(/const vt=thayVatTu\(me\)/.test(app)&&/tab==='vt'&&!thayVatTu\(me\)/.test(app),'nút thanh điều hướng và cửa #vt dùng CÙNG luật');
 kiem(!/\['truong_khoa','tchc','bgd'\]\.includes\(me\.vai_tro\)/.test(app)&&!/'bgd'/.test(vpp),'BGĐ không còn mặc nhiên thấy / nộp vật tư');
-kiem(/=> !!me && !!\(me\.la_quan_tri \|\| me\.duoc_nop_don\)/.test(vpp),'nộp đơn: quản trị hoặc người có cờ');
+kiem(/=> coQuyen\('quan_tri', me\) \|\| coQuyen\('lap_don_vat_tu', me\)/.test(vpp),'nộp đơn: quản trị hoặc người có cờ');
 kiem(/function public\.duoc_len_vt\(\)/.test(sql)&&(sql.match(/duoc_len_vt\(\) and/g)||[]).length>=8,'máy chủ: mọi chính sách GHI đơn vật tư đòi duoc_len_vt()');
 kiem(/kiem_thu_pq_p11/.test(sql)&&/P11/.test(sql),'kiểm thử đêm có P11 canh chính sách này');
 kiem(/^update public\.nguoi_dung set duoc_nop_don = true where hoat_dong and ho_ten in \(/m.test(sql)&&(sql.match(/'[^']+'/g)||[]).filter(x=>/^'(Nguyễn Thu Hương|Huỳnh Ngọc Như Anh|Dư Ngọc Diệu Anh|Nguyễn Thị Long|Ngô Thị Hải Yến|Nguyễn Kim Ngọc Diệp|Trần Thanh Nam)'$/.test(x)).length===7,'bật cờ Vật tư cho đúng 7 người anh Linh chốt');
@@ -70,18 +70,18 @@ kiem(/b\.error \? \[\] :/.test(vd),'chưa có bảng phối hợp thì app vẫn
 
 console.log('5. Quản trị tự lo người dùng (v209c)');
 const nd=['giao_dien','nghiep_vu','du_lieu'].map(f=>fs.readFileSync(d+'src/tai_khoan/'+f+'.js','utf8')).join('\n'),ef=fs.readFileSync(d+'supabase/functions/quan-tri-nd/index.ts','utf8'),c9=fs.readFileSync(d+'supabase/sql/v209c_nguoi_dung.sql','utf8');
-kiem(/if \(!toi\?\.la_quan_tri \|\| !toi\.hoat_dong\)/.test(ef),'Edge Function: chỉ quản trị đang hoạt động gọi được');
+kiem(/if \(!toi\?\.hoat_dong\)/.test(ef)&&/rpc\('co_quyen_cua', \{ p_nguoi: toi\.id, p_quyen: 'quan_tri' \}\)/.test(ef)&&/laQt !== true/.test(ef),'Edge Function: chỉ quản trị đang hoạt động gọi được');
 kiem(/act === 'tao_tk'/.test(ef)&&/\.is\('auth_id', null\)\.select\('id'\)/.test(ef),'tạo tài khoản cho hồ sơ có sẵn, không gắn đè tài khoản đã có');
 kiem(/deleteUser\(au\.user\.id\)[\s\S]{0,120}Không gắn được tài khoản/.test(ef),'gắn hỏng thì xoá tài khoản vừa tạo, không để tài khoản mồ côi');
 kiem(/ghiNhatKy\('tao_tai_khoan'/.test(ef),'ghi nhật ký ai tạo tài khoản cho ai');
 kiem(/ma: 'trung_ten'/.test(ef)&&/b\.van_tao !== true/.test(ef),'thêm người trùng tên hồ sơ chưa có tài khoản thì hỏi lại, không sinh người thứ hai');
 kiem(!/SERVICE_ROLE/.test(nd)&&!/service_role/i.test(nd),'khoá service role không lộ ra app');
-kiem(/id="ndht"/.test(nd)&&/ho_ten: ht,/.test(nd),'sửa được họ tên');
+kiem(/id="ndht"/.test(nd)&&/ho_ten: ht \}/.test(nd),'sửa được họ tên');
 kiem(/id="ndtk"/.test(nd)&&/goi\('tao_tk'/.test(nd),'nút Tạo tài khoản đăng nhập cho người chưa có');
 kiem(/n\.auth_id \? '<button class="sec full" id="ndmk">/.test(nd),'Đặt lại mật khẩu chỉ hiện với người đã có tài khoản');
 kiem(/error\.context\.json\(\)/.test(nd),'hiện đúng lý do máy chủ trả về, không còn "non-2xx status code"');
 kiem(/id="ndctk"/.test(nd),'lọc nhanh người chưa có tài khoản');
-kiem(/const sua = \{[^}]*\}/.test(nd)&&!/so_dien_thoai\s*:/.test(nd.match(/const sua = \{[^}]*\}/)[0]),'màn sửa không ghi thẳng số điện thoại');
+kiem(/export function thanLuu/.test(nd)&&!/so_dien_thoai/.test(nd.split('export function thanLuu')[1].split('\n}')[0]),'màn sửa không ghi thẳng số điện thoại');
 kiem(/current_user in \('authenticated','anon'\)/.test(c9)&&/new\.auth_id is distinct from old\.auth_id or new\.so_dien_thoai is distinct from old\.so_dien_thoai/.test(c9),'máy chủ chặn sửa thẳng số điện thoại/auth_id từ app');
 kiem(/kiem_thu_pq_p13/.test(c9)&&/tr_chan_mat_quan_tri/.test(c9),'kiểm thử đêm P13 canh cả chốt "còn ít nhất 1 quản trị"');
 ket('v209');

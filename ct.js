@@ -70,6 +70,18 @@
   // src/chung/phien.js
   var _toi = null;
   var toi = () => _toi || typeof window !== "undefined" && window.BVAPP && window.BVAPP.me || {};
+  var QUYEN_CU = {
+    quan_tri: (m) => m.la_quan_tri,
+    toan_vien: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    quan_ly_khoa: (m) => m.vai_tro === "truong_khoa",
+    xep_lich_truc: (m) => m.duoc_xep_lich,
+    quan_ly_vat_tu: (m) => m.vai_tro === "tchc",
+    lap_don_vat_tu: (m) => m.duoc_nop_don,
+    nhap_tai_chinh: (m) => m.nhap_tc,
+    xem_tai_chinh: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    gan_icd: (m) => m.vai_tro === "bgd"
+  };
+  var coQuyen = (ma, me = toi()) => !!me && (Array.isArray(me.quyen) ? me.quyen.includes(ma) : !!(QUYEN_CU[ma] && QUYEN_CU[ma](me)));
 
   // src/chung/ngay.js
   var TH_NGAN = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
@@ -240,7 +252,7 @@
     return co;
   };
   var tuanCua = (ngay) => Array.from({ length: 7 }, (_, i) => add(monday(ngay), i));
-  var duocSuaXoa = (e, t) => e.nguoi_tao === t.id || !!t.la_quan_tri;
+  var duocSuaXoa = (e, t) => e.nguoi_tao === t.id || !!t.laQT;
   var TEN = {};
   var tenNguoi = (id) => (TEN[id] || {}).ho_ten || "?";
   var timTrongDanhBa = (q, boQua) => {
@@ -258,7 +270,7 @@
     const { tu, den } = khungThang(y, m), t = toi(), d = await lichTrongKhoang(tu, den);
     const ev = d.ev || [];
     const emap = Object.fromEntries(ev.map((e) => [e.id, { ...e, tp: d.tp[e.id] || [], khoa: d.tk[e.id] || [] }]));
-    return { tu, den, ev, tp: d.tp, emap, quyen: d.quyen || !!t.la_quan_tri, toiId: t.id, laQT: !!t.la_quan_tri, co: demTheoNgay(ev) };
+    return { tu, den, ev, tp: d.tp, emap, quyen: d.quyen || coQuyen("quan_tri", t), toiId: t.id, laQT: coQuyen("quan_tri", t), co: demTheoNgay(ev) };
   }
   var FORM = null;
   var FORM_LUC = 0;
@@ -278,7 +290,7 @@
   };
   function nguoiNhanKhoa(LD, ks, kh) {
     const ten = (ks || []).filter((k) => kh.has(k.id)).map((k) => lanhDaoKhoa(LD, k.id)).filter(Boolean).join(", ");
-    return kh.size ? "Nhận thông báo: " + (ten || "khoa/phòng đã chọn chưa có trưởng khoa, điều dưỡng trưởng") : "Chưa chọn khoa/phòng";
+    return kh.size ? "Nhận thông báo: " + (ten || "khoa/phòng đã chọn chưa có lãnh đạo nhận thông báo") : "Chưa chọn khoa/phòng";
   }
   function luu(v, idSua, sel, kh, huy) {
     const g = gioParse(v.gio);
@@ -340,7 +352,7 @@
     <div class="ct" id="ct-${e.id}" style="display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:8px">
       <div style="white-space:pre-wrap">${esc(e.noi_dung)}</div>${e.dia_diem ? `<div class="mut" style="white-space:pre-wrap"><i class="ic" data-i="vi-tri"></i> ${esc(e.dia_diem)}</div>` : ""}
       <div class="mut"><i class="ic" data-i="nguoi"></i> ${ps.length ? ps.map((i) => esc(tenNguoi(i))).join(", ") : "Chưa có thành phần"}</div>
-      ${duocSuaXoa(e, { id: s.toiId, la_quan_tri: s.laQT }) ? `<div class="row" style="margin-top:6px">${!e.huy ? `<button class="sec" data-sua="${e.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ""}<button class="sec dng" data-xoa="${e.id}" style="margin-left:6px"><i class="ic" data-i="xoa"></i> Xóa</button></div>` : ""}</div></div>`;
+      ${duocSuaXoa(e, { id: s.toiId, laQT: s.laQT }) ? `<div class="row" style="margin-top:6px">${!e.huy ? `<button class="sec" data-sua="${e.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ""}<button class="sec dng" data-xoa="${e.id}" style="margin-left:6px"><i class="ic" data-i="xoa"></i> Xóa</button></div>` : ""}</div></div>`;
     };
     khung().innerHTML = `<div class="ctwrap"><div class="ctl"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="sec" id="pv">‹</button><b>Tháng ${view.m + 1}/${view.y}</b><button class="sec" id="nx">›</button></div>
    <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px"><div class="mut">T2</div><div class="mut">T3</div><div class="mut">T4</div><div class="mut">T5</div><div class="mut">T6</div><div class="mut">T7</div><div class="mut">CN</div>${grid}</div></div><div id="ctdet" class="card ctdet"></div></div>
@@ -452,7 +464,7 @@
     <label>Thành phần tham dự</label>
     <label class="o-tick o-tv"><input id="rt" type="checkbox" ${e && e.toan_vien ? "checked" : ""}> Toàn viện</label>
     <div class="mut" id="rtgc"${e && e.toan_vien ? "" : " hidden"}>Mọi tài khoản xem được lịch này.</div>
-    <div id="kwrap"${e && e.toan_vien ? " hidden" : ""}><div class="mut" style="margin-top:8px">Khoa/phòng (thông báo đến trưởng khoa và điều dưỡng trưởng):</div>
+    <div id="kwrap"${e && e.toan_vien ? " hidden" : ""}><div class="mut" style="margin-top:8px">Khoa/phòng (thông báo đến lãnh đạo khoa/phòng theo chức danh):</div>
     <div class="ds-tick">${ks.map((k) => `<label class="o-tick"><input type="checkbox" data-k="${k.id}" ${kh.has(k.id) ? "checked" : ""}> ${esc(k.ten)}</label>`).join("")}</div>
     <div class="mut" id="kln">${esc(nguoiNhanKhoa(LD, ks, kh))}</div></div>
     <div class="mut" style="margin-top:8px">Từng người:</div><div id="chips" style="margin:4px 0">${[...sel].map((i) => `<span class="tag" data-x="${i}" style="margin:2px;padding:4px 10px">${esc(tenNguoi(i))} ✕</span>`).join("") || '<span class="mut">Chưa chọn</span>'}</div>

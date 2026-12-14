@@ -103,7 +103,7 @@ function ganDoi() {
     const [ma, id] = b.dataset.da.split('|');
     let yKien = null;
     if (ma.endsWith('0')) yKien = prompt('Lý do (không bắt buộc):') || null;
-    if (ma === 'k1' && !confirm('Duyệt đổi trực? Lịch trực được cập nhật ngay; trưởng khoa, điều dưỡng trưởng khoa và Ban Giám đốc nhận thông báo.')) return;
+    if (ma === 'k1' && !confirm('Duyệt đổi trực? Lịch trực được cập nhật ngay; lãnh đạo khoa/phòng và Ban Giám đốc nhận thông báo.')) return;
     if (ma === 'h' && !confirm('Hủy đề nghị đổi trực này?')) return;
     b.disabled = true;
     try { await NV.xuLyDoi(ma, id, yKien); } catch (e) { b.disabled = false; return toast('Lỗi: ' + e.message); }

@@ -2,7 +2,10 @@
 // luật tệp, lọc nhật ký lỗi, dịch lỗi trợ lý AI. Không đụng màn hình; gọi máy chủ qua du_lieu.js.
 // Đóng gói thành biến BVNV ở đầu app.js (tools/thu_gon.sh); giao diện khung (src/khung/giao_dien.js) dùng qua đó.
 import * as DL from './du_lieu.js';
-import { toi } from '../chung/phien.js';
+import { toi, coQuyen, laLanhDao } from '../chung/phien.js';
+export { coQuyen, laLanhDao };
+// 2.6.0: thấy menu Vật tư: quản trị, quản lý vật tư, nhập chi phí, lập đơn vật tư.
+export const thayVatTu = m => !!m && ['quan_tri', 'quan_ly_vat_tu', 'nhap_tai_chinh', 'lap_don_vat_tu'].some(q => coQuyen(q, m));
 
 export const ketNoi = DL.ketNoi;
 

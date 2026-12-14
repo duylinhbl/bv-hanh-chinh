@@ -2,6 +2,29 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.6.0 (14/12/2026)
+
+**Thay đổi cách phân quyền**
+1. Tách chức danh khỏi quyền. Chức danh (Giám đốc, Phó Giám đốc, Trưởng khoa, Phụ trách khoa, Phó khoa, Trưởng phòng, Phụ trách phòng, Phó phòng, Điều dưỡng trưởng khoa, Tổ trưởng, Điều dưỡng trưởng bệnh viện, Nhân viên) quyết định ai là lãnh đạo khoa/phòng, nhận thông báo của khoa. Quyền (10 quyền: Quản trị, Điều hành toàn viện, Điều hành khoa/phòng, Xếp lịch trực, Quản lý vật tư, Ký phiếu vật tư, Lập đơn vật tư, Nhập tài chính, Xem tài chính, Gán mã ICD) quyết định ai được làm gì trong app.
+2. Mỗi chức danh có bộ quyền mặc định. Quản trị giao thêm hoặc thu lại từng quyền cho từng người, không phải đổi chức danh. Nhân viên được giao việc của trưởng phòng thì tick quyền đó cho riêng người ấy.
+3. Màn Người dùng và phân quyền: chọn chức danh, tick quyền (ghi rõ quyền nào theo chức danh, quyền nào cấp riêng); quyền theo khoa cấp thêm được một khoa/phòng ngoài khoa của người đó; mục mới "Chức danh và quyền mặc định". Đổi chức danh trong form thì tự tick lại quyền mặc định, giữ quyền cấp riêng.
+4. Lịch công tác, đổi trực: câu người nhận thông báo ghi "lãnh đạo khoa/phòng" thay cho "trưởng khoa và điều dưỡng trưởng".
+5. Gộp bản 2.5.2 (phần máy chủ đã chạy từ 17:11): tick PHÒNG TCHC ở Lịch công tác chỉ báo anh Linh; thêm người thì chọn ở mục Từng người.
+
+**Chuyển dữ liệu:** 102 người đang hoạt động giữ đúng quyền cũ (so 102 người × 10 quyền: 0 chênh lệch). Ánh xạ theo xác nhận 14/12: Phượng là Điều dưỡng trưởng khoa (đang phụ trách), Nhật là Phụ trách phòng TCKT, bà Diệp là Tổ trưởng (tương đương ĐD trưởng), ông Lê Anh Chính không còn chức vụ.
+
+**Thay đổi kèm theo:** ghi báo cáo, sự kiện chỉ quản trị (trước: vai trò TCHC); người được báo khi đổi trực được đồng ý là người có quyền Xếp lịch trực.
+
+**CSDL** (`supabase/sql/2.6.0_chuc_danh_quyen.sql`, áp 3 đợt)
+- Bảng mới `dm_chuc_danh`, `dm_quyen`, `chuc_danh_quyen`, `nguoi_dung_quyen`; cột `nguoi_dung.chuc_danh_ma`.
+- Hàm `co_quyen`, `quyen_hieu_luc`, `la_nhan_tb_khoa`, `nd_ho_so`, `luu_nguoi_dung`, `luu_chuc_danh`; 35 hàm và 34 chính sách đổi sang đọc bảng quyền. Cột cũ (`vai_tro`, `la_quan_tri`, `nhap_tc`, `duoc_xep_lich`, `duoc_nop_don`) chỉ còn là bản sao tự cập nhật, không nơi nào trên máy chủ dùng để kiểm quyền.
+- `kiem_thu` A17 đến A21 (chức danh, quản trị còn ít nhất 1, không chính sách/hàm nào đọc cột cũ). Bản cũ ở `sao_luu_quyen_cu_260`, `sao_luu_ham_260`.
+- Edge Function `quan-tri-nd` bản 4: kiểm quản trị qua bảng quyền, tạo người theo chức danh.
+
+**Kiểm thử:** `tests/quyen_260.test.js` (mới: coQuyen, các màn, quét src không đọc cột cũ), viết lại phần Người dùng trong `tests/tai_khoan_nghiep_vu.test.js`.
+
+**Quay lại:** chạy khối HOÀN TÁC cuối tệp SQL, rồi đưa main về 2.5.1 (db158e9).
+
 ## 2.5.1 (14/12/2026)
 
 **Cải tiến**

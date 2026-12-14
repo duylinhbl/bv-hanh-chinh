@@ -10,7 +10,6 @@
 
   // src/tai_khoan/du_lieu.js
   var thieuHam = (e) => e && (e.code === "PGRST202" || /Could not find the function/i.test(e.message || ""));
-  var COT_ND = "id,ho_ten,ten_goi,so_dien_thoai,chuc_vu,vai_tro,la_quan_tri,nhap_tc,duoc_xep_lich,duoc_nop_don,khong_truc,hoat_dong,auth_id,khoa_phong_id";
   async function moTaiKhoan(quyen) {
     const r = await mayChu().rpc("tai_khoan_mo");
     if (!r.error && r.data) return {
@@ -37,13 +36,19 @@
     };
   }
   async function dsNguoi() {
-    const r = await mayChu().rpc("nguoi_dung_ds");
-    if (!r.error && r.data) return { nguoi: r.data.nguoi || [], khoa: r.data.khoa || [] };
-    if (r.error && !thieuHam(r.error)) throw r.error;
-    const [a, b] = await Promise.all([mayChu().from("nguoi_dung").select(COT_ND).order("ho_ten"), mayChu().rpc("ds_khoa")]);
-    return { nguoi: lay(a) || [], khoa: lay(b) || [] };
+    const d = lay(await mayChu().rpc("nguoi_dung_ds")) || {};
+    return { nguoi: d.nguoi || [], chucDanh: d.chuc_danh || [], quyen: d.quyen || [], khoa: d.khoa || [] };
   }
-  var suaNguoi = (id, sua) => mayChu().from("nguoi_dung").update(sua).eq("id", id).select(COT_ND).single().then(lay);
+  var luuNguoi = (id, f) => mayChu().rpc("luu_nguoi_dung", {
+    p_id: id,
+    p_ho_ten: f.ho_ten,
+    p_khoa: f.khoa_phong_id,
+    p_chuc_vu: f.chuc_vu,
+    p_chuc_danh: f.chuc_danh_ma,
+    p_khong_truc: f.khong_truc,
+    p_quyen: f.quyen
+  }).then(lay);
+  var luuChucDanh = (ma, nhanTB, quyen) => mayChu().rpc("luu_chuc_danh", { p_ma: ma, p_nhan_tb: nhanTB, p_quyen: quyen }).then(lay);
   async function quanTriND(action, than) {
     let { data, error } = await mayChu().functions.invoke("quan-tri-nd", { body: { action, ...than } });
     if (error && error.context && typeof error.context.json === "function") {
@@ -61,27 +66,45 @@
   // src/chung/phien.js
   var _toi = null;
   var toi = () => _toi || typeof window !== "undefined" && window.BVAPP && window.BVAPP.me || {};
+  var QUYEN_CU = {
+    quan_tri: (m) => m.la_quan_tri,
+    toan_vien: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    quan_ly_khoa: (m) => m.vai_tro === "truong_khoa",
+    xep_lich_truc: (m) => m.duoc_xep_lich,
+    quan_ly_vat_tu: (m) => m.vai_tro === "tchc",
+    lap_don_vat_tu: (m) => m.duoc_nop_don,
+    nhap_tai_chinh: (m) => m.nhap_tc,
+    xem_tai_chinh: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    gan_icd: (m) => m.vai_tro === "bgd"
+  };
+  var coQuyen = (ma, me = toi()) => !!me && (Array.isArray(me.quyen) ? me.quyen.includes(ma) : !!(QUYEN_CU[ma] && QUYEN_CU[ma](me)));
 
   // src/tai_khoan/nghiep_vu.js
-  var VAI = { nhan_vien: "Nhân viên", truong_khoa: "Trưởng khoa / ĐD trưởng", tchc: "Tổ chức Hành chính", bgd: "Ban Giám đốc" };
-  var CO = [
-    ["la_quan_tri", "Quản trị", "Phân quyền, xóa mọi mục, xem tình trạng hệ thống"],
-    ["nhap_tc", "Nhập chi phí", "Nhập phiếu đề nghị thanh toán, quản lý vật tư"],
-    ["duoc_xep_lich", "Xếp lịch trực", "Lập và công bố lịch trực"],
-    ["duoc_nop_don", "Nộp đơn vật tư", "Gửi đơn vật tư thay khoa"],
-    ["khong_truc", "Không xếp trực", "Nghỉ phép, thai sản, hợp đồng: không xếp vào lịch trực"]
-  ];
+  var TEN_NGAN = {
+    quan_tri: "Quản trị",
+    toan_vien: "Điều hành toàn viện",
+    quan_ly_khoa: "Điều hành khoa/phòng",
+    xep_lich_truc: "Xếp lịch trực",
+    quan_ly_vat_tu: "Quản lý vật tư",
+    ky_phieu_vat_tu: "Ký phiếu vật tư",
+    lap_don_vat_tu: "Lập đơn vật tư",
+    nhap_tai_chinh: "Nhập tài chính",
+    xem_tai_chinh: "Xem tài chính",
+    gan_icd: "Gán mã ICD"
+  };
   var SAO_LUU_HAN_MS = 36 * 36e5;
   var SDT_NGAN = 9;
   var SDT_DAI = 11;
   var khongDau = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/\s+/g, " ").trim();
-  var laToanVien = (me) => me.vai_tro === "tchc" || me.vai_tro === "bgd";
-  var quyenTK = (me = toi()) => ({
-    quanTri: !!me.la_quan_tri,
-    toanVien: laToanVien(me),
-    quanLyVatTu: me.vai_tro === "tchc" || !!me.la_quan_tri || !!me.nhap_tc,
-    loaiViec: laToanVien(me) || !!me.la_quan_tri
-  });
+  var quyenTK = (me = toi()) => {
+    const q = (m) => coQuyen(m, me);
+    return {
+      quanTri: q("quan_tri"),
+      toanVien: q("toan_vien"),
+      quanLyVatTu: q("quan_tri") || q("quan_ly_vat_tu") || q("nhap_tai_chinh"),
+      loaiViec: q("toan_vien") || q("quan_tri")
+    };
+  };
   var chiaChuaBat = (ds) => ({ daDN: ds.filter((x) => x.da_dang_nhap), chuaDN: ds.filter((x) => !x.da_dang_nhap).length });
   function sucKhoe(sk, bayGio = Date.now()) {
     const s0 = sk.saoLuu, kd = sk.kiemThu || [], b0 = sk.baoCao;
@@ -117,39 +140,77 @@
       sucKhoe: q.quanTri && r.sucKhoe ? sucKhoe(r.sucKhoe) : null
     };
   }
-  var S = { ds: [], khoa: [] };
+  var S = { ds: [], khoa: [], chucDanh: [], quyen: [] };
   var nguoi = () => S;
-  var vaoDuoc = (me = toi()) => !!me.la_quan_tri;
-  async function napNguoi() {
-    const r = await dsNguoi();
-    S.ds = r.nguoi;
-    S.khoa = r.khoa;
+  var vaoDuoc = (me = toi()) => coQuyen("quan_tri", me);
+  var datDS = (r) => {
+    S.ds = r.nguoi || [];
+    S.khoa = r.khoa || [];
+    S.chucDanh = r.chuc_danh || r.chucDanh || [];
+    S.quyen = r.quyen || [];
     return S;
+  };
+  async function napNguoi() {
+    return datDS(await dsNguoi());
   }
   var tenKhoa = (id) => (S.khoa.find((k) => k.id === id) || {}).ten || "";
+  var timChucDanh = (ma) => S.chucDanh.find((c) => c.ma === ma) || null;
+  var tenChucDanh = (ma) => (timChucDanh(ma) || {}).ten || "Nhân viên";
+  var macDinh = (ma) => (timChucDanh(ma) || {}).quyen || [];
+  var demTheoChucDanh = (ds, ma) => ds.filter((n) => n.chuc_danh_ma === ma && n.hoat_dong).length;
+  function doiChucDanh(tick, cuMacDinh, moiMacDinh) {
+    const s = new Set(tick || []);
+    (cuMacDinh || []).forEach((q) => {
+      if (!(moiMacDinh || []).includes(q)) s.delete(q);
+    });
+    (moiMacDinh || []).forEach((q) => s.add(q));
+    return [...s];
+  }
+  var nguonQuyen = (ma, chucDanh, coTick) => macDinh(chucDanh).includes(ma) ? coTick ? "theo chức danh" : "đã thu lại so với chức danh" : coTick ? "cấp riêng" : "";
   var timNguoi = (id) => S.ds.find((x) => x.id === id) || null;
   function locNguoi(ds, { loc = "", locKhoa = "", chuaTK = false } = {}) {
     const q = khongDau(loc), so = loc.replace(/\D/g, "");
     return ds.filter((n) => (!locKhoa || n.khoa_phong_id === locKhoa) && (!chuaTK || !n.auth_id && n.hoat_dong) && (!q || khongDau(n.ho_ten).includes(q) || !!so && (n.so_dien_thoai || "").includes(so)));
   }
-  var demQuanTri = (ds) => ds.filter((n) => n.la_quan_tri && n.hoat_dong).length;
+  var demQuanTri = (ds) => ds.filter((n) => (n.quyen || []).includes("quan_tri") && n.hoat_dong).length;
   var demChuaTK = (ds) => ds.filter((n) => !n.auth_id && n.hoat_dong).length;
   function nhanQuyen(n) {
-    const t = CO.filter(([k]) => n[k]).map(([k, ten]) => [k === "khong_truc" ? "Không trực" : ten, ""]);
+    const t = (n.quyen || []).filter((q) => TEN_NGAN[q]).map((q) => [TEN_NGAN[q], ""]);
+    if (n.khong_truc) t.push(["Không trực", ""]);
     if (!n.hoat_dong) t.push(["Đã khoá", "red"]);
     if (!n.auth_id) t.push(["Chưa có tài khoản", "amb"]);
     return t;
   }
-  async function luuNguoi(id, f) {
+  function thanLuu(f) {
+    const hop = new Set(S.quyen.length ? S.quyen.map((q) => q.ma) : Object.keys(TEN_NGAN));
+    return {
+      ho_ten: f.ho_ten,
+      khoa_phong_id: f.khoa_phong_id || null,
+      chuc_vu: String(f.chuc_vu || "").trim() || null,
+      chuc_danh_ma: f.chuc_danh_ma,
+      khong_truc: !!f.khong_truc,
+      quyen: [...new Set(f.quyen || [])].filter((m) => hop.has(m)).map((m) => ({ ma: m, khoa_them: (f.khoa_them || {})[m] || null }))
+    };
+  }
+  async function luuChucDanh2(ma, nhanTB, quyen) {
+    let r;
+    try {
+      r = await luuChucDanh(ma, !!nhanTB, [...new Set(quyen || [])]);
+    } catch (e) {
+      throw new Error(loiVN(e.message));
+    }
+    if (r && r.nguoi) datDS(r);
+    else await napNguoi();
+    return S;
+  }
+  async function luuNguoi2(id, f) {
     const ht = String(f.ho_ten || "").trim().replace(/\s+/g, " ");
     if (ht.length < 2) throw new Error("Họ tên quá ngắn");
-    const sua = { ho_ten: ht, vai_tro: f.vai_tro, khoa_phong_id: f.khoa_phong_id || null, chuc_vu: String(f.chuc_vu || "").trim() || null };
-    CO.forEach(([k]) => {
-      sua[k] = !!f[k];
-    });
+    if (!f.chuc_danh_ma) throw new Error("Chọn chức danh");
+    const dong0 = thanLuu({ ...f, ho_ten: ht });
     let dong;
     try {
-      dong = await suaNguoi(id, sua);
+      dong = await luuNguoi(id, dong0);
     } catch (e) {
       throw new Error(loiVN(e.message));
     }
@@ -309,10 +370,11 @@
     <div class="muc"><b>${l.length} người</b><span class="mut">${qt} quản trị đang hoạt động</span></div>
     <div class="ds">${l.length ? l.map((n) => `<div class="vr${n.hoat_dong ? "" : " da_dong"}" data-nd="${n.id}"><i></i>
       <div class="n"><h3>${esc(n.ho_ten)}</h3>
-        <div class="mut">${esc(VAI[n.vai_tro] || n.vai_tro)}${n.khoa_phong_id ? " · " + esc(tenKhoa(n.khoa_phong_id)) : ""}</div>
+        <div class="mut">${esc(tenChucDanh(n.chuc_danh_ma))}${n.khoa_phong_id ? " · " + esc(tenKhoa(n.khoa_phong_id)) : ""}</div>
         ${nhan(n) ? `<div class="row" style="gap:4px;margin-top:5px">${nhan(n)}</div>` : ""}</div>
       <div class="p"><span>${esc(n.so_dien_thoai || "")}</span></div></div>`).join("") : '<div class="ds-trong">Không tìm thấy.</div>'}</div>
     <button class="full" id="ndthem" style="margin-top:14px">Thêm người</button>
+    <button class="sec full" id="ndcd">Chức danh và quyền mặc định</button>
   </div>
   <div id="ndkhung"></div>`;
     $("#ndtim").oninput = (e) => {
@@ -332,11 +394,27 @@
       veDS();
     };
     $("#ndthem").onclick = formThem;
+    $("#ndcd").onclick = () => moChucDanh();
     $$("[data-nd]").forEach((el) => el.onclick = () => moNguoi(el.dataset.nd));
     if (L.dangMo) moNguoi(L.dangMo, true);
   }
   var chonKhoa = (id, chon) => `<select id="${id}"><option value="">Chưa gắn</option>${nguoi().khoa.map((k) => `<option value="${k.id}" ${k.id === chon ? "selected" : ""}>${esc(k.ten)}</option>`).join("")}</select>`;
-  var chonVai = (id, chon) => `<select id="${id}">${Object.entries(VAI).map(([k, t]) => `<option value="${k}" ${k === chon ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+  var chonCD = (id, chon) => `<select id="${id}">${nguoi().chucDanh.map((c) => `<option value="${c.ma}" ${c.ma === chon ? "selected" : ""}>${esc(c.ten)}</option>`).join("")}</select>`;
+  var dongNhanTB = (ma) => {
+    const c = timChucDanh(ma);
+    return c && c.duoc_nhan_tb_khoa ? "Nhận thông báo gửi đến lãnh đạo khoa/phòng." : "Không nhận thông báo gửi đến lãnh đạo khoa/phòng.";
+  };
+  function oQuyen(tick, cd, them) {
+    return nguoi().quyen.map((q) => {
+      const co = tick.includes(q.ma), nguon = nguonQuyen(q.ma, cd, co);
+      return `<label class="oq"><input type="checkbox" data-q="${q.ma}" ${co ? "checked" : ""}>
+      <span><b>${esc(q.ten)}</b><em>${esc(q.mo_ta || "")}${nguon ? " (" + nguon + ")" : ""}</em></span></label>
+      ${q.theo_khoa && co ? `<div class="f" style="margin:0 0 8px 34px"><label class="mut" for="qk_${q.ma}">Thêm khoa/phòng ngoài khoa của người này (không bắt buộc)</label>
+        <select id="qk_${q.ma}" data-qk="${q.ma}"><option value="">Không thêm</option>${nguoi().khoa.map((k) => `<option value="${k.id}" ${k.id === (them[q.ma] || "") ? "selected" : ""}>${esc(k.ten)}</option>`).join("")}</select></div>` : ""}`;
+    }).join("");
+  }
+  var docTick = (hop) => [...hop.querySelectorAll("[data-q]")].filter((x) => x.checked).map((x) => x.dataset.q);
+  var docThem = (hop) => Object.fromEntries([...hop.querySelectorAll("[data-qk]")].map((x) => [x.dataset.qk, x.value]).filter((x) => x[1]));
   function moNguoi(id, giuChoCu) {
     const n = timNguoi(id);
     if (!n) return;
@@ -348,15 +426,17 @@
     <div class="mut">${esc(n.so_dien_thoai || "chưa có số")}${n.chuc_vu ? " · " + esc(n.chuc_vu) : ""}</div>
     <label for="ndht">Họ tên</label>
     <input id="ndht" value="${esc(n.ho_ten || "")}" autocomplete="off">
-    <label for="ndvai">Vai trò</label>
-    ${chonVai("ndvai", n.vai_tro)}
     <label for="ndkp">Khoa / phòng</label>
     ${chonKhoa("ndkp", n.khoa_phong_id)}
-    <label for="ndcv">Chức vụ</label>
-    <input id="ndcv" value="${esc(n.chuc_vu || "")}" placeholder="vd Điều dưỡng trưởng">
-    <div class="muc"><b>Quyền riêng</b></div>
-    ${CO.map(([k, t, g]) => `<label class="oq"><input type="checkbox" id="nd_${k}" ${n[k] ? "checked" : ""}>
-      <span><b>${t}</b><em>${g}</em></span></label>`).join("")}
+    <label for="ndcdm">Chức danh</label>
+    ${chonCD("ndcdm", n.chuc_danh_ma)}
+    <div class="mut" id="ndnhan">${dongNhanTB(n.chuc_danh_ma)}</div>
+    <label for="ndcv">Chức vụ ghi trên hồ sơ</label>
+    <input id="ndcv" value="${esc(n.chuc_vu || "")}" placeholder="vd Bác sĩ, Kế toán viên">
+    <div class="muc"><b>Quyền sử dụng</b><span class="mut">Chức danh có sẵn quyền mặc định. Tick thêm hoặc bỏ tick để giao quyền riêng cho người này.</span></div>
+    <div id="ndq">${oQuyen(n.quyen || [], n.chuc_danh_ma, Object.fromEntries((n.quyen_them || []).map((x) => [x.ma, x.khoa_phong_id])))}</div>
+    <label class="oq"><input type="checkbox" id="ndkt" ${n.khong_truc ? "checked" : ""}>
+      <span><b>Không xếp trực</b><em>Nghỉ phép, thai sản, hợp đồng: không xếp vào lịch trực</em></span></label>
     <button class="full" id="ndluu">Lưu</button>
     <div class="muc"><b>Tài khoản đăng nhập</b></div>
     <label for="ndsdt">Số điện thoại (tên đăng nhập)</label>
@@ -373,15 +453,35 @@
       L.dangMo = null;
       $("#ndkhung").innerHTML = "";
     };
+    let cd = n.chuc_danh_ma;
+    const veQuyen = (tick) => {
+      const th = docThem($("#ndq"));
+      $("#ndq").innerHTML = oQuyen(tick, cd, th);
+      ganQuyen();
+    };
+    const ganQuyen = () => $$("#ndq [data-q]").forEach((x) => x.onchange = () => veQuyen(docTick($("#ndq"))));
+    ganQuyen();
+    $("#ndcdm").onchange = (e) => {
+      const moi = e.target.value, tick = doiChucDanh(docTick($("#ndq")), macDinh(cd), macDinh(moi));
+      cd = moi;
+      $("#ndnhan").textContent = dongNhanTB(moi);
+      veQuyen(tick);
+    };
     $("#ndluu").onclick = async () => {
       const b = $("#ndluu");
+      const f = {
+        ho_ten: $("#ndht").value,
+        khoa_phong_id: $("#ndkp").value,
+        chuc_vu: $("#ndcv").value,
+        chuc_danh_ma: cd,
+        khong_truc: $("#ndkt").checked,
+        quyen: docTick($("#ndq")),
+        khoa_them: docThem($("#ndq"))
+      };
+      if (minh && (n.quyen || []).includes("quan_tri") && !f.quyen.includes("quan_tri") && !confirm("Bỏ quyền Quản trị của chính mình? Sau khi lưu sẽ không vào lại màn này được.")) return;
       app().ban(b, true);
-      const f = { ho_ten: $("#ndht").value, vai_tro: $("#ndvai").value, khoa_phong_id: $("#ndkp").value, chuc_vu: $("#ndcv").value };
-      CO.forEach(([k]) => {
-        f[k] = $("#nd_" + k).checked;
-      });
       try {
-        await luuNguoi(n.id, f);
+        await luuNguoi2(n.id, f);
       } catch (e) {
         app().ban(b, false);
         return toast(e.message);
@@ -412,6 +512,44 @@
       });
     };
   }
+  function moChucDanh(chon) {
+    L.dangMo = null;
+    const ds = nguoi().chucDanh;
+    if (!ds.length) return toast("Chưa có danh mục chức danh");
+    const c = timChucDanh(chon) || ds[0], so = demTheoChucDanh(nguoi().ds, c.ma);
+    $("#ndkhung").innerHTML = `<div class="card" id="ndct">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <h3>Chức danh và quyền mặc định</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
+    <label for="cdchon">Chức danh</label>
+    ${chonCD("cdchon", c.ma)}
+    <div class="mut">${so} người đang giữ chức danh này. Thay đổi áp cho tất cả, trừ quyền đã giao riêng từng người.</div>
+    <label class="oq"><input type="checkbox" id="cdnhan" ${c.duoc_nhan_tb_khoa ? "checked" : ""}>
+      <span><b>Lãnh đạo khoa/phòng</b><em>Nhận thông báo gửi đến lãnh đạo khoa/phòng (lịch công tác, đổi trực, nhắc việc của khoa)</em></span></label>
+    <div class="muc"><b>Quyền mặc định</b></div>
+    <div id="cdq">${nguoi().quyen.map((q) => `<label class="oq"><input type="checkbox" data-q="${q.ma}" ${c.quyen.includes(q.ma) ? "checked" : ""}>
+      <span><b>${esc(q.ten)}</b><em>${esc(q.mo_ta || "")}</em></span></label>`).join("")}</div>
+    <button class="full" id="cdluu">Lưu chức danh</button>
+  </div>`;
+    $("#ndct").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("#ndxong").onclick = () => {
+      $("#ndkhung").innerHTML = "";
+    };
+    $("#cdchon").onchange = (e) => moChucDanh(e.target.value);
+    $("#cdluu").onclick = async () => {
+      const b = $("#cdluu"), tick = docTick($("#cdq"));
+      if (!confirm("Lưu quyền mặc định của chức danh " + c.ten + "? Áp ngay cho " + so + " người.")) return;
+      app().ban(b, true);
+      try {
+        await luuChucDanh2(c.ma, $("#cdnhan").checked, tick);
+      } catch (e) {
+        app().ban(b, false);
+        return toast(e.message);
+      }
+      toast("Đã lưu");
+      veDS();
+      moChucDanh(c.ma);
+    };
+  }
   function formThem() {
     L.dangMo = null;
     $("#ndkhung").innerHTML = `<div class="card" id="ndct">
@@ -421,14 +559,14 @@
     <input id="ndthoten" placeholder="vd Nguyễn Văn An" autocomplete="off">
     <label for="ndtsdt">Số điện thoại</label>
     <input id="ndtsdt" inputmode="numeric" placeholder="vd 0909123456" autocomplete="off">
-    <label for="ndtvai">Vai trò</label>
-    ${chonVai("ndtvai", "nhan_vien")}
+    <label for="ndtcd">Chức danh</label>
+    ${chonCD("ndtcd", "nhan_vien")}
     <label for="ndtkp">Khoa / phòng</label>
     ${chonKhoa("ndtkp", null)}
     <label for="ndtcv">Chức vụ</label>
     <input id="ndtcv" placeholder="để trống cũng được">
     <button class="full" id="ndtluu">Tạo tài khoản</button>
-    <p class="mut">Mật khẩu tạm chỉ hiện một lần. Người dùng đổi mật khẩu khi đăng nhập.</p>
+    <p class="mut">Mật khẩu tạm chỉ hiện một lần. Người dùng đổi mật khẩu khi đăng nhập. Quyền mặc định theo chức danh; quyền riêng giao sau khi tạo.</p>
     <div id="ndbao"></div>
   </div>`;
     $("#ndct").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -442,7 +580,7 @@
         {
           ho_ten: ten,
           so_dien_thoai: $("#ndtsdt").value.trim(),
-          vai_tro: $("#ndtvai").value,
+          chuc_danh_ma: $("#ndtcd").value,
           khoa_phong_id: $("#ndtkp").value || null,
           chuc_vu: $("#ndtcv").value.trim() || null
         },

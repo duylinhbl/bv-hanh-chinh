@@ -117,6 +117,13 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
           await p.evaluate(() => { GOI.length = 0; }); await p.click('[data-nd="u2"]').catch(() => {}); await p.waitForSelector('#ndct', { timeout: 2000 }).catch(() => {});
           g = await p.evaluate(() => GOI.slice());
           kiem(loi.length === 0 && !!(await p.$('#ndtk')) && !!(await p.$('#ndkhoa2')) && g.length === 0, `${vai}: mở một người không hỏi máy chủ, có nút Tạo tài khoản + Khoá` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + g.join(',')));
+          // 2.6.0: chọn chức danh, tick quyền; đổi chức danh thì quyền mặc định tick theo, không hỏi máy chủ.
+          const q0 = await p.evaluate(() => [...document.querySelectorAll('#ndq [data-q]')].map(x => x.dataset.q + ':' + x.checked).join());
+          await p.selectOption('#ndcdm', 'truong_khoa').catch(() => {}); await p.waitForTimeout(100);
+          const q1 = await p.evaluate(() => [...document.querySelectorAll('#ndq [data-q]')].map(x => x.dataset.q + ':' + x.checked).join());
+          const coKhoa = !!(await p.$('#qk_quan_ly_khoa'));
+          kiem(loi.length === 0 && q0 === 'quan_tri:false,toan_vien:true,quan_ly_khoa:false' && q1 === 'quan_tri:false,toan_vien:false,quan_ly_khoa:true' && coKhoa && (await p.evaluate(() => GOI.length)) === 0,
+            `${vai}: đổi chức danh Phó Giám đốc sang Trưởng khoa thì quyền mặc định tick theo, hiện ô thêm khoa/phòng` + (loi.length ? ': ' + loi.join(' | ') : ' — ' + q0 + ' / ' + q1));
           await p.fill('#ndht', 'A'); await p.click('#ndluu').catch(() => {}); await p.waitForTimeout(300);
           g = await p.evaluate(() => GOI.slice());
           kiem(g.length === 0, `${vai}: họ tên quá ngắn thì chặn ngay, không gửi máy chủ`);

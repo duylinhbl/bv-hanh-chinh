@@ -143,8 +143,8 @@ kiem(/duocNopDon\(\)/.test(js) && /vgui/.test(js) && !/laTruongKhoa/.test(js),
 // Cờ nộp đơn riêng (anh Linh chỉ định 08/12: Lưu Văn Huy KHTH, Đinh Thị Thu Hiền
 // TCKT, Lê Thanh Thảo TCHC). TCKT và BGĐ không có ai mang vai trò truong_khoa.
 // v209 (anh Linh 11/12): bỏ "trưởng khoa/BGĐ mặc nhiên" — chỉ người được bật cờ mới nộp.
-kiem(/export const duocNopDon = \(me = toi\(\)\) => !!me && !!\(me\.la_quan_tri \|\| me\.duoc_nop_don\);/.test(js),
-  'quyền nộp đơn: quản trị hoặc người được bật cờ duoc_nop_don (v209)');
+kiem(/export const duocNopDon = \(me = toi\(\)\) => coQuyen\('quan_tri', me\) \|\| coQuyen\('lap_don_vat_tu', me\);/.test(js),
+  'quyền nộp đơn: quản trị hoặc người có quyền Lập đơn vật tư (v209, 2.6.0)');
 kiem(/id="vin"><i class="ic" data-i="in"><\/i> In<\/button>/.test(js), 'nút in chỉ một chữ In');
 kiem(/id="vgui">\$\{don && don\.trang_thai === 'tra_lai' \? 'Gửi lại' : 'Gửi'\}<\/button>/.test(js),
   'nút gửi chỉ một chữ Gửi, đơn bị trả lại thì ghi Gửi lại');
@@ -217,8 +217,8 @@ kiem(/mo\(\['vpp\.js'\]/.test(fs.readFileSync(path.join(__dirname,'..','app.js')
 kiem(/window\.VPP\.ve\(\)/.test(app), 'app.js mở được màn đăng ký');
 kiem(/window\.VPP\.qt\(\)/.test(app), 'app.js mở được màn quản lý kỳ');
 kiem(/window\.VPP\.gia\(\)/.test(app), 'app.js mở được bảng giá');
-kiem(/q\.quanLyVatTu \? `<button class="sec full" id="vppq"/.test(app) && /quanLyVatTu: me\.vai_tro === 'tchc' \|\| !!me\.la_quan_tri \|\| !!me\.nhap_tc,/.test(app),
-  'nút quản lý kỳ chỉ hiện cho TCHC, quản trị và người nhập tài chính');
+kiem(/q\.quanLyVatTu \? `<button class="sec full" id="vppq"/.test(app) && /quanLyVatTu: q\('quan_tri'\) \|\| q\('quan_ly_vat_tu'\) \|\| q\('nhap_tai_chinh'\),/.test(app),
+  'nút quản lý kỳ chỉ hiện cho quản trị, người quản lý vật tư và người nhập tài chính');
 
 // ---------- không sót chữ NBSP (lỗi đã gặp khi chép qua Word) ----------
 kiem(!/ /.test(js), 'vpp.js không có ký tự NBSP');
@@ -285,8 +285,8 @@ kiem(!/Đặt văn phòng phẩm<\/button>/.test(app), 'bỏ nút cũ trong tab 
 kiem(/Vật tư \$\{esc\(thangVN\(ky\.thang\)\)\}/.test(js), 'tiêu đề màn ghi rõ tháng');
 kiem(/id="vppg"/.test(app) && /window\.VPP\.gia\(\)/.test(app),
   'có menu Danh mục và giá vật tư (đã gộp hai menu cũ làm một)');
-kiem(/!!me\.nhap_tc,/.test(app) && /q\.quanLyVatTu \? `<button class="sec full" id="vppq"/.test(app),
-  'Thảo (nhap_tc) thấy quản lý kỳ, bảng giá và danh mục');
+kiem(/q\('nhap_tai_chinh'\),/.test(app) && /q\.quanLyVatTu \? `<button class="sec full" id="vppq"/.test(app),
+  'Thảo (quyền Nhập tài chính) thấy quản lý kỳ, bảng giá và danh mục');
 
 // ---------- danh mục: thêm món ----------
 kiem(/vpp_them_mon/.test(js), 'thêm món qua RPC, mã do máy sinh');

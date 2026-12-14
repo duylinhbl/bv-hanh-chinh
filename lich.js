@@ -87,6 +87,18 @@
   // src/chung/phien.js
   var _toi = null;
   var toi = () => _toi || typeof window !== "undefined" && window.BVAPP && window.BVAPP.me || {};
+  var QUYEN_CU = {
+    quan_tri: (m) => m.la_quan_tri,
+    toan_vien: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    quan_ly_khoa: (m) => m.vai_tro === "truong_khoa",
+    xep_lich_truc: (m) => m.duoc_xep_lich,
+    quan_ly_vat_tu: (m) => m.vai_tro === "tchc",
+    lap_don_vat_tu: (m) => m.duoc_nop_don,
+    nhap_tai_chinh: (m) => m.nhap_tc,
+    xem_tai_chinh: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    gan_icd: (m) => m.vai_tro === "bgd"
+  };
+  var coQuyen = (ma, me = toi()) => !!me && (Array.isArray(me.quyen) ? me.quyen.includes(ma) : !!(QUYEN_CU[ma] && QUYEN_CU[ma](me)));
 
   // src/chung/ngay.js
   var TH = ["CN", "Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy"];
@@ -240,7 +252,7 @@
   }
   var TRANG_THAI_DOI = { cho_b: ["Chờ người được đề nghị trả lời", "amb"], cho_khth: ["Chờ phòng KHTH duyệt", "amb"], da_doi: ["Đã đổi", "grn"], tu_choi: ["Không đồng ý", "red"], huy: ["Đã hủy", ""] };
   var DANG_CHO_DOI = ["cho_b", "cho_khth"];
-  var QUY_TRINH_DOI = "Người được đề nghị đồng ý, phòng KHTH duyệt thì lịch đổi ngay. Trưởng khoa, điều dưỡng trưởng khoa và Ban Giám đốc nhận thông báo.";
+  var QUY_TRINH_DOI = "Người được đề nghị đồng ý, phòng KHTH duyệt thì lịch đổi ngay. Lãnh đạo khoa/phòng và Ban Giám đốc nhận thông báo.";
   function doiDuocThay(dts, me, duocXep, laQT) {
     return dts.filter((x) => x.nguoi_a === me || x.nguoi_b === me || duocXep || laQT);
   }
@@ -261,11 +273,11 @@
     C = dungDanhBa(o);
     return {
       hom,
-      laQT: !!t.la_quan_tri,
+      laQT: coQuyen("quan_tri", t),
       duocXep: C.duocXep,
       caCuaToi: o.mine || [],
       ky: o.ky || [],
-      doi: doiDuocThay(o.doi || [], t.id, C.duocXep, !!t.la_quan_tri),
+      doi: doiDuocThay(o.doi || [], t.id, C.duocXep, coQuyen("quan_tri", t)),
       toiId: t.id
     };
   }
@@ -274,7 +286,7 @@
     const coNhom = c.VT.filter((v) => v.nhom === "truc");
     if (c.duocXep) return coNhom;
     const khoaToi = (c.PM[me.id] || {}).khoa;
-    if (me.vai_tro !== "truong_khoa" || !khoaToi) return [];
+    if (!coQuyen("quan_ly_khoa", me) || !khoaToi) return [];
     return coNhom.filter((v) => (v.goi_y_khoa || []).includes(khoaToi));
   }
   var suaNhomDuoc = (c = C, me = toi()) => viTriSuaDuoc(c, me).length > 0;
@@ -312,7 +324,7 @@
   var moKy = async (ky) => thanhBang(await caTrongKy(ky.tu_ngay, ky.den_ngay));
   var taoKy2 = (tu, den) => taoKy(tu, den);
   async function xoaKy2(ky) {
-    if (!toi().la_quan_tri) throw new Error("Chỉ quản trị được xóa kỳ lịch");
+    if (!coQuyen("quan_tri")) throw new Error("Chỉ quản trị được xóa kỳ lịch");
     return xoaKy(ky.id);
   }
   async function luuKy(ky, m0, m1) {
@@ -466,7 +478,7 @@
       const [ma, id] = b.dataset.da.split("|");
       let yKien = null;
       if (ma.endsWith("0")) yKien = prompt("Lý do (không bắt buộc):") || null;
-      if (ma === "k1" && !confirm("Duyệt đổi trực? Lịch trực được cập nhật ngay; trưởng khoa, điều dưỡng trưởng khoa và Ban Giám đốc nhận thông báo.")) return;
+      if (ma === "k1" && !confirm("Duyệt đổi trực? Lịch trực được cập nhật ngay; lãnh đạo khoa/phòng và Ban Giám đốc nhận thông báo.")) return;
       if (ma === "h" && !confirm("Hủy đề nghị đổi trực này?")) return;
       b.disabled = true;
       try {

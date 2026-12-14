@@ -262,7 +262,7 @@ kiem(/\.chon2\{display:grid/.test(css), 'hai mục chọn nằm chung một kh�
 kiem(/role="tablist"/.test(doc('src/viec/giao_dien.js')) && /aria-selected=/.test(doc('src/viec/giao_dien.js')),
   'hai mục chọn khai báo đúng cho trình đọc màn hình');
 kiem(/tab==='giao'\?'toi':tab/.test(app), 'đang xem việc mình giao thì nút Việc vẫn sáng');
-kiem(/tab==='giao'&&me\.vai_tro==='nhan_vien'/.test(app),
+kiem(/tab==='giao'&&!NV\.laLanhDao\(me\)/.test(app),
   'nhân viên vào thẳng #giao thì bị đẩy về màn Việc');
 kiem(/\$\$\('\.card\[data-id\],\.vr\[data-id\]'\)/.test(doc('src/viec/giao_dien.js')),
   'bấm một hàng việc thì mở chi tiết');

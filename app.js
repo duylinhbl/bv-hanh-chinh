@@ -28,6 +28,7 @@ var BVNV = (() => {
     TEP_MIME: () => TEP_MIME,
     boQua: () => boQua,
     chuKy: () => chuKy,
+    coQuyen: () => coQuyen,
     dangKyPush: () => dangKyPush2,
     dangNhap: () => dangNhap2,
     dangXuat: () => dangXuat2,
@@ -47,6 +48,7 @@ var BVNV = (() => {
     ketNoi: () => ketNoi3,
     kiemMatKhau: () => kiemMatKhau,
     kiemTep: () => kiemTep,
+    laLanhDao: () => laLanhDao,
     linkTep: () => linkTep2,
     linkXem: () => linkXem2,
     luuKhoi: () => luuKhoi,
@@ -59,6 +61,7 @@ var BVNV = (() => {
     qAll: () => qAll,
     qDel: () => qDel,
     taiKhoiDong: () => taiKhoiDong,
+    thayVatTu: () => thayVatTu,
     thuMucDC: () => thuMucDC,
     tinhHang: () => tinhHang,
     xoaKhoi: () => xoaKhoi,
@@ -167,8 +170,22 @@ var BVNV = (() => {
   // src/chung/phien.js
   var _toi = null;
   var toi = () => _toi || typeof window !== "undefined" && window.BVAPP && window.BVAPP.me || {};
+  var QUYEN_CU = {
+    quan_tri: (m) => m.la_quan_tri,
+    toan_vien: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    quan_ly_khoa: (m) => m.vai_tro === "truong_khoa",
+    xep_lich_truc: (m) => m.duoc_xep_lich,
+    quan_ly_vat_tu: (m) => m.vai_tro === "tchc",
+    lap_don_vat_tu: (m) => m.duoc_nop_don,
+    nhap_tai_chinh: (m) => m.nhap_tc,
+    xem_tai_chinh: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    gan_icd: (m) => m.vai_tro === "bgd"
+  };
+  var coQuyen = (ma, me = toi()) => !!me && (Array.isArray(me.quyen) ? me.quyen.includes(ma) : !!(QUYEN_CU[ma] && QUYEN_CU[ma](me)));
+  var laLanhDao = (me = toi()) => coQuyen("toan_vien", me) || coQuyen("quan_ly_khoa", me);
 
   // src/khung/nghiep_vu.js
+  var thayVatTu = (m) => !!m && ["quan_tri", "quan_ly_vat_tu", "nhap_tai_chinh", "lap_don_vat_tu"].some((q) => coQuyen(q, m));
   var ketNoi3 = ketNoi2;
   var TEP_DUOI = ["doc", "docx", "xls", "xlsx", "pdf"];
   var TEP_MAX = 25 * 1024 * 1024;
@@ -528,7 +545,7 @@ const HIEU_UNG=(()=>{
 })();
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='2.5.1';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='2.6.0';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 // v221: khung app tách 3 lớp. Tệp này là GIAO DIỆN khung; luật + máy chủ ở src/khung/nghiep_vu.js → du_lieu.js,
 // đóng gói thành biến BVNV ngay trước tệp này trong app.js (tools/thu_gon.sh). Ở đây không có kết nối máy chủ.
 const NV=BVNV;NV.ketNoi(BV);
@@ -668,10 +685,10 @@ function ban(b,on=true){ if(!b)return b; b.disabled=!!on; if(on)b.setAttribute('
    (vai trò nhân viên, có cờ) không thấy nút; còn BGĐ và mọi trưởng khoa (kể cả bác sĩ) đều thấy.
    Nay chỉ còn: quản trị, người nhập chi phí (Thảo), và người được bật cờ "Nộp đơn vật tư".
    Máy chủ chặn theo đúng luật này ở hàm duoc_len_vt() trong RLS các bảng vpp_dang_ky*. */
-const thayVatTu=m=>!!m&&!!(m.la_quan_tri||m.nhap_tc||m.duoc_nop_don);
+const thayVatTu=NV.thayVatTu;
 window.thayVatTu=thayVatTu;
 function khung(){
-  const lanh=me.vai_tro!=='nhan_vien';
+  const lanh=NV.laLanhDao(me);
   // Ai thấy menu Vật tư: trưởng khoa (gồm điều dưỡng trưởng), TCHC, BGĐ, quản trị, người nhập TC.
   const vt=thayVatTu(me);
   // Quá 7 nút thì nhãn chữ chen nhau không đọc nổi — bỏ chữ, chỉ còn biểu tượng.
@@ -803,7 +820,7 @@ function ve(){
   const hd=$('#hdtoi');if(hd)hd.classList.toggle('on',tab==='tk');
   if(tab==='tc'&&!TRA_CUU)tab='toi';
   if(tab==='vt'&&!thayVatTu(me))tab='toi';
-  if(tab==='giao'&&me.vai_tro==='nhan_vien')tab='toi';
+  if(tab==='giao'&&!NV.laLanhDao(me))tab='toi';
   // Rời màn Vật tư lúc còn số lượng chờ ghi thì ghi nốt rồi hãy đi.
   if(tab!=='vt'&&window.VPP&&window.VPP.ghiNot)window.VPP.ghiNot();
   ({toi:()=>{const s=SAN;SAN=null;return viec(V=>V.dsToi(s))},giao:()=>viec(V=>V.dsGiao()),ct:()=>window.LICHCT?LICHCT.ve():mo(['ct.js'],()=>LICHCT.ve()),lt:()=>window.LICH?LICH.ve():mo(['lich.js'],()=>LICH.ve()),tc:()=>window.TRACUU?TRACUU.ve():mo(['tracuu.js'],()=>TRACUU.ve()),vt:()=>mo(['vpp.js'],()=>window.VPP.ve()),tb:()=>thongBao(T=>T.ve()),moi:()=>viec(V=>V.formViec()),tk:taiKhoan})[tab]();

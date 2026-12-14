@@ -79,6 +79,19 @@
   // src/chung/phien.js
   var _toi = null;
   var toi = () => _toi || typeof window !== "undefined" && window.BVAPP && window.BVAPP.me || {};
+  var QUYEN_CU = {
+    quan_tri: (m) => m.la_quan_tri,
+    toan_vien: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    quan_ly_khoa: (m) => m.vai_tro === "truong_khoa",
+    xep_lich_truc: (m) => m.duoc_xep_lich,
+    quan_ly_vat_tu: (m) => m.vai_tro === "tchc",
+    lap_don_vat_tu: (m) => m.duoc_nop_don,
+    nhap_tai_chinh: (m) => m.nhap_tc,
+    xem_tai_chinh: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    gan_icd: (m) => m.vai_tro === "bgd"
+  };
+  var coQuyen = (ma, me2 = toi()) => !!me2 && (Array.isArray(me2.quyen) ? me2.quyen.includes(ma) : !!(QUYEN_CU[ma] && QUYEN_CU[ma](me2)));
+  var laLanhDao = (me2 = toi()) => coQuyen("toan_vien", me2) || coQuyen("quan_ly_khoa", me2);
 
   // src/viec/nghiep_vu.js
   var NGAY = 864e5;
@@ -188,7 +201,7 @@
   function quyen(v, me2, PHs = [], GH = []) {
     const mo = !DONG.includes(v.trang_thai), B2 = dsBuoc(v);
     const laNhan = v.nguoi_nhan === me2.id, laNguoiGiao = v.nguoi_giao === me2.id;
-    const laGiao = laNguoiGiao || me2.vai_tro === "tchc" || me2.vai_tro === "bgd";
+    const laGiao = laNguoiGiao || coQuyen("toan_vien", me2);
     const laPH = PHs.includes(me2.id), phMo = laPH && mo;
     const ghCho = (GH || []).find((g) => g.trang_thai === "cho_duyet") || null;
     const opts = [];
@@ -216,12 +229,13 @@
       xinGiaHan: laNhan && !laNguoiGiao && !!v.han && ["moi", "dang_lam"].includes(v.trang_thai) && !ghCho,
       duyetGiaHan: laNguoiGiao && mo && !!ghCho,
       rutGiaHan: !!ghCho && ghCho.nguoi_xin === me2.id,
-      xoa: !!me2.la_quan_tri || laNguoiGiao
+      xoa: coQuyen("quan_tri", me2) || laNguoiGiao
     };
   }
   var boDau = (t) => (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
   var khoaNgan = (u) => (u.khoa_phong && u.khoa_phong.ten || "").replace(/^(KHOA|PHÒNG) /, "");
-  var nguoiNhanDuoc = (ds, me2) => ds.filter((u) => me2.vai_tro !== "nhan_vien" || u.id === me2.id);
+  var laQuanTri = (me2 = toi()) => coQuyen("quan_tri", me2);
+  var nguoiNhanDuoc = (ds, me2) => ds.filter((u) => laLanhDao(me2) || u.id === me2.id);
   var locNguoi = (ds, q) => {
     const x = boDau(q);
     return ds.filter((u) => !x || boDau(u.ho_ten + " " + khoaNgan(u)).includes(x));
@@ -398,8 +412,8 @@
   var conMoi = (l) => l === app().luot();
   var thietBi = () => ({ uid: app().uid, layViTri: app().viTri, nen: app().nen });
   var veHan = (h) => `Hạn <b class="han-ct">${h.chu}</b>${h.con ? ` <span class="tag han-${h.muc || "thuong"}">${h.con}</span>` : ""}`;
-  var laLanhDao = () => me().vai_tro !== "nhan_vien";
-  var chonXem = (cur) => !laLanhDao() ? "" : `<div class="chon2" role="tablist" aria-label="Xem việc">` + [["toi", "Việc được giao"], ["giao", "Việc đã giao"]].map(([k, t]) => `<button role="tab" aria-selected="${k === cur}" class="${k === cur ? "on" : ""}" data-xem="${k}">${t}</button>`).join("") + `</div>`;
+  var laLanhDao2 = () => laLanhDao(me());
+  var chonXem = (cur) => !laLanhDao2() ? "" : `<div class="chon2" role="tablist" aria-label="Xem việc">` + [["toi", "Việc được giao"], ["giao", "Việc đã giao"]].map(([k, t]) => `<button role="tab" aria-selected="${k === cur}" class="${k === cur ? "on" : ""}" data-xem="${k}">${t}</button>`).join("") + `</div>`;
   var ganChonXem = (cur) => $$("[data-xem]").forEach((b) => b.onclick = () => {
     if (b.dataset.xem !== cur) app().veTab(b.dataset.xem);
   });
@@ -500,7 +514,7 @@
       return;
     }
     if (!conMoi(l) || !khung()) return;
-    const ds = F0.nguoi, LV = F0.loai, nv = m.vai_tro === "nhan_vien";
+    const ds = F0.nguoi, LV = F0.loai, nv = !laLanhDao(m);
     khung().innerHTML = `<div class="card fgiao"><div class="f r2"><label>Tên công việc</label><input id="tt"></div><div class="f r2"><label>Nội dung</label><textarea id="ms"></textarea></div>
   <div class="f"><label>Người chủ trì${nv ? "" : " (trong phạm vi khoa/phòng được phụ trách)"}</label>
   <input id="nq" placeholder="Tìm theo tên" autocomplete="off"><select id="nn"></select><div id="pcb" class="mut" style="margin-top:6px"></div></div>
@@ -623,7 +637,7 @@
     const the1 = () => khung().querySelector(".card");
     if (q.xoa) {
       const nk = cn.filter((c) => c.nguoi_id !== m.id).length;
-      khung().insertAdjacentHTML("beforeend", `<button class="full dng" id="xoa" style="margin-top:10px"><i class="ic" data-i="xoa"></i> Xóa công việc${m.la_quan_tri && v.nguoi_giao !== m.id ? " (quản trị)" : ""}</button>`);
+      khung().insertAdjacentHTML("beforeend", `<button class="full dng" id="xoa" style="margin-top:10px"><i class="ic" data-i="xoa"></i> Xóa công việc${laQuanTri(m) && v.nguoi_giao !== m.id ? " (quản trị)" : ""}</button>`);
       $("#xoa").onclick = async () => {
         if (!confirm("Xóa công việc và toàn bộ lịch sử cập nhật? Không khôi phục được." + (nk ? "\n\nCó " + nk + " cập nhật của người khác sẽ bị xóa theo." : ""))) return;
         app().ban($("#xoa"));

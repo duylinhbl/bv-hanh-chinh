@@ -1,7 +1,7 @@
 // Lớp nghiệp vụ màn Việc: lọc, tìm, xếp, đếm, quyền, quy trình theo bước, gia hạn, kiểm form giao việc.
 // Không đụng màn hình, không biết bảng nào: chạy được bằng node (tests/viec_nghiep_vu.test.js).
 import * as DL from './du_lieu.js';
-import { toi } from '../chung/phien.js';
+import { toi, coQuyen, laLanhDao } from '../chung/phien.js';
 
 export const NGAY = 864e5, TOI_DA_THE = 6, TOI_DA_PH = 5;
 const DONG = ['da_dong', 'huy'];
@@ -91,7 +91,7 @@ export function ghiBuoc(v, boQua, ghi, toiId, luc = new Date().toISOString()) {
 export function quyen(v, me, PHs = [], GH = []) {
   const mo = !DONG.includes(v.trang_thai), B = dsBuoc(v);
   const laNhan = v.nguoi_nhan === me.id, laNguoiGiao = v.nguoi_giao === me.id;
-  const laGiao = laNguoiGiao || me.vai_tro === 'tchc' || me.vai_tro === 'bgd';
+  const laGiao = laNguoiGiao || coQuyen('toan_vien', me);
   const laPH = PHs.includes(me.id), phMo = laPH && mo;
   const ghCho = (GH || []).find(g => g.trang_thai === 'cho_duyet') || null;
   const opts = [];
@@ -112,13 +112,16 @@ export function quyen(v, me, PHs = [], GH = []) {
     xinGiaHan: laNhan && !laNguoiGiao && !!v.han && ['moi', 'dang_lam'].includes(v.trang_thai) && !ghCho,
     duyetGiaHan: laNguoiGiao && mo && !!ghCho,
     rutGiaHan: !!ghCho && ghCho.nguoi_xin === me.id,
-    xoa: !!me.la_quan_tri || laNguoiGiao };
+    xoa: coQuyen('quan_tri', me) || laNguoiGiao };
 }
 
 // ---- Form giao việc ----
 export const boDau = t => (t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 export const khoaNgan = u => ((u.khoa_phong && u.khoa_phong.ten) || '').replace(/^(KHOA|PHÒNG) /, '');
-export const nguoiNhanDuoc = (ds, me) => ds.filter(u => me.vai_tro !== 'nhan_vien' || u.id === me.id);
+// 2.6.0: lãnh đạo (điều hành toàn viện hoặc khoa/phòng) giao cho người khác; còn lại tự giao. Máy chủ kiểm phạm vi.
+export { laLanhDao };
+export const laQuanTri = (me = toi()) => coQuyen('quan_tri', me);
+export const nguoiNhanDuoc = (ds, me) => ds.filter(u => laLanhDao(me) || u.id === me.id);
 export const locNguoi = (ds, q) => { const x = boDau(q); return ds.filter(u => !x || boDau(u.ho_ten + ' ' + khoaNgan(u)).includes(x)); };
 export const ungVienPH = (ds, me, nn, PH) => ds.filter(u => u.id !== me.id && u.id !== nn && !PH.includes(u.id));
 // 2.1.1: chọn người phối hợp 2 bước, khoa/phòng trước rồi người trong khoa/phòng đó (danh sách ~100 người, rà tên lâu).

@@ -1,6 +1,6 @@
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='2.5.1';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='2.6.0';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 // v221: khung app tách 3 lớp. Tệp này là GIAO DIỆN khung; luật + máy chủ ở src/khung/nghiep_vu.js → du_lieu.js,
 // đóng gói thành biến BVNV ngay trước tệp này trong app.js (tools/thu_gon.sh). Ở đây không có kết nối máy chủ.
 const NV=BVNV;NV.ketNoi(BV);
@@ -140,10 +140,10 @@ function ban(b,on=true){ if(!b)return b; b.disabled=!!on; if(on)b.setAttribute('
    (vai trò nhân viên, có cờ) không thấy nút; còn BGĐ và mọi trưởng khoa (kể cả bác sĩ) đều thấy.
    Nay chỉ còn: quản trị, người nhập chi phí (Thảo), và người được bật cờ "Nộp đơn vật tư".
    Máy chủ chặn theo đúng luật này ở hàm duoc_len_vt() trong RLS các bảng vpp_dang_ky*. */
-const thayVatTu=m=>!!m&&!!(m.la_quan_tri||m.nhap_tc||m.duoc_nop_don);
+const thayVatTu=NV.thayVatTu;
 window.thayVatTu=thayVatTu;
 function khung(){
-  const lanh=me.vai_tro!=='nhan_vien';
+  const lanh=NV.laLanhDao(me);
   // Ai thấy menu Vật tư: trưởng khoa (gồm điều dưỡng trưởng), TCHC, BGĐ, quản trị, người nhập TC.
   const vt=thayVatTu(me);
   // Quá 7 nút thì nhãn chữ chen nhau không đọc nổi — bỏ chữ, chỉ còn biểu tượng.
@@ -275,7 +275,7 @@ function ve(){
   const hd=$('#hdtoi');if(hd)hd.classList.toggle('on',tab==='tk');
   if(tab==='tc'&&!TRA_CUU)tab='toi';
   if(tab==='vt'&&!thayVatTu(me))tab='toi';
-  if(tab==='giao'&&me.vai_tro==='nhan_vien')tab='toi';
+  if(tab==='giao'&&!NV.laLanhDao(me))tab='toi';
   // Rời màn Vật tư lúc còn số lượng chờ ghi thì ghi nốt rồi hãy đi.
   if(tab!=='vt'&&window.VPP&&window.VPP.ghiNot)window.VPP.ghiNot();
   ({toi:()=>{const s=SAN;SAN=null;return viec(V=>V.dsToi(s))},giao:()=>viec(V=>V.dsGiao()),ct:()=>window.LICHCT?LICHCT.ve():mo(['ct.js'],()=>LICHCT.ve()),lt:()=>window.LICH?LICH.ve():mo(['lich.js'],()=>LICH.ve()),tc:()=>window.TRACUU?TRACUU.ve():mo(['tracuu.js'],()=>TRACUU.ve()),vt:()=>mo(['vpp.js'],()=>window.VPP.ve()),tb:()=>thongBao(T=>T.ve()),moi:()=>viec(V=>V.formViec()),tk:taiKhoan})[tab]();

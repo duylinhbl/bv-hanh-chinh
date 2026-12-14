@@ -1,6 +1,6 @@
 // Lớp nghiệp vụ màn Thông báo: quyền phát/duyệt, tách nội dung, kiểm form. Không đụng màn hình.
 import * as DL from './du_lieu.js';
-import { toi } from '../chung/phien.js';
+import { toi, coQuyen } from '../chung/phien.js';
 
 export const NHAC_KHAN = 2, NHAC_THUONG = 24;     // giờ nhắc lại tin chưa đọc
 const PHUT10 = 10 * 60 * 1000;
@@ -8,9 +8,11 @@ const PHUT10 = 10 * 60 * 1000;
 // Quyền phát tin (chỉ để vẽ nút; máy chủ tự kiểm lại bằng pham_vi_phat()/tu_phat_duoc() khi ghi).
 // me.khoa_phat: khoa của người này được phát tin toàn viện (app.js gắn từ khoa_phong.duoc_phat_thong_bao).
 export function quyenPhat(me = toi()) {
-  const pv = me.la_quan_tri || ['bgd', 'tchc'].includes(me.vai_tro) || me.khoa_phat ? 'toan_vien'
-    : me.vai_tro === 'truong_khoa' && me.khoa_phong_id ? 'khoa' : 'khong';
-  return { pv, phat: pv !== 'khong', tuPhat: !!(me.la_quan_tri || ['truong_khoa', 'bgd', 'tchc'].includes(me.vai_tro)) };
+  // 2.6.0: theo bảng quyền (toan_vien, quan_ly_khoa), không còn đọc vai trò cũ.
+  const q = m => coQuyen(m, me);
+  const pv = q('quan_tri') || q('toan_vien') || me.khoa_phat ? 'toan_vien'
+    : q('quan_ly_khoa') && me.khoa_phong_id ? 'khoa' : 'khong';
+  return { pv, phat: pv !== 'khong', tuPhat: q('quan_tri') || q('toan_vien') || q('quan_ly_khoa') };
 }
 
 // ---- trình bày tiêu đề, nội dung (thuần chuỗi) ----
@@ -58,7 +60,8 @@ export function vaiDuyet(ct, me = toi()) {
   if (laToi) return t.trang_thai === 'tra_lai' ? 'sua' : 'cho';
   return null;
 }
-export const xoaDuoc = (t, me = toi()) => !!(me.la_quan_tri || t.nguoi_phat === me.id);
+export const laQuanTri = (me = toi()) => coQuyen('quan_tri', me);
+export const xoaDuoc = (t, me = toi()) => laQuanTri(me) || t.nguoi_phat === me.id;
 export const docTin = id => DL.docTB(id, toi().id);
 export async function duyet(id, dongY, yKien) {
   const y = String(yKien || '').trim();

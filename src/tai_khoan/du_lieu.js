@@ -4,7 +4,6 @@ import { mayChu as sb, lay } from '../chung/may_chu.js';
 
 // Hàm gộp chưa có trên máy chủ (lùi bản) thì quay về cách hỏi cũ, không để trắng màn.
 const thieuHam = e => e && (e.code === 'PGRST202' || /Could not find the function/i.test(e.message || ''));
-const COT_ND = 'id,ho_ten,ten_goi,so_dien_thoai,chuc_vu,vai_tro,la_quan_tri,nhap_tc,duoc_xep_lich,duoc_nop_don,khong_truc,hoat_dong,auth_id,khoa_phong_id';
 
 // Màn Tài khoản: quyền xem tài chính + ai chưa bật thông báo (TCHC/BGĐ) + sức khỏe hệ thống (quản trị).
 // 1 lượt tai_khoan_mo (lùi: tối đa 5 câu song song). quyen: { toanVien, quanTri } chỉ dùng khi lùi.
@@ -28,17 +27,18 @@ export async function moTaiKhoan(quyen) {
     sucKhoe: quyen.quanTri ? { saoLuu: (sl.data || [])[0] || null, kiemThu: kt.data || [], baoCao: (bc.data || [])[0] || null } : null };
 }
 
-// Người dùng & phân quyền: danh sách người (RLS: quản trị thấy hết) + danh sách khoa. 1 lượt (lùi: 2 song song).
+// Người dùng & phân quyền (2.6.0): người (mỗi người kèm chức danh, quyền hiệu lực), danh mục chức danh, quyền, khoa. 1 lượt.
 export async function dsNguoi() {
-  const r = await sb().rpc('nguoi_dung_ds');
-  if (!r.error && r.data) return { nguoi: r.data.nguoi || [], khoa: r.data.khoa || [] };
-  if (r.error && !thieuHam(r.error)) throw r.error;
-  const [a, b] = await Promise.all([sb().from('nguoi_dung').select(COT_ND).order('ho_ten'), sb().rpc('ds_khoa')]);
-  return { nguoi: lay(a) || [], khoa: lay(b) || [] };
+  const d = lay(await sb().rpc('nguoi_dung_ds')) || {};
+  return { nguoi: d.nguoi || [], chucDanh: d.chuc_danh || [], quyen: d.quyen || [], khoa: d.khoa || [] };
 }
 
-// Sửa hồ sơ + cờ quyền (RLS nd_sua_u: chỉ quản trị). Trả về dòng đã lưu để vẽ lại tại chỗ, không hỏi lại cả danh sách.
-export const suaNguoi = (id, sua) => sb().from('nguoi_dung').update(sua).eq('id', id).select(COT_ND).single().then(lay);
+// Lưu hồ sơ + chức danh + quyền trong 1 hàm máy chủ (kiểm quản trị, ghi bảng quyền, nhật ký). Trả hồ sơ đã lưu.
+export const luuNguoi = (id, f) => sb().rpc('luu_nguoi_dung', { p_id: id, p_ho_ten: f.ho_ten, p_khoa: f.khoa_phong_id,
+  p_chuc_vu: f.chuc_vu, p_chuc_danh: f.chuc_danh_ma, p_khong_truc: f.khong_truc, p_quyen: f.quyen }).then(lay);
+
+// Quyền mặc định của một chức danh (áp cho mọi người giữ chức danh đó). Trả lại cả danh sách như dsNguoi.
+export const luuChucDanh = (ma, nhanTB, quyen) => sb().rpc('luu_chuc_danh', { p_ma: ma, p_nhan_tb: nhanTB, p_quyen: quyen }).then(lay);
 
 // Tạo tài khoản, đặt lại mật khẩu, khoá, đổi số → Edge Function quan-tri-nd (cần service role, máy chủ tự kiểm quản trị).
 // Máy chủ trả 4xx kèm lý do tiếng Việt trong thân; supabase-js để thân đó ở error.context.

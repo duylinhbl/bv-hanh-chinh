@@ -64,7 +64,7 @@ async function veChiTiet(id) {
   veDuyet(ct);
   if (NV.xoaDuoc(t)) {
     const me = A().me;
-    khung().insertAdjacentHTML('beforeend', `<button class="full dng" id="xoa" style="margin-top:10px">${ic('xoa', 'Xóa thông báo này')}${me.la_quan_tri && t.nguoi_phat !== me.id ? ' (quản trị)' : ''}</button>`);
+    khung().insertAdjacentHTML('beforeend', `<button class="full dng" id="xoa" style="margin-top:10px">${ic('xoa', 'Xóa thông báo này')}${NV.laQuanTri(me) && t.nguoi_phat !== me.id ? ' (quản trị)' : ''}</button>`);
     $('#xoa').onclick = async () => {
       if (!confirm('Xóa vĩnh viễn thông báo này, người nhận sẽ không còn thấy?')) return;
       try { await NV.xoa(id); toast('Đã xóa'); ve(); } catch (e) { toast(e.message || e); }

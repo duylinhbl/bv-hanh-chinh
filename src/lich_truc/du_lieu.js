@@ -66,7 +66,7 @@ export async function xoaNhom(id) {
 
 export async function taoDoi(p) { return lay(await sb().rpc('tao_doi_truc', p)); }
 // Trả lời / duyệt / hủy 1 đề nghị đổi trực (2.5.0). buoc: b (người được đề nghị), k (phòng KHTH duyệt), h (hủy).
-// Trưởng khoa, điều dưỡng trưởng khoa, BGĐ chỉ nhận thông báo do máy chủ gửi khi KHTH duyệt, không có bước duyệt.
+// Lãnh đạo khoa/phòng (theo chức danh), BGĐ chỉ nhận thông báo do máy chủ gửi khi KHTH duyệt, không có bước duyệt.
 export async function xuLyDoi(buoc, id, dongY, yKien) {
   const goi = { b: 'tra_loi_doi_b', k: 'khth_duyet_doi' }[buoc];
   if (buoc === 'h') return lay(await sb().rpc('huy_doi_truc', { p_id: id }));

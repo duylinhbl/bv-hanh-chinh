@@ -118,7 +118,7 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   sb = sbGia({ 'rpc:lich_ct_mo': { data: { quyen: true, ev: [{ id: 'e1', ngay: '2026-12-11', nguoi_tao: 'u1' }, { id: 'e2', ngay: '2026-12-11', huy: true }], tp: [{ lich_id: 'e1', nguoi_id: 'u1' }], tk: [{ lich_id: 'e1', khoa_id: 'kb' }] } } }); MC.datMayChu(sb);
   const t = await CT.moThang(2026, 11);
   kiem(sb.goi.length === 1 && t.quyen && t.emap.e1.tp[0] === 'u1' && t.emap.e1.khoa[0] === 'kb' && t.co['2026-12-11'] === 1, 'mở tháng: 1 lượt hỏi; danh bạ lấy trên máy; lịch hủy không tính chấm');
-  kiem(CT.tenNguoi('u1') === 'Bùi Lê Duy Linh' && CT.duocSuaXoa(t.emap.e1, { id: 'u1' }) && !CT.duocSuaXoa(t.emap.e1, { id: 'u2' }) && CT.duocSuaXoa(t.emap.e1, { id: 'u2', la_quan_tri: true }), 'chỉ người tạo hoặc quản trị được sửa/xóa');
+  kiem(CT.tenNguoi('u1') === 'Bùi Lê Duy Linh' && CT.duocSuaXoa(t.emap.e1, { id: 'u1' }) && !CT.duocSuaXoa(t.emap.e1, { id: 'u2' }) && CT.duocSuaXoa(t.emap.e1, { id: 'u2', laQT: true }), 'chỉ người tạo hoặc quản trị được sửa/xóa');
   sb = sbGia({ 'rpc:lich_ct_form': { data: { khoa: [{ id: 'kb', ten: 'KHOA KHÁM BỆNH' }], nguoi: PL, lanh_dao: [{ khoa_id: 'kb', ho_ten: 'BS A' }] } } }); MC.datMayChu(sb);
   const F1 = await CT.moForm(), F2 = await CT.moForm();
   kiem(sb.goi.length === 1 && F1.PL.length === 2 && F2.khoa[0].al.includes('kb') && CT.lanhDaoKhoa(F1.LD, 'kb') === 'BS A', 'mở form: 1 lượt lich_ct_form, mở lại trong 10 phút không hỏi nữa');
@@ -134,7 +134,7 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   kiem(k0.size === 1 && k1.size === 2 && [...k2].join() === 'kn' && k3.size === 2, 'tick/bỏ tick khoa: trả tập mới, không trùng, không sửa tập cũ');
   kiem(CT.nguoiNhanKhoa(LD1, ks1, new Set()) === 'Chưa chọn khoa/phòng', 'chưa tick khoa: ghi rõ chưa chọn');
   kiem(CT.nguoiNhanKhoa(LD1, ks1, new Set(['kn', 'kb'])) === 'Nhận thông báo: BS A, BS Lộc, ĐD Phượng', 'tick khoa: liệt kê trưởng khoa, điều dưỡng trưởng theo thứ tự danh sách khoa');
-  kiem(/chưa có trưởng khoa/.test(CT.nguoiNhanKhoa(LD1, ks1, new Set(['kd']))), 'khoa chưa có lãnh đạo: ghi rõ, không để trống');
+  kiem(/chưa có lãnh đạo nhận thông báo/.test(CT.nguoiNhanKhoa(LD1, ks1, new Set(['kd']))), 'khoa chưa có lãnh đạo: ghi rõ, không để trống');
   sb = sbGia({ 'from:lich_cong_tac': { data: [], error: null } }); MC.datMayChu(sb);
   loi = ''; try { await CT.xoa('e1'); } catch (e) { loi = e.message; }
   kiem(/chỉ người tạo được xóa/.test(loi), 'xóa lịch người khác: máy chủ chặn, báo rõ');

@@ -47,43 +47,74 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   may({ 'rpc:tai_khoan_mo': { data: null, error: { message: 'mất kết nối' } } });
   kiem(await sai(() => NV.moTaiKhoan(NVN)) === 'mất kết nối', 'lỗi thật thì báo, không lùi bừa');
 
+  console.log('Quyền theo bảng quyền (2.6.0)');
+  kiem(q({ quyen: ['quan_tri'] }).quanTri && q({ quyen: ['quan_tri'] }).quanLyVatTu && !q({ quyen: ['quan_tri'] }).toanVien, 'quản trị theo bảng quyền: đủ nút quản lý, không tự có điều hành toàn viện');
+  kiem(!q({ vai_tro: 'tchc', la_quan_tri: true, quyen: [] }).quanTri, 'đã có danh sách quyền thì bỏ qua cột cũ hoàn toàn');
+  kiem(q({ quyen: ['toan_vien'] }).loaiViec && !q({ quyen: ['toan_vien'] }).quanLyVatTu, 'điều hành toàn viện: loại việc, không quản lý vật tư');
+  kiem(NV.vaoDuoc({ quyen: ['quan_tri'] }) && !NV.vaoDuoc({ quyen: ['toan_vien', 'quan_ly_khoa'] }), 'chỉ quyền Quản trị vào màn Người dùng');
+
   console.log('Người dùng & phân quyền');
-  const DS = [{ id: 'a', ho_ten: 'Nguyễn Văn Ấn', so_dien_thoai: '0909111222', vai_tro: 'nhan_vien', hoat_dong: true, auth_id: 'x', khoa_phong_id: 'k1', la_quan_tri: true },
-    { id: 'b', ho_ten: 'Trần Thị Bình', so_dien_thoai: '0912000111', vai_tro: 'tchc', hoat_dong: true, auth_id: null, khoa_phong_id: 'k2', nhap_tc: true },
-    { id: 'c', ho_ten: 'Lê Cũ', so_dien_thoai: '', vai_tro: 'nhan_vien', hoat_dong: false, auth_id: 'y', khoa_phong_id: 'k1', khong_truc: true }];
+  const DS = [{ id: 'a', ho_ten: 'Nguyễn Văn Ấn', so_dien_thoai: '0909111222', chuc_danh_ma: 'nhan_vien', hoat_dong: true, auth_id: 'x', khoa_phong_id: 'k1', quyen: ['quan_tri'] },
+    { id: 'b', ho_ten: 'Trần Thị Bình', so_dien_thoai: '0912000111', chuc_danh_ma: 'truong_phong', hoat_dong: true, auth_id: null, khoa_phong_id: 'k2', quyen: ['quan_ly_khoa', 'nhap_tai_chinh'],
+      quyen_them: [{ ma: 'quan_ly_khoa', khoa_phong_id: 'k1' }] },
+    { id: 'c', ho_ten: 'Lê Cũ', so_dien_thoai: '', chuc_danh_ma: 'nhan_vien', hoat_dong: false, auth_id: 'y', khoa_phong_id: 'k1', khong_truc: true, quyen: ['quan_tri'] }];
   const KHOA = [{ id: 'k1', ten: 'KHOA NỘI' }, { id: 'k2', ten: 'PHÒNG TCHC' }];
-  sb = may({ 'rpc:nguoi_dung_ds': { data: { nguoi: DS, khoa: KHOA }, error: null } });
+  const CD = [{ ma: 'truong_phong', ten: 'Trưởng phòng', duoc_nhan_tb_khoa: true, quyen: ['quan_ly_khoa'] },
+    { ma: 'dieu_duong_truong_khoa', ten: 'Điều dưỡng trưởng khoa', duoc_nhan_tb_khoa: true, quyen: ['quan_ly_khoa', 'lap_don_vat_tu'] },
+    { ma: 'nhan_vien', ten: 'Nhân viên', duoc_nhan_tb_khoa: false, quyen: [] }];
+  const DQ = ['quan_tri', 'toan_vien', 'quan_ly_khoa', 'xep_lich_truc', 'quan_ly_vat_tu', 'ky_phieu_vat_tu', 'lap_don_vat_tu', 'nhap_tai_chinh', 'xem_tai_chinh', 'gan_icd']
+    .map(ma => ({ ma, ten: ma, theo_khoa: ['quan_ly_khoa', 'lap_don_vat_tu'].includes(ma) }));
+  const DSRPC = { data: { nguoi: DS, khoa: KHOA, chuc_danh: CD, quyen: DQ }, error: null };
+  sb = may({ 'rpc:nguoi_dung_ds': DSRPC });
   await NV.napNguoi();
-  kiem(sb.goi.length === 1 && NV.nguoi().ds.length === 3 && NV.tenKhoa('k2') === 'PHÒNG TCHC', 'mở màn: 1 lượt nguoi_dung_ds (trước: 2)');
-  sb = may({ 'rpc:nguoi_dung_ds': THIEU, 'from:nguoi_dung': { data: DS, error: null }, 'rpc:ds_khoa': { data: KHOA, error: null } });
-  await NV.napNguoi();
-  kiem(sb.goi.length === 3 && NV.nguoi().khoa.length === 2 && sb.goi[1].chuoi.some(c => c[0] === 'order' && c[1] === 'ho_ten'), 'máy chủ cũ: lùi về hỏi bảng + ds_khoa song song');
+  kiem(sb.goi.length === 1 && NV.nguoi().ds.length === 3 && NV.tenKhoa('k2') === 'PHÒNG TCHC' && NV.nguoi().chucDanh.length === 3 && NV.nguoi().quyen.length === 10, 'mở màn: 1 lượt nguoi_dung_ds, có danh mục chức danh và quyền');
+  kiem(NV.tenChucDanh('truong_phong') === 'Trưởng phòng' && NV.tenChucDanh('khong_co') === 'Nhân viên' && NV.macDinh('dieu_duong_truong_khoa').join() === 'quan_ly_khoa,lap_don_vat_tu', 'tên chức danh, quyền mặc định');
+  may({ 'rpc:nguoi_dung_ds': { data: null, error: { message: 'mất kết nối' } } });
+  kiem(await sai(() => NV.napNguoi()) === 'mất kết nối', 'lỗi máy chủ thì báo, không lùi về đọc cột quyền cũ');
+  MC.datMayChu(sbGia({ 'rpc:nguoi_dung_ds': DSRPC })); await NV.napNguoi();
   kiem(NV.locNguoi(DS, { loc: 'van an' }).map(n => n.id).join() === 'a', 'tìm tên không dấu');
   kiem(NV.locNguoi(DS, { loc: '0912' }).map(n => n.id).join() === 'b', 'tìm theo số điện thoại');
   kiem(NV.locNguoi(DS, { locKhoa: 'k1' }).length === 2 && NV.locNguoi(DS, { chuaTK: true }).map(n => n.id).join() === 'b', 'lọc theo khoa; lọc người chưa có tài khoản (bỏ người đã khoá)');
-  kiem(NV.demQuanTri(DS) === 1 && NV.demChuaTK(DS) === 1, 'đếm quản trị đang hoạt động và người chưa có tài khoản');
-  kiem(NV.nhanQuyen(DS[1]).map(x => x.join(':')).join('|') === 'Nhập chi phí:|Chưa có tài khoản:amb' && NV.nhanQuyen(DS[2]).map(x => x[0]).join() === 'Không trực,Đã khoá', 'nhãn quyền đúng thứ tự, đúng kiểu');
+  kiem(NV.demQuanTri(DS) === 1 && NV.demChuaTK(DS) === 1, 'đếm quản trị đang hoạt động (theo bảng quyền) và người chưa có tài khoản');
+  kiem(NV.nhanQuyen(DS[1]).map(x => x.join(':')).join('|') === 'Điều hành khoa/phòng:|Nhập tài chính:|Chưa có tài khoản:amb' && NV.nhanQuyen(DS[2]).map(x => x[0]).join() === 'Quản trị,Không trực,Đã khoá', 'nhãn quyền theo bảng quyền, đúng thứ tự, đúng kiểu');
+  kiem(NV.demTheoChucDanh(DS, 'nhan_vien') === 1, 'đếm người đang giữ chức danh (bỏ người đã khoá)');
 
-  console.log('Lưu hồ sơ');
-  kiem(await sai(() => NV.luuNguoi('a', { ho_ten: ' A ' })) === 'Họ tên quá ngắn', 'họ tên dưới 2 chữ: chặn ngay, không hỏi máy chủ');
-  sb = may({ 'from:nguoi_dung': ch => ({ data: { ...DS[1], ...ch.find(c => c[0] === 'update')[1] }, error: null }) });
-  await NV.napNguoi().catch(() => {});
-  MC.datMayChu(sb); sb.goi.length = 0;
+  console.log('Đổi chức danh trong form');
+  kiem(NV.doiChucDanh(['quan_ly_khoa', 'nhap_tai_chinh'], ['quan_ly_khoa'], []).join() === 'nhap_tai_chinh', 'trưởng phòng xuống nhân viên: bỏ quyền của chức danh cũ, giữ quyền cấp riêng');
+  kiem(NV.doiChucDanh(['nhap_tai_chinh'], [], ['quan_ly_khoa', 'lap_don_vat_tu']).sort().join() === 'lap_don_vat_tu,nhap_tai_chinh,quan_ly_khoa', 'nhân viên lên ĐD trưởng khoa: thêm quyền mặc định mới');
+  kiem(NV.doiChucDanh(['quan_ly_khoa'], ['quan_ly_khoa'], ['quan_ly_khoa', 'lap_don_vat_tu']).sort().join() === 'lap_don_vat_tu,quan_ly_khoa', 'quyền có ở cả hai chức danh: giữ');
+  kiem(NV.nguonQuyen('quan_ly_khoa', 'truong_phong', true) === 'theo chức danh' && NV.nguonQuyen('nhap_tai_chinh', 'truong_phong', true) === 'cấp riêng'
+    && NV.nguonQuyen('quan_ly_khoa', 'truong_phong', false) === 'đã thu lại so với chức danh' && NV.nguonQuyen('gan_icd', 'nhan_vien', false) === '', 'ghi rõ quyền theo chức danh, cấp riêng hay đã thu lại');
+  kiem(NV.khoaThem(DS[1], 'quan_ly_khoa') === 'k1' && NV.khoaThem(DS[1], 'lap_don_vat_tu') === '', 'khoa/phòng cấp thêm cho quyền theo khoa');
+
+  console.log('Lưu hồ sơ, chức danh, quyền');
+  kiem(await sai(() => NV.luuNguoi('a', { ho_ten: ' A ', chuc_danh_ma: 'nhan_vien' })) === 'Họ tên quá ngắn', 'họ tên dưới 2 chữ: chặn ngay, không hỏi máy chủ');
+  kiem(await sai(() => NV.luuNguoi('a', { ho_ten: 'Nguyễn Văn Ấn' })) === 'Chọn chức danh', 'thiếu chức danh: chặn ngay');
+  const than = NV.thanLuu({ ho_ten: 'X Y', khoa_phong_id: '', chuc_vu: ' ', chuc_danh_ma: 'truong_phong', khong_truc: 1,
+    quyen: ['quan_ly_khoa', 'nhap_tai_chinh', 'nhap_tai_chinh', 'vai_tro_la'], khoa_them: { quan_ly_khoa: 'k1' } });
+  kiem(than.khoa_phong_id === null && than.chuc_vu === null && than.khong_truc === true && than.quyen.length === 2
+    && than.quyen[0].ma === 'quan_ly_khoa' && than.quyen[0].khoa_them === 'k1' && than.quyen[1].khoa_them === null, 'gói gửi máy chủ: trống thành null, bỏ trùng, bỏ mã quyền lạ, kèm khoa cấp thêm');
+  sb = may({ 'rpc:luu_nguoi_dung': p => ({ data: { ...DS[1], ho_ten: p.p_ho_ten, chuc_danh_ma: p.p_chuc_danh, quyen: p.p_quyen.map(x => x.ma) }, error: null }) });
   NV.nguoi().ds = DS.map(x => ({ ...x }));
-  const dong = await NV.luuNguoi('b', { ho_ten: '  Trần   Thị Bình Mới ', vai_tro: 'tchc', khoa_phong_id: '', chuc_vu: ' ', la_quan_tri: true, nhap_tc: 0 });
-  const up = sb.goi[0].chuoi.find(c => c[0] === 'update')[1];
-  kiem(sb.goi.length === 1 && sb.goi[0].chuoi.some(c => c[0] === 'select'), 'lưu: 1 lượt, lấy lại dòng đã lưu (trước: 3 — lưu rồi nạp lại cả danh sách)');
-  kiem(up.ho_ten === 'Trần Thị Bình Mới' && up.khoa_phong_id === null && up.chuc_vu === null && up.la_quan_tri === true && up.nhap_tc === false && up.duoc_nop_don === false, 'chuẩn hoá họ tên, trống thì null, đủ 5 cờ quyền');
-  kiem(!('so_dien_thoai' in up), 'không ghi thẳng số điện thoại (số là tên đăng nhập)');
-  kiem(NV.timNguoi('b').ho_ten === 'Trần Thị Bình Mới' && dong.la_quan_tri, 'vá dòng tại chỗ, không hỏi lại');
-  may({ 'from:nguoi_dung': { data: null, error: { message: 'Phải còn ít nhất 1 quản trị đang hoạt động' } } });
-  kiem(await sai(() => NV.luuNguoi('a', { ho_ten: 'Nguyễn Văn Ấn' })) === 'Phải còn ít nhất một quản trị. Chỉ định quản trị khác trước.', 'chạm chốt quản trị cuối cùng: báo tiếng Việt dễ hiểu');
+  const dong = await NV.luuNguoi('b', { ho_ten: '  Trần   Thị Bình Mới ', chuc_danh_ma: 'dieu_duong_truong_khoa', khoa_phong_id: 'k2', chuc_vu: '', quyen: ['quan_ly_khoa', 'lap_don_vat_tu'] });
+  const p0 = sb.goi[0].p;
+  kiem(sb.goi.length === 1 && sb.goi[0].ten === 'luu_nguoi_dung', 'lưu: 1 lượt hàm luu_nguoi_dung (kiểm quản trị, ghi bảng quyền, nhật ký trong 1 giao dịch)');
+  kiem(p0.p_id === 'b' && p0.p_ho_ten === 'Trần Thị Bình Mới' && p0.p_chuc_danh === 'dieu_duong_truong_khoa' && p0.p_khoa === 'k2' && p0.p_chuc_vu === null && p0.p_khong_truc === false && p0.p_quyen.length === 2, 'chuẩn hoá họ tên, gửi đủ chức danh, quyền');
+  kiem(!('p_so_dien_thoai' in p0) && !Object.keys(p0).some(k => /vai_tro|la_quan_tri|nhap_tc|duoc_/.test(k)), 'không ghi số điện thoại, không ghi cột quyền cũ');
+  kiem(NV.timNguoi('b').ho_ten === 'Trần Thị Bình Mới' && dong.quyen.includes('lap_don_vat_tu'), 'vá dòng tại chỗ, không hỏi lại');
+  may({ 'rpc:luu_nguoi_dung': { data: null, error: { message: 'Phải còn ít nhất 1 quản trị đang hoạt động' } } });
+  kiem(await sai(() => NV.luuNguoi('a', { ho_ten: 'Nguyễn Văn Ấn', chuc_danh_ma: 'nhan_vien' })) === 'Phải còn ít nhất một quản trị. Chỉ định quản trị khác trước.', 'chạm chốt quản trị cuối cùng: báo tiếng Việt dễ hiểu');
+  sb = may({ 'rpc:luu_chuc_danh': p => ({ data: { nguoi: DS, khoa: KHOA, chuc_danh: CD.map(c => c.ma === p.p_ma ? { ...c, quyen: p.p_quyen, duoc_nhan_tb_khoa: p.p_nhan_tb } : c), quyen: DQ }, error: null }) });
+  await NV.luuChucDanh('truong_phong', 1, ['quan_ly_khoa', 'xem_tai_chinh', 'xem_tai_chinh']);
+  kiem(sb.goi.length === 1 && sb.goi[0].p.p_nhan_tb === true && sb.goi[0].p.p_quyen.join() === 'quan_ly_khoa,xem_tai_chinh' && NV.macDinh('truong_phong').includes('xem_tai_chinh'), 'lưu quyền mặc định chức danh: 1 lượt, nhận lại cả danh sách');
+  may({ 'rpc:luu_chuc_danh': { data: null, error: { message: 'new row violates row-level security policy' } } });
+  kiem(await sai(() => NV.luuChucDanh('x', false, [])) === 'Chức năng dành cho quản trị', 'không phải quản trị: báo rõ');
   kiem(NV.loiVN('duplicate key value violates unique constraint "nd_sdt"') === 'Số điện thoại này đã có tài khoản', 'lỗi trùng khoá tiếng Anh: đổi thành câu tiếng Việt');
   kiem(NV.loiVN('new row violates row-level security policy') === 'Chức năng dành cho quản trị', 'lỗi RLS: báo chỉ quản trị');
 
   console.log('Tài khoản đăng nhập (qua máy chủ quản trị)');
   kiem(NV.kiemSoMoi(DS[0], '0909 111 222') === 'Số không đổi' && NV.kiemSoMoi(DS[0], '0909') === 'Số điện thoại phải có 9-11 chữ số' && NV.kiemSoMoi(DS[0], '0988777666') === null, 'đổi số: chặn số trùng, sai độ dài');
-  sb = may({ 'rpc:nguoi_dung_ds': { data: { nguoi: DS, khoa: KHOA }, error: null } }, b => ({ data: { ok: true, mat_khau: 'K7mP' }, error: null }));
+  sb = may({ 'rpc:nguoi_dung_ds': DSRPC }, b => ({ data: { ok: true, mat_khau: 'K7mP' }, error: null }));
   r = await NV.quanTri('tao_tk', { nguoi_id: 'b' });
   kiem(r.ok && r.data.mat_khau === 'K7mP' && sb.goi.map(g => g.ten).join() === 'quan-tri-nd,nguoi_dung_ds', 'tạo tài khoản: 1 lượt máy chủ + 1 lượt nạp lại (trước: 1 + 2)');
   kiem(sb.goi[0].p.action === 'tao_tk' && sb.goi[0].p.nguoi_id === 'b', 'gửi đúng việc và người');

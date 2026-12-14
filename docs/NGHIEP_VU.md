@@ -2271,3 +2271,10 @@ Bối cảnh: tới 14/12 chưa có lượt đổi trực nào qua app; tài x�
 - Yêu cầu anh Linh 14/12: người lập lịch (Thảo) tick khoa/phòng thay vì nhớ tên để gõ.
 - Thành phần tham dự: Toàn viện (ở đầu) → danh sách ô tick khoa/phòng → từng người. Tick Toàn viện thì ẩn danh sách khoa/phòng; khoa đã tick trước đó vẫn được giữ và gửi kèm (lãnh đạo khoa vẫn chỉ nhận 1 thông báo cho mỗi lịch).
 - Thông báo theo khoa/phòng không đổi: trưởng khoa và điều dưỡng trưởng (vai trò truong_khoa) cùng BGĐ của khoa/phòng đã tick.
+
+## 2.6.0 – Chức danh tách khỏi quyền (14/12/2026)
+- Yêu cầu anh Linh 14/12: "DB nó phải có 1 bảng phân quyền riêng", "Thảo làm nhiều thứ tui giao lắm, nhưng bạn ấy đâu phải là trưởng khoa hay trưởng phòng".
+- Chức danh trả lời "người này là ai": lãnh đạo khoa/phòng (dm_chuc_danh.duoc_nhan_tb_khoa) nhận thông báo theo khoa (lịch công tác, đổi trực, nhắc việc của khoa).
+- Quyền trả lời "người này được làm gì": quyền hiệu lực = quyền mặc định của chức danh + quyền cấp riêng − quyền thu lại (nguoi_dung_quyen.duoc_cap). Quyền theo khoa (Điều hành khoa/phòng, Lập đơn vật tư) áp cho khoa của người đó, cấp thêm được khoa khác.
+- Máy chủ kiểm bằng co_quyen(); app hỏi qua coQuyen() ở src/chung/phien.js, đọc danh sách quyền khởi động trả về (me.quyen). Cột vai_tro và các cờ cũ giữ làm bản sao cho tương thích, không dùng để kiểm quyền.
+- Phải luôn còn ít nhất 1 quản trị đang hoạt động (trigger chan_mat_quan_tri, kiểm cuối giao dịch).

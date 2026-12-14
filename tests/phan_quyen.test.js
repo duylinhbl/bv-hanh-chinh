@@ -16,10 +16,10 @@ const fn  = G('supabase/functions/quan-tri-nd/index.ts');
 console.log('Người dùng & phân quyền');
 
 // ---------- ai được vào ----------
-kiem(/if \(!NV\.vaoDuoc\(A\(\)\.me\)\) return toast\('Chức năng dành cho quản trị/.test(js) && /export const vaoDuoc = \(me = toi\(\)\) => !!me\.la_quan_tri;/.test(js), 'không phải quản trị thì không vào được màn');
-kiem(/q\.quanTri \? `<button class="sec full" id="ndql"/.test(js) && /quanTri: !!me\.la_quan_tri,/.test(js),
+kiem(/if \(!NV\.vaoDuoc\(A\(\)\.me\)\) return toast\('Chức năng dành cho quản trị/.test(js) && /export const vaoDuoc = \(me = toi\(\)\) => coQuyen\('quan_tri', me\);/.test(js), 'không phải quản trị thì không vào được màn');
+kiem(/q\.quanTri \? `<button class="sec full" id="ndql"/.test(js) && /quanTri: q\('quan_tri'\),/.test(js),
   'nút chỉ hiện với quản trị');
-kiem(/la_quan_tri \|\| !toi\.hoat_dong\) return tra\(\{ loi: 'Chỉ quản trị/.test(fn),
+kiem(/if \(!toi\?\.hoat_dong\) return tra\(\{ loi: 'Chỉ quản trị/.test(fn) && /if \(laQt !== true\) return tra/.test(fn),
   'máy chủ tự kiểm người gọi là quản trị, không tin giao diện');
 kiem(/const jwt = \(req\.headers\.get\('Authorization'\)/.test(fn),
   'máy chủ xác định người gọi bằng phiên đăng nhập thật');
@@ -43,12 +43,13 @@ kiem(/0\/O, 1\/l\/I/.test(fn), 'mật khẩu tạm bỏ ký tự dễ nhìn nh�
 kiem(!/mat_khau/.test(js.split('khoeMatKhau')[0].split('window.ND')[0].match(/localStorage[^\n]*/g) || ''),
   'không lưu mật khẩu tạm vào máy');
 
-// ---------- các cờ quyền ----------
-for (const c of ['la_quan_tri', 'nhap_tc', 'duoc_xep_lich', 'khong_truc'])
-  kiem(new RegExp("\\['" + c + "'").test(js), 'sửa được cờ ' + c);
-for (const v of ['nhan_vien', 'truong_khoa', 'tchc', 'bgd'])
-  kiem(new RegExp(v + ':').test(js), 'đổi được vai trò ' + v);
-kiem(/<em>\$\{g\}<\/em>/.test(js), 'mỗi cờ quyền có một dòng giải thích nó mở ra cái gì');
+// ---------- chức danh và quyền (2.6.0) ----------
+kiem(/chonCD\('ndcdm', n\.chuc_danh_ma\)/.test(js) && /chonCD\('ndtcd', 'nhan_vien'\)/.test(js), 'chọn chức danh khi sửa và khi thêm người');
+kiem(/data-q="\$\{q\.ma\}"/.test(js) && /NV\.nguoi\(\)\.quyen\.map/.test(js), 'tick quyền theo danh mục quyền máy chủ trả về (không cố định trong mã)');
+kiem(/<em>\$\{esc\(q\.mo_ta \|\| ''\)\}/.test(js), 'mỗi quyền có một dòng giải thích nó mở ra cái gì');
+kiem(/id="ndkt"/.test(js) && /khong_truc: \$\('#ndkt'\)\.checked/.test(js), 'vẫn đánh dấu được người không xếp trực');
+kiem(/rpc\('luu_nguoi_dung'/.test(js) && /rpc\('luu_chuc_danh'/.test(js) && !/from\('nguoi_dung'\)\.update/.test(js), 'lưu qua hàm máy chủ (kiểm quản trị, nhật ký), không ghi thẳng bảng người dùng');
+kiem(/Bỏ quyền Quản trị của chính mình\?/.test(js), 'tự bỏ quyền Quản trị của mình thì hỏi lại trước');
 
 // ---------- dọn tài khoản mồ côi ----------
 kiem(/await sv\.auth\.admin\.deleteUser\(au\.user\.id\)/.test(fn),

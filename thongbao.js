@@ -68,14 +68,27 @@
   // src/chung/phien.js
   var _toi = null;
   var toi = () => _toi || typeof window !== "undefined" && window.BVAPP && window.BVAPP.me || {};
+  var QUYEN_CU = {
+    quan_tri: (m) => m.la_quan_tri,
+    toan_vien: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    quan_ly_khoa: (m) => m.vai_tro === "truong_khoa",
+    xep_lich_truc: (m) => m.duoc_xep_lich,
+    quan_ly_vat_tu: (m) => m.vai_tro === "tchc",
+    lap_don_vat_tu: (m) => m.duoc_nop_don,
+    nhap_tai_chinh: (m) => m.nhap_tc,
+    xem_tai_chinh: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    gan_icd: (m) => m.vai_tro === "bgd"
+  };
+  var coQuyen = (ma, me = toi()) => !!me && (Array.isArray(me.quyen) ? me.quyen.includes(ma) : !!(QUYEN_CU[ma] && QUYEN_CU[ma](me)));
 
   // src/thong_bao/nghiep_vu.js
   var NHAC_KHAN = 2;
   var NHAC_THUONG = 24;
   var PHUT10 = 10 * 60 * 1e3;
   function quyenPhat(me = toi()) {
-    const pv = me.la_quan_tri || ["bgd", "tchc"].includes(me.vai_tro) || me.khoa_phat ? "toan_vien" : me.vai_tro === "truong_khoa" && me.khoa_phong_id ? "khoa" : "khong";
-    return { pv, phat: pv !== "khong", tuPhat: !!(me.la_quan_tri || ["truong_khoa", "bgd", "tchc"].includes(me.vai_tro)) };
+    const q = (m) => coQuyen(m, me);
+    const pv = q("quan_tri") || q("toan_vien") || me.khoa_phat ? "toan_vien" : q("quan_ly_khoa") && me.khoa_phong_id ? "khoa" : "khong";
+    return { pv, phat: pv !== "khong", tuPhat: q("quan_tri") || q("toan_vien") || q("quan_ly_khoa") };
   }
   var catTu = (s, n) => {
     s = String(s || "").trim();
@@ -118,7 +131,8 @@
     if (laToi) return t.trang_thai === "tra_lai" ? "sua" : "cho";
     return null;
   }
-  var xoaDuoc = (t, me = toi()) => !!(me.la_quan_tri || t.nguoi_phat === me.id);
+  var laQuanTri = (me = toi()) => coQuyen("quan_tri", me);
+  var xoaDuoc = (t, me = toi()) => laQuanTri(me) || t.nguoi_phat === me.id;
   var docTin = (id) => docTB(id, toi().id);
   async function duyet(id, dongY, yKien) {
     const y = String(yKien || "").trim();
@@ -233,7 +247,7 @@
     veDuyet(ct);
     if (xoaDuoc(t)) {
       const me = app().me;
-      khung().insertAdjacentHTML("beforeend", `<button class="full dng" id="xoa" style="margin-top:10px">${ic("xoa", "Xóa thông báo này")}${me.la_quan_tri && t.nguoi_phat !== me.id ? " (quản trị)" : ""}</button>`);
+      khung().insertAdjacentHTML("beforeend", `<button class="full dng" id="xoa" style="margin-top:10px">${ic("xoa", "Xóa thông báo này")}${laQuanTri(me) && t.nguoi_phat !== me.id ? " (quản trị)" : ""}</button>`);
       $("#xoa").onclick = async () => {
         if (!confirm("Xóa vĩnh viễn thông báo này, người nhận sẽ không còn thấy?")) return;
         try {

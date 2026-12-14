@@ -1,7 +1,7 @@
 // LỚP NGHIỆP VỤ — Lịch công tác. Tách chữ dán nhanh, tìm người, quyền sửa/xóa, chuẩn bị dữ liệu lưu.
 // Không đụng DOM, không gọi thẳng máy chủ → kiểm thử được bằng node.
 import * as DL from './du_lieu.js';
-import { toi } from '../chung/phien.js';
+import { toi, coQuyen } from '../chung/phien.js';
 import { iso, add, monday, p2 } from '../chung/ngay.js';
 
 // ---------- Giờ, chữ ----------
@@ -71,7 +71,7 @@ export function apDanNhanh(txt, e, sel, kh, PL, khoa, homIso) {
 export function khungThang(y, m) { const tu = monday(iso(new Date(y, m, 1))), den = add(monday(iso(new Date(y, m + 1, 0))), 6); return { tu, den }; }
 export const demTheoNgay = ev => { const co = {}; (ev || []).forEach(e => { if (!e.huy) co[e.ngay] = (co[e.ngay] || 0) + 1; }); return co; };
 export const tuanCua = ngay => Array.from({ length: 7 }, (_, i) => add(monday(ngay), i));
-export const duocSuaXoa = (e, t) => e.nguoi_tao === t.id || !!t.la_quan_tri;
+export const duocSuaXoa = (e, t) => e.nguoi_tao === t.id || !!t.laQT;
 
 let TEN = {};                              // id → {ho_ten, chuc_vu} trong phiên
 export const tenNguoi = id => (TEN[id] || {}).ho_ten || '?';
@@ -86,7 +86,7 @@ export async function moThang(y, m) {
   const { tu, den } = khungThang(y, m), t = toi(), d = await DL.lichTrongKhoang(tu, den);
   const ev = d.ev || [];
   const emap = Object.fromEntries(ev.map(e => [e.id, { ...e, tp: d.tp[e.id] || [], khoa: d.tk[e.id] || [] }]));
-  return { tu, den, ev, tp: d.tp, emap, quyen: d.quyen || !!t.la_quan_tri, toiId: t.id, laQT: !!t.la_quan_tri, co: demTheoNgay(ev) };
+  return { tu, den, ev, tp: d.tp, emap, quyen: d.quyen || coQuyen('quan_tri', t), toiId: t.id, laQT: coQuyen('quan_tri', t), co: demTheoNgay(ev) };
 }
 
 // Form: khoa/người/lãnh đạo ít đổi → giữ 10 phút trong phiên, mở lại form không phải hỏi.
@@ -101,7 +101,7 @@ export const datKhoa = (kh, id, co) => { const s = new Set(kh); if (co) s.add(id
 // Dòng tóm tắt dưới danh sách ô tick: lãnh đạo khoa/phòng sẽ nhận thông báo.
 export function nguoiNhanKhoa(LD, ks, kh) {
   const ten = (ks || []).filter(k => kh.has(k.id)).map(k => lanhDaoKhoa(LD, k.id)).filter(Boolean).join(', ');
-  return kh.size ? 'Nhận thông báo: ' + (ten || 'khoa/phòng đã chọn chưa có trưởng khoa, điều dưỡng trưởng') : 'Chưa chọn khoa/phòng';
+  return kh.size ? 'Nhận thông báo: ' + (ten || 'khoa/phòng đã chọn chưa có lãnh đạo nhận thông báo') : 'Chưa chọn khoa/phòng';
 }
 
 // Lưu (hoặc hủy) lịch và nhắn thành phần. v: giá trị đã đọc từ form.

@@ -27,7 +27,7 @@ async function dung() {
     <div class="ct" id="ct-${e.id}" style="display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:8px">
       <div style="white-space:pre-wrap">${esc(e.noi_dung)}</div>${e.dia_diem ? `<div class="mut" style="white-space:pre-wrap"><i class="ic" data-i="vi-tri"></i> ${esc(e.dia_diem)}</div>` : ''}
       <div class="mut"><i class="ic" data-i="nguoi"></i> ${ps.length ? ps.map(i => esc(NV.tenNguoi(i))).join(', ') : 'Chưa có thành phần'}</div>
-      ${NV.duocSuaXoa(e, { id: s.toiId, la_quan_tri: s.laQT }) ? `<div class="row" style="margin-top:6px">${!e.huy ? `<button class="sec" data-sua="${e.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ''}<button class="sec dng" data-xoa="${e.id}" style="margin-left:6px"><i class="ic" data-i="xoa"></i> Xóa</button></div>` : ''}</div></div>`;
+      ${NV.duocSuaXoa(e, { id: s.toiId, laQT: s.laQT }) ? `<div class="row" style="margin-top:6px">${!e.huy ? `<button class="sec" data-sua="${e.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ''}<button class="sec dng" data-xoa="${e.id}" style="margin-left:6px"><i class="ic" data-i="xoa"></i> Xóa</button></div>` : ''}</div></div>`;
   };
   khung().innerHTML = `<div class="ctwrap"><div class="ctl"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="sec" id="pv">‹</button><b>Tháng ${view.m + 1}/${view.y}</b><button class="sec" id="nx">›</button></div>
    <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px"><div class="mut">T2</div><div class="mut">T3</div><div class="mut">T4</div><div class="mut">T5</div><div class="mut">T6</div><div class="mut">T7</div><div class="mut">CN</div>${grid}</div></div><div id="ctdet" class="card ctdet"></div></div>
@@ -82,7 +82,7 @@ async function form(e) {
     <label>Thành phần tham dự</label>
     <label class="o-tick o-tv"><input id="rt" type="checkbox" ${e && e.toan_vien ? 'checked' : ''}> Toàn viện</label>
     <div class="mut" id="rtgc"${e && e.toan_vien ? '' : ' hidden'}>Mọi tài khoản xem được lịch này.</div>
-    <div id="kwrap"${e && e.toan_vien ? ' hidden' : ''}><div class="mut" style="margin-top:8px">Khoa/phòng (thông báo đến trưởng khoa và điều dưỡng trưởng):</div>
+    <div id="kwrap"${e && e.toan_vien ? ' hidden' : ''}><div class="mut" style="margin-top:8px">Khoa/phòng (thông báo đến lãnh đạo khoa/phòng theo chức danh):</div>
     <div class="ds-tick">${ks.map(k => `<label class="o-tick"><input type="checkbox" data-k="${k.id}" ${kh.has(k.id) ? 'checked' : ''}> ${esc(k.ten)}</label>`).join('')}</div>
     <div class="mut" id="kln">${esc(NV.nguoiNhanKhoa(LD, ks, kh))}</div></div>
     <div class="mut" style="margin-top:8px">Từng người:</div><div id="chips" style="margin:4px 0">${[...sel].map(i => `<span class="tag" data-x="${i}" style="margin:2px;padding:4px 10px">${esc(NV.tenNguoi(i))} ✕</span>`).join('') || '<span class="mut">Chưa chọn</span>'}</div>

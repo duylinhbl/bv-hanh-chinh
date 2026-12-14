@@ -12,7 +12,7 @@ const thietBi = () => ({ uid: A().uid, layViTri: A().viTri, nen: A().nen });
 // 2.2.1: dòng hạn ở chi tiết việc: giờ · ngày/tháng/năm, kèm nhãn Quá hạn / Còn … (đỏ/vàng).
 const veHan = h => `Hạn <b class="han-ct">${h.chu}</b>${h.con ? ` <span class="tag han-${h.muc || 'thuong'}">${h.con}</span>` : ''}`;
 // ---- khối dùng chung của hai danh sách ----
-const laLanhDao = () => me().vai_tro !== 'nhan_vien';
+const laLanhDao = () => NV.laLanhDao(me());
 const chonXem = cur => !laLanhDao() ? '' : `<div class="chon2" role="tablist" aria-label="Xem việc">`
   + [['toi', 'Việc được giao'], ['giao', 'Việc đã giao']].map(([k, t]) => `<button role="tab" aria-selected="${k === cur}" class="${k === cur ? 'on' : ''}" data-xem="${k}">${t}</button>`).join('') + `</div>`;
 const ganChonXem = cur => $$('[data-xem]').forEach(b => b.onclick = () => { if (b.dataset.xem !== cur) A().veTab(b.dataset.xem); });
@@ -107,7 +107,7 @@ async function formViec() {
   let F0;
   try { F0 = await NV.moForm(); } catch (e) { if (conMoi(l) && khung()) khung().innerHTML = baoLoi(e); return; }
   if (!conMoi(l) || !khung()) return;
-  const ds = F0.nguoi, LV = F0.loai, nv = m.vai_tro === 'nhan_vien';
+  const ds = F0.nguoi, LV = F0.loai, nv = !NV.laLanhDao(m);
   khung().innerHTML = `<div class="card fgiao"><div class="f r2"><label>Tên công việc</label><input id="tt"></div><div class="f r2"><label>Nội dung</label><textarea id="ms"></textarea></div>
   <div class="f"><label>Người chủ trì${nv ? '' : ' (trong phạm vi khoa/phòng được phụ trách)'}</label>
   <input id="nq" placeholder="Tìm theo tên" autocomplete="off"><select id="nn"></select><div id="pcb" class="mut" style="margin-top:6px"></div></div>
@@ -190,7 +190,7 @@ async function veChiTiet(id) {
   const the1 = () => khung().querySelector('.card');
   if (q.xoa) {
     const nk = cn.filter(c => c.nguoi_id !== m.id).length;
-    khung().insertAdjacentHTML('beforeend', `<button class="full dng" id="xoa" style="margin-top:10px"><i class="ic" data-i="xoa"></i> Xóa công việc${m.la_quan_tri && v.nguoi_giao !== m.id ? ' (quản trị)' : ''}</button>`);
+    khung().insertAdjacentHTML('beforeend', `<button class="full dng" id="xoa" style="margin-top:10px"><i class="ic" data-i="xoa"></i> Xóa công việc${NV.laQuanTri(m) && v.nguoi_giao !== m.id ? ' (quản trị)' : ''}</button>`);
     $('#xoa').onclick = async () => {
       if (!confirm('Xóa công việc và toàn bộ lịch sử cập nhật? Không khôi phục được.' + (nk ? '\n\nCó ' + nk + ' cập nhật của người khác sẽ bị xóa theo.' : ''))) return;
       A().ban($('#xoa'));

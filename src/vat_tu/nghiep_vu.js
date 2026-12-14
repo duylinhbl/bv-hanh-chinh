@@ -4,7 +4,7 @@
 // Luồng: khoa chọn hàng → người được nộp gửi → TCHC duyệt → khoá kỳ → gom bảng tổng hợp
 //        → nhập báo giá (kế thừa giá kỳ trước) → cấp phát. Khoa CHỈ CHỌN hàng có sẵn (anh Linh 06/12).
 import * as DL from './du_lieu.js';
-import { toi } from '../chung/phien.js';
+import { toi, coQuyen } from '../chung/phien.js';
 
 export const NHOM = { VPP: 'Văn phòng phẩm', DCHC: 'Dụng cụ hành chính', BM: 'Biểu mẫu' };
 export const NHOM_MA = ['VPP', 'DCHC', 'BM'];
@@ -44,8 +44,8 @@ export function oDinhMuc(chi, hm) {
 export const coVuotNhom = (h, k) => oDinhMuc(h['chi_' + k], h['hm_' + k]).vuot;
 
 // ---- quyền ----
-// v209: chỉ quản trị và người được bật cờ duoc_nop_don (bật trong màn Người dùng & phân quyền).
-export const duocNopDon = (me = toi()) => !!me && !!(me.la_quan_tri || me.duoc_nop_don);
+// 2.6.0: quản trị hoặc có quyền Lập đơn vật tư (cấp ở màn Người dùng & phân quyền).
+export const duocNopDon = (me = toi()) => coQuyen('quan_tri', me) || coQuyen('lap_don_vat_tu', me);
 // Kỳ đã chốt thì không ai sửa đơn được nữa, kể cả đơn còn đang nhập dở.
 export const kyMo = ky => !!ky && ky.trang_thai === 'mo';
 export const suaDuoc = (ky, don) => kyMo(ky) && !!don && ['nhap', 'tra_lai'].includes(don.trang_thai);

@@ -1,21 +1,18 @@
 // Lớp nghiệp vụ màn Tài khoản + Người dùng & phân quyền + Danh mục loại việc. Không đụng màn hình.
 //
-// Phân tầng quyền (máy chủ là chốt thật, ở đây chỉ để vẽ nút):
-//   vai trò + các cờ quyền → ghi thẳng bảng nguoi_dung (RLS nd_sua_u chỉ cho quản trị)
+// Phân tầng quyền (2.6.0, máy chủ là chốt thật, ở đây chỉ để vẽ nút):
+//   chức danh (ai là lãnh đạo, ai nhận thông báo của khoa) tách khỏi quyền (ai được làm gì trong app)
+//   quyền hiệu lực = quyền mặc định của chức danh + quyền cấp riêng - quyền thu lại
+//   lưu hồ sơ + chức danh + quyền → hàm luu_nguoi_dung; quyền mặc định của chức danh → luu_chuc_danh (chỉ quản trị)
 //   tạo tài khoản · đặt lại mật khẩu · khoá · đổi số → Edge Function quan-tri-nd (cần service role)
-//   không để mất quản trị cuối cùng → trigger tr_chan_mat_quan_tri trong CSDL
+//   không để mất quản trị cuối cùng → trigger chan_mat_quan_tri trong CSDL
 import * as DL from './du_lieu.js';
-import { toi } from '../chung/phien.js';
+import { toi, coQuyen } from '../chung/phien.js';
 
-export const VAI = { nhan_vien: 'Nhân viên', truong_khoa: 'Trưởng khoa / ĐD trưởng', tchc: 'Tổ chức Hành chính', bgd: 'Ban Giám đốc' };
-// Các cờ quyền bật/tắt riêng, không nằm trong vai trò: [cột, tên, giải thích].
-export const CO = [
-  ['la_quan_tri', 'Quản trị', 'Phân quyền, xóa mọi mục, xem tình trạng hệ thống'],
-  ['nhap_tc', 'Nhập chi phí', 'Nhập phiếu đề nghị thanh toán, quản lý vật tư'],
-  ['duoc_xep_lich', 'Xếp lịch trực', 'Lập và công bố lịch trực'],
-  ['duoc_nop_don', 'Nộp đơn vật tư', 'Gửi đơn vật tư thay khoa'],
-  ['khong_truc', 'Không xếp trực', 'Nghỉ phép, thai sản, hợp đồng: không xếp vào lịch trực'],
-];
+// Tên ngắn của quyền cho nhãn trong danh sách người.
+export const TEN_NGAN = { quan_tri: 'Quản trị', toan_vien: 'Điều hành toàn viện', quan_ly_khoa: 'Điều hành khoa/phòng',
+  xep_lich_truc: 'Xếp lịch trực', quan_ly_vat_tu: 'Quản lý vật tư', ky_phieu_vat_tu: 'Ký phiếu vật tư',
+  lap_don_vat_tu: 'Lập đơn vật tư', nhap_tai_chinh: 'Nhập tài chính', xem_tai_chinh: 'Xem tài chính', gan_icd: 'Gán mã ICD' };
 const SAO_LUU_HAN_MS = 36 * 3600e3;   // sao lưu cũ hơn 36 giờ là có vấn đề
 const SDT_NGAN = 9, SDT_DAI = 11;
 
@@ -23,13 +20,12 @@ export const khongDau = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g
   .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
 
 // ---------- màn Tài khoản ----------
-const laToanVien = me => me.vai_tro === 'tchc' || me.vai_tro === 'bgd';
-export const quyenTK = (me = toi()) => ({
-  quanTri: !!me.la_quan_tri,
-  toanVien: laToanVien(me),
-  quanLyVatTu: me.vai_tro === 'tchc' || !!me.la_quan_tri || !!me.nhap_tc,
-  loaiViec: laToanVien(me) || !!me.la_quan_tri,
-});
+export const quyenTK = (me = toi()) => {
+  const q = m => coQuyen(m, me);
+  return { quanTri: q('quan_tri'), toanVien: q('toan_vien'),
+    quanLyVatTu: q('quan_tri') || q('quan_ly_vat_tu') || q('nhap_tai_chinh'),
+    loaiViec: q('toan_vien') || q('quan_tri') };
+};
 
 // Ai chưa bật thông báo: chia người đã đăng nhập (nhắc được ngay) và người chưa đăng nhập lần nào (chỉ đếm).
 export const chiaChuaBat = ds => ({ daDN: ds.filter(x => x.da_dang_nhap), chuaDN: ds.filter(x => !x.da_dang_nhap).length });
@@ -56,11 +52,30 @@ export async function moTaiKhoan(me = toi()) {
 }
 
 // ---------- Người dùng & phân quyền ----------
-const S = { ds: [], khoa: [] };
+const S = { ds: [], khoa: [], chucDanh: [], quyen: [] };
 export const nguoi = () => S;
-export const vaoDuoc = (me = toi()) => !!me.la_quan_tri;
-export async function napNguoi() { const r = await DL.dsNguoi(); S.ds = r.nguoi; S.khoa = r.khoa; return S; }
+export const vaoDuoc = (me = toi()) => coQuyen('quan_tri', me);
+const datDS = r => { S.ds = r.nguoi || []; S.khoa = r.khoa || []; S.chucDanh = r.chuc_danh || r.chucDanh || []; S.quyen = r.quyen || []; return S; };
+export async function napNguoi() { return datDS(await DL.dsNguoi()); }
 export const tenKhoa = id => (S.khoa.find(k => k.id === id) || {}).ten || '';
+export const timChucDanh = ma => S.chucDanh.find(c => c.ma === ma) || null;
+export const tenChucDanh = ma => (timChucDanh(ma) || {}).ten || 'Nhân viên';
+export const macDinh = ma => (timChucDanh(ma) || {}).quyen || [];
+export const demTheoChucDanh = (ds, ma) => ds.filter(n => n.chuc_danh_ma === ma && n.hoat_dong).length;
+
+// Đổi chức danh trong form: bỏ tick các quyền mặc định của chức danh cũ, tick quyền mặc định của chức danh mới;
+// quyền cấp riêng (không thuộc chức danh cũ) giữ nguyên. Hàm thuần, trả mảng mã quyền mới.
+export function doiChucDanh(tick, cuMacDinh, moiMacDinh) {
+  const s = new Set(tick || []);
+  (cuMacDinh || []).forEach(q => { if (!(moiMacDinh || []).includes(q)) s.delete(q); });
+  (moiMacDinh || []).forEach(q => s.add(q));
+  return [...s];
+}
+// Khoa/phòng cấp thêm cho một quyền theo khoa (ngoài khoa của chính người đó).
+export const khoaThem = (n, ma) => ((n.quyen_them || []).find(x => x.ma === ma) || {}).khoa_phong_id || '';
+// Quyền ghi chú "theo chức danh" hay "cấp riêng" khi vẽ ô tick.
+export const nguonQuyen = (ma, chucDanh, coTick) => macDinh(chucDanh).includes(ma)
+  ? (coTick ? 'theo chức danh' : 'đã thu lại so với chức danh') : (coTick ? 'cấp riêng' : '');
 export const timNguoi = id => S.ds.find(x => x.id === id) || null;
 
 export function locNguoi(ds, { loc = '', locKhoa = '', chuaTK = false } = {}) {
@@ -68,25 +83,42 @@ export function locNguoi(ds, { loc = '', locKhoa = '', chuaTK = false } = {}) {
   return ds.filter(n => (!locKhoa || n.khoa_phong_id === locKhoa) && (!chuaTK || (!n.auth_id && n.hoat_dong)) &&
     (!q || khongDau(n.ho_ten).includes(q) || (!!so && (n.so_dien_thoai || '').includes(so))));
 }
-export const demQuanTri = ds => ds.filter(n => n.la_quan_tri && n.hoat_dong).length;
+export const demQuanTri = ds => ds.filter(n => (n.quyen || []).includes('quan_tri') && n.hoat_dong).length;
 export const demChuaTK = ds => ds.filter(n => !n.auth_id && n.hoat_dong).length;
 
 // Nhãn quyền của một người: [chữ, kiểu] — kiểu '' | 'red' | 'amb'.
 export function nhanQuyen(n) {
-  const t = CO.filter(([k]) => n[k]).map(([k, ten]) => [k === 'khong_truc' ? 'Không trực' : ten, '']);
+  const t = (n.quyen || []).filter(q => TEN_NGAN[q]).map(q => [TEN_NGAN[q], '']);
+  if (n.khong_truc) t.push(['Không trực', '']);
   if (!n.hoat_dong) t.push(['Đã khoá', 'red']);
   if (!n.auth_id) t.push(['Chưa có tài khoản', 'amb']);
   return t;
 }
 
-// Lưu hồ sơ + cờ quyền. Không ghi số điện thoại ở đây (số là tên đăng nhập, phải qua máy chủ). 1 lượt, vá tại chỗ.
+// Gói dữ liệu gửi máy chủ (hàm thuần, kiểm thử được): quyền = [{ ma, khoa_them }], chỉ mã có trong danh mục.
+export function thanLuu(f) {
+  const hop = new Set((S.quyen.length ? S.quyen.map(q => q.ma) : Object.keys(TEN_NGAN)));
+  return { ho_ten: f.ho_ten, khoa_phong_id: f.khoa_phong_id || null, chuc_vu: String(f.chuc_vu || '').trim() || null,
+    chuc_danh_ma: f.chuc_danh_ma, khong_truc: !!f.khong_truc,
+    quyen: [...new Set(f.quyen || [])].filter(m => hop.has(m)).map(m => ({ ma: m, khoa_them: (f.khoa_them || {})[m] || null })) };
+}
+
+// Quyền mặc định của chức danh: lưu xong nạp lại cả danh sách (quyền hiệu lực của nhiều người đổi theo).
+export async function luuChucDanh(ma, nhanTB, quyen) {
+  let r;
+  try { r = await DL.luuChucDanh(ma, !!nhanTB, [...new Set(quyen || [])]); } catch (e) { throw new Error(loiVN(e.message)); }
+  if (r && r.nguoi) datDS(r); else await napNguoi();
+  return S;
+}
+
+// Lưu hồ sơ + chức danh + quyền. Không ghi số điện thoại ở đây (số là tên đăng nhập, phải qua máy chủ). 1 lượt, vá tại chỗ.
 export async function luuNguoi(id, f) {
   const ht = String(f.ho_ten || '').trim().replace(/\s+/g, ' ');
   if (ht.length < 2) throw new Error('Họ tên quá ngắn');
-  const sua = { ho_ten: ht, vai_tro: f.vai_tro, khoa_phong_id: f.khoa_phong_id || null, chuc_vu: String(f.chuc_vu || '').trim() || null };
-  CO.forEach(([k]) => { sua[k] = !!f[k]; });
+  if (!f.chuc_danh_ma) throw new Error('Chọn chức danh');
+  const dong0 = thanLuu({ ...f, ho_ten: ht });
   let dong;
-  try { dong = await DL.suaNguoi(id, sua); } catch (e) { throw new Error(loiVN(e.message)); }
+  try { dong = await DL.luuNguoi(id, dong0); } catch (e) { throw new Error(loiVN(e.message)); }
   const i = S.ds.findIndex(x => x.id === id);
   if (i >= 0 && dong) S.ds[i] = dong;
   return dong;

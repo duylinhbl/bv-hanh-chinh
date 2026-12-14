@@ -1,7 +1,7 @@
 // LỚP NGHIỆP VỤ — Lịch trực. Luật xếp trực, quyền thao tác, ghép dữ liệu cho giao diện.
 // Không đụng DOM, không gọi thẳng máy chủ (chỉ qua du_lieu.js) → kiểm thử được bằng node.
 import * as DL from './du_lieu.js';
-import { toi } from '../chung/phien.js';
+import { toi, coQuyen } from '../chung/phien.js';
 import { add, pd, days, homNay } from '../chung/ngay.js';
 
 // ---------- Danh bạ trực (giữ trong lớp này suốt phiên mở màn) ----------
@@ -101,10 +101,10 @@ export function nhatKyThayDoi(ky, m0, m1, c = C) {
 
 // ---------- Đổi trực ----------
 /* Quy trình đổi trực 2.5.0 (anh Duy Linh 14/12/2026): người được đề nghị đồng ý → phòng KHTH duyệt → lịch đổi ngay.
-   Trưởng khoa, điều dưỡng trưởng khoa của hai người và Ban Giám đốc chỉ nhận thông báo (máy chủ gửi khi duyệt). */
+   Lãnh đạo khoa/phòng của hai người (theo chức danh) và Ban Giám đốc chỉ nhận thông báo (máy chủ gửi khi duyệt). */
 export const TRANG_THAI_DOI = { cho_b: ['Chờ người được đề nghị trả lời', 'amb'], cho_khth: ['Chờ phòng KHTH duyệt', 'amb'], da_doi: ['Đã đổi', 'grn'], tu_choi: ['Không đồng ý', 'red'], huy: ['Đã hủy', ''] };
 export const DANG_CHO_DOI = ['cho_b', 'cho_khth'];
-export const QUY_TRINH_DOI = 'Người được đề nghị đồng ý, phòng KHTH duyệt thì lịch đổi ngay. Trưởng khoa, điều dưỡng trưởng khoa và Ban Giám đốc nhận thông báo.';
+export const QUY_TRINH_DOI = 'Người được đề nghị đồng ý, phòng KHTH duyệt thì lịch đổi ngay. Lãnh đạo khoa/phòng và Ban Giám đốc nhận thông báo.';
 // Đề nghị đổi trực người này được thấy: hai bên, người xếp lịch (KHTH), quản trị.
 export function doiDuocThay(dts, me, duocXep, laQT) {
   return dts.filter(x => x.nguoi_a === me || x.nguoi_b === me || duocXep || laQT);
@@ -129,8 +129,8 @@ export async function moManHinh() {
   const hom = homNay(), t = toi(), o = await DL.moManHinh(hom, t.id);
   C = dungDanhBa(o);
   return {
-    hom, laQT: !!t.la_quan_tri, duocXep: C.duocXep, caCuaToi: o.mine || [], ky: o.ky || [],
-    doi: doiDuocThay(o.doi || [], t.id, C.duocXep, !!t.la_quan_tri), toiId: t.id,
+    hom, laQT: coQuyen('quan_tri', t), duocXep: C.duocXep, caCuaToi: o.mine || [], ky: o.ky || [],
+    doi: doiDuocThay(o.doi || [], t.id, C.duocXep, coQuyen('quan_tri', t)), toiId: t.id,
   };
 }
 /* ---------- Nhóm tua trực (2.4.0) ----------
@@ -144,7 +144,7 @@ export function viTriSuaDuoc(c = C, me = toi()) {
   if (c.duocXep) return coNhom;                       // KHTH và quản trị: tất cả
   // Hồ sơ đăng nhập chỉ có khoa_phong_id; TÊN khoa lấy từ danh bạ trực (ds_nguoi_truc).
   const khoaToi = (c.PM[me.id] || {}).khoa;
-  if (me.vai_tro !== 'truong_khoa' || !khoaToi) return [];
+  if (!coQuyen('quan_ly_khoa', me) || !khoaToi) return [];
   return coNhom.filter(v => (v.goi_y_khoa || []).includes(khoaToi));
 }
 export const suaNhomDuoc = (c = C, me = toi()) => viTriSuaDuoc(c, me).length > 0;
@@ -189,7 +189,7 @@ export const xoaNhom = id => DL.xoaNhom(id);
 export const moKy = async ky => thanhBang(await DL.caTrongKy(ky.tu_ngay, ky.den_ngay));
 export const taoKy = (tu, den) => DL.taoKy(tu, den);
 export async function xoaKy(ky) {
-  if (!toi().la_quan_tri) throw new Error('Chỉ quản trị được xóa kỳ lịch');
+  if (!coQuyen('quan_tri')) throw new Error('Chỉ quản trị được xóa kỳ lịch');
   return DL.xoaKy(ky.id);
 }
 // Lưu kỳ. Kỳ đã công bố: MÁY CHỦ (luu_lich_truc, v224b) tự báo người bị đổi ca và ghi nhật ký trong cùng giao dịch,
