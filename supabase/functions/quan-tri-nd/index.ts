@@ -1,8 +1,7 @@
 // Quản trị người dùng: thêm người, tạo tài khoản cho hồ sơ có sẵn, đặt lại mật khẩu,
 // đổi số điện thoại, khoá/mở đăng nhập.
 // Ba việc này cần khoá service role nên không làm thẳng từ app được.
-// Mọi thứ còn lại (vai trò, các cờ quyền, khoa, chức vụ) app ghi thẳng vào bảng,
-// RLS đã chỉ cho quản trị ghi - xem policy nd_sua_u.
+// Hồ sơ, chức danh, quyền (2.6.0) app lưu qua hàm máy chủ luu_nguoi_dung (chỉ quản trị).
 //
 // Mật khẩu tạm do MÁY CHỦ sinh và chỉ trả về đúng một lần cho người quản trị đọc rồi báo lại
 // cho nhân viên. Không lưu đâu cả, và người nhận bắt buộc đổi ở lần đăng nhập đầu
@@ -26,6 +25,14 @@ function matKhauTam(n = 9) {
   return Array.from(b, (x) => CHU[x % CHU.length]).join('');
 }
 
+// Cột vai_tro cũ ghi theo chức danh (chỉ để hoàn tác về 2.5.x; quyền thật đọc từ bảng quyền).
+const VAI_THEO_CD: Record<string, string> = {
+  giam_doc: 'bgd', pho_giam_doc: 'bgd',
+  truong_khoa: 'truong_khoa', phu_trach_khoa: 'truong_khoa', pho_khoa: 'truong_khoa',
+  truong_phong: 'truong_khoa', phu_trach_phong: 'truong_khoa', pho_phong: 'truong_khoa',
+  dieu_duong_truong_khoa: 'truong_khoa', to_truong: 'truong_khoa',
+};
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   const sv = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -36,8 +43,11 @@ Deno.serve(async (req) => {
   const { data: u } = await sv.auth.getUser(jwt);
   if (!u?.user) return tra({ loi: 'Chưa đăng nhập' }, 401);
   const { data: toi } = await sv.from('nguoi_dung')
-    .select('id,ho_ten,la_quan_tri,hoat_dong').eq('auth_id', u.user.id).maybeSingle();
-  if (!toi?.la_quan_tri || !toi.hoat_dong) return tra({ loi: 'Chỉ quản trị mới làm được việc này' }, 403);
+    .select('id,ho_ten,hoat_dong').eq('auth_id', u.user.id).maybeSingle();
+  if (!toi?.hoat_dong) return tra({ loi: 'Chỉ quản trị mới làm được việc này' }, 403);
+  // 2.6.0: quyền quản trị đọc từ bảng quyền (chức danh + quyền riêng), không đọc cờ cũ.
+  const { data: laQt } = await sv.rpc('co_quyen_cua', { p_nguoi: toi.id, p_quyen: 'quan_tri' });
+  if (laQt !== true) return tra({ loi: 'Chỉ quản trị mới làm được việc này' }, 403);
 
   let b: Record<string, string | boolean | null>;
   try { b = await req.json() } catch { return tra({ loi: 'Dữ liệu gửi lên không đọc được' }, 400) }
@@ -61,6 +71,12 @@ Deno.serve(async (req) => {
         .select('ho_ten').eq('so_dien_thoai', sdt).maybeSingle();
       if (trung) return tra({ loi: 'Số điện thoại này đã có tài khoản: ' + trung.ho_ten }, 409);
 
+      // 2.6.0: chức danh; bản app cũ còn gửi vai_tro thì đổi sang chức danh tương ứng.
+      const CU: Record<string, string> = { bgd: 'pho_giam_doc', truong_khoa: 'truong_khoa' };
+      const cd = String(b.chuc_danh_ma || CU[String(b.vai_tro || '')] || 'nhan_vien');
+      const { data: cdOk } = await sv.from('dm_chuc_danh').select('ma').eq('ma', cd).maybeSingle();
+      if (!cdOk) return tra({ loi: 'Chức danh không hợp lệ' }, 400);
+
       // v209c: hồ sơ cùng tên đã có sẵn mà CHƯA có tài khoản (nhập từ danh sách nhân sự) thì
       // tạo tài khoản cho hồ sơ đó, đừng sinh thêm người thứ hai trùng tên.
       if (b.van_tao !== true) {
@@ -80,7 +96,8 @@ Deno.serve(async (req) => {
         auth_id: au.user.id, ho_ten, so_dien_thoai: sdt,
         khoa_phong_id: b.khoa_phong_id || null,
         chuc_vu: b.chuc_vu || null,
-        vai_tro: b.vai_tro || 'nhan_vien',
+        chuc_danh_ma: cd,
+        vai_tro: VAI_THEO_CD[cd] || 'nhan_vien',   // cột cũ ghi theo để hoàn tác được
         phai_doi_mat_khau: true,
       }).select('id').single();
       if (eNd) {   // dọn tài khoản vừa tạo để không còn tài khoản mồ côi
@@ -169,7 +186,7 @@ Deno.serve(async (req) => {
     if (act === 'khoa') {
       const khoa = b.khoa === true;
       const { data: ng } = await sv.from('nguoi_dung')
-        .select('id,ho_ten,auth_id,la_quan_tri').eq('id', b.nguoi_id as string).maybeSingle();
+        .select('id,ho_ten,auth_id').eq('id', b.nguoi_id as string).maybeSingle();
       if (!ng) return tra({ loi: 'Không tìm thấy người này' }, 404);
       if (khoa && ng.id === toi.id) return tra({ loi: 'Không khoá được tài khoản của chính mình' }, 400);
 
