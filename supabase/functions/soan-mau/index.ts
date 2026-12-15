@@ -91,8 +91,13 @@ function ghepWord(mau: { docx: Uint8Array; protos: any }, veViec: string, noi: s
     if (k === 'kg') return body('thuong', run(t), '<ns0:ind ns0:firstLine="709"/>', 'left');
     if (k === 'muc') return body('thuong', run(t), '<ns0:ind ns0:left="709" ns0:firstLine="0"/>', 'both');
     if (k === 'giua') return body('thuong', run(t, true), '', 'center');
+    // 2.7.1: tiêu đề mục (I. MỤC ĐÍCH, YÊU CẦU) in đậm, sát lề, không thụt đầu dòng.
+    if (k === 'tieu_de_muc') return body('thuong', run(t, true), '', 'left');
     return body('thuong', run(t), IND1, 'both');
   };
+  // Tiêu đề mục của kế hoạch, báo cáo: viết hoa toàn bộ, ngắn, có hoặc không đánh số.
+  const laTieuDeMuc = (s: string) => s.length <= 120 && s === s.toLocaleUpperCase('vi')
+    && /\p{Lu}/u.test(s) && !/\.\/\.$/.test(s);
   const z = unzipSync(mau.docx);
   let x = new TextDecoder().decode(z['word/document.xml']);
   const dm = (x0: string) => { const g = (r: RegExp) => Number((x0.match(r) || [])[1] || 0); const w = g(/<w:pgSz [^>]*w:w="(\d+)"/), l = g(/<w:pgMar [^>]*w:left="(\d+)"/), r2 = g(/<w:pgMar [^>]*w:right="(\d+)"/); return w && w - l - r2 > 5000 ? w - l - r2 : 9070; };
@@ -118,6 +123,7 @@ function ghepWord(mau: { docx: Uint8Array; protos: any }, veViec: string, noi: s
     else if (/^Điều\s*\d+/.test(s)) ps.push(mk('dieu', s));
     else if (/^Kính gửi/.test(s)) ps.push(mk('kg', s));
     else if (/^[-–•]/.test(s)) ps.push(mk('muc', s));
+    else if (laTieuDeMuc(s)) ps.push(mk('tieu_de_muc', s));
     else ps.push(mk('thuong', s));
   }
   flush();
@@ -336,8 +342,12 @@ Deno.serve(async (req) => {
       const mau = await layMau(sv, m0.ma);
       const hn = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(new Date());
       const g = (t: string) => hn.find((p) => p.type === t)!.value;
-      const docx = ghepWord(mau, vViec, than, { d: g('day'), m: g('month'), y: g('year') }, m0.loai === 'to_trinh');
-      const tf = sach(`${m0.loai === 'to_trinh' ? 'To trinh' : 'Quyet dinh'} - ${vViec}`, 100) + '.docx';
+      // Quyết định và Kế hoạch không có dòng Kính gửi; các loại còn lại giữ dòng đó trong thân.
+      const giuKinhGui = m0.loai !== 'quyet_dinh' && m0.loai !== 'ke_hoach';
+      const docx = ghepWord(mau, vViec, than, { d: g('day'), m: g('month'), y: g('year') }, giuKinhGui);
+      const TEN_LOAI: Record<string, string> = { to_trinh: 'To trinh', quyet_dinh: 'Quyet dinh', ke_hoach: 'Ke hoach',
+        bao_cao: 'Bao cao', thong_bao: 'Thong bao', giay_moi: 'Giay moi' };
+      const tf = sach(`${TEN_LOAI[m0.loai] || 'Van ban'} - ${vViec}`, 100) + '.docx';
       const p = `vb/${nd.id}/${crypto.randomUUID()}.docx`;
       const up = await sv.storage.from('anh').upload(p, docx, { contentType: MIME });
       if (up.error) return out({ loi: 'Không lưu được file Word: ' + up.error.message }, 500);

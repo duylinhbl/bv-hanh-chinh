@@ -61,8 +61,8 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
 
   console.log('Dựng thân văn bản');
   const MAU_TT = { ma: 'tt_giam_doc', ten: 'Tờ trình gửi Giám đốc Bệnh viện', loai: 'to_trinh',
-    o_nhap: [{ ma: 'tinh_hinh', nhan: 'Tình hình thực tế, lý do đề nghị', kieu: 'area' },
-      { ma: 'de_nghi', nhan: 'Nội dung đề nghị', kieu: 'area' },
+    o_nhap: [{ ma: 'tinh_hinh', nhan: 'Tình hình thực tế, lý do đề nghị', kieu: 'area', bat_buoc: true },
+      { ma: 'de_nghi', nhan: 'Nội dung đề nghị', kieu: 'area', bat_buoc: true },
       { ma: 'kinh_phi', nhan: 'Kinh phí dự kiến', kieu: 'text' },
       { ma: 'nguon_kinh_phi', nhan: 'Nguồn kinh phí', kieu: 'text' }],
     khung_muc: [{ tieu_de: '', cau_mau: '{can_cu}' },
@@ -87,7 +87,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
 
   console.log('Khung Quyết định');
   const MAU_QD = { ma: 'qd_giam_doc', ten: 'Quyết định của Giám đốc Bệnh viện', loai: 'quyet_dinh',
-    o_nhap: [{ ma: 'noi_dung_qd', nhan: 'Nội dung Điều 1', kieu: 'area' }, { ma: 'hieu_luc', nhan: 'Hiệu lực', kieu: 'text' }],
+    o_nhap: [{ ma: 'noi_dung_qd', nhan: 'Nội dung Điều 1', kieu: 'area', bat_buoc: true }, { ma: 'hieu_luc', nhan: 'Hiệu lực', kieu: 'text' }],
     khung_muc: [{ tieu_de: '', cau_mau: '{can_cu}' },
       { tieu_de: '', cau_mau: 'Xét đề nghị của Phòng Tổ chức Hành chính,' },
       { tieu_de: '', cau_mau: 'QUYẾT ĐỊNH:' },
@@ -97,6 +97,28 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(/\nQUYẾT ĐỊNH:\n/.test('\n' + thanQD + '\n'), 'dòng QUYẾT ĐỊNH: đứng riêng một dòng để khung Word canh giữa');
   kiem(thanQD.includes('Xét đề nghị của Phòng Tổ chức Hành chính,'), 'quyết định nội bộ có dòng Xét đề nghị của Phòng Tổ chức Hành chính');
   kiem(/^Điều 1\. /m.test(thanQD) && /^Điều 3\. /m.test(thanQD), 'mỗi Điều đứng đầu dòng để khung Word in đậm đúng chỗ');
+
+  console.log('Đánh số mục tự động');
+  const MAU_KH = { ma: 'kh_giam_doc', ten: 'Kế hoạch của Bệnh viện', loai: 'ke_hoach',
+    o_nhap: [{ ma: 'muc_dich', nhan: 'Mục đích, yêu cầu', kieu: 'area', bat_buoc: true },
+      { ma: 'noi_dung', nhan: 'Nội dung', kieu: 'area', bat_buoc: true },
+      { ma: 'kinh_phi', nhan: 'Kinh phí', kieu: 'text' },
+      { ma: 'phan_cong', nhan: 'Phân công', kieu: 'area' }],
+    khung_muc: [{ tieu_de: '', cau_mau: '{can_cu}' },
+      { tieu_de: 'MỤC ĐÍCH, YÊU CẦU', cau_mau: '{muc_dich}' },
+      { tieu_de: 'NỘI DUNG', cau_mau: '{noi_dung}' },
+      { tieu_de: 'KINH PHÍ', cau_mau: '{kinh_phi}', bo_khi_trong: true },
+      { tieu_de: 'PHÂN CÔNG THỰC HIỆN', cau_mau: '{phan_cong}' }] };
+  const oKH = { muc_dich: 'Nâng cao nhận thức.', noi_dung: 'Tập huấn hai buổi.', phan_cong: 'Phòng TCHC tổ chức.' };
+  const kh1 = NV.dungThan(MAU_KH, 'Tập huấn ATVSLĐ năm 2027', oKH, NV.canCuDaChon(CC, [3]), 'Phòng Tổ chức Hành chính');
+  kiem(/^I\. MỤC ĐÍCH, YÊU CẦU$/m.test(kh1) && /^II\. NỘI DUNG$/m.test(kh1), 'tiêu đề mục được đánh số La Mã theo thứ tự');
+  kiem(/^III\. PHÂN CÔNG THỰC HIỆN$/m.test(kh1) && !/KINH PHÍ/.test(kh1),
+    'bỏ mục Kinh phí thì mục sau dồn lên thành III, không nhảy số');
+  const kh2 = NV.dungThan(MAU_KH, 'Tập huấn', { ...oKH, kinh_phi: '5.000.000 đồng' }, [], 'Phòng Tổ chức Hành chính');
+  kiem(/^III\. KINH PHÍ$/m.test(kh2) && /^IV\. PHÂN CÔNG THỰC HIỆN$/m.test(kh2), 'điền Kinh phí thì mục đó là III, Phân công thành IV');
+  kiem(NV.loaiTenCuaKhung(MAU_KH) === 'Kế hoạch' && NV.loaiTenCuaKhung({ loai: 'bao_cao' }) === 'Báo cáo'
+    && NV.loaiTenCuaKhung({ loai: 'la_gi_do' }) === 'Văn bản', 'tên loại lấy theo khung, loại lạ thì gọi chung là Văn bản');
+  kiem(NV.soLaMa(4) === 'IV' && NV.soLaMa(9) === 'IX' && NV.soLaMa(13) === '13', 'đổi số sang La Mã, quá 12 thì để số thường');
 
   console.log('Kiểm form và nhắc nhở');
   kiem(NV.kiemForm(null, 'x', {}, [CC[0]]) === 'Chọn loại văn bản', 'chưa chọn loại văn bản thì báo');

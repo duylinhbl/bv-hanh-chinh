@@ -2,6 +2,55 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.7.2 (15/12/2026)
+
+**Thêm 4 loại văn bản** — Kế hoạch, Báo cáo, Thông báo, Giấy mời. Khung Word dựng từ khung Quyết định đang dùng của bệnh viện (giữ nguyên tiêu đề, khối chữ ký, nơi nhận), đổi tên loại, ký hiệu (`/KH-BVĐK`, `/BC-BVĐK`, `/TB-BVĐK`, `/GM-BVĐK`) và bỏ hai dòng chỉ Quyết định mới có. Ký hiệu lấy theo Phụ lục III Nghị định 30/2020.
+
+Bố cục thân bài lấy từ văn bản THẬT của bệnh viện trong Drive, không tự nghĩ ra:
+- Kế hoạch theo "Mẫu Kế hoạch" của phòng TCHC, thêm dòng căn cứ và mục Kinh phí. Kế hoạch KHÔNG có chữ "Về việc" trước trích yếu (đúng như bản thật).
+- Báo cáo theo báo cáo tháng gửi Công ty: Kính gửi, kết quả, tồn tại, phương hướng, kiến nghị, kết bằng "Trân trọng kính trình./.".
+
+**Thay đổi**
+- Tiêu đề mục tự đánh số La Mã theo các mục THỰC SỰ in ra. Trước đó số gán cứng trong khung, bỏ mục Kinh phí là nhảy từ III sang V.
+- Ô bắt buộc nay do khung khai báo (`o_nhap[].bat_buoc`), không gán cứng theo mã ô trong mã nguồn.
+- `soan-mau`: tên file tải về theo đúng tên loại; dòng "Kính gửi" chỉ bị bỏ ở Quyết định và Kế hoạch, các loại khác giữ lại.
+- `ghepWord`: dòng viết hoa toàn bộ (I. MỤC ĐÍCH, YÊU CẦU) in đậm, sát lề, không thụt đầu dòng.
+
+**Sửa lỗi** — bốn khung Quyết định ghi tắt "BỆNH VIỆN ĐA KHOA" ở tiêu đề, trái chuẩn anh Linh đã chốt. Thêm dòng "CAO SU DẦU TIẾNG" và hạ gạch nhỏ ô bên trái xuống một dòng. Lần sửa đầu hạ nhầm cả gạch dưới "Độc lập - Tự do - Hạnh phúc" ở ô bên phải, đã làm lại.
+
+**Chưa làm:** Công văn (thể thức khác hẳn: không có tên loại, "V/v" nằm dưới số hiệu bên trái) và Biên bản (hai khối ký cuối bản). Hai loại này cần khung riêng, chưa dựng.
+
+**Quay lại:** `git revert` đợt này, `tools/bump.sh 2.7.1`, chạy lại `tools/thu_gon.sh`, rồi xoá 4 bản ghi `mau_van_ban` có mã `kh_giam_doc`, `bc_giam_doc`, `tb_giam_doc`, `gm_giam_doc`.
+**Sửa lỗi: người nhận không báo được "đã nhận việc", "đã hoàn thành"** (anh Linh 15/12: "hiện tại tui ko thấy ai báo cáo đã xong cả")
+- Hiện tượng: trên điện thoại người nhận hiện "12 cập nhật gửi hỏng", lý do "Chỉ người giao được sửa nội dung việc". Không việc nào lên được Đang thực hiện hay Chờ xác nhận.
+- Nguyên nhân: hàm `viec_cot_bi_chan` (trigger `viec_bao_ve_cot`, có từ v224) so cột `tu_giao`. Đây là cột tự tính, trong trigger BEFORE UPDATE luôn rỗng, nên mọi lần người nhận đổi trạng thái đều bị coi là sửa nội dung. Dòng cập nhật hiện trạng vẫn ghi được, chỉ trạng thái việc không đổi. Lỗi có từ trước 2.7.0, không do bản 2.7.0 gây ra.
+- Sửa trên máy chủ (đã áp lúc khoảng 11:25): bỏ phép so `tu_giao`. Người nhận vẫn không sửa được tiêu đề, mô tả, hạn, người giao, người nhận.
+- Kiểm thử mới **A23**: người nhận đổi được trạng thái, không sửa được nội dung, hạn.
+- Lúc sửa có 6 việc có dòng cập nhật mới hơn trạng thái của việc (3 việc người nhận đã báo nhận, 3 việc đã báo hoàn thành, của 3 người). Các việc này tự lên đúng trạng thái khi người đó mở app (xem mục dưới); chưa sửa tay trên máy chủ.
+
+**Sửa lỗi: cập nhật "gửi hỏng" không bao giờ được gửi lại**
+- Trước: sau 3 lần lỗi, mục bị cất riêng, xoá ảnh và tệp, đổi mã thành `hong-...` và không gửi lại nữa; bấm dòng "gửi hỏng" chỉ hỏi bỏ.
+- Nay: mục hỏng tự gửi lại khi mở app và khi có mạng lại (cách lần thử trước ít nhất 5 phút); bấm dòng "N cập nhật gửi hỏng" thì gửi lại ngay, chỉ hỏi bỏ khi vẫn không gửi được.
+- Gửi lại bằng mã gốc (bỏ tiền tố `hong-`), nên dòng đã ghi rồi không bị ghi trùng (trùng mã = đã gửi).
+- Gửi lại chỉ đổi trạng thái việc khi việc còn ở bước trước (`suaViecNeuTruoc`, thứ tự Mới → Đang thực hiện → Chờ xác nhận → Hoàn thành), nên mục cũ không kéo việc lùi lại.
+- Mục mới bị hỏng giữ nguyên mã, ảnh và tệp. Mục hỏng từ bản cũ đã mất ảnh, tệp đính kèm; phần chữ và trạng thái vẫn gửi đủ.
+- Hàng đợi gửi theo đúng thứ tự giờ bấm.
+
+**Phần máy chủ của 2.7.0 chưa đạt kiểm thử đêm, nay sửa**
+- A2: thu quyền ghi của người chưa đăng nhập trên `dm_can_cu`, `dm_nhiem_vu`, `dm_doi_chieu`, `van_ban_nhap` (RLS vẫn chặn, nhưng quy ước là thu hẳn).
+- A7: thêm index `van_ban_nhap_mau_ma_ix` cho khoá ngoại `van_ban_nhap.mau_ma`.
+- A20: `van_ban_mo()` trả khoá `quan_tri` thay cho `la_quan_tri` (tên cột cũ). Màn Soạn văn bản không đọc khoá này.
+- Ghi chú, không sửa: hai migration của 2.7.0 trên máy chủ mang tên `soan_van_ban_2_5_0` và `khoa_phong_ten_van_ban_2_5_0`. Nội dung đúng là của 2.7.0; tên sai không ảnh hưởng chạy.
+
+**CSDL** (`supabase/sql/2.7.1_nguoi_nhan_cap_nhat_viec.sql`; migration `v2_7_1_bo_tu_giao_khoi_bao_ve_cot`, `v2_7_1b_kiem_thu_a23`, `v2_7_1c_van_ban_a2_a7_a20`)
+- Định nghĩa cũ của `kiem_thu` và `van_ban_mo` lưu trong `sao_luu_ham_271`. Khối HOÀN TÁC ở cuối tệp.
+
+**Kiểm thử**
+- `tests/v271.test.js` (23 mục): tệp SQL, thứ tự trạng thái, gửi lại mục hỏng (mã gốc, không ghi trùng, không kéo lùi, cách 5 phút, bấm thì gửi ngay, vẫn lỗi thì giữ lý do mới), giao diện hỏi bỏ sau khi gửi lại.
+- `kiem_thu()` trên máy chủ: 35/35 đạt.
+
+**Quay lại bản trước:** chạy khối HOÀN TÁC trong tệp SQL (chỉ khi thật cần, vì lỗi người nhận sẽ quay lại), rồi đưa main về `940627d`.
+
 ## 2.7.1 (15/12/2026)
 
 **Sửa lỗi: người nhận không báo được "đã nhận việc", "đã hoàn thành"** (anh Linh 15/12: "hiện tại tui ko thấy ai báo cáo đã xong cả")

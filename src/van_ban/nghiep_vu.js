@@ -127,7 +127,13 @@ export function boTenLoaiLap(loaiTen, veViec) {
   return v;
 }
 
-export const loaiTenCuaKhung = mau => (mau && mau.loai === 'to_trinh' ? 'Tờ trình' : 'Quyết định');
+const TEN_LOAI = { to_trinh: 'Tờ trình', quyet_dinh: 'Quyết định', ke_hoach: 'Kế hoạch',
+  bao_cao: 'Báo cáo', thong_bao: 'Thông báo', giay_moi: 'Giấy mời' };
+export const loaiTenCuaKhung = mau => (mau && TEN_LOAI[mau.loai]) || 'Văn bản';
+
+// Số La Mã cho tiêu đề mục (I, II, ... XII là quá đủ cho một văn bản hành chính).
+const LA_MA = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+export const soLaMa = n => LA_MA[n - 1] || String(n);
 
 // Dựng thân văn bản: các dòng căn cứ + khung mục đã thay thông tin người soạn điền.
 // Chỗ nào người soạn chưa điền mà mục vẫn phải có thì để [...] cho người ký thấy ngay.
@@ -144,6 +150,7 @@ export function dungThan(mau, veViec, oNhap, dsChon, donViSoan) {
     vv_hoa: vv || '[...]',
   };
   const cacDong = [];
+  let soMuc = 0;
   for (const muc of mau.khung_muc || []) {
     const maTrong = [...String(muc.cau_mau || '').matchAll(/\{([a-z_]+)\}/g)].map(m => m[1])
       .filter(k => !(k in chung));
@@ -153,7 +160,8 @@ export function dungThan(mau, veViec, oNhap, dsChon, donViSoan) {
     for (const [k, v] of Object.entries(o)) if (typeof v === 'string') nd = nd.split('{' + k + '}').join(v || '[...]');
     nd = nd.replace(/\{[a-z_]+\}/g, '[...]').trim();
     if (!nd) continue;
-    if (muc.tieu_de) cacDong.push(muc.tieu_de);
+    // Mục nào bị bỏ thì các mục sau dồn số lên, không để nhảy số I, II, III, V.
+    if (muc.tieu_de) cacDong.push(soLaMa(++soMuc) + '. ' + muc.tieu_de);
     cacDong.push(nd);
   }
   return cacDong.join('\n').replace(/\n{3,}/g, '\n\n').trim();
@@ -164,8 +172,10 @@ export function kiemForm(mau, veViec, oNhap, dsChon) {
   if (!mau) return 'Chọn loại văn bản';
   if (!String(veViec || '').trim()) return 'Ghi nội dung Về việc';
   if (String(veViec).trim().length > 300) return 'Nội dung Về việc quá dài, rút gọn còn một dòng';
-  const batBuoc = (mau.o_nhap || []).filter(x => x.ma === 'tinh_hinh' || x.ma === 'de_nghi' || x.ma === 'noi_dung_qd');
-  for (const x of batBuoc) if (!String((oNhap || {})[x.ma] || '').trim()) return 'Điền mục "' + x.nhan + '"';
+  // Ô nào bắt buộc do khung khai báo (cột o_nhap), không gán cứng theo mã ô.
+  for (const x of (mau.o_nhap || [])) {
+    if (x.bat_buoc && !String((oNhap || {})[x.ma] || '').trim()) return 'Điền mục "' + x.nhan + '"';
+  }
   if (!(dsChon || []).length) return 'Chọn ít nhất một căn cứ pháp lý';
   return '';
 }
