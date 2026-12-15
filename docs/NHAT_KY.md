@@ -18,6 +18,8 @@ Bố cục thân bài lấy từ văn bản THẬT của bệnh viện trong Dri
 
 **Sửa lỗi** — bốn khung Quyết định ghi tắt "BỆNH VIỆN ĐA KHOA" ở tiêu đề, trái chuẩn anh Linh đã chốt. Thêm dòng "CAO SU DẦU TIẾNG" và hạ gạch nhỏ ô bên trái xuống một dòng. Lần sửa đầu hạ nhầm cả gạch dưới "Độc lập - Tự do - Hạnh phúc" ở ô bên phải, đã làm lại.
 
+**Sửa tiếp theo góp ý (15/12, chiều):** tên "BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG" về đúng MỘT dòng (hạ cỡ chữ dòng đó xuống 12 cho vừa bề ngang ô), khối ký "KT.GIÁM ĐỐC" và "PHÓ GIÁM ĐỐC" canh giữa so với nhau. Áp cho mọi khung đang dùng. Hai khung đã tắt (`qd_phe_duyet_ke_hoach`, `qd_to_tham_dinh`) lấy cỡ chữ từ kiểu định dạng nên chưa chỉnh được bằng cách này; khi nào bật lại thì sửa tay. Đổi khung Word không phải đổi mã app nên không tăng số phiên bản; chỉ cần nạp lại Edge Function `soan-mau` để nó bỏ bản khung đang nhớ sẵn.
+
 **Chưa làm:** Công văn (thể thức khác hẳn: không có tên loại, "V/v" nằm dưới số hiệu bên trái) và Biên bản (hai khối ký cuối bản). Hai loại này cần khung riêng, chưa dựng.
 
 **Quay lại:** `git revert` đợt này, `tools/bump.sh 2.7.1`, chạy lại `tools/thu_gon.sh`, rồi xoá 4 bản ghi `mau_van_ban` có mã `kh_giam_doc`, `bc_giam_doc`, `tb_giam_doc`, `gm_giam_doc`.
