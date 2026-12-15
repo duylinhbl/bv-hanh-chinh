@@ -27,6 +27,19 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(sap.indexOf(4) === sap.length - 1, 'văn bản của bệnh viện xếp sau văn bản trung ương');
   kiem(NV.laVbNoiBo(CC[3]) && !NV.laVbNoiBo(CC[1]), 'nhận ra văn bản nội bộ theo cơ quan ban hành');
 
+  const DANG = [
+    { id: 11, loai: 'Điều lệ Đảng', so_hieu: '', co_quan: 'Đại hội đại biểu toàn quốc', trich_yeu: 'Điều lệ Đảng Cộng sản Việt Nam', trang_thai: 'Còn hiệu lực', da_tra: true },
+    { id: 12, loai: 'Chỉ thị', so_hieu: '05-CT/TW', ngay: '2016-05-15', co_quan: 'Bộ Chính trị', trich_yeu: 'Về đẩy mạnh học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh', trang_thai: 'Còn hiệu lực', da_tra: true },
+    { id: 13, loai: 'Hướng dẫn', so_hieu: '12-HD/BTCTW', ngay: '2022-01-06', co_quan: 'Ban Tổ chức Trung ương', trich_yeu: 'Về nghiệp vụ công tác đảng viên', trang_thai: 'Còn hiệu lực', da_tra: true },
+  ];
+  const sapD = NV.sapTheoThuBac([...CC, ...DANG]).map(c => c.id);
+  kiem(sapD[0] === 11, 'Điều lệ Đảng đứng đầu thứ bậc');
+  kiem(sapD.indexOf(12) < sapD.indexOf(13), 'Chỉ thị của Bộ Chính trị đứng trước Hướng dẫn của Ban Tổ chức Trung ương');
+  kiem(NV.vietDongCanCu(DANG[0]) === 'Căn cứ Điều lệ Đảng Cộng sản Việt Nam', 'Điều lệ Đảng không có số hiệu thì viết thẳng tên');
+  kiem(NV.vietDongCanCu(DANG[1]) === 'Căn cứ Chỉ thị số 05-CT/TW ngày 15 tháng 5 năm 2016 của Bộ Chính trị về đẩy mạnh học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh',
+    'Chỉ thị của Đảng: số hiệu có dấu gạch nối vẫn viết đúng thể thức');
+  kiem(!NV.laVbNoiBo(DANG[1]), 'văn bản của Đảng cấp trên không bị xếp xuống nhóm nội bộ');
+
   console.log('Ngày tháng theo Nghị định 30/2020');
   kiem(NV.vietNgay('2023-01-09') === ' ngày 09 tháng 01 năm 2023', 'ngày dưới 10 và tháng 1 đều thêm số 0');
   kiem(NV.vietNgay('2020-03-05') === ' ngày 05 tháng 3 năm 2020', 'tháng từ 3 trở đi không thêm số 0');

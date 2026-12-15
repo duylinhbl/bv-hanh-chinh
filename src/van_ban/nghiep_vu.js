@@ -5,8 +5,12 @@ import * as DL from './du_lieu.js';
 import { toi } from '../chung/phien.js';
 
 // Thứ bậc hiệu lực: Luật trước, rồi Pháp lệnh, Nghị định... Cùng cấp thì văn bản cũ đứng trước.
-export const THU_BAC = ['Luật', 'Bộ luật', 'Pháp lệnh', 'Nghị quyết', 'Nghị định', 'Quyết định',
-  'Thông tư', 'Thông tư liên tịch', 'Văn bản hợp nhất', 'Quy chuẩn', 'Điều lệ', 'Kế hoạch', 'Văn bản khác'];
+// Gồm cả văn bản của Đảng (Điều lệ Đảng, Chỉ thị, Kết luận, Quy định, Hướng dẫn, Thông tri)
+// vì nghiệp vụ soạn văn bản sẽ dùng cho cả khối Đảng và đoàn thể.
+export const THU_BAC = ['Điều lệ Đảng', 'Hiến pháp', 'Luật', 'Bộ luật', 'Pháp lệnh', 'Nghị quyết', 'Nghị định',
+  'Chỉ thị', 'Kết luận', 'Quyết định', 'Quy định', 'Quy chế', 'Thông tư', 'Thông tư liên tịch',
+  'Thông tri', 'Hướng dẫn', 'Văn bản hợp nhất', 'Quy chuẩn', 'Điều lệ', 'Đề án', 'Kế hoạch',
+  'Chương trình', 'Công văn', 'Thông báo', 'Văn bản khác'];
 export const HET_HIEU_LUC = 'Hết hiệu lực';
 export const CHUA_CO = 'Chưa có văn bản';
 

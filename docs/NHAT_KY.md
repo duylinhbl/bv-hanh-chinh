@@ -2,6 +2,18 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.7.3 (15/12/2026)
+
+**Mở đường cho khối Đảng và các phòng ban khác.** Anh Linh chốt sẽ dùng bộ soạn văn bản cho cả khối Đảng, đoàn thể và các phòng ban, nên danh mục loại căn cứ nay nhận thêm: Điều lệ Đảng, Hiến pháp, Chỉ thị, Kết luận, Quy định, Quy chế, Thông tri, Hướng dẫn, Đề án, Chương trình, Công văn, Thông báo. Trước đó chỉ có 13 loại, nạp một căn cứ dạng Quy định hay Hướng dẫn là bị chặn ngay lúc nạp.
+
+Thứ bậc hiệu lực sắp lại cho đủ 25 loại: Điều lệ Đảng, Hiến pháp, Luật, Bộ luật, Pháp lệnh, Nghị quyết, Nghị định, Chỉ thị, Kết luận, Quyết định, Quy định, Quy chế, Thông tư, Thông tư liên tịch, Thông tri, Hướng dẫn, Văn bản hợp nhất, Quy chuẩn, Điều lệ, Đề án, Kế hoạch, Chương trình, Công văn, Thông báo, Văn bản khác.
+
+Kiểm thử thêm 5 mục cho văn bản của Đảng: Điều lệ Đảng đứng đầu thứ bậc, Chỉ thị trước Hướng dẫn, số hiệu có dấu gạch nối (05-CT/TW) vẫn viết đúng thể thức, văn bản của Đảng cấp trên không bị xếp xuống nhóm nội bộ của bệnh viện.
+
+**Chưa làm:** khung Word riêng cho văn bản Đảng. Thể thức khác hẳn — tiêu đề "ĐẢNG CỘNG SẢN VIỆT NAM" thay cho quốc hiệu, bên trái ghi đảng bộ và chi bộ, số hiệu dùng dấu gạch nối (`Số 12-BC/CB`), ký "T/M CHI BỘ — BÍ THƯ". Cần một văn bản thật của Chi bộ để dựng khung.
+
+**Quay lại:** `git revert` đợt này, `tools/bump.sh 2.7.2`, chạy lại `tools/thu_gon.sh`, và trả ràng buộc `dm_can_cu_loai_check` về 13 giá trị cũ.
+
 ## 2.7.2 (15/12/2026)
 
 **Thêm 4 loại văn bản** — Kế hoạch, Báo cáo, Thông báo, Giấy mời. Khung Word dựng từ khung Quyết định đang dùng của bệnh viện (giữ nguyên tiêu đề, khối chữ ký, nơi nhận), đổi tên loại, ký hiệu (`/KH-BVĐK`, `/BC-BVĐK`, `/TB-BVĐK`, `/GM-BVĐK`) và bỏ hai dòng chỉ Quyết định mới có. Ký hiệu lấy theo Phụ lục III Nghị định 30/2020.
