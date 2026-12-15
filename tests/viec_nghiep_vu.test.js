@@ -46,7 +46,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   console.log('Quyền trên một việc');
   const v0 = { id: 'v', nguoi_giao: 'sep', nguoi_nhan: 'toi', trang_thai: 'dang_lam' };
   let q = NV.quyen(v0, TOI, []);
-  kiem(q.capNhat && q.opts.map(o => o[0]).join() === 'dang_lam,cho_xac_nhan' && q.doiHan && q.soanAI && !q.xoa && !q.xacNhan && !q.suaPH, 'người nhận (việc chưa có hạn): cập nhật, báo hoàn thành, đặt hạn; không xoá, không xác nhận');
+  kiem(q.capNhat && q.opts.map(o => o[0]).join() === 'dang_lam,cho_xac_nhan' && q.doiHan && !q.xoa && !q.xacNhan && !q.suaPH, 'người nhận (việc chưa có hạn): cập nhật, báo hoàn thành, đặt hạn; không xoá, không xác nhận');
   // v224 — chỗ hổng 1: người nhận KHÔNG dời hạn đã đặt (máy chủ cũng chặn)
   kiem(!NV.quyen({ ...v0, han: '2026-12-20T01:00:00Z' }, TOI, []).doiHan, 'người nhận: việc đã có hạn thì KHÔNG dời hạn');
   kiem(NV.quyen({ ...v0, nguoi_giao: 'toi', nguoi_nhan: 'nv', han: '2026-12-20T01:00:00Z' }, TOI, []).doiHan, 'người giao dời hạn được');
@@ -185,7 +185,6 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   sb = may({ 'from:viec': { data: [{ id: 'v1' }], error: null }, 'kho:list': { data: [{ name: 'a.jpg' }], error: null } });
   await NV.xoa('v1');
   kiem(kho.some(k => k[1] === 'remove' && k[2][0] === 'v1/a.jpg'), 'xoá được thì dọn tệp của việc');
-  kiem(NV.baoCaoWord({ file_path: 'v/x.docx', file_ten: 'x.docx' }, [{ file_path: 'v/y.docx', file_ten: 'Bao cao.docx' }]).file_path === 'v/y.docx' && NV.baoCaoWord({}, []) === null, 'đối chiếu: lấy báo cáo Word mới nhất');
   // 2.2.1: hạn ở chi tiết việc có năm và báo quá hạn / còn bao lâu
   { const han = new Date(2026, 11, 11, 10, 0).toISOString(), bay = new Date(2026, 11, 13, 9, 0).getTime();
     const h = NV.moTaHan({ han, trang_thai: 'dang_lam' }, bay);

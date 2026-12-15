@@ -2,6 +2,39 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.7.0 (15/12/2026)
+
+**Thêm mới — màn Soạn văn bản (đợt 1)**
+1. Màn riêng, vào từ màn Tài khoản > Chức năng > "Soạn văn bản" (mở thẳng bằng link `#vb` cũng được). Không đặt trên thanh dưới vì thanh dưới chỉ chứa tối đa 7 nút ở màn 320px, thêm nút thứ 8 là nút hẹp dưới 44px. Mở cho phòng TCHC, phòng KHTH, Ban Giám đốc và quản trị. Nghiệp vụ lấy từ kho riêng của anh Linh `duylinhbl/app-van-ban-tram-y-te`, bỏ hẳn phần bản quyền và phần cập nhật qua GitHub của kho đó.
+2. **Danh mục căn cứ pháp lý.** Phần mềm tự in dòng "Căn cứ ..." đúng thể thức theo từng loại văn bản, sắp theo thứ bậc hiệu lực (Luật → Pháp lệnh → Nghị định → Quyết định → Thông tư), văn bản của bệnh viện và của Công ty xếp sau văn bản trung ương, cùng cấp thì văn bản cũ đứng trước. Ngày tháng theo Nghị định 30/2020: ngày dưới 10 và tháng 1, 2 thêm số 0. Mỗi căn cứ một dòng riêng. Người soạn không phải gõ lại căn cứ, cũng không còn cảnh AI viết căn cứ chung chung không số không ngày.
+3. **Chọn loại văn bản và nội dung V/v.** Mỗi khung Word mang theo bộ ô nhập riêng và khung mục riêng; chỗ nào để trống mà văn bản vẫn cần thì in `[...]` để người ký thấy ngay, mục nào trống cả thì bỏ luôn.
+4. **Nhắc trước khi dựng**, không chặn: chưa có căn cứ của bệnh viện (người ký là người được phân công, ủy quyền ký), có căn cứ đang ở trạng thái cần kiểm tra, có căn cứ chưa tra lại số hiệu và ngày.
+5. Lưu bản nháp (của ai người đó thấy) rồi dựng ra file Word bằng khung `.docx` thật của bệnh viện, giữ nguyên quốc hiệu, bảng và khối chữ ký.
+
+**Thay đổi**
+- **Gỡ hẳn phần AI trong màn Việc**: khung chat hỏi AI về tệp, màn "Làm việc này cùng AI" 4 bước, "Đối chiếu báo cáo với hồ sơ", "Soạn văn bản với AI". Màn Việc nay chỉ còn giao việc và báo hoàn thành. Bỏ khoảng 780 dòng mã giao diện. Hai Edge Function `ai-file` và `doi-chieu` không còn ai gọi (vẫn để đó, chưa xoá).
+- Đợt này CHƯA có AI viết nội dung. Người soạn tự điền các ô. AI để đợt sau.
+
+**Sửa lỗi**
+- Mở app bằng link có dấu `#` của một tab mới thêm thì không vào được tab đó: danh sách tab bị chép tay lần thứ hai ở hàm dựng thanh điều hướng. Nay dùng chung một danh sách `TABS`.
+- `hop()` nhận MẢNG dòng, không nhận chuỗi HTML. Bài kiểm trình duyệt bắt được lúc dựng.
+
+**CSDL** (`supabase/sql/2.7.0_soan_van_ban.sql`)
+- Quyền mới `soan_van_ban`; Ban Giám đốc cấp theo chức danh, TCHC và KHTH cấp theo từng người (quản trị thu lại từng người được trong màn Người dùng & phân quyền). Hàm `duoc_soan_vb()`.
+- Bảng `dm_can_cu`, `dm_nhiem_vu`, `dm_doi_chieu`, `van_ban_nhap`; đều bật RLS. Bản nháp chỉ người tạo và quản trị thấy.
+- `mau_van_ban` thêm `ky_hieu`, `o_nhap`, `khung_muc`; điền sẵn cho 3 khung đang dùng.
+- `khoa_phong` thêm `ten_vb` (tên đủ dùng trong văn bản: "PHÒNG TCHC" → "Phòng Tổ chức Hành chính").
+- Hàm gộp `van_ban_mo()` (một màn mở = 1 lượt hỏi) và `nap_can_cu(jsonb)` để nạp danh mục từ file Excel.
+- Edge Function `soan-mau` thêm hai thao tác `ghep` và `tai_nhap`: ghép thân văn bản người soạn tự viết vào khung Word, không qua AI.
+
+**Kiểm thử**
+- `tests/soan_van_ban.test.js` (50 mục, node): thứ bậc hiệu lực, thể thức dòng căn cứ từng loại, ngày tháng theo Nghị định 30, dựng thân văn bản, kiểm form, số lượt hỏi máy chủ, lùi bản khi máy chủ chưa có hàm gộp.
+- `tests/soan_vb_man.test.js` (31 mục, trình duyệt thật): mở màn bằng vai có quyền và không có quyền, chọn khung, chọn V/v, lấy căn cứ gợi ý, tích căn cứ, tìm kiếm, xem trước, **bấm Dựng file Word**, Quay lại, và kiểm màn Việc không còn nút AI nào.
+- Bỏ `tests/tro_ly.test.js`, `tests/soan_vb.test.js` (kiểm phần đã gỡ).
+
+**Còn thiếu:** danh mục căn cứ đang rỗng, chờ anh Linh điền file Excel mẫu rồi nạp. Mới có khung Word cho Tờ trình (Giám đốc, Tổng Giám đốc) và Quyết định của Giám đốc; các loại khác (Kế hoạch, Báo cáo, Công văn, Thông báo...) cần thêm file khung `.docx` của bệnh viện.
+
+**Quay lại:** chạy mục HOÀN TÁC trong `supabase/sql/2.7.0_soan_van_ban.sql`, `git revert` đợt này rồi `tools/bump.sh 2.6.1` và chạy lại `tools/thu_gon.sh`. Màn Việc sẽ có lại phần AI như cũ.
 ## 2.6.1 (15/12/2026)
 
 **Sửa lỗi**

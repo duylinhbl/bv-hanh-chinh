@@ -2278,3 +2278,30 @@ Bối cảnh: tới 14/12 chưa có lượt đổi trực nào qua app; tài x�
 - Quyền trả lời "người này được làm gì": quyền hiệu lực = quyền mặc định của chức danh + quyền cấp riêng − quyền thu lại (nguoi_dung_quyen.duoc_cap). Quyền theo khoa (Điều hành khoa/phòng, Lập đơn vật tư) áp cho khoa của người đó, cấp thêm được khoa khác.
 - Máy chủ kiểm bằng co_quyen(); app hỏi qua coQuyen() ở src/chung/phien.js, đọc danh sách quyền khởi động trả về (me.quyen). Cột vai_tro và các cờ cũ giữ làm bản sao cho tương thích, không dùng để kiểm quyền.
 - Phải luôn còn ít nhất 1 quản trị đang hoạt động (trigger chan_mat_quan_tri, kiểm cuối giao dịch).
+## 2.7.0 – Màn Soạn văn bản, gỡ AI khỏi màn Việc (15/12/2026)
+- Anh Linh có kho riêng `duylinhbl/app-van-ban-tram-y-te` (app soạn văn bản tham mưu của Trạm Y tế xã, Python/Flask, cùng 3 lớp). Chốt 15/12: đưa phần NGHIỆP VỤ sang app QLHC, bỏ hẳn phần bản quyền và phần cập nhật qua GitHub của kho đó.
+- Chốt cách làm: **một màn riêng** (vào từ màn Tài khoản > Chức năng, vì thanh dưới đã kín 7 nút), và **gỡ hẳn phần AI đang nằm trong màn Việc** — "màn Việc bây giờ chỉ cần giao, nhấn hoàn thành hay không là xong". Quyền dùng trước cho TCHC, KHTH, BGĐ, quản trị. AI dùng lại bản Gemini miễn phí, **không đặt hạn mức lượt mỗi tháng**.
+- Chia ba đợt: đợt 1 bảng căn cứ và màn chọn loại văn bản (chưa AI), đợt 2 AI viết nội dung kèm rào chắn, đợt 3 bảng dự toán.
+
+**Luật viết dòng căn cứ (chuyển nguyên từ kho kia, sửa cho bệnh viện)**
+- Thứ bậc hiệu lực: Luật, Bộ luật → Pháp lệnh → Nghị quyết → Nghị định → Quyết định → Thông tư → còn lại. Văn bản của bệnh viện, của Công ty, của Sở, của tỉnh xếp SAU văn bản trung ương. Cùng cấp thì văn bản cũ đứng trước.
+- Thể thức từng loại: Luật và Pháp lệnh không ghi "của Quốc hội"; Thông tư thêm "Bộ trưởng" trước tên Bộ; Quyết định của UBND viết đủ "Ủy ban nhân dân"; Quy chuẩn ghi trích yếu trước, số hiệu sau, không có ngày; Văn bản hợp nhất ghi "hợp nhất ...". Chưa có số hiệu thì dùng trích yếu.
+- Ngày tháng theo Nghị định 30/2020: ngày dưới 10 và tháng 1, 2 thêm số 0 phía trước ("ngày 09 tháng 01 năm 2023", "ngày 05 tháng 3 năm 2020").
+- Mỗi căn cứ một dòng riêng (anh Linh chốt từ hồi soạn tờ trình giá dịch vụ), dòng cuối kết thúc bằng dấu phẩy.
+- Văn bản hết hiệu lực thì không đưa vào văn bản dù có tích chọn.
+- **Nhắc, không chặn**: chưa có căn cứ của bệnh viện (tờ trình phải có căn cứ của bệnh viện vì người ký là người được phân công, ủy quyền ký), có căn cứ đang cần kiểm tra, có căn cứ chưa tra lại số hiệu và ngày.
+
+**Khung văn bản**
+- Mỗi khung Word mang bộ ô nhập riêng (`mau_van_ban.o_nhap`) và khung mục riêng (`khung_muc`). Chỗ thay: `{can_cu}`, `{don_vi_soan}` (tên đủ của khoa/phòng người soạn), `{vv_thuong}`, `{vv_hoa}`, còn lại là mã ô nhập.
+- Ô bỏ trống mà mục vẫn phải có thì in `[...]` để người ký thấy ngay. Mục đánh dấu `bo_khi_trong` mà mọi ô đều trống thì bỏ luôn mục.
+- Quyết định nội bộ có dòng "Xét đề nghị của Phòng Tổ chức Hành chính," và điều thi hành ghi "Trưởng các Khoa, Phòng, bộ phận liên quan".
+- Vẫn dùng bộ ghép sẵn có: ghép nội dung vào khung `.docx` THẬT của bệnh viện (giữ quốc hiệu, bảng, khối chữ ký). KHÔNG mang bộ dựng Word từ số không của kho kia sang — một app không nên có hai bộ sinh Word.
+- Mới có khung cho Tờ trình (Giám đốc, Tổng Giám đốc) và Quyết định của Giám đốc. Loại khác cần anh Linh đưa thêm file khung `.docx`.
+
+**Dữ liệu căn cứ**
+- Anh Linh tự gom. Claude đưa file Excel mẫu 4 sheet (CanCu, NhiemVu, DoiChieu, HuongDan) theo đúng cấu trúc app đọc; anh điền rồi gửi lại để nạp bằng `nap_can_cu(jsonb)`.
+- 80 căn cứ trong kho Trạm Y tế xã là cấp xã, UBND — bệnh viện gần như không dùng được dòng nào, nên KHÔNG nạp sang.
+
+**Đã gỡ khỏi màn Việc:** khung chat hỏi AI về tệp, màn "Làm việc này cùng AI" 4 bước, "Đối chiếu báo cáo với hồ sơ", "Soạn văn bản với AI". Hai Edge Function `ai-file`, `doi-chieu` không còn ai gọi (chưa xoá). Cột `viec.mau_file_id`, `viec.mau_ten`, `viec.thu_muc_dc` và bảng `van_ban_viec` giữ nguyên dữ liệu cũ, app không đọc nữa.
+
+**Lỗi đã sửa trong đợt này:** danh sách tab bị chép tay lần thứ hai ở hàm dựng thanh điều hướng nên mở app bằng link `#vb` không vào được tab mới; `hop()` nhận MẢNG dòng chứ không nhận chuỗi HTML (bài kiểm trình duyệt bắt được trước khi phát hành).

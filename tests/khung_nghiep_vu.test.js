@@ -77,16 +77,6 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   NV.ghiLoi({ m: 'promise: hỏng', ct: 'at f (https://x/app.min.js:1:200)', ver: '221', man: 'toi' }); NV.ghiLoi({ m: 'promise: hỏng', ct: 'at f (https://x/app.min.js:1:200)' });
   kiem(sb.goi.length === 1 && sb.goi[0].p.p_chu_ky === 'hỏng @app.min.js:1:200' && sb.goi[0].p.p_ver === '221', 'ghi 1 lần mỗi lỗi, chữ ký có tệp:dòng:cột');
 
-  console.log('Trợ lý AI, soạn văn bản');
-  const loiHam = (st, j) => ({ functions: { invoke: async () => ({ data: null, error: { message: 'non-2xx', context: { status: st, json: async () => { if (!j) throw 0; return j; } } } }) } });
-  may({}, loiHam(546));
-  kiem(/Quá thời gian soạn thảo/.test((await NV.goiVB({})).loi), 'soạn văn bản quá giờ: báo bấm lại');
-  may({}, loiHam(400, { loi: 'Thiếu mẫu' }));
-  kiem((await NV.goiVB({})).loi === 'Thiếu mẫu' && (await NV.goiAI({})).loi === 'Thiếu mẫu', 'máy chủ có câu báo thì hiện đúng câu đó');
-  may({}, loiHam(400, { loi: 'Dữ liệu sai' }));
-  kiem(/Apps Script chưa có bản mới/.test((await NV.dcGoi({})).loi), 'đối chiếu: Apps Script cũ thì nói rõ cách sửa');
-  may({}, { functions: { invoke: async () => ({ data: { tra_loi: 'ok' }, error: null }) } });
-  kiem((await NV.goiAI({})).tra_loi === 'ok', 'AI trả lời bình thường');
   console.warn = _w;
   ket('khung_nghiep_vu');
 })();

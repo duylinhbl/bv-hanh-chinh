@@ -103,7 +103,6 @@ export function quyen(v, me, PHs = [], GH = []) {
     ghiThemBuoc: !!B && (((laNhan || laNguoiGiao) && v.trang_thai !== 'da_dong') || phMo),
     // v224: chỉ người giao dời hạn; người nhận chỉ ĐẶT hạn khi việc chưa có hạn (máy chủ chặn y vậy: viec_cot_bi_chan)
     doiHan: (laNguoiGiao || (laNhan && !v.han)) && v.trang_thai !== 'da_dong',
-    soanAI: v.trang_thai !== 'da_dong' && (laNhan || laNguoiGiao) && !B,
     xacNhan: v.trang_thai === 'cho_xac_nhan' && laNguoiGiao,
     // v224d: người nhận báo "đã nhận việc" (moi → dang_lam); máy chủ báo lại cho người giao
     nhanViec: laNhan && !laNguoiGiao && v.trang_thai === 'moi',
@@ -244,7 +243,5 @@ export const TEN_GH = { cho_duyet: 'Chờ duyệt', dong_y: 'Đồng ý', tu_cho
 export async function themPH(id, nguoiId, PHs) { if (duPH(PHs)) throw new Error('Việc này đã đủ ' + TOI_DA_PH + ' người phối hợp (tối đa ' + TOI_DA_PH + ')'); if (PHs.includes(nguoiId)) throw new Error('Người này đã phối hợp'); await DL.themPhoiHop(id, nguoiId); }
 export const boPH = (id, nguoiId) => DL.boPhoiHop(id, nguoiId);
 export async function xoa(id) { if (!(await DL.xoaViec(id))) throw new Error('Không xóa được: chỉ người giao việc được xóa'); }
-// Đối chiếu báo cáo: báo cáo Word mới nhất trong các cập nhật, không có thì tệp của việc.
-export const baoCaoWord = (v, cn) => (cn || []).find(c => c.file_path && /\.docx$/i.test(c.file_ten || '')) || (v.file_path && /\.docx$/i.test(v.file_ten || '') ? v : null);
 export const kyAnh = paths => DL.kyAnh(paths);
 export const kyTep = (p, t) => DL.kyTep(p, t);

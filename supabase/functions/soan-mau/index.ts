@@ -325,6 +325,32 @@ Deno.serve(async (req) => {
       const sg = await sv.storage.from('anh').createSignedUrl(vb.storage_path, 3600, { download: vb.ten_file });
       return out({ ok: true, url: sg.data?.signedUrl });
     }
+    // 2.7.0 — màn Soạn văn bản: ghép thân văn bản người soạn tự viết vào khung Word, không qua AI
+    if (action === 'ghep') {
+      const { data: m0 } = await sv.from('mau_van_ban').select('ma,ten,loai,hoat_dong').eq('ma', b.mau_ma).maybeSingle();
+      if (!m0 || !m0.hoat_dong) return out({ loi: 'Không tìm thấy khung văn bản' }, 404);
+      const than = String(b.than || '').trim();
+      if (!than) return out({ loi: 'Chưa có nội dung văn bản' }, 400);
+      const vViec = String(b.ve_viec || '').replace(/^về việc\s*/i, '').trim();
+      if (!vViec) return out({ loi: 'Chưa ghi nội dung Về việc' }, 400);
+      const mau = await layMau(sv, m0.ma);
+      const hn = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }).formatToParts(new Date());
+      const g = (t: string) => hn.find((p) => p.type === t)!.value;
+      const docx = ghepWord(mau, vViec, than, { d: g('day'), m: g('month'), y: g('year') }, m0.loai === 'to_trinh');
+      const tf = sach(`${m0.loai === 'to_trinh' ? 'To trinh' : 'Quyet dinh'} - ${vViec}`, 100) + '.docx';
+      const p = `vb/${nd.id}/${crypto.randomUUID()}.docx`;
+      const up = await sv.storage.from('anh').upload(p, docx, { contentType: MIME });
+      if (up.error) return out({ loi: 'Không lưu được file Word: ' + up.error.message }, 500);
+      if (b.nhap_id) await uc.from('van_ban_nhap').update({ ten_file: tf, storage_path: p, sua_luc: new Date().toISOString() }).eq('id', b.nhap_id);
+      const sg = await sv.storage.from('anh').createSignedUrl(p, 3600, { download: tf });
+      return out({ ok: true, ten: tf, url: sg.data?.signedUrl, text: docxText(docx).slice(0, 20000) });
+    }
+    if (action === 'tai_nhap') {
+      const { data: n0 } = await uc.from('van_ban_nhap').select('ten_file,storage_path').eq('id', b.nhap_id).maybeSingle();
+      if (!n0 || !n0.storage_path) return out({ loi: 'Bản nháp chưa dựng ra file Word' }, 404);
+      const sg = await sv.storage.from('anh').createSignedUrl(n0.storage_path, 3600, { download: n0.ten_file });
+      return out({ ok: true, url: sg.data?.signedUrl, ten: n0.ten_file });
+    }
     if (action !== 'soan' && action !== 'goi_y') return out({ loi: 'Thao tác không hợp lệ' }, 400);
 
     const { viec_id, mau_ma } = b;

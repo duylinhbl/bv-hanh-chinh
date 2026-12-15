@@ -102,7 +102,8 @@
       quanTri: q("quan_tri"),
       toanVien: q("toan_vien"),
       quanLyVatTu: q("quan_tri") || q("quan_ly_vat_tu") || q("nhap_tai_chinh"),
-      loaiViec: q("toan_vien") || q("quan_tri")
+      loaiViec: q("toan_vien") || q("quan_tri"),
+      soanVanBan: q("soan_van_ban") || q("quan_tri")
     };
   };
   var chiaChuaBat = (ds) => ({ daDN: ds.filter((x) => x.da_dang_nhap), chuaDN: ds.filter((x) => !x.da_dang_nhap).length });
@@ -331,6 +332,7 @@
     <span>${ic(m.dat ? "xong" : "canh-bao")}  ${esc(m.ten)}</span><span class="mut" style="text-align:right">${esc((m.luc ? gio(m.luc) + " · " : "") + m.chiTiet)}</span></div>` + (m.hong && m.hong.length ? `<div class="mut" style="padding:4px 0 8px">Lỗi: ${m.hong.map(esc).join("; ")}</div>` : "")).join("");
   var nutChucNang = (q, xemTC) => `<div class="card tkn"><h3 class="chimay">Chức năng</h3>${xemTC ? `<button class="full" id="kh">${ic("bieu-do", "Kế hoạch – sử dụng chi phí")}</button>` : ""}
   ${q.quanLyVatTu ? `<button class="sec full" id="vppq">${ic("thu-muc", "Quản lý kỳ vật tư")}</button><button class="sec full" id="vppg">${ic("bang", "Danh mục và giá vật tư")}</button>` : ""}
+  ${q.soanVanBan ? `<button class="sec full" id="vbds">${ic("tai-lieu", "Soạn văn bản")}</button>` : ""}
   ${q.loaiViec ? `<button class="sec full" id="lvds">${ic("thu-muc", "Danh mục loại việc")}</button>` : ""}
   ${q.quanTri ? `<button class="sec full" id="ndql">${ic("nguoi", "Người dùng và phân quyền")}</button>` : ""}
   <button class="sec full" id="ra">${ic("ra", "Đăng xuất")}</button></div>`;
@@ -338,6 +340,7 @@
     if ($("#kh")) $("#kh").onclick = () => app().moTep(["kh.js"], () => window.KH.ve());
     if ($("#vppq")) $("#vppq").onclick = () => app().moMan(() => app().moTep(["vpp.js"], () => window.VPP.qt()));
     if ($("#vppg")) $("#vppg").onclick = () => app().moMan(() => app().moTep(["vpp.js"], () => window.VPP.gia()));
+    if ($("#vbds")) $("#vbds").onclick = () => app().veTab("vb");
     if ($("#lvds")) $("#lvds").onclick = veLoaiViec;
     if ($("#ndql")) $("#ndql").onclick = veNguoiDung;
     if ($("#ra")) $("#ra").onclick = () => app().dangXuat();

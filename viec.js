@@ -220,7 +220,6 @@
       ghiThemBuoc: !!B2 && ((laNhan || laNguoiGiao) && v.trang_thai !== "da_dong" || phMo),
       // v224: chỉ người giao dời hạn; người nhận chỉ ĐẶT hạn khi việc chưa có hạn (máy chủ chặn y vậy: viec_cot_bi_chan)
       doiHan: (laNguoiGiao || laNhan && !v.han) && v.trang_thai !== "da_dong",
-      soanAI: v.trang_thai !== "da_dong" && (laNhan || laNguoiGiao) && !B2,
       xacNhan: v.trang_thai === "cho_xac_nhan" && laNguoiGiao,
       // v224d: người nhận báo "đã nhận việc" (moi → dang_lam); máy chủ báo lại cho người giao
       nhanViec: laNhan && !laNguoiGiao && v.trang_thai === "moi",
@@ -390,7 +389,6 @@
   async function xoa(id) {
     if (!await xoaViec(id)) throw new Error("Không xóa được: chỉ người giao việc được xóa");
   }
-  var baoCaoWord = (v, cn) => (cn || []).find((c) => c.file_path && /\.docx$/i.test(c.file_ten || "")) || (v.file_path && /\.docx$/i.test(v.file_ten || "") ? v : null);
   var kyAnh2 = (paths) => kyAnh(paths);
   var kyTep2 = (p, t) => kyTep(p, t);
 
@@ -620,7 +618,7 @@
     const { v, cn, PHs, GH, q } = d, m = me(), B2 = dsBuoc(v), iB = B2 ? buocDang(B2) : -1, fmt = app().fmt, tag = app().tag;
     const thanhBuoc = !B2 ? "" : `<div class="card bsteps">${B2.map((b, i) => `<div class="bs ${b.xong ? b.bo_qua ? "bqua" : "xong" : i === iB ? "dang" : ""}" data-bs="${i}"><i>${b.xong ? b.bo_qua ? "–" : "✓" : i + 1}</i><span>${esc(b.ten)}</span>${b.luc ? `<small>${fmt(b.luc)}${b.boi ? " · " + esc(ten(b.boi)) : ""}</small>` : ""}${b.ghi ? `<small>${esc(b.ghi)}</small>` : ""}</div>`).join("")}</div>`;
     const cardBuoc = !B2 ? "" : iB >= B2.length ? `<div class="card" style="border-left:4px solid #15803d"><b>Đã hoàn thành ${B2.length} bước.</b> <span class="mut">${v.trang_thai === "da_dong" ? "Việc đã hoàn thành." : "Chờ người giao xác nhận hoàn thành."}</span></div>` : `<div class="card bnow"><div class="mut">Bước ${iB + 1}/${B2.length}</div><h3>${esc(B2[iB].ten)}</h3>${B2[iB].goi_y ? `<p class="mut">${esc(B2[iB].goi_y)}</p>` : ""}
-      ${q.duocLam ? `${B2[iB].nut === "ai" ? '<button class="full" id="bai"><i class="ic" data-i="ai"></i> Thực hiện bước này với AI</button>' : B2[iB].nut === "doi_chieu" ? '<button class="full" id="bdc"><i class="ic" data-i="tim"></i> Đối chiếu báo cáo với hồ sơ</button>' : ""}
+      ${q.duocLam ? `
       <label>Kết quả thực hiện (không bắt buộc)</label><textarea id="bgc" rows="2"></textarea>
       <label><i class="ic" data-i="dinh-kem"></i> Hồ sơ kèm theo</label><input id="bdk" type="file" accept="image/*,.doc,.docx,.xls,.xlsx,.pdf">
       <button class="full" id="bxong">Hoàn thành bước${iB + 1 < B2.length ? ", chuyển bước " + (iB + 2) : ", báo hoàn thành"}</button>
@@ -742,10 +740,6 @@
         });
       };
     }
-    if (q.soanAI) {
-      the1().insertAdjacentHTML("beforeend", '<button class="sec" id="tlmo" style="width:auto;margin-top:8px"><i class="ic" data-i="ai"></i> Soạn văn bản với AI</button>');
-      $("#tlmo").onclick = () => app().troLy(id);
-    }
     if (q.xacNhan) {
       the1().insertAdjacentHTML("afterend", `<div class="card" style="border:2px solid #2e7d4f"><b>${esc(ten(v.nguoi_nhan))} đã báo hoàn thành, chờ xác nhận.</b>
       <button class="full" id="xnd">Xác nhận hoàn thành</button><button class="sec" id="xnl" style="width:100%;margin-top:6px"><i class="ic" data-i="hoan-tac"></i> Yêu cầu làm lại</button></div>`);
@@ -771,12 +765,6 @@
       if (r && conMoi(l)) toast("Đã báo nhận việc đến " + ten(v.nguoi_giao));
     }, () => {
     });
-    if ($("#bai")) $("#bai").onclick = () => app().troLy(id);
-    if ($("#bdc")) $("#bdc").onclick = () => {
-      const t = baoCaoWord(v, cn);
-      if (!t) return toast("Chưa có báo cáo Word để đối chiếu");
-      app().doiChieuUI(id, t.file_path);
-    };
     const lamBuoc2 = async (bo) => {
       const nut = [$("#bxong"), $("#bbo")];
       if (nut.some((x) => x && x.disabled)) return;

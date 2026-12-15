@@ -40,7 +40,8 @@ const path = require('path'), root = path.join(__dirname, '..');
   kiem(bs.length === 4 && /xong/.test(bs[0][0]) && /xong/.test(bs[1][0]) && /dang/.test(bs[2][0]) && bs[3][0].trim() === 'bs', 'thanh bước: 2 bước đã xong, bước 3 đang làm, bước 4 chưa tới');
   const now = await p.textContent('.bnow');
   kiem(/Bước 3\/4/.test(now) && /Soạn báo cáo/.test(now) && /AI điền số liệu vào mẫu/.test(now), 'khối bước hiện tại nêu rõ bước mấy, tên bước và việc cần làm');
-  kiem(await p.$('#bai') !== null && await p.$('#st') === null, 'bước có nút AI riêng; bỏ ô chọn trạng thái kiểu cũ');
+  // 2.7.0: bỏ hẳn phần AI trong màn Việc (chuyển sang màn Soạn văn bản riêng).
+  kiem(await p.$('#bai') === null && await p.$('#st') === null, 'bước không còn nút AI; bỏ ô chọn trạng thái kiểu cũ');
 
   // bỏ qua mà không ghi lý do thì không cho
   await p.click('#bbo'); await p.waitForTimeout(150);

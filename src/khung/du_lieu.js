@@ -44,29 +44,6 @@ export async function suaViec(id, o) { const { error } = await sb().from('viec')
 // ---- xoá một mục do mình tạo (RLS chặn người khác): trả số dòng đã xoá ----
 export async function xoaMuc(bang, id) { const r = await sb().from(bang).delete().eq('id', id).select('id'); if (r.error) throw r.error; return (r.data || []).length; }
 
-// ---- làm việc cùng AI, soạn văn bản, đối chiếu ----
-export const viecThuMucDC = async id => (await sb().from('viec').select('thu_muc_dc').eq('id', id).single()).data;
-export async function moTroLy(id) {
-  const [v, cn, loai] = await Promise.all([
-    sb().from('viec').select('*').eq('id', id).single(),
-    sb().from('cap_nhat_hien_trang').select('file_path,file_ten,anh_path,gio_bam').eq('viec_id', id).order('gio_bam', { ascending: false }),
-    sb().from('loai_viec').select('*').eq('hoat_dong', true).order('thu_tu')]);
-  return { viec: v.data, capNhat: cn.data || [], loai: loai.data || [] };
-}
-export async function moSoan(id) {
-  const [m, v] = await Promise.all([
-    sb().from('mau_van_ban').select('ma,ten,loai,mo_ta').eq('hoat_dong', true).order('thu_tu'),
-    sb().from('viec').select('nguoi_giao,trang_thai').eq('id', id).single()]);
-  return { mau: m.data || [], viec: v.data };
-}
-// Gọi Edge Function. Trả {data, loi, chiTiet (JSON lỗi máy chủ trả, nếu có), trangThai}.
-export async function goiHam(ten, body) {
-  const { data, error } = await sb().functions.invoke(ten, { body });
-  if (!error) return { data };
-  let chiTiet = null; try { chiTiet = await error.context.json(); } catch (_) {}
-  return { loi: error.message, chiTiet, trangThai: error.context && error.context.status };
-}
-
 // ---- thông báo đẩy ----
 export async function dangKyPush(j, ua) { lay(await sb().rpc('dang_ky_push', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: ua })); }
 export const huyPush = endpoint => sb().rpc('huy_dang_ky_push', { p_endpoint: endpoint });

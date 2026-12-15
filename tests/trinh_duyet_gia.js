@@ -10,9 +10,9 @@ const LOAI = { js: 'application/javascript; charset=utf-8', css: 'text/css; char
 const vt = n => ({ id: 'v' + n, tieu_de: 'Việc ' + n, han: new Date(Date.now() + 864e5).toISOString(), trang_thai: 'moi', nguoi_nhan: 'u1', nguoi_giao: 'u2' });
 const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'z'};window.GOI=[];const GOP=${gop?'true':'false'};
   const KD={me:${JSON.stringify(me)},viec:${JSON.stringify(ds)},ph:[],dem:2};
-  const BANG={nhom_truc:[{id:7,vi_tri_id:1,ten:'N1',thanh_vien:['u1'],thu_tu:1}]};
+  const BANG={nhom_truc:[{id:7,vi_tri_id:1,ten:'N1',thanh_vien:['u1'],thu_tu:1}],van_ban_nhap:[],van_ban_nhap_1:{id:'nhap-1'}};
   const q=t=>{GOI.push('from:'+t);const st={};const p=new Proxy(function(){},{get(_,k){
-    if(k==='then')return res=>res({data:st.single?null:(BANG[t]||[]),error:null,count:0});
+    if(k==='then')return res=>res({data:st.single?(BANG[t+'_1']||null):(BANG[t]||[]),error:null,count:0});
     if(k==='single'||k==='maybeSingle')return()=>{st.single=true;return p};return()=>p}});return p};
   window.supabase={createClient:()=>({from:q,rpc:async n=>{GOI.push('rpc:'+n);if(n==='khoi_dong')return{data:KD,error:null};
       if(GOP&&n==='lich_truc_mo')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử',khoa:'KHOA KHÁM BỆNH'},{id:'u3',ho_ten:'Trần Thị Tua',khoa:'KHOA KHÁM BỆNH'},{id:'u4',ho_ten:'Lê Nghỉ',khoa:'KHOA KHÁM BỆNH',khong_truc:true}],vi_tri:[{id:1,ten:'Trực chính',nhom:'truc',so_nguoi:2,goi_y_khoa:['KHOA KHÁM BỆNH']},{id:2,ten:'Sản',nhom:'truc',so_nguoi:2,goi_y_khoa:['KHOA SẢN']}],cam:[],duoc_xep:${tuy.xepLich===false?'false':'true'},nhom:[{id:7,vi_tri_id:1,ten:'N1',thanh_vien:['u1'],thu_tu:1}],mine:[{ngay:'2099-01-02',vi_tri_id:1,thu_tu:1}],ky:[],doi:[]},error:null};
@@ -35,12 +35,22 @@ const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `win
         chuc_danh:[{ma:'pho_giam_doc',ten:'Phó Giám đốc',duoc_nhan_tb_khoa:true,quyen:['toan_vien']},{ma:'truong_khoa',ten:'Trưởng khoa',duoc_nhan_tb_khoa:true,quyen:['quan_ly_khoa']},{ma:'nhan_vien',ten:'Nhân viên',duoc_nhan_tb_khoa:false,quyen:[]}],
         quyen:[{ma:'quan_tri',ten:'Quản trị hệ thống',mo_ta:'Quản lý tài khoản',theo_khoa:false},{ma:'toan_vien',ten:'Điều hành toàn viện',mo_ta:'Giao việc toàn viện',theo_khoa:false},{ma:'quan_ly_khoa',ten:'Điều hành khoa/phòng',mo_ta:'Giao việc trong khoa',theo_khoa:true}]},error:null};
       if(GOP&&n==='ke_hoach_mo')return{data:{nhap_tc:true,dong:[{id:1,thu_tu:1,stt:'B',hang_muc:'TỔNG THU',cap:0,kh_nam:9e9},{id:2,thu_tu:2,stt:'II',hang_muc:'CHI THƯỜNG XUYÊN',cap:1,kh_nam:5e9},{id:3,thu_tu:3,stt:'5',hang_muc:'Điện',cap:2,kh_nam:1e8,thang:[1e6,2e6]},{id:4,thu_tu:4,stt:'D',hang_muc:'THU-CHI',cap:0,kh_nam:1}]},error:null};
+      if(GOP&&n==='van_ban_mo')return{data:{duoc_soan:true,la_quan_tri:false,khoa_toi:'Phòng Tổ chức Hành chính',
+        mau:[{ma:'tt_giam_doc',ten:'Tờ trình gửi Giám đốc Bệnh viện',loai:'to_trinh',mo_ta:'Xin Giám đốc duyệt',ky_hieu:'TTr',thu_tu:1,
+          o_nhap:[{ma:'tinh_hinh',nhan:'Tình hình thực tế, lý do đề nghị',kieu:'area'},{ma:'de_nghi',nhan:'Nội dung đề nghị',kieu:'area'},{ma:'kinh_phi',nhan:'Kinh phí dự kiến',kieu:'text'}],
+          khung_muc:[{tieu_de:'',cau_mau:'{can_cu}'},{tieu_de:'',cau_mau:'{tinh_hinh}'},{tieu_de:'',cau_mau:'Từ tình hình trên, {don_vi_soan} kính trình Giám đốc Bệnh viện xem xét, quyết định các nội dung sau:\\n{de_nghi}'},{tieu_de:'',cau_mau:'Kinh phí dự kiến: {kinh_phi}.',bo_khi_trong:true},{tieu_de:'',cau_mau:'Kính trình Giám đốc Bệnh viện xem xét, quyết định./.'}]}],
+        can_cu:[{id:1,loai:'Luật',so_hieu:'15/2023/QH15',ngay:'2023-01-09',co_quan:'Quốc hội',trich_yeu:'Luật Khám bệnh, chữa bệnh',trang_thai:'Còn hiệu lực',da_tra:true},
+          {id:2,loai:'Nghị định',so_hieu:'30/2020/NĐ-CP',ngay:'2020-03-05',co_quan:'Chính phủ',trich_yeu:'Về công tác văn thư',trang_thai:'Còn hiệu lực',da_tra:true},
+          {id:3,loai:'Quyết định',so_hieu:'10/QĐ-BV',ngay:'2026-02-01',co_quan:'Bệnh viện Đa khoa Cao su Dầu Tiếng',trich_yeu:'Bảng giá dịch vụ của bệnh viện',trang_thai:'Còn hiệu lực',da_tra:true}],
+        nhiem_vu:[{id:1,nhom:'03. Mua sắm, đấu thầu, sửa chữa',noi_dung:'Mua sắm ... phục vụ chuyên môn năm ...',loai_vb:'Tờ trình',thu_tu:1}],
+        doi_chieu:[{nhom:'03. Mua sắm, đấu thầu, sửa chữa',linh_vuc:'Mua sắm, đấu thầu',so_hieu_ds:'30/2020/NĐ-CP'}]},error:null};
       if(GOP&&n==='tra_thuoc_mo')return{data:{quyen:true,tong:307,co_icd:true},error:null};
       if(GOP&&n==='tra_icd')return{data:{ma:[{ma:'I10',ten:'Tăng huyết áp vô căn (nguyên phát)',k_chinh:false}],huy:[]},error:null};
       if(GOP&&n==='doc_thong_bao')return{data:{da_doc_luc:'2026-12-12T03:00:00Z',chua_doc:0},error:null};
       if(!GOP&&/_mo$/.test(n))return{data:null,error:{code:'PGRST202',message:'Could not find the function (chưa có hàm)'}};
       return{data:n==='ds_nguoi_truc'?[]:null,error:null}},
-    functions:{invoke:async()=>({data:{}})},channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){},
+    functions:{invoke:async(ten,o)=>{GOI.push('fn:'+ten+':'+((o&&o.body&&o.body.action)||''));
+      return{data:{ok:true,ten:'To trinh - Sua chua may X-quang.docx',url:'about:blank',text:'Căn cứ ...'},error:null}}},channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){},
     auth:{getSession:async()=>{await new Promise(r=>setTimeout(r,${tuy.khach?0:800}));return{data:{session:${tuy.khach?'null':"{user:{id:'a1'}}"}},error:null}},signOut:async()=>{},onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}},
     storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:'about:blank'}}),createSignedUrls:async()=>({data:[]}),upload:async()=>({})})}})};`; };
 

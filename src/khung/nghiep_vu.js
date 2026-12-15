@@ -6,6 +6,8 @@ import { toi, coQuyen, laLanhDao } from '../chung/phien.js';
 export { coQuyen, laLanhDao };
 // 2.6.0: thấy menu Vật tư: quản trị, quản lý vật tư, nhập chi phí, lập đơn vật tư.
 export const thayVatTu = m => !!m && ['quan_tri', 'quan_ly_vat_tu', 'nhap_tai_chinh', 'lap_don_vat_tu'].some(q => coQuyen(q, m));
+// 2.7.0: màn Soạn văn bản — quyền soan_van_ban (TCHC, KHTH, BGĐ) hoặc quản trị.
+export const thaySoanVB = m => !!m && ['quan_tri', 'soan_van_ban'].some(q => coQuyen(q, m));
 
 export const ketNoi = DL.ketNoi;
 
@@ -120,31 +122,6 @@ export async function xoaMuc(bang, id) {
   if (bang === 'viec') try { await DL.xoaTep((await DL.dsTepCua(String(id))).map(f => id + '/' + f.name)); } catch (_) {}
   return '';
 }
-
-// ---- trợ lý AI, đối chiếu, soạn văn bản ----
-export async function goiAI(body) {
-  const r = await DL.goiHam('ai-file', body);
-  if (r.loi !== undefined) return { loi: (r.chiTiet && r.chiTiet.loi) || r.loi };
-  return r.data || { loi: 'Không có phản hồi' };
-}
-const dcCu = j => { if (j && j.loi === 'Dữ liệu sai') j.loi = 'Apps Script chưa có bản mới của DoiChieu.gs. Trưởng phòng cần dán lại file và triển khai phiên bản mới.'; return j; };
-export async function dcGoi(body) {
-  const r = await DL.goiHam('doi-chieu', body);
-  if (r.loi !== undefined) return r.chiTiet ? dcCu(r.chiTiet) : { loi: r.loi };
-  return dcCu(r.data) || { loi: 'Không có phản hồi' };
-}
-export async function goiVB(body) {
-  const r = await DL.goiHam('soan-mau', body);
-  if (r.loi === undefined) return r.data || { loi: 'Không có phản hồi' };
-  let m = r.loi; const st = r.trangThai;
-  if (r.chiTiet) m = r.chiTiet.loi || m;
-  else if (st === 546 || st === 504) m = 'Quá thời gian soạn thảo. Bấm "Soạn văn bản" lại hoặc rút gọn ý chính.';
-  else if (st === 502 || st === 503) m = 'Máy chủ AI đang bận. Soạn lại sau ít phút.';
-  else if (st) m = 'Máy chủ báo lỗi ' + st + '. Soạn lại; nếu vẫn lỗi, báo quản trị.';
-  return { loi: m };
-}
-export const thuMucDC = DL.viecThuMucDC, moTroLy = DL.moTroLy, moSoan = DL.moSoan;
-export async function luuViec(id, o) { try { await DL.suaViec(id, o); return ''; } catch (e) { return e.message; } }
 
 // ---- thông báo đẩy: thiết bị do giao diện lo, ở đây chỉ ghi/huỷ đăng ký ----
 export const dangKyPush = (j, ua) => DL.dangKyPush(j, ua);

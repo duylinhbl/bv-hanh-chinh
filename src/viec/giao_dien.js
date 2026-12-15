@@ -173,7 +173,7 @@ async function veChiTiet(id) {
   const cardBuoc = !B ? '' : (iB >= B.length
     ? `<div class="card" style="border-left:4px solid #15803d"><b>Đã hoàn thành ${B.length} bước.</b> <span class="mut">${v.trang_thai === 'da_dong' ? 'Việc đã hoàn thành.' : 'Chờ người giao xác nhận hoàn thành.'}</span></div>`
     : `<div class="card bnow"><div class="mut">Bước ${iB + 1}/${B.length}</div><h3>${esc(B[iB].ten)}</h3>${B[iB].goi_y ? `<p class="mut">${esc(B[iB].goi_y)}</p>` : ''}
-      ${q.duocLam ? `${B[iB].nut === 'ai' ? '<button class="full" id="bai"><i class="ic" data-i="ai"></i> Thực hiện bước này với AI</button>' : B[iB].nut === 'doi_chieu' ? '<button class="full" id="bdc"><i class="ic" data-i="tim"></i> Đối chiếu báo cáo với hồ sơ</button>' : ''}
+      ${q.duocLam ? `
       <label>Kết quả thực hiện (không bắt buộc)</label><textarea id="bgc" rows="2"></textarea>
       <label><i class="ic" data-i="dinh-kem"></i> Hồ sơ kèm theo</label><input id="bdk" type="file" accept="image/*,.doc,.docx,.xls,.xlsx,.pdf">
       <button class="full" id="bxong">Hoàn thành bước${iB + 1 < B.length ? ', chuyển bước ' + (iB + 2) : ', báo hoàn thành'}</button>
@@ -243,7 +243,6 @@ async function veChiTiet(id) {
       });
     };
   }
-  if (q.soanAI) { the1().insertAdjacentHTML('beforeend', '<button class="sec" id="tlmo" style="width:auto;margin-top:8px"><i class="ic" data-i="ai"></i> Soạn văn bản với AI</button>'); $('#tlmo').onclick = () => A().troLy(id); }
   if (q.xacNhan) {
     the1().insertAdjacentHTML('afterend', `<div class="card" style="border:2px solid #2e7d4f"><b>${esc(ten(v.nguoi_nhan))} đã báo hoàn thành, chờ xác nhận.</b>
       <button class="full" id="xnd">Xác nhận hoàn thành</button><button class="sec" id="xnl" style="width:100%;margin-top:6px"><i class="ic" data-i="hoan-tac"></i> Yêu cầu làm lại</button></div>`);
@@ -258,8 +257,6 @@ async function veChiTiet(id) {
   // v226 (anh Linh 12/12): người nhận MỞ việc "Mới" ra xem là tính đã nhận, không cần bấm.
   // Ghi qua hàng đợi (mất mạng thì gửi sau); máy chủ báo người giao (trigger viec_da_nhan).
   if (q.nhanViec) NV.nhanViec(id, thietBi()).then(r => { if (r && conMoi(l)) toast('Đã báo nhận việc đến ' + ten(v.nguoi_giao)); }, () => {});
-  if ($('#bai')) $('#bai').onclick = () => A().troLy(id);
-  if ($('#bdc')) $('#bdc').onclick = () => { const t = NV.baoCaoWord(v, cn); if (!t) return toast('Chưa có báo cáo Word để đối chiếu'); A().doiChieuUI(id, t.file_path); };
   const lamBuoc = async bo => {
     const nut = [$('#bxong'), $('#bbo')]; if (nut.some(x => x && x.disabled)) return; nut.forEach(x => x && (x.disabled = true));
     const ghi = $('#bgc').value, f = $('#bdk').files[0] || null;   // đọc ô TRƯỚC mọi await

@@ -24,7 +24,8 @@ export const quyenTK = (me = toi()) => {
   const q = m => coQuyen(m, me);
   return { quanTri: q('quan_tri'), toanVien: q('toan_vien'),
     quanLyVatTu: q('quan_tri') || q('quan_ly_vat_tu') || q('nhap_tai_chinh'),
-    loaiViec: q('toan_vien') || q('quan_tri') };
+    loaiViec: q('toan_vien') || q('quan_tri'),
+    soanVanBan: q('soan_van_ban') || q('quan_tri') };
 };
 
 // Ai chưa bật thông báo: chia người đã đăng nhập (nhắc được ngay) và người chưa đăng nhập lần nào (chỉ đếm).

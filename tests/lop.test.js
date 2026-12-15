@@ -4,9 +4,9 @@ const fs = require('fs'), path = require('path'), { execFileSync } = require('ch
 const { kiem, ket } = require('./lib.js');
 const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f), 'utf8');
 const boChu = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '').replace(/'(?:\\.|[^'\\\n])*'/g, "''");
-const MAN = [['lich_truc', 'lich.js'], ['lich_ct', 'ct.js'], ['viec', 'viec.js'], ['thong_bao', 'thongbao.js'], ['vat_tu', 'vpp.js'], ['tai_khoan', 'nd.js'], ['ke_hoach', 'kh.js'], ['tra_cuu', 'tracuu.js']];
+const MAN = [['lich_truc', 'lich.js'], ['lich_ct', 'ct.js'], ['viec', 'viec.js'], ['thong_bao', 'thongbao.js'], ['vat_tu', 'vpp.js'], ['tai_khoan', 'nd.js'], ['ke_hoach', 'kh.js'], ['tra_cuu', 'tracuu.js'], ['van_ban', 'vanban.js']];
 // Thứ mỗi màn để lộ cho khung app (bộ định tuyến, link đẩy, trợ lý AI) — không gì hơn.
-const LO = { lich_truc: /window\.LICH = \{ ve \}/, lich_ct: /window\.LICHCT = \{ ve \}/, viec: /window\.VIEC = \{ dsToi, dsGiao, formViec, chiTiet, veChiTiet \}/, thong_bao: /window\.THONGBAO = \{ ve, chiTiet, form \}/, vat_tu: /window\.VPP = \{ ve, qt: veQT, gia: veGia, dm: veGia, laTCHC: \(\) => qt\.laTCHC, docSo: NV\.docSo, ghiNot: NV\.ghiNot \}/, tai_khoan: /window\.ND = \{ ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec \}/, ke_hoach: /window\.KH = \{ ve \}/, tra_cuu: /window\.TRACUU = \{ ve, veIcd \};\s*window\.TRATHUOC = \{ ve: veThuoc \}/ };
+const LO = { lich_truc: /window\.LICH = \{ ve \}/, lich_ct: /window\.LICHCT = \{ ve \}/, viec: /window\.VIEC = \{ dsToi, dsGiao, formViec, chiTiet, veChiTiet \}/, thong_bao: /window\.THONGBAO = \{ ve, chiTiet, form \}/, vat_tu: /window\.VPP = \{ ve, qt: veQT, gia: veGia, dm: veGia, laTCHC: \(\) => qt\.laTCHC, docSo: NV\.docSo, ghiNot: NV\.ghiNot \}/, tai_khoan: /window\.ND = \{ ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec \}/, ke_hoach: /window\.KH = \{ ve \}/, tra_cuu: /window\.TRACUU = \{ ve, veIcd \};\s*window\.TRATHUOC = \{ ve: veThuoc \}/, van_ban: /window\.VANBAN = \{ ve \}/ };
 const goiMay = /(?<!Array)\.from\(|\.rpc\(|\.channel\(|\.storage\b|\.auth\./;
 for (const [m, out] of MAN) {
   console.log('Màn ' + m);
