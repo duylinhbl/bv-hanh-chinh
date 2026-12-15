@@ -40,6 +40,8 @@ export async function xoaTep(ds) { if (ds.length) await sb().storage.from('anh')
 // Trả mã lỗi trùng (23505 = đã gửi rồi) thay vì ném, để hàng đợi coi là xong.
 export async function ghiCapNhat(dong) { const { error } = await sb().from('cap_nhat_hien_trang').insert(dong); if (error && error.code !== '23505') throw error; }
 export async function suaViec(id, o) { const { error } = await sb().from('viec').update(o).eq('id', id); if (error) throw error; }
+// 2.7.1: chỉ đổi khi trạng thái hiện tại nằm trong ds (gửi lại mục cũ không kéo việc lùi trạng thái).
+export async function suaViecNeuTruoc(id, o, ds) { const { error } = await sb().from('viec').update(o).eq('id', id).in('trang_thai', ds); if (error) throw error; }
 
 // ---- xoá một mục do mình tạo (RLS chặn người khác): trả số dòng đã xoá ----
 export async function xoaMuc(bang, id) { const r = await sb().from(bang).delete().eq('id', id).select('id'); if (r.error) throw r.error; return (r.data || []).length; }

@@ -26,6 +26,8 @@ var BVNV = (() => {
     TEP_DUOI: () => TEP_DUOI,
     TEP_MAX: () => TEP_MAX,
     TEP_MIME: () => TEP_MIME,
+    THU_LAI_HONG_MS: () => THU_LAI_HONG_MS,
+    THU_TU_TT: () => THU_TU_TT,
     boQua: () => boQua,
     chuKy: () => chuKy,
     coQuyen: () => coQuyen,
@@ -49,6 +51,7 @@ var BVNV = (() => {
     linkTep: () => linkTep2,
     linkXem: () => linkXem2,
     luuKhoi: () => luuKhoi,
+    maGoc: () => maGoc,
     napDanhBa: () => napDanhBa,
     phien: () => phien2,
     qAdd: () => qAdd,
@@ -58,6 +61,7 @@ var BVNV = (() => {
     thaySoanVB: () => thaySoanVB,
     thayVatTu: () => thayVatTu,
     tinhHang: () => tinhHang,
+    truocTT: () => truocTT,
     xoaKhoi: () => xoaKhoi,
     xoaMuc: () => xoaMuc2
   });
@@ -123,6 +127,10 @@ var BVNV = (() => {
   }
   async function suaViec(id, o) {
     const { error } = await mayChu().from("viec").update(o).eq("id", id);
+    if (error) throw error;
+  }
+  async function suaViecNeuTruoc(id, o, ds) {
+    const { error } = await mayChu().from("viec").update(o).eq("id", id).in("trang_thai", ds);
     if (error) throw error;
   }
   async function xoaMuc(bang, id) {
@@ -329,7 +337,13 @@ var BVNV = (() => {
   var qAdd = (o) => qop("readwrite", (s) => s.put(o));
   var qAll = () => qop("readonly", (s) => s.getAll());
   var qDel = (k) => qop("readwrite", (s) => s.delete(k));
-  async function guiMot(o) {
+  var THU_TU_TT = ["moi", "dang_lam", "cho_xac_nhan", "da_dong"];
+  var truocTT = (t) => {
+    const i = THU_TU_TT.indexOf(t);
+    return i > 0 ? THU_TU_TT.slice(0, i) : [];
+  };
+  var maGoc = (o) => String(o.ma_khach).replace(/^hong-/, "");
+  async function guiMot(o, chiTien = false) {
     let anh = null, tep = null;
     if (o.anh) {
       anh = `${o.viec_id}/${o.ma_khach}.jpg`;
@@ -341,28 +355,34 @@ var BVNV = (() => {
       await taiLen(tep, o.tep, TEP_MIME[d]);
     }
     await ghiCapNhat({ viec_id: o.viec_id, nguoi_id: toi().id, trang_thai: o.trang_thai, buoc: Number.isInteger(o.buoc) ? o.buoc : null, ghi_chu: o.ghi_chu, anh_path: anh, file_path: tep, file_ten: o.tep ? o.tep_ten : null, vi_do: o.vi_do, kinh_do: o.kinh_do, vi_tri_loi: o.vi_tri_loi || null, do_chinh_xac: o.do_chinh_xac || null, gio_bam: o.gio_bam, ma_khach: o.ma_khach });
-    if (o.trang_thai) await suaViec(o.viec_id, { trang_thai: o.trang_thai, ...o.trang_thai === "da_dong" ? { dong_luc: (/* @__PURE__ */ new Date()).toISOString() } : {} });
+    if (!o.trang_thai) return;
+    const sua = { trang_thai: o.trang_thai, ...o.trang_thai === "da_dong" ? { dong_luc: (/* @__PURE__ */ new Date()).toISOString() } : {} };
+    if (!chiTien) return suaViec(o.viec_id, sua);
+    const ds = truocTT(o.trang_thai);
+    if (ds.length) await suaViecNeuTruoc(o.viec_id, sua, ds);
   }
+  var THU_LAI_HONG_MS = 5 * 60 * 1e3;
   var dangDay = false;
-  async function day() {
+  async function day(tuy = {}) {
     if (dangDay || !toi().id || !navigator.onLine) return null;
     dangDay = true;
     let loi = "";
     try {
-      for (const o of await qAll()) {
-        if (o.hong) continue;
+      const ds = (await qAll()).sort((x, y) => String(x.gio_bam || "").localeCompare(String(y.gio_bam || "")));
+      for (const o of ds) {
+        if (o.hong && !(tuy && tuy.caHong) && Date.now() - (o.thu_luc || 0) < THU_LAI_HONG_MS) continue;
         try {
-          await guiMot(o);
+          await guiMot(o.hong ? { ...o, ma_khach: maGoc(o) } : o, !!o.hong);
           await qDel(o.ma_khach);
         } catch (e) {
           const m = String(e && e.message || e);
           console.warn(m);
           loi = m;
-          const n = (o.so_loi || 0) + 1;
-          if (n >= 3) {
-            await qDel(o.ma_khach);
-            await qAdd({ ...o, ma_khach: "hong-" + o.ma_khach, hong: true, loi: m, anh: null, tep: null });
-          } else await qAdd({ ...o, so_loi: n });
+          if (o.hong) await qAdd({ ...o, loi: m, thu_luc: Date.now() });
+          else {
+            const n = (o.so_loi || 0) + 1;
+            await qAdd(n >= 3 ? { ...o, so_loi: n, hong: true, loi: m, thu_luc: Date.now() } : { ...o, so_loi: n });
+          }
           if (!navigator.onLine) break;
         }
       }
@@ -478,7 +498,7 @@ const HIEU_UNG=(()=>{
 })();
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='2.7.0';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='2.7.1';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 // v221: khung app tách 3 lớp. Tệp này là GIAO DIỆN khung; luật + máy chủ ở src/khung/nghiep_vu.js → du_lieu.js,
 // đóng gói thành biến BVNV ngay trước tệp này trong app.js (tools/thu_gon.sh). Ở đây không có kết nối máy chủ.
 const NV=BVNV;NV.ketNoi(BV);
@@ -535,19 +555,20 @@ const tag=s=>`<span class="tag ${s==='da_dong'?'grn':s==='cho_xac_nhan'?'amb':''
 
 // ---- hàng đợi gửi cập nhật khi mất mạng: luật + IndexedDB ở src/khung/nghiep_vu.js ----
 const {qAdd,qAll,qDel}=NV;
-async function day(){const loi=await NV.day();if(loi!==null)await demHang(loi)}
-// Đếm việc còn trong hàng đợi. Một mục hỏng hẳn không được chặn các mục sau; bấm vào để xem lý do và bỏ.
+async function day(t){const loi=await NV.day(t&&t.caHong?t:{});if(loi!==null)await demHang(loi)}
+// Đếm việc còn trong hàng đợi. Mục gửi hỏng được tự gửi lại; bấm vào thì gửi lại ngay, chỉ hỏi bỏ khi vẫn không gửi được.
 async function demHang(loi){
   const {ds,cho,hong}=await NV.tinhHang(),b=$('#hang');
   if(!b)return;
   b.textContent=hong.length?`${hong.length} cập nhật gửi hỏng`:cho.length?`${cho.length} cập nhật chờ gửi`:'';
   b.style.cursor=ds.length?'pointer':'';
   b.onclick=!ds.length?null:async()=>{
-    if(hong.length){
-      if(!confirm(hong.length+' cập nhật không gửi được (đã thử 3 lần):\n\n'+hong.map(o=>'• '+(o.ghi_chu||'(không ghi chú)')+'\n  Lỗi: '+(o.loi||'')).join('\n')+'\n\nBỏ các mục này đi?'))return;
-      for(const o of hong)await qDel(o.ma_khach);
-      toast('Đã bỏ');await demHang('')}
-    else{toast('Đang thử gửi lại…');await day()}};
+    toast('Đang thử gửi lại…');await day({caHong:true});
+    const con=(await NV.tinhHang()).hong;
+    if(!con.length){toast(hong.length?'Đã gửi xong':'Đã thử gửi lại');return}
+    if(!confirm(con.length+' cập nhật vẫn chưa gửi được:\n\n'+con.map(o=>'• '+(o.ghi_chu||'(không ghi chú)')+'\n  Lỗi: '+(o.loi||'')).join('\n')+'\n\nBỏ các mục này đi?'))return;
+    for(const o of con)await qDel(o.ma_khach);
+    toast('Đã bỏ');await demHang('')};
   if(loi&&hong.length)toast('Có cập nhật không gửi được: '+loi.slice(0,90));
 }
 addEventListener('online',day);

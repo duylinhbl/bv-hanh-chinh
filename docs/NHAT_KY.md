@@ -2,6 +2,38 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.7.1 (15/12/2026)
+
+**Sửa lỗi: người nhận không báo được "đã nhận việc", "đã hoàn thành"** (anh Linh 15/12: "hiện tại tui ko thấy ai báo cáo đã xong cả")
+- Hiện tượng: trên điện thoại người nhận hiện "12 cập nhật gửi hỏng", lý do "Chỉ người giao được sửa nội dung việc". Không việc nào lên được Đang thực hiện hay Chờ xác nhận.
+- Nguyên nhân: hàm `viec_cot_bi_chan` (trigger `viec_bao_ve_cot`, có từ v224) so cột `tu_giao`. Đây là cột tự tính, trong trigger BEFORE UPDATE luôn rỗng, nên mọi lần người nhận đổi trạng thái đều bị coi là sửa nội dung. Dòng cập nhật hiện trạng vẫn ghi được, chỉ trạng thái việc không đổi. Lỗi có từ trước 2.7.0, không do bản 2.7.0 gây ra.
+- Sửa trên máy chủ (đã áp lúc khoảng 11:25): bỏ phép so `tu_giao`. Người nhận vẫn không sửa được tiêu đề, mô tả, hạn, người giao, người nhận.
+- Kiểm thử mới **A23**: người nhận đổi được trạng thái, không sửa được nội dung, hạn.
+- Lúc sửa có 6 việc có dòng cập nhật mới hơn trạng thái của việc (3 việc người nhận đã báo nhận, 3 việc đã báo hoàn thành, của 3 người). Các việc này tự lên đúng trạng thái khi người đó mở app (xem mục dưới); chưa sửa tay trên máy chủ.
+
+**Sửa lỗi: cập nhật "gửi hỏng" không bao giờ được gửi lại**
+- Trước: sau 3 lần lỗi, mục bị cất riêng, xoá ảnh và tệp, đổi mã thành `hong-...` và không gửi lại nữa; bấm dòng "gửi hỏng" chỉ hỏi bỏ.
+- Nay: mục hỏng tự gửi lại khi mở app và khi có mạng lại (cách lần thử trước ít nhất 5 phút); bấm dòng "N cập nhật gửi hỏng" thì gửi lại ngay, chỉ hỏi bỏ khi vẫn không gửi được.
+- Gửi lại bằng mã gốc (bỏ tiền tố `hong-`), nên dòng đã ghi rồi không bị ghi trùng (trùng mã = đã gửi).
+- Gửi lại chỉ đổi trạng thái việc khi việc còn ở bước trước (`suaViecNeuTruoc`, thứ tự Mới → Đang thực hiện → Chờ xác nhận → Hoàn thành), nên mục cũ không kéo việc lùi lại.
+- Mục mới bị hỏng giữ nguyên mã, ảnh và tệp. Mục hỏng từ bản cũ đã mất ảnh, tệp đính kèm; phần chữ và trạng thái vẫn gửi đủ.
+- Hàng đợi gửi theo đúng thứ tự giờ bấm.
+
+**Phần máy chủ của 2.7.0 chưa đạt kiểm thử đêm, nay sửa**
+- A2: thu quyền ghi của người chưa đăng nhập trên `dm_can_cu`, `dm_nhiem_vu`, `dm_doi_chieu`, `van_ban_nhap` (RLS vẫn chặn, nhưng quy ước là thu hẳn).
+- A7: thêm index `van_ban_nhap_mau_ma_ix` cho khoá ngoại `van_ban_nhap.mau_ma`.
+- A20: `van_ban_mo()` trả khoá `quan_tri` thay cho `la_quan_tri` (tên cột cũ). Màn Soạn văn bản không đọc khoá này.
+- Ghi chú, không sửa: hai migration của 2.7.0 trên máy chủ mang tên `soan_van_ban_2_5_0` và `khoa_phong_ten_van_ban_2_5_0`. Nội dung đúng là của 2.7.0; tên sai không ảnh hưởng chạy.
+
+**CSDL** (`supabase/sql/2.7.1_nguoi_nhan_cap_nhat_viec.sql`; migration `v2_7_1_bo_tu_giao_khoi_bao_ve_cot`, `v2_7_1b_kiem_thu_a23`, `v2_7_1c_van_ban_a2_a7_a20`)
+- Định nghĩa cũ của `kiem_thu` và `van_ban_mo` lưu trong `sao_luu_ham_271`. Khối HOÀN TÁC ở cuối tệp.
+
+**Kiểm thử**
+- `tests/v271.test.js` (23 mục): tệp SQL, thứ tự trạng thái, gửi lại mục hỏng (mã gốc, không ghi trùng, không kéo lùi, cách 5 phút, bấm thì gửi ngay, vẫn lỗi thì giữ lý do mới), giao diện hỏi bỏ sau khi gửi lại.
+- `kiem_thu()` trên máy chủ: 35/35 đạt.
+
+**Quay lại bản trước:** chạy khối HOÀN TÁC trong tệp SQL (chỉ khi thật cần, vì lỗi người nhận sẽ quay lại), rồi đưa main về `940627d`.
+
 ## 2.7.0 (15/12/2026)
 
 **Thêm mới — màn Soạn văn bản (đợt 1)**

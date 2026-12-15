@@ -229,6 +229,7 @@ Ba lỗi người dùng báo cùng lúc.
 Nguyên nhân: hàng chờ offline (IndexedDB) bị **một bản ghi lỗi chặn cả hàng** — vòng gửi cũ `break` ngay khi gặp lỗi, nên mọi cập nhật sau đó (kể cả xác nhận đóng việc) nằm im, chỉ còn dòng chữ "2 cập nhật chờ gửi".
 - Gửi từng bản ghi độc lập, lỗi 3 lần thì **đánh dấu hỏng** và nhảy qua, không chặn bản ghi sau.
 - Dòng trạng thái góc trên bên phải: "⚠ N cập nhật gửi hỏng" / "N cập nhật chờ gửi" — **bấm được** để xem lý do, gửi lại hoặc bỏ.
+- 2.7.1: mục gửi hỏng không còn bị bỏ quên. Tự gửi lại khi mở app, khi có mạng lại (cách lần trước ≥ 5 phút); bấm dòng trạng thái thì gửi lại ngay, chỉ hỏi bỏ khi vẫn lỗi. Gửi lại dùng mã gốc (không ghi trùng) và chỉ đổi trạng thái việc theo chiều tiến (Mới → Đang thực hiện → Chờ xác nhận → Hoàn thành). Người nhận đổi được trạng thái, không sửa được nội dung, hạn (trigger `viec_bao_ve_cot`, kiểm thử A23; trước 2.7.1 trigger so nhầm cột tự tính `tu_giao` nên chặn cả người nhận).
 - Quay lại tab (visibilitychange) là tự gửi lại hàng chờ.
 - Nút xác nhận chỉ báo "Đã đóng việc" khi hàng chờ đã sạch; chưa gửi được thì bật nút lại và chỉ chỗ xem lý do.
 

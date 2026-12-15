@@ -1,6 +1,6 @@
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='2.7.0';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='2.7.1';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 // v221: khung app tách 3 lớp. Tệp này là GIAO DIỆN khung; luật + máy chủ ở src/khung/nghiep_vu.js → du_lieu.js,
 // đóng gói thành biến BVNV ngay trước tệp này trong app.js (tools/thu_gon.sh). Ở đây không có kết nối máy chủ.
 const NV=BVNV;NV.ketNoi(BV);
@@ -57,19 +57,20 @@ const tag=s=>`<span class="tag ${s==='da_dong'?'grn':s==='cho_xac_nhan'?'amb':''
 
 // ---- hàng đợi gửi cập nhật khi mất mạng: luật + IndexedDB ở src/khung/nghiep_vu.js ----
 const {qAdd,qAll,qDel}=NV;
-async function day(){const loi=await NV.day();if(loi!==null)await demHang(loi)}
-// Đếm việc còn trong hàng đợi. Một mục hỏng hẳn không được chặn các mục sau; bấm vào để xem lý do và bỏ.
+async function day(t){const loi=await NV.day(t&&t.caHong?t:{});if(loi!==null)await demHang(loi)}
+// Đếm việc còn trong hàng đợi. Mục gửi hỏng được tự gửi lại; bấm vào thì gửi lại ngay, chỉ hỏi bỏ khi vẫn không gửi được.
 async function demHang(loi){
   const {ds,cho,hong}=await NV.tinhHang(),b=$('#hang');
   if(!b)return;
   b.textContent=hong.length?`${hong.length} cập nhật gửi hỏng`:cho.length?`${cho.length} cập nhật chờ gửi`:'';
   b.style.cursor=ds.length?'pointer':'';
   b.onclick=!ds.length?null:async()=>{
-    if(hong.length){
-      if(!confirm(hong.length+' cập nhật không gửi được (đã thử 3 lần):\n\n'+hong.map(o=>'• '+(o.ghi_chu||'(không ghi chú)')+'\n  Lỗi: '+(o.loi||'')).join('\n')+'\n\nBỏ các mục này đi?'))return;
-      for(const o of hong)await qDel(o.ma_khach);
-      toast('Đã bỏ');await demHang('')}
-    else{toast('Đang thử gửi lại…');await day()}};
+    toast('Đang thử gửi lại…');await day({caHong:true});
+    const con=(await NV.tinhHang()).hong;
+    if(!con.length){toast(hong.length?'Đã gửi xong':'Đã thử gửi lại');return}
+    if(!confirm(con.length+' cập nhật vẫn chưa gửi được:\n\n'+con.map(o=>'• '+(o.ghi_chu||'(không ghi chú)')+'\n  Lỗi: '+(o.loi||'')).join('\n')+'\n\nBỏ các mục này đi?'))return;
+    for(const o of con)await qDel(o.ma_khach);
+    toast('Đã bỏ');await demHang('')};
   if(loi&&hong.length)toast('Có cập nhật không gửi được: '+loi.slice(0,90));
 }
 addEventListener('online',day);

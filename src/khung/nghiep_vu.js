@@ -89,27 +89,41 @@ const qop = async (m, f) => { try { return await qop1(m, f); } catch (e) { idb =
 export const qAdd = o => qop('readwrite', s => s.put(o)), qAll = () => qop('readonly', s => s.getAll()), qDel = k => qop('readwrite', s => s.delete(k));
 
 // Gửi một cập nhật: ảnh, tệp, dòng cập nhật (trùng mã = đã gửi rồi), rồi trạng thái việc.
-export async function guiMot(o) {
+// chiTien: chỉ đổi trạng thái khi việc còn ở bước trước (dùng khi gửi lại mục cũ).
+export const THU_TU_TT = ['moi', 'dang_lam', 'cho_xac_nhan', 'da_dong'];
+export const truocTT = t => { const i = THU_TU_TT.indexOf(t); return i > 0 ? THU_TU_TT.slice(0, i) : []; };
+export const maGoc = o => String(o.ma_khach).replace(/^hong-/, '');
+export async function guiMot(o, chiTien = false) {
   let anh = null, tep = null;
   if (o.anh) { anh = `${o.viec_id}/${o.ma_khach}.jpg`; await DL.taiLen(anh, o.anh, 'image/jpeg'); }
   if (o.tep) { const d = duoiTep(o.tep_ten); tep = `${o.viec_id}/${o.ma_khach}-f.${d}`; await DL.taiLen(tep, o.tep, TEP_MIME[d]); }
   await DL.ghiCapNhat({ viec_id: o.viec_id, nguoi_id: toi().id, trang_thai: o.trang_thai, buoc: Number.isInteger(o.buoc) ? o.buoc : null, ghi_chu: o.ghi_chu, anh_path: anh, file_path: tep, file_ten: o.tep ? o.tep_ten : null, vi_do: o.vi_do, kinh_do: o.kinh_do, vi_tri_loi: o.vi_tri_loi || null, do_chinh_xac: o.do_chinh_xac || null, gio_bam: o.gio_bam, ma_khach: o.ma_khach });
-  if (o.trang_thai) await DL.suaViec(o.viec_id, { trang_thai: o.trang_thai, ...(o.trang_thai === 'da_dong' ? { dong_luc: new Date().toISOString() } : {}) });
+  if (!o.trang_thai) return;
+  const sua = { trang_thai: o.trang_thai, ...(o.trang_thai === 'da_dong' ? { dong_luc: new Date().toISOString() } : {}) };
+  if (!chiTien) return DL.suaViec(o.viec_id, sua);
+  const ds = truocTT(o.trang_thai);
+  if (ds.length) await DL.suaViecNeuTruoc(o.viec_id, sua, ds);
 }
-// Đẩy cả hàng đợi. Một mục hỏng 3 lần thì cất riêng (không chặn các mục sau). Trả lỗi cuối cùng ('' nếu ổn).
+// Đẩy cả hàng đợi theo giờ bấm. Một mục lỗi 3 lần thì đánh dấu hỏng (không chặn các mục sau).
+// 2.7.1: mục hỏng vẫn được gửi lại (giữ nguyên mã để không ghi trùng, chỉ đổi trạng thái tiến lên),
+// tự động khi mở app hoặc có mạng lại (cách lần thử trước ≥ 5 phút), hoặc ngay khi caHong.
+export const THU_LAI_HONG_MS = 5 * 60 * 1000;
 let dangDay = false;
-export async function day() {
+export async function day(tuy = {}) {
   if (dangDay || !toi().id || !navigator.onLine) return null; dangDay = true;
   let loi = '';
-  try { for (const o of await qAll()) {
-    if (o.hong) continue;
-    try { await guiMot(o); await qDel(o.ma_khach); }
-    catch (e) { const m = String((e && e.message) || e); console.warn(m); loi = m;
-      const n = (o.so_loi || 0) + 1;
-      if (n >= 3) { await qDel(o.ma_khach); await qAdd({ ...o, ma_khach: 'hong-' + o.ma_khach, hong: true, loi: m, anh: null, tep: null }); }
-      else await qAdd({ ...o, so_loi: n });
-      if (!navigator.onLine) break; }
-  } } finally { dangDay = false; }
+  try {
+    const ds = (await qAll()).sort((x, y) => String(x.gio_bam || '').localeCompare(String(y.gio_bam || '')));
+    for (const o of ds) {
+      if (o.hong && !(tuy && tuy.caHong) && Date.now() - (o.thu_luc || 0) < THU_LAI_HONG_MS) continue;
+      try { await guiMot(o.hong ? { ...o, ma_khach: maGoc(o) } : o, !!o.hong); await qDel(o.ma_khach); }
+      catch (e) { const m = String((e && e.message) || e); console.warn(m); loi = m;
+        if (o.hong) await qAdd({ ...o, loi: m, thu_luc: Date.now() });
+        else { const n = (o.so_loi || 0) + 1;
+          await qAdd(n >= 3 ? { ...o, so_loi: n, hong: true, loi: m, thu_luc: Date.now() } : { ...o, so_loi: n }); }
+        if (!navigator.onLine) break; }
+    }
+  } finally { dangDay = false; }
   return loi;
 }
 export async function tinhHang() { const ds = await qAll(); return { ds, cho: ds.filter(o => !o.hong), hong: ds.filter(o => o.hong) }; }
