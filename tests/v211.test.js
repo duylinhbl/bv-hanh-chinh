@@ -35,7 +35,7 @@ kiem(/security invoker/.test(sql)&&!/security definer/i.test(sql),'khoi_dong ch�
 kiem(/revoke all on function public\.khoi_dong\(\) from public, anon/.test(sql),'người chưa đăng nhập không gọi được khoi_dong');
 
 console.log('3. Lượt đầu (không tốn tiền)');
-kiem(/<link rel="preconnect" href="https:\/\/fndqxqwgnvrkuzogashv\.supabase\.co" crossorigin>/.test(idx),'mở sẵn kết nối tới máy chủ dữ liệu ngay khi trang tải');
+kiem(/<link rel="preconnect" href="https:\/\/api-hanhchinh\.benhviencaosudautieng\.vn" crossorigin>/.test(idx),'mở sẵn kết nối tới máy chủ dữ liệu ngay khi trang tải');
 
 console.log('4. Mã thu gọn');
 ['app','lich','ct','kh','tracuu','vpp','nd'].forEach(f=>kiem(fs.existsSync(d+f+'.min.js')&&fs.existsSync(d+f+'.min.js.map')&&fs.statSync(d+f+'.min.js').size<fs.statSync(d+f+'.js').size,f+'.min.js có, nhỏ hơn mã nguồn, kèm .map'));
