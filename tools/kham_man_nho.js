@@ -17,7 +17,8 @@ const VAI = {
   quan_tri: { id: 'u1', ho_ten: 'Bùi Lê Duy Linh', chuc_vu: 'Trưởng phòng Tổ chức Hành chính', auth_id: 'a1', vai_tro: 'tchc', la_quan_tri: true, quyen: ['quan_tri', 'toan_vien', 'quan_ly_vat_tu'], hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null },
   nhan_vien: { id: 'u1', ho_ten: 'Nguyễn Thị Kim Hằng', chuc_vu: 'Điều dưỡng', auth_id: 'a1', vai_tro: 'nhan_vien', la_quan_tri: false, quyen: [], hoat_dong: true, khoa_phong_id: null, vat_tu: false, khoa_phong: null },
 };
-const MAN = [{ width: 320, height: 568 }, { width: 360, height: 740 }];
+const MAN = [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 1280, height: 800 }];
+// 2.7.5: thêm cỡ máy tính 1280px, chỉ chụp màn đăng nhập và màn chính của quản trị để so giao diện trên máy tính.
 const MAN_HINH = { toi: 'Việc của tôi', giao: 'Tôi giao', moi: 'Giao việc', chitiet: 'Chi tiết việc', ct: 'Lịch công tác', lt: 'Lịch trực', tc: 'Tra cứu', vt: 'Vật tư', tb: 'Tin', tk: 'Tôi' };
 
 // Khám một màn: chạy trong trang.
@@ -59,10 +60,10 @@ const inAnh = async (p, ten) => {
       await p.waitForSelector('#sdt', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(400);
       console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai: 'khach', ten: 'dang_nhap', loi, ...(await p.evaluate(kham)) }));
       await inAnh(p, `${man.width}_khach_dang_nhap`); await p.close(); }
-    for (const vai of ['quan_tri', 'nhan_vien']) {
+    for (const vai of man.width >= 1000 ? ['quan_tri'] : ['quan_tri', 'nhan_vien']) {
       const { p, loi } = await moTab(b, VAI[vai], 'toi', true, { man, viec: VIEC });
       await p.waitForTimeout(1800);
-      const cac = vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
+      const cac = man.width >= 1000 ? ['toi'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
       for (const t of cac) {
         if (t === 'chitiet') { await p.evaluate(() => window.BVAPP.veTab('toi')); await p.waitForTimeout(500); await p.evaluate(() => window.BVAPP.chiTiet('v1')); await p.waitForSelector('#lui', { timeout: 3000 }).catch(() => {}); }
         else await p.evaluate(x => window.BVAPP.veTab(x), t);
