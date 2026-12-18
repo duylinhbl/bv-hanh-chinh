@@ -1491,7 +1491,7 @@ App từ v101 tới v129 dùng đúng bộ đó: xanh rêu `#0B4A36` làm nền 
 | | |
 |---|---|
 | Nền | **TRẮNG** (sếp yêu cầu) |
-| Xanh | logo `#00923F`; **chữ và dải dùng bản đậm hơn** `#007A35`, `#006A2E` |
+| Xanh | logo `#00923F`; **chữ và dải dùng bản đậm hơn** `#007A35`, `#006A2E` (từ 2.7.5 đổi theo logo mới VRG Rubber Dầu Tiếng: logo `#329140`, nút `#2A7936`, tiêu đề `#1F5B28`, tối `#58C568`) |
 | Xanh lá non | `#7CC242` |
 | Than | `#263238` · Xám `#D5DBD7` · kẻ xanh nhạt `#CDE5D5` |
 | Cấm | vàng + xanh rêu (BIDV) · đỏ chói (viền đỏ → dùng xám) · nhịp tim/ECG · **logo trong vòng tròn** (phong thủy) |

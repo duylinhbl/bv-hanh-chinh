@@ -94,8 +94,14 @@ const tuongPhan = (a, b) => { const [x, y] = [sang(a), sang(b)].sort((p, q) => q
 
 // --- Bộ quy tắc anh Linh chốt 07/12/2026 (Drive: Thiết kế ấn phẩm/00_QUY_TAC_THIET_KE.md) ---
 kiem(bien('bg') === '#fff', 'nền SÁNG phải TRẮNG');
-kiem(bien('logo') === '#00923F' && bien('pri') === '#007A35' && bien('pri2') === '#006A2E',
-  'xanh theo logo #00923F, chữ và dải dùng bản đậm hơn');
+// 2.7.5: logo mới VRG Rubber Dầu Tiếng, cùng bộ màu app XN 0.4.1
+kiem(bien('logo') === '#329140' && bien('pri') === '#2A7936' && bien('pri2') === '#1F5B28',
+  'xanh theo logo mới #329140, nút và tiêu đề dùng bản đậm hơn');
+kiem(tuongPhan('#2A7936', '#FFFFFF') >= 4.5 && tuongPhan('#1F5B28', '#FFFFFF') >= 7,
+  'chữ trắng trên nút đọc rõ (≥4,5:1), tiêu đề xanh đậm trên nền trắng ≥7:1');
+kiem(/theme-color" content="#2A7936"/.test(doc('index.html')) && JSON.parse(doc('manifest.json')).theme_color === '#2A7936',
+  'thanh trình duyệt và biểu tượng cài đặt cùng màu nút');
+kiem(!/(#|%23)(00923F|007A35|006A2E)/i.test(css), 'không còn màu xanh của logo cũ trong style.css, kể cả trong hình vẽ nhúng');
 kiem(bien('xanhnon') === '#7CC242' && bien('than') === '#263238' && bien('line') === '#D5DBD7',
   'đủ xanh lá non, than, xám của bộ quy tắc');
 kiem(bien('gold') === '#7CC242' && !/#F2B544|#f2b544/.test(css),
@@ -114,13 +120,13 @@ kiem(/background:var\(--ruy-bang\) right top\/300px 96px no-repeat,\s*\n\s*var\(
   'banner theo thiệp mời: nền trắng, ruy-băng neo mép phải, dải sóng ở chân chạy hết bề ngang');
 { const m = /--ruy-bang:url\('[^']*'\)/.exec(css);
   kiem(!!m && /viewBox="0 0 300 96"/.test(m[0])
-    && /fill="%23C9D2CC"/.test(m[0]) && /fill="%237CC242"/.test(m[0]) && /fill="%2300923F"/.test(m[0]),
+    && /fill="%23C9D2CC"/.test(m[0]) && /fill="%237CC242"/.test(m[0]) && /fill="%23329140"/.test(m[0]),
     'mảng góc: dải bạc chéo ở dưới, nêm xanh lá non, nêm xanh logo ôm sát góc — như thiệp mời'); }
 { const m = /--ruy-bang:url\('[^']*'\)/.exec(css);
   kiem(!!m && /C282,30 244,3 196,0/.test(m[0]) && /C286,21 256,2 218,0/.test(m[0]),
     'rìa mảng góc đo từ ảnh thiệp: men mép trên ở trái rồi dốc dần sang phải (y≈x^1.5), không phải đoán bằng mắt'); }
 { const m = /--chan-song:url\('[^']*'\)/.exec(css);
-  kiem(!!m && /viewBox="0 0 120 24"/.test(m[0]) && /fill="%23006A2E"/.test(m[0]),
+  kiem(!!m && /viewBox="0 0 120 24"/.test(m[0]) && /fill="%231F5B28"/.test(m[0]),
     'dải sóng ở chân cao cố định 24px, ba sắc xanh, lớp đậm nằm trước'); }
 kiem(/--ruy-bang\) right top\/300px/.test(css),
   'mảng góc rộng cố định 300px neo mép phải — kéo giãn theo bề ngang là bẹt ngay');
@@ -169,7 +175,7 @@ kiem(/\.sec\{[^}]*border:1\.5px solid var\(--pri\)/.test(css), 'nút phụ có v
 kiem(!/\bbutton\s*\n\s*\.sec\{/.test(css),
   'bộ chọn .sec không bị vỡ thành bộ chọn con — vỡ là nút phụ biến thành nút chính');
 // Quay về bản v136 anh Linh đã khen: nền xanh chuyển sắc, mảng cung ở góc, chân lượn sóng.
-kiem(/--hd-nen:#fff/.test(css) && /--hd-nen:#263238/.test(css) && /--hd-tx:#006A2E/.test(css) && /--hd-tx:#ECEFF1/.test(css),
+kiem(/--hd-nen:#fff/.test(css) && /--hd-nen:#263238/.test(css) && /--hd-tx:#1F5B28/.test(css) && /--hd-tx:#ECEFF1/.test(css),
   'nền và chữ banner có biến riêng cho hai chế độ sáng/tối — nền trắng không được cứng trong CSS');
 kiem(!/--cung/.test(css),
   'đã bỏ mảng cung góc trên bên phải (anh Linh yêu cầu 07/12) — banner chỉ còn nền xanh và sóng');
@@ -198,7 +204,7 @@ kiem(!/--song-banner/.test(css),
 kiem(!/header\{[^}]*overflow:hidden/.test(css),
   'banner KHÔNG đặt overflow:hidden — đặt vào là cắt mất dải sóng ở chân');
 kiem(/header \.ten\{[^}]*color:var\(--hd-tx\)/.test(css), 'chữ banner theo biến --hd-tx: xanh đậm trên nền trắng, trắng ở chế độ tối');
-kiem(/--song-login:url/.test(css) && /%237CC242/.test(css) && /%2300923F/.test(css),
+kiem(/--song-login:url/.test(css) && /%237CC242/.test(css) && /%23329140/.test(css),
   'màn đăng nhập có dải sóng ba lớp xanh');
 kiem(/font:16px\/1\.5 Roboto,/.test(css) && /family=Roboto/.test(html),
   'một họ chữ Roboto cho tất cả (bộ quy tắc 07/12)');

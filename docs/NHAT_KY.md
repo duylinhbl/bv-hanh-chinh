@@ -2,6 +2,20 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.7.5 (18/12/2026)
+
+**Thay đổi**
+- Đổi sang logo mới VRG Rubber Dầu Tiếng. Đầu trang, màn đăng nhập, tờ in vật tư, biểu tượng trên màn hình điện thoại (cả loại bo tròn của Android), biểu tượng tab trình duyệt và thông báo đẩy đều dùng hình lá xanh trên nền trắng. Chỉ lấy hình lá, bỏ dòng chữ VRG RUBBER DAU TIENG vì ở cỡ biểu tượng đọc không ra. Cùng cách làm với app Xét nghiệm tại nhà 0.4.1 để hai app nhìn thống nhất.
+- Màu chủ đạo theo logo mới: xanh logo `#329140` cho hình và vạch trang trí; nút, liên kết `#2A7936` (chữ trắng trên nút 5,4:1); tiêu đề `#1F5B28`. Chế độ tối `#58C568`. Thanh trình duyệt và biểu tượng cài đặt `#2A7936`. Dải trang trí đầu trang, sóng màn đăng nhập, bóng nút đổi theo.
+- Nguồn logo: tệp "logo copy.png" (logo dọc) trong thư mục Drive "Thiết kế ấn phẩm". Sinh lại biểu tượng: `python3 tools/tao_icon.py <logo dọc .png> .`
+- `tools/kham_man_nho.js` chụp thêm cỡ máy tính 1280px (màn đăng nhập, màn chính).
+
+Bản 2.7.4 (17/12) là đợt chuyển app sang máy chủ mới của bệnh viện, anh tải lên trực tiếp nên chưa có mục riêng ở đây.
+
+**Kiểm thử**: `tests/chay_tat_ca.sh` (giao_dien_chuan thêm: màu mới, độ tương phản chữ trắng trên nút, theme-color, không còn mã màu logo cũ kể cả trong hình vẽ nhúng); khám màn 320, 360 và 1280px trên GitHub.
+**CSDL, máy chủ**: không đổi. Thông báo đẩy vẫn lấy `icon-192.png` nên tự theo logo mới. Khung Word của màn Soạn văn bản do máy chủ dựng, không có logo, không đổi.
+**Quay lại**: đưa main về commit trước đợt này (208c118, bản 2.7.4). Điện thoại đã cài app có thể cần mở lại app một lần để biểu tượng đổi.
+
 ## 2.7.3 (15/12/2026)
 
 **Mở đường cho khối Đảng và các phòng ban khác.** Anh Linh chốt sẽ dùng bộ soạn văn bản cho cả khối Đảng, đoàn thể và các phòng ban, nên danh mục loại căn cứ nay nhận thêm: Điều lệ Đảng, Hiến pháp, Chỉ thị, Kết luận, Quy định, Quy chế, Thông tri, Hướng dẫn, Đề án, Chương trình, Công văn, Thông báo. Trước đó chỉ có 13 loại, nạp một căn cứ dạng Quy định hay Hướng dẫn là bị chặn ngay lúc nạp.
