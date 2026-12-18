@@ -204,7 +204,8 @@ export async function moMan() {
   return { ...d, canCu: dsCanCuHienThi(d.canCu), nhom: theoNhom(d.nhiemVu) };
 }
 
-export const dsNhap = () => DL.dsNhap();
+export const dsNhap = () => DL.dsNhap((toi() || {}).id);
+export const layNhap = id => DL.layNhap(id);
 export const xoaNhap = id => DL.xoaNhap(id);
 export const taiNhap = id => DL.taiNhap(id);
 
@@ -216,13 +217,14 @@ export async function luuNhap(id, o) {
 }
 
 // Lưu bản nháp rồi dựng file Word. Trả {ten, url, nhapId} hoặc {loi}.
-export async function dungWord(mau, veViec, oNhap, dsChon, canCuIds, nhapId, donViSoan) {
+// viecId (2.9.0): văn bản soạn từ một công việc, lưu kèm để người xem việc thấy văn bản.
+export async function dungWord(mau, veViec, oNhap, dsChon, canCuIds, nhapId, donViSoan, viecId = null) {
   const loi = kiemForm(mau, veViec, oNhap, dsChon);
   if (loi) return { loi };
   const than = dungThan(mau, veViec, oNhap, dsChon, donViSoan);
   let id = nhapId;
   try {
-    id = await luuNhap(nhapId, { mauMa: mau.ma, veViec, oNhap, canCuIds, duToan: [] });
+    id = await luuNhap(nhapId, { mauMa: mau.ma, veViec, oNhap, canCuIds, duToan: [], viecId });
   } catch (e) { return { loi: 'Không lưu được bản nháp: ' + (e.message || e) }; }
   const r = await DL.ghepWord({ mau_ma: mau.ma, ve_viec: boTenLoaiLap(loaiTenCuaKhung(mau), veViec), than, nhap_id: id });
   if (r.loi) return { loi: r.loi, nhapId: id };

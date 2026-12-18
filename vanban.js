@@ -41,8 +41,12 @@
       };
     }
   }
-  async function dsNhap(soLuong = 20) {
-    return lay(await mayChu().from("van_ban_nhap").select("id,mau_ma,ve_viec,o_nhap,can_cu_ids,du_toan,ten_file,storage_path,tao_luc,sua_luc").order("tao_luc", { ascending: false }).limit(soLuong)) || [];
+  var COT_NHAP = "id,mau_ma,ve_viec,o_nhap,can_cu_ids,du_toan,ten_file,storage_path,tao_luc,sua_luc,viec_id,nguoi_id";
+  async function dsNhap(toiId, soLuong = 20) {
+    return lay(await mayChu().from("van_ban_nhap").select(COT_NHAP).or(`nguoi_id.eq.${toiId},viec_id.is.null`).order("tao_luc", { ascending: false }).limit(soLuong)) || [];
+  }
+  async function layNhap(id) {
+    return lay(await mayChu().from("van_ban_nhap").select(COT_NHAP).eq("id", id).maybeSingle());
   }
   async function themNhap(nguoiId, o) {
     const r = lay(await mayChu().from("van_ban_nhap").insert({
@@ -51,7 +55,8 @@
       ve_viec: o.veViec,
       o_nhap: o.oNhap || {},
       can_cu_ids: o.canCuIds || [],
-      du_toan: o.duToan || []
+      du_toan: o.duToan || [],
+      viec_id: o.viecId || null
     }).select("id").single());
     if (!r || !r.id) throw new Error("Máy chủ không trả về mã bản nháp");
     return r.id;
@@ -270,7 +275,8 @@
     const d = await moVanBan();
     return { ...d, canCu: dsCanCuHienThi(d.canCu), nhom: theoNhom(d.nhiemVu) };
   }
-  var dsNhap2 = () => dsNhap();
+  var dsNhap2 = () => dsNhap((toi() || {}).id);
+  var layNhap2 = (id) => layNhap(id);
   async function luuNhap(id, o) {
     if (id) {
       await suaNhap(id, o);
@@ -280,13 +286,13 @@
     if (!me || !me.id) throw new Error("Chưa đăng nhập");
     return themNhap(me.id, o);
   }
-  async function dungWord(mau, veViec, oNhap, dsChon, canCuIds, nhapId, donViSoan) {
+  async function dungWord(mau, veViec, oNhap, dsChon, canCuIds, nhapId, donViSoan, viecId = null) {
     const loi2 = kiemForm(mau, veViec, oNhap, dsChon);
     if (loi2) return { loi: loi2 };
     const than = dungThan(mau, veViec, oNhap, dsChon, donViSoan);
     let id = nhapId;
     try {
-      id = await luuNhap(nhapId, { mauMa: mau.ma, veViec, oNhap, canCuIds, duToan: [] });
+      id = await luuNhap(nhapId, { mauMa: mau.ma, veViec, oNhap, canCuIds, duToan: [], viecId });
     } catch (e) {
       return { loi: "Không lưu được bản nháp: " + (e.message || e) };
     }
@@ -349,12 +355,13 @@
       if (x) moMan2(() => veForm(x));
     });
   }
-  function veForm(nhap) {
+  function veForm(nhap, viec = null) {
     const n = $("#nd");
     const S = {
       nhapId: nhap ? nhap.id : null,
+      viecId: nhap && nhap.viec_id || viec && viec.id || null,
       mauMa: nhap ? nhap.mau_ma : "",
-      veViec: nhap ? nhap.ve_viec : "",
+      veViec: nhap ? nhap.ve_viec : viec ? viec.tieu_de || "" : "",
       oNhap: nhap ? { ...nhap.o_nhap || {} } : {},
       ids: nhap ? (nhap.can_cu_ids || []).map(Number) : [],
       tim: "",
@@ -382,7 +389,7 @@
     };
     const veMan = () => {
       const m = mau(), ds = daChon(), nhac = nhacCanCu(ds);
-      n.innerHTML = `<button class="sec" id="vblui" style="margin-bottom:10px">← Soạn văn bản</button>` + the(`<b>1. Loại văn bản</b>
+      n.innerHTML = `<button class="sec" id="vblui" style="margin-bottom:10px">← ${S.viecId ? "Công việc" : "Soạn văn bản"}</button>` + (viec ? the(`<b>Văn bản cho công việc</b><p class="mut">${esc(viec.tieu_de || "")}. Người xem được công việc này xem và tải được văn bản.</p>`) : "") + the(`<b>1. Loại văn bản</b>
       ${C.mau.map((x) => `<label class="vlb"><input type="radio" name="vbmau" class="vck" value="${esc(x.ma)}" ${x.ma === S.mauMa ? "checked" : ""}>
         <span><b>${esc(x.ten)}</b><br><span class="mut">${esc(x.mo_ta || "")}</span></span></label>`).join("")}`) + the(`<b>2. Về việc</b>
       <input id="vbvv" placeholder="Ví dụ: Sửa chữa máy X-quang tại Khoa Chẩn đoán hình ảnh" value="${esc(S.veViec || "")}">
@@ -470,7 +477,7 @@
       tt.textContent = "Đang dựng file Word…";
       let r;
       try {
-        r = await dungWord(m2, S.veViec, S.oNhap, daChon(), S.ids, S.nhapId, donViSoan());
+        r = await dungWord(m2, S.veViec, S.oNhap, daChon(), S.ids, S.nhapId, donViSoan(), S.viecId);
       } catch (e) {
         ban(nut, false);
         tt.textContent = "Lỗi: " + (e && e.message || e);
@@ -497,5 +504,24 @@
     }
     veMan();
   }
-  window.VANBAN = { ve };
+  async function soanChoViec(viec, nhapId = null) {
+    const n = $("#nd");
+    if (!n) return;
+    n.innerHTML = '<p class="mut">Đang tải…</p>';
+    let nhap = null;
+    try {
+      if (!C) C = await moMan();
+      if (nhapId) nhap = await layNhap2(nhapId);
+    } catch (e) {
+      if ($("#nd")) $("#nd").innerHTML = loi(e);
+      return;
+    }
+    if (!$("#nd")) return;
+    if (nhapId && !nhap) {
+      $("#nd").innerHTML = loi("Không mở được văn bản này");
+      return;
+    }
+    veForm(nhap, viec);
+  }
+  window.VANBAN = { ve, soanChoViec };
 })();

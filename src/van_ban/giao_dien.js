@@ -43,12 +43,14 @@ async function ve() {
 }
 
 // ================================================================ màn soạn
-function veForm(nhap) {
+// viec (2.9.0): {id, tieu_de} khi soạn từ chi tiết công việc; văn bản lưu gắn với việc đó.
+function veForm(nhap, viec = null) {
   const n = $('#nd');
   const S = {
     nhapId: nhap ? nhap.id : null,
+    viecId: (nhap && nhap.viec_id) || (viec && viec.id) || null,
     mauMa: nhap ? nhap.mau_ma : '',
-    veViec: nhap ? nhap.ve_viec : '',
+    veViec: nhap ? nhap.ve_viec : (viec ? viec.tieu_de || '' : ''),
     oNhap: nhap ? { ...(nhap.o_nhap || {}) } : {},
     ids: nhap ? (nhap.can_cu_ids || []).map(Number) : [],
     tim: '',
@@ -79,7 +81,8 @@ function veForm(nhap) {
 
   const veMan = () => {
     const m = mau(), ds = daChon(), nhac = NV.nhacCanCu(ds);
-    n.innerHTML = `<button class="sec" id="vblui" style="margin-bottom:10px">← Soạn văn bản</button>`
+    n.innerHTML = `<button class="sec" id="vblui" style="margin-bottom:10px">← ${S.viecId ? 'Công việc' : 'Soạn văn bản'}</button>`
+    + (viec ? the(`<b>Văn bản cho công việc</b><p class="mut">${esc(viec.tieu_de || '')}. Người xem được công việc này xem và tải được văn bản.</p>`) : '')
     + the(`<b>1. Loại văn bản</b>
       ${C.mau.map(x => `<label class="vlb"><input type="radio" name="vbmau" class="vck" value="${esc(x.ma)}" ${x.ma === S.mauMa ? 'checked' : ''}>
         <span><b>${esc(x.ten)}</b><br><span class="mut">${esc(x.mo_ta || '')}</span></span></label>`).join('')}`)
@@ -161,7 +164,7 @@ function veForm(nhap) {
     if (loiForm) return toast(loiForm);
     ban(nut, true); tt.textContent = 'Đang dựng file Word…';
     let r;
-    try { r = await NV.dungWord(m2, S.veViec, S.oNhap, daChon(), S.ids, S.nhapId, donViSoan()); }
+    try { r = await NV.dungWord(m2, S.veViec, S.oNhap, daChon(), S.ids, S.nhapId, donViSoan(), S.viecId); }
     catch (e) { ban(nut, false); tt.textContent = 'Lỗi: ' + ((e && e.message) || e); return; }
     ban(nut, false);
     if (r.nhapId) S.nhapId = r.nhapId;
@@ -182,4 +185,16 @@ function veForm(nhap) {
   veMan();
 }
 
-window.VANBAN = { ve };
+// ================================================================ gọi từ chi tiết công việc (2.9.0)
+// Mở màn soạn gắn với việc: nhapId null là soạn mới (Về việc lấy tên công việc), có nhapId là sửa bản của mình.
+async function soanChoViec(viec, nhapId = null) {
+  const n = $('#nd'); if (!n) return;
+  n.innerHTML = '<p class="mut">Đang tải…</p>';
+  let nhap = null;
+  try { if (!C) C = await NV.moMan(); if (nhapId) nhap = await NV.layNhap(nhapId); } catch (e) { if ($('#nd')) $('#nd').innerHTML = loi(e); return; }
+  if (!$('#nd')) return;
+  if (nhapId && !nhap) { $('#nd').innerHTML = loi('Không mở được văn bản này'); return; }
+  veForm(nhap, viec);
+}
+
+window.VANBAN = { ve, soanChoViec };

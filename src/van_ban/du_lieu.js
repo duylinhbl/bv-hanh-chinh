@@ -23,17 +23,23 @@ export async function moVanBan() {
   }
 }
 
-// Bản nháp của chính mình (RLS lọc sẵn), mới nhất trước.
-export async function dsNhap(soLuong = 20) {
-  return lay(await sb().from('van_ban_nhap')
-    .select('id,mau_ma,ve_viec,o_nhap,can_cu_ids,du_toan,ten_file,storage_path,tao_luc,sua_luc')
+const COT_NHAP = 'id,mau_ma,ve_viec,o_nhap,can_cu_ids,du_toan,ten_file,storage_path,tao_luc,sua_luc,viec_id,nguoi_id';
+// Bản nháp ở màn Soạn văn bản, mới nhất trước. 2.9.0: RLS cho xem cả văn bản soạn từ việc mình xem được,
+// nên lọc thêm: văn bản gắn việc chỉ hiện ở đây khi là của chính mình (văn bản đó còn hiện trong chi tiết việc).
+export async function dsNhap(toiId, soLuong = 20) {
+  return lay(await sb().from('van_ban_nhap').select(COT_NHAP)
+    .or(`nguoi_id.eq.${toiId},viec_id.is.null`)
     .order('tao_luc', { ascending: false }).limit(soLuong)) || [];
+}
+
+export async function layNhap(id) {
+  return lay(await sb().from('van_ban_nhap').select(COT_NHAP).eq('id', id).maybeSingle());
 }
 
 export async function themNhap(nguoiId, o) {
   const r = lay(await sb().from('van_ban_nhap').insert({
     nguoi_id: nguoiId, mau_ma: o.mauMa, ve_viec: o.veViec, o_nhap: o.oNhap || {},
-    can_cu_ids: o.canCuIds || [], du_toan: o.duToan || [] }).select('id').single());
+    can_cu_ids: o.canCuIds || [], du_toan: o.duToan || [], viec_id: o.viecId || null }).select('id').single());
   if (!r || !r.id) throw new Error('Máy chủ không trả về mã bản nháp');
   return r.id;
 }

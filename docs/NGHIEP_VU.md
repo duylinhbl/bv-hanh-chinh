@@ -2306,3 +2306,12 @@ Bối cảnh: tới 14/12 chưa có lượt đổi trực nào qua app; tài x�
 **Đã gỡ khỏi màn Việc:** khung chat hỏi AI về tệp, màn "Làm việc này cùng AI" 4 bước, "Đối chiếu báo cáo với hồ sơ", "Soạn văn bản với AI". Hai Edge Function `ai-file`, `doi-chieu` không còn ai gọi (chưa xoá). Cột `viec.mau_file_id`, `viec.mau_ten`, `viec.thu_muc_dc` và bảng `van_ban_viec` giữ nguyên dữ liệu cũ, app không đọc nữa.
 
 **Lỗi đã sửa trong đợt này:** danh sách tab bị chép tay lần thứ hai ở hàm dựng thanh điều hướng nên mở app bằng link `#vb` không vào được tab mới; `hop()` nhận MẢNG dòng chứ không nhận chuỗi HTML (bài kiểm trình duyệt bắt được trước khi phát hành).
+
+## 2.9.0 – Giao việc theo khoa/phòng, soạn văn bản từ công việc (18/12/2026)
+- Anh Linh chốt 18/12 (Giám đốc yêu cầu): giao việc chỉ cần tick khoa/phòng, không chọn người chủ trì; trưởng khoa/phòng thấy là được; làm giống tick Thành phần tham dự của Lịch công tác.
+- Một việc có đúng một nơi nhận: `nguoi_nhan` (một người) hoặc `khoa_nhan` (một khoa/phòng). Tick nhiều khoa/phòng là nhiều việc.
+- Ai nhận việc của khoa/phòng: theo chức danh có `dm_chuc_danh.duoc_nhan_tb_khoa` trong khoa/phòng đó (hàm `ds_lanh_dao`, `la_nhan_tb_khoa`), cùng danh sách với Lịch công tác. Không gắn tên người cứng; đổi chức danh ở màn Người dùng là đổi người nhận.
+- Chỉ người có quyền Điều hành toàn viện (`toan_vien`) giao theo khoa/phòng. Việc giao cho khoa/phòng không có người phối hợp.
+- Soạn văn bản từ việc: quyền `soan_vb_viec` (tách khỏi `soan_van_ban` của màn Soạn văn bản riêng), mặc định cho trưởng khoa, phụ trách khoa, trưởng phòng, phụ trách phòng, điều dưỡng trưởng khoa, điều dưỡng trưởng bệnh viện. Chỉ người nhận của việc đó mới soạn được; văn bản gắn việc ai xem được việc thì xem, tải được.
+- Chờ anh Linh chốt: người nhận việc của khoa có cần thu hẹp lại chỉ trưởng khoa và điều dưỡng trưởng (bỏ phó khoa, tổ trưởng) không.
+

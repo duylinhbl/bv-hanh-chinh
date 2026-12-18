@@ -20,6 +20,10 @@ export function moTaHan(v, bay = Date.now()) {
   return ms < 0 ? { chu, muc: 'qua', con: 'Quá hạn ' + bao } : { chu, muc: gio <= 24 ? 'gan' : '', con: 'Còn ' + bao };
 }
 export const thuHan = v => v.han ? Date.parse(v.han) : 9e15;
+// 2.9.0: việc giao cho khoa/phòng (không có người chủ trì). Lãnh đạo khoa/phòng đó là người nhận (máy chủ tính sẵn la_nhan).
+export const laViecKhoa = v => !!v && !v.nguoi_nhan && !!v.khoa_nhan;
+export const tenNoiNhan = (v, tenFn) => laViecKhoa(v) ? (v.khoa_nhan_ten || 'Khoa/phòng') : tenFn(v.nguoi_nhan);
+export const nhanNoiNhan = v => laViecKhoa(v) ? 'Khoa/phòng nhận: ' : 'Chủ trì: ';
 // Việc mình PHỐI HỢP (chủ trì là người khác).
 export const chuanPH = (d, toiId) => (d || []).filter(v => v && v.trang_thai !== 'huy' && v.nguoi_nhan !== toiId).map(v => ({ ...v, ph: true }));
 export const gopPH = (d, ph) => { const co = new Set((d || []).map(v => v.id)); return (d || []).concat((ph || []).filter(v => !co.has(v.id) && v.trang_thai !== 'huy')).sort((a, b) => thuHan(a) - thuHan(b)); };
@@ -64,7 +68,7 @@ export function locViec(ds, { tu = '', tt = '' } = {}, tenFn = () => '', bay = D
   return (ds || []).filter(v => {
     if (!khopTT(v, tt, bay)) return false;
     if (!tus.length) return true;
-    const chu = boDau([v.tieu_de, v.mo_ta, tenFn(v.nguoi_nhan), tenFn(v.nguoi_giao)].filter(Boolean).join(' '));
+    const chu = boDau([v.tieu_de, v.mo_ta, tenNoiNhan(v, tenFn), tenFn(v.nguoi_giao)].filter(Boolean).join(' '));
     return tus.every(t => chu.includes(t));
   });
 }
@@ -90,7 +94,7 @@ export function ghiBuoc(v, boQua, ghi, toiId, luc = new Date().toISOString()) {
 // ---- Quyền trên 1 việc (máy chủ vẫn là chốt chặn cuối bằng RLS) ----
 export function quyen(v, me, PHs = [], GH = []) {
   const mo = !DONG.includes(v.trang_thai), B = dsBuoc(v);
-  const laNhan = v.nguoi_nhan === me.id, laNguoiGiao = v.nguoi_giao === me.id;
+  const laNhan = v.nguoi_nhan === me.id || (laViecKhoa(v) && !!v.la_nhan), laNguoiGiao = v.nguoi_giao === me.id;
   const laGiao = laNguoiGiao || coQuyen('toan_vien', me);
   const laPH = PHs.includes(me.id), phMo = laPH && mo;
   const ghCho = (GH || []).find(g => g.trang_thai === 'cho_duyet') || null;
@@ -106,12 +110,14 @@ export function quyen(v, me, PHs = [], GH = []) {
     xacNhan: v.trang_thai === 'cho_xac_nhan' && laNguoiGiao,
     // v224d: người nhận báo "đã nhận việc" (moi → dang_lam); máy chủ báo lại cho người giao
     nhanViec: laNhan && !laNguoiGiao && v.trang_thai === 'moi',
-    suaPH: laNguoiGiao && mo,
+    suaPH: laNguoiGiao && mo && !laViecKhoa(v),   // 2.9.0: việc giao cho khoa/phòng không có chủ trì nên không có phối hợp
     // 2.3.0: chủ trì (không phải tự giao) đề nghị gia hạn khi việc có hạn, đang mở, chưa báo hoàn thành, chưa có đề nghị chờ.
     xinGiaHan: laNhan && !laNguoiGiao && !!v.han && ['moi', 'dang_lam'].includes(v.trang_thai) && !ghCho,
     duyetGiaHan: laNguoiGiao && mo && !!ghCho,
     rutGiaHan: !!ghCho && ghCho.nguoi_xin === me.id,
-    xoa: coQuyen('quan_tri', me) || laNguoiGiao };
+    xoa: coQuyen('quan_tri', me) || laNguoiGiao,
+    // 2.9.0: người nhận việc là trưởng khoa/phòng, phụ trách, điều dưỡng trưởng (quyền soan_vb_viec theo chức danh) soạn văn bản ngay trong việc.
+    soanVB: laNhan && mo && coQuyen('soan_vb_viec', me) };
 }
 
 // ---- Form giao việc ----
@@ -142,9 +148,22 @@ export function hanSau(n, bay = new Date()) {
 }
 // Giá trị sẵn cho ô đổi hạn: hạn hiện tại, chưa có thì giờ này ngày mai.
 export const oNgayGio = (iso, bay = Date.now()) => oNgay(new Date(iso ? Date.parse(iso) : bay + NGAY));
+// 2.9.0: giao theo khoa/phòng (giống tick Thành phần tham dự ở Lịch công tác): chỉ người điều hành toàn viện.
+export const giaoDuocKhoa = (me = toi()) => coQuyen('toan_vien', me);
+export function datKhoa(kh, id, co) { const i = kh.indexOf(id); if (co && i < 0) kh.push(id); if (!co && i >= 0) kh.splice(i, 1); return kh; }
+export const lanhDaoKhoa = (LD, khoaId) => (LD || []).filter(l => l.khoa_id === khoaId);
+// Dòng tóm tắt dưới ô tick: ai nhận việc; khoa/phòng chưa có lãnh đạo nhận việc thì nêu tên để người giao biết.
+export function tomTatNhanKhoa(LD, ks, kh) {
+  if (!kh.length) return 'Chưa chọn khoa/phòng';
+  const chon = (ks || []).filter(k => kh.includes(k.id));
+  const ten = [...new Set(chon.flatMap(k => lanhDaoKhoa(LD, k.id).map(l => l.ho_ten)))];
+  const trong = chon.filter(k => !lanhDaoKhoa(LD, k.id).length).map(k => k.ten);
+  return (ten.length ? 'Nhận việc: ' + ten.join(', ') + '.' : '') + (trong.length ? (ten.length ? ' ' : '') + 'Chưa có lãnh đạo nhận việc: ' + trong.join(', ') + '.' : '');
+}
 export function kiemForm(F) {
   if (!F.tt) return 'Nhập tên công việc';
-  if (!F.nn) return 'Chọn người chủ trì';
+  if (F.kh) { if (!F.kh.length) return 'Chọn khoa/phòng nhận việc'; }
+  else if (!F.nn) return 'Chọn người chủ trì';
   if (!F.han) return 'Chọn hạn hoàn thành';
   if ((F.ph || []).length > TOI_DA_PH) return 'Tối đa ' + TOI_DA_PH + ' người phối hợp';
   return null;
@@ -162,12 +181,12 @@ export async function moChiTiet(id) {
   const d = await DL.moViec(id);
   if (!d.viec) return null;
   const GH = d.gh || [];
-  return { v: d.viec, cn: d.cn, PHs: d.ph, GH, q: quyen(d.viec, toi(), d.ph, GH) };
+  return { v: d.viec, cn: d.cn, PHs: d.ph, GH, nhap: d.nhap || [], q: quyen(d.viec, toi(), d.ph, GH) };
 }
 let FORM = null;   // người nhận + loại việc đổi ít: giữ 10 phút
 export async function moForm(bay = Date.now()) {
   if (!FORM || bay - FORM.luc > 10 * 60e3) FORM = { luc: bay, ...(await DL.duLieuForm()) };
-  return { nguoi: nguoiNhanDuoc(FORM.nguoi, toi()), loai: FORM.loai };
+  return { nguoi: nguoiNhanDuoc(FORM.nguoi, toi()), loai: FORM.loai, khoa: FORM.khoa || [], lanhDao: FORM.lanhDao || [], giaoKhoa: giaoDuocKhoa() && (FORM.khoa || []).length > 0 };
 }
 export const quenForm = () => { FORM = null; };
 // Danh sách người để chọn phối hợp ở chi tiết việc: dùng chung bản viec_form đã lưu 10 phút (không lấy danh bạ trên máy).
@@ -178,16 +197,31 @@ export const soMayPush = id => DL.soMayPush(id);
 // Giao việc. F đã chụp từ form TRƯỚC mọi await. Trả câu báo kết quả.
 export async function giao(F, tep, LV, uid, mime, duoi) {
   const loi = kiemForm(F); if (loi) throw new Error(loi);
+  const theoKhoa = !!(F.kh && F.kh.length);
+  if (theoKhoa) F = { ...F, nn: null, ph: [] };   // giao theo khoa/phòng: không có chủ trì, không có phối hợp
   const me = toi(), vid = uid(), fp = tep ? `${vid}/giao-${uid()}.${duoi(tep.name)}` : null;
   const l = (LV || []).find(x => String(x.id) === String(F.lcv)) || null;
   const kq = await DL.giaoViec({ p_id: vid, p_tieu_de: F.tt, p_mo_ta: F.ms || null, p_nguoi_nhan: F.nn,
     p_han: new Date(F.han).toISOString(), p_uu_tien: F.ut, p_loai_viec_id: l ? l.id : null, p_thu_muc_dc: l ? (l.can_cu || null) : null,
-    p_cac_buoc: buocTuLoai(l), p_file_path: fp, p_file_ten: tep ? tep.name : null, p_phoi_hop: F.ph || [] });
+    p_cac_buoc: buocTuLoai(l), p_file_path: fp, p_file_ten: tep ? tep.name : null, p_phoi_hop: F.ph || [],
+    ...(theoKhoa ? { p_khoa: F.kh } : {}) });
   let canhTep = '';
   if (tep) try { await DL.taiTep(fp, tep, mime); }
-  catch (_) { canhTep = ' Tệp đính kèm chưa tải lên được, gửi lại tệp ở mục Cập nhật tiến độ.'; await DL.boTepKhoiViec(vid).catch(() => {}); }
+  catch (_) { canhTep = ' Tệp đính kèm chưa tải lên được, gửi lại tệp ở mục Cập nhật tiến độ.'; await DL.boTepKhoiViec((kq && kq.ids) || vid).catch(() => {}); }
+  if (theoKhoa) return baoGiaoKhoa(kq, F.kh.length) + canhTep;
   const canh = F.nn !== me.id && !(kq && kq.so_may) ? ' Người chủ trì chưa bật nhận thông báo trên thiết bị.' : '';
   return 'Đã giao việc' + ((F.ph || []).length ? ' cho ' + (F.ph.length + 1) + ' người.' : '.') + canh + canhTep;
+}
+
+// Tải file Word của văn bản soạn từ việc. Trả {url, ten} hoặc {loi}.
+export const taiVanBan = nhapId => DL.taiVanBan(nhapId).catch(e => ({ loi: (e && e.message) || 'Không tải được file Word' }));
+
+// Câu báo sau khi giao theo khoa/phòng (kq do giao_viec trả: so_nguoi, so_may, khoa_trong).
+export function baoGiaoKhoa(kq, soKhoa) {
+  const trong = (kq && kq.khoa_trong) || [];
+  return 'Đã giao việc cho ' + soKhoa + ' khoa/phòng.'
+    + (trong.length ? ' Chưa có lãnh đạo nhận việc ở: ' + trong.join(', ') + '. Cập nhật chức danh ở màn Người dùng để có người nhận.' : '')
+    + (kq && kq.so_nguoi > 0 && !kq.so_may ? ' Lãnh đạo khoa/phòng nhận việc chưa bật nhận thông báo trên thiết bị.' : '');
 }
 
 // Cập nhật hiện trạng. GPS chỉ lấy khi báo hoàn thành (anh Linh 11/12). layViTri/nen do giao diện đưa vào (thiết bị).

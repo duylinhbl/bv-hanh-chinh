@@ -810,5 +810,5 @@ label.o-tick{display:flex;align-items:center;min-height:44px;margin:0;padding:6p
 label.o-tick input{margin-right:8px;vertical-align:0}
 label.o-tick:has(input:checked){border-color:var(--pri);background:var(--soft)}
 label.o-tv{margin-top:4px;font-weight:600}
-#kwrap[hidden],#rtgc[hidden]{display:none}
+#kwrap[hidden],#rtgc[hidden],#khbox[hidden],#nnbox[hidden],#phbox[hidden]{display:none}
 @media (min-width:700px){.ds-tick{grid-template-columns:repeat(3,1fr)}}

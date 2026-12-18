@@ -2,6 +2,24 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.9.0 (18/12/2026)
+
+Số 2.8.0 để dành cho đợt phân hệ và quyền dùng chung với app Xét nghiệm tại nhà (bản thiết kế đang chờ anh Linh duyệt).
+
+**Giao việc theo khoa/phòng.** Anh Linh chốt 18/12: "chọn khoa giao việc, ông trưởng khoa/phòng thấy là được, không cần chọn ông nào chủ trì; làm giống phần thêm lịch".
+- Người có quyền Điều hành toàn viện (Ban Giám đốc và người được cấp quyền này) mở Giao việc thấy mặc định kiểu "Khoa/phòng": ô tick Tất cả khoa/phòng và từng khoa/phòng, giống mục Thành phần tham dự ở Lịch công tác. Không có ô người chủ trì, người phối hợp. Dưới ô tick ghi tên người sẽ nhận việc và nêu khoa/phòng chưa có lãnh đạo nhận việc. Vẫn chuyển được sang "Một người" để giao đích danh như cũ.
+- Người nhận việc là lãnh đạo khoa/phòng theo chức danh, cùng danh sách nhận thông báo của Lịch công tác (trưởng, phó, phụ trách, tổ trưởng, điều dưỡng trưởng khoa). Ai trong số đó mở việc trước thì tính là khoa đã nhận; ai cũng cập nhật tiến độ, báo hoàn thành được. Người giao vẫn là người xác nhận hoàn thành.
+- Tick nhiều khoa/phòng thì mỗi nơi nhận một việc riêng, theo dõi và xác nhận riêng. Tệp đính kèm dùng chung, xóa một việc không xóa mất tệp của việc khác.
+- Trưởng khoa giao việc cho người trong khoa vẫn chọn người như cũ.
+
+**Soạn văn bản từ công việc.** Trong chi tiết việc, người nhận việc là trưởng khoa/phòng, phụ trách khoa/phòng hoặc điều dưỡng trưởng có thẻ Văn bản với nút Soạn văn bản, dùng cùng màn soạn của màn Soạn văn bản (chọn loại, căn cứ, nội dung, dựng file Word). Mục Về việc điền sẵn tên công việc. Văn bản lưu kèm công việc: người giao và người nhận việc thấy và tải được Word, chỉ người soạn sửa được. Quyền mới "Soạn văn bản từ công việc" (`soan_vb_viec`) gán theo 6 chức danh trên, cấp thêm hoặc thu lại từng người ở màn Người dùng. Nhân viên phòng TCHC có quyền Soạn văn bản riêng không thấy nút này trong việc.
+
+**Sửa kèm**: hàm kiểm chuyển trạng thái và đề nghị gia hạn trên máy chủ so sánh người nhận bằng `=` nên khi người nhận để trống thì bỏ qua kiểm tra; nay so sánh an toàn với giá trị trống.
+
+**Kiểm thử**: `tests/v290.test.js` (34 mục: quyền người nhận theo khoa, form tick, gửi 1 lượt, báo khoa/phòng thiếu lãnh đạo, tệp hỏng, kiểm tĩnh SQL và giao diện); `kiem_thu()` trên máy chủ thêm A24 (lãnh đạo khoa thấy, nhận, cập nhật việc của khoa, không tự đóng, không đổi nơi nhận), A25 (nhân viên trong khoa không thấy việc giao cho khoa khác), A26 (quyền soạn văn bản từ việc đúng 6 chức danh). Tệp SQL tự chạy các kiểm thử này khi cài, sai là dừng.
+**CSDL**: `supabase/sql/2.9.0_giao_viec_theo_khoa.sql`. Cột `viec.khoa_nhan` (một việc có đúng một nơi nhận: một người hoặc một khoa/phòng), `van_ban_nhap.viec_id`; hàm mới `nguoi_nhan_viec`, `khoa_nhan_viec_toi`, `duoc_dung_dm_vb`, `duoc_soan_nhap`; thay `giao_viec` (thêm `p_khoa`), `viec_ds`, `viec_mo`, `viec_form`, `khoi_dong`, các trigger báo đẩy và nhắc việc. Định nghĩa cũ lưu ở bảng `sao_luu_ham_290`.
+**Quay lại**: chạy khối HOÀN TÁC cuối tệp SQL (việc đã giao theo khoa/phòng chuyển cho lãnh đạo đầu tiên của khoa/phòng đó), rồi đưa main về dfd2d0b (2.7.5).
+
 ## 2.7.5 (18/12/2026)
 
 **Thay đổi**
