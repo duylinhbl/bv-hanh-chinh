@@ -1,6 +1,6 @@
 // Bộ mở app trong trình duyệt với máy chủ giả, dùng chung cho tests/v212_trinh_duyet.test.js và tools/kham_man_nho.js (2.2.1).
 // tuy (tuỳ chọn): khach = chưa đăng nhập (ra màn đăng nhập); viec = danh sách việc giả thay cho 1 việc mặc định;
-// man = {width,height} cỡ màn. Không chạm máy chủ thật.
+// man = {width,height} cỡ màn; viecMo = việc trả về khi mở chi tiết; nhap = văn bản soạn cho việc đó (2.9.0). Không chạm máy chủ thật.
 const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..');
 const BAN = fs.readFileSync(path.join(root, 'app.js'), 'utf8').match(/const BAN='([\d.]+)'/)[1];
@@ -19,8 +19,9 @@ const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `win
       if(GOP&&n==='lich_ct_mo')return{data:{quyen:true,ev:[],tp:[],tk:[]},error:null};
       if(GOP&&n==='lich_ct_form')return{data:{khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'}],nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử'}],lanh_dao:[]},error:null};
       if(GOP&&n==='viec_ds')return{data:{viec:${JSON.stringify(ds)},ph:[]},error:null};
-      if(GOP&&n==='viec_mo')return{data:{viec:${JSON.stringify(ds[0])},cn:[{id:9,nguoi_id:'u2',gio_bam:'2026-12-11T01:00:00Z',ghi_chu:'Đã xem hiện trường',trang_thai:null}],ph:['u2']},error:null};
-      if(GOP&&n==='viec_form')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử',khoa_phong:null},{id:'u2',ho_ten:'Sếp',khoa_phong:{ten:'KHOA NỘI'}}],loai:[{id:1,nhom:'Hành chính',ten:'Sửa chữa',buoc:[{ten:'Khảo sát'}],can_cu:null}]},error:null};
+      if(GOP&&n==='viec_mo')return{data:{viec:${JSON.stringify(tuy.viecMo||ds[0])},nhap:${JSON.stringify(tuy.nhap||[])},cn:[{id:9,nguoi_id:'u2',gio_bam:'2026-12-11T01:00:00Z',ghi_chu:'Đã xem hiện trường',trang_thai:null}],ph:['u2']},error:null};
+      if(GOP&&n==='viec_form')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử',khoa_phong:null},{id:'u2',ho_ten:'Sếp',khoa_phong:{ten:'KHOA NỘI'}}],loai:[{id:1,nhom:'Hành chính',ten:'Sửa chữa',buoc:[{ten:'Khảo sát'}],can_cu:null}],
+        khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'},{id:'k2',ten:'KHOA NỘI'},{id:'k3',ten:'KHOA DƯỢC'},{id:'k4',ten:'PHÒNG TỔ CHỨC HÀNH CHÍNH'}],lanh_dao:[{khoa_id:'k1',ho_ten:'Trần Văn Khám'},{khoa_id:'k2',ho_ten:'Lê Thị Phượng'},{khoa_id:'k4',ho_ten:'Bùi Lê Duy Linh'}]},error:null};
       const TB1={id:'t1',tieu_de:'Họp giao ban',noi_dung:'Nội dung họp\\nĐịa điểm: Hội trường',nguoi_phat:'u2',tao_luc:'2026-12-11T01:00:00Z',trang_thai:'da_phat',khan:false,toan_vien:true};
       if(GOP&&n==='thong_bao_ds')return{data:{tb:[{...TB1,la_nguoi_nhan:true,da_doc_luc:null}],chua_doc:1},error:null};
       if(GOP&&n==='thong_bao_mo')return{data:{tb:TB1,la_nguoi_nhan:true,da_doc_luc:null,tinh_hinh:[],duyet_duoc:false},error:null};

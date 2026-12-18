@@ -15,11 +15,16 @@ const VIEC = [
 ];
 const VAI = {
   quan_tri: { id: 'u1', ho_ten: 'Bùi Lê Duy Linh', chuc_vu: 'Trưởng phòng Tổ chức Hành chính', auth_id: 'a1', vai_tro: 'tchc', la_quan_tri: true, quyen: ['quan_tri', 'toan_vien', 'quan_ly_vat_tu'], hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null },
+  truong_khoa: { id: 'u1', ho_ten: 'Trần Văn Khám', chuc_vu: 'Trưởng khoa Khám bệnh', chuc_danh_ma: 'truong_khoa', auth_id: 'a1', vai_tro: 'nhan_vien', la_quan_tri: false, quyen: ['quan_ly_khoa', 'soan_vb_viec'], hoat_dong: true, khoa_phong_id: 'k1', vat_tu: false, khoa_phong: { ten: 'KHOA KHÁM BỆNH' } },
   nhan_vien: { id: 'u1', ho_ten: 'Nguyễn Thị Kim Hằng', chuc_vu: 'Điều dưỡng', auth_id: 'a1', vai_tro: 'nhan_vien', la_quan_tri: false, quyen: [], hoat_dong: true, khoa_phong_id: null, vat_tu: false, khoa_phong: null },
 };
+// 2.9.0: việc giao cho cả khoa (không có người chủ trì) và một bản văn bản đã soạn cho việc đó, để chụp màn của trưởng khoa.
+const VIEC_KHOA = { id: 'v6', tieu_de: 'Rà soát quy trình tiếp đón người bệnh tại khoa, báo cáo trước ngày 25/12', han: ngay(5), trang_thai: 'moi', nguoi_nhan: null, khoa_nhan: 'k1', khoa_nhan_ten: 'KHOA KHÁM BỆNH', la_nhan: true, nguoi_giao: 'u2' };
+const NHAP_KHOA = [{ id: 'n1', viec_id: 'v6', nguoi_id: 'u1', ten_file: 'Bao cao - Ra soat quy trinh tiep don.docx', ve_viec: 'Báo cáo rà soát quy trình tiếp đón người bệnh', tao_luc: ngay(-0.1) }];
+const TUY_VAI = { truong_khoa: { viec: [VIEC_KHOA, ...VIEC], viecMo: VIEC_KHOA, nhap: NHAP_KHOA, mo: 'v6' } };
 const MAN = [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 1280, height: 800 }];
 // 2.7.5: thêm cỡ máy tính 1280px, chỉ chụp màn đăng nhập và màn chính của quản trị để so giao diện trên máy tính.
-const MAN_HINH = { toi: 'Việc của tôi', giao: 'Tôi giao', moi: 'Giao việc', chitiet: 'Chi tiết việc', ct: 'Lịch công tác', lt: 'Lịch trực', tc: 'Tra cứu', vt: 'Vật tư', tb: 'Tin', tk: 'Tôi' };
+const MAN_HINH = { toi: 'Việc của tôi', giao: 'Tôi giao', moi: 'Giao việc', chitiet: 'Chi tiết việc', soanvb: 'Soạn văn bản từ việc', ct: 'Lịch công tác', lt: 'Lịch trực', tc: 'Tra cứu', vt: 'Vật tư', tb: 'Tin', tk: 'Tôi' };
 
 // Khám một màn: chạy trong trang.
 const kham = () => {
@@ -60,12 +65,15 @@ const inAnh = async (p, ten) => {
       await p.waitForSelector('#sdt', { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(400);
       console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai: 'khach', ten: 'dang_nhap', loi, ...(await p.evaluate(kham)) }));
       await inAnh(p, `${man.width}_khach_dang_nhap`); await p.close(); }
-    for (const vai of man.width >= 1000 ? ['quan_tri'] : ['quan_tri', 'nhan_vien']) {
-      const { p, loi } = await moTab(b, VAI[vai], 'toi', true, { man, viec: VIEC });
+    // 2.9.0: máy tính chụp thêm màn giao việc và chi tiết việc; thêm vai trưởng khoa (nhận việc giao cho khoa, soạn văn bản).
+    for (const vai of man.width >= 1000 ? ['quan_tri', 'truong_khoa'] : ['quan_tri', 'nhan_vien', 'truong_khoa']) {
+      const tv = TUY_VAI[vai] || {};
+      const { p, loi } = await moTab(b, VAI[vai], 'toi', true, { man, viec: tv.viec || VIEC, viecMo: tv.viecMo, nhap: tv.nhap });
       await p.waitForTimeout(1800);
-      const cac = man.width >= 1000 ? ['toi'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
+      const cac = vai === 'truong_khoa' ? ['toi', 'chitiet', 'soanvb'] : man.width >= 1000 ? ['toi', 'moi', 'chitiet'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
       for (const t of cac) {
-        if (t === 'chitiet') { await p.evaluate(() => window.BVAPP.veTab('toi')); await p.waitForTimeout(500); await p.evaluate(() => window.BVAPP.chiTiet('v1')); await p.waitForSelector('#lui', { timeout: 3000 }).catch(() => {}); }
+        if (t === 'chitiet') { await p.evaluate(() => window.BVAPP.veTab('toi')); await p.waitForTimeout(500); await p.evaluate(id => window.BVAPP.chiTiet(id), tv.mo || 'v1'); await p.waitForSelector('#lui', { timeout: 3000 }).catch(() => {}); }
+        else if (t === 'soanvb') { const co = await p.$('#soanvb'); if (!co) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có nút Soạn văn bản' })); continue; } await co.click(); await p.waitForTimeout(1500); }
         else await p.evaluate(x => window.BVAPP.veTab(x), t);
         await p.waitForTimeout(900); await p.evaluate(() => scrollTo(0, 0));
         console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, loi: loi.splice(0), ...(await p.evaluate(kham)) }));
