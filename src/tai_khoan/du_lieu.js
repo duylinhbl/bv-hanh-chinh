@@ -28,9 +28,10 @@ export async function moTaiKhoan(quyen) {
 }
 
 // Người dùng & phân quyền (2.6.0): người (mỗi người kèm chức danh, quyền hiệu lực), danh mục chức danh, quyền, khoa. 1 lượt.
+// 2.10.0: thêm danh mục phân hệ (máy chủ cũ chưa có thì trả mảng rỗng, nghiệp vụ coi mọi quyền là của QLHC).
 export async function dsNguoi() {
   const d = lay(await sb().rpc('nguoi_dung_ds')) || {};
-  return { nguoi: d.nguoi || [], chucDanh: d.chuc_danh || [], quyen: d.quyen || [], khoa: d.khoa || [] };
+  return { nguoi: d.nguoi || [], chucDanh: d.chuc_danh || [], quyen: d.quyen || [], phanHe: d.phan_he || [], khoa: d.khoa || [] };
 }
 
 // Lưu hồ sơ + chức danh + quyền trong 1 hàm máy chủ (kiểm quản trị, ghi bảng quyền, nhật ký). Trả hồ sơ đã lưu.

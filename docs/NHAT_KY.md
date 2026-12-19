@@ -2,6 +2,23 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.10.0 (19/12/2026)
+
+Dùng số 2.10.0 thay cho số 2.8.0 đã để dành ở mục 2.9.0, vì 2.9.0 đã đưa lên trước và số phiên bản không đi lùi.
+
+**Phân hệ và vai Xét nghiệm tại nhà.** Anh Linh 18/12: "suy nghĩ db làm sao nó logic nhất có thể thôi, sau này nó phình ra nó lộn xộn là chết chùm". Chốt 19/12: vai XN cấp cho từng người, không theo chức danh; chỉ quản trị (anh Linh, chị Thảo) tick; không có ô Từ ngày, Đến ngày ("phân vai là đủ"), máy tự ghi lúc cấp và lúc thôi. Bản thiết kế: claude.ai/artifact/RJTvbophg3CNebdL1a3BGb.
+- QLHC là nơi duy nhất giữ nhân sự và phân quyền. Bảng người dùng không thêm cột nào cho app khác. Mỗi quyền thuộc một phân hệ: Quản lý hành chính, Xét nghiệm tại nhà; sau này thêm KSK, LIS theo đúng cách này.
+- Màn Người dùng: ô tick quyền chia hai nhóm Quản lý hành chính và Xét nghiệm tại nhà (Tổ trưởng, Tư vấn, Lấy mẫu, Kế toán đối chiếu). Tick là có vai ngay, bỏ tick là thôi ngay. Dưới nhóm Xét nghiệm tại nhà ghi các vai người đó đã làm và thời gian. Tick vai cho người chưa có tài khoản thì màn nhắc tạo tài khoản trước.
+- Danh sách người dùng có thêm bộ lọc "Đang làm Xét nghiệm tại nhà" và nhãn Xét nghiệm tại nhà ở từng người.
+- Màn Chức danh chỉ có quyền Quản lý hành chính. Vai XN không gán theo chức danh, máy chủ cũng chặn.
+- Lưu quyền không còn xoá rồi ghi lại: bỏ tick thì dòng quyền được đóng, ghi ai bỏ và lúc nào, nên xem lại được ai đã làm vai gì.
+
+**Cửa cho app Xét nghiệm tại nhà.** Schema `giao_tiep` không mở ra API. App XN đọc view `giao_tiep.nhan_su_xn` bằng tài khoản CSDL `xn_dong_bo`, tài khoản này chỉ đọc được đúng view đó. View có 8 cột: `nguoi_dung_id`, `auth_id`, `ho_ten`, `so_dien_thoai`, `ten_khoa_phong`, `dang_lam`, `vai` (mảng mã vai đang có), `con_lam_xn`; mỗi dòng là một người đã từng có vai XN. Không có email đăng nhập, không có mã băm mật khẩu: app XN kiểm mật khẩu qua cổng đăng nhập của QLHC. Mật khẩu của `xn_dong_bo` đặt riêng trên máy chủ, không nằm trong kho mã.
+
+**Kiểm thử**: `tests/v2100.test.js` (32 mục: nhóm quyền theo phân hệ, lọc người đang làm XN, lịch sử vai, nhắc tài khoản, máy chủ cũ chưa có phân hệ, kiểm tĩnh SQL và giao diện); `tests/phan_quyen.test.js` sửa một mục theo cách chia nhóm mới. `kiem_thu()` trên máy chủ thêm A27 (tick vai XN có quyền ngay, view hiện đúng), A28 (bỏ tick đóng dòng, mất vai; tick lại thêm dòng mới), A29 (lưu lại y nguyên không sinh dòng), A30 (vai XN không gán theo chức danh), A31 (view đúng 8 cột, vai khớp), A32 (`xn_dong_bo` chỉ đọc view, anon và authenticated không vào được `giao_tiep`), A33 (tắt phân hệ XN thì hết vai XN, quyền QLHC giữ nguyên). Tệp SQL đã chạy thử trọn vẹn trên CSDL thử dựng theo 2.6.0, kể cả khối hoàn tác.
+**CSDL**: `supabase/sql/2.10.0_phan_he_quyen.sql`. Bảng `dm_phan_he`; cột `dm_quyen.phan_he_ma`; 4 quyền `xn_to_truong`, `xn_tu_van`, `xn_lay_mau`, `xn_ke_toan`; cột `nguoi_dung_quyen.ket_thuc_luc`, `nguoi_ket_thuc`, chỉ mục duy nhất chỉ xét dòng đang hiệu lực; trigger `tr_cdq_chi_qlhc`; thay `co_quyen_cua`, `luu_nguoi_dung`, `luu_chuc_danh`, `nd_ho_so`, `nguoi_dung_ds`. Quyền hiệu lực của mọi người được so trước và sau khi thay, lệch một ô là dừng. Định nghĩa cũ ở `sao_luu_ham_2100`, dữ liệu quyền cũ ở `sao_luu_ndq_2100`.
+**Quay lại**: báo kênh XN tắt đồng bộ và đăng nhập XN trước, chạy khối HOÀN TÁC cuối tệp SQL, rồi đưa main về eba8fda (2.9.0).
+
 ## 2.9.0 (18/12/2026)
 
 Số 2.8.0 để dành cho đợt phân hệ và quyền dùng chung với app Xét nghiệm tại nhà (bản thiết kế đang chờ anh Linh duyệt).

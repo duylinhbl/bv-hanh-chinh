@@ -37,7 +37,7 @@
   }
   async function dsNguoi() {
     const d = lay(await mayChu().rpc("nguoi_dung_ds")) || {};
-    return { nguoi: d.nguoi || [], chucDanh: d.chuc_danh || [], quyen: d.quyen || [], khoa: d.khoa || [] };
+    return { nguoi: d.nguoi || [], chucDanh: d.chuc_danh || [], quyen: d.quyen || [], phanHe: d.phan_he || [], khoa: d.khoa || [] };
   }
   var luuNguoi = (id, f) => mayChu().rpc("luu_nguoi_dung", {
     p_id: id,
@@ -92,6 +92,8 @@
     xem_tai_chinh: "Xem tài chính",
     gan_icd: "Gán mã ICD"
   };
+  var PHAN_HE_GOC = "qlhc";
+  var PHAN_HE_GOC_TEN = "Quản lý hành chính";
   var SAO_LUU_HAN_MS = 36 * 36e5;
   var SDT_NGAN = 9;
   var SDT_DAI = 11;
@@ -141,7 +143,7 @@
       sucKhoe: q.quanTri && r.sucKhoe ? sucKhoe(r.sucKhoe) : null
     };
   }
-  var S = { ds: [], khoa: [], chucDanh: [], quyen: [] };
+  var S = { ds: [], khoa: [], chucDanh: [], quyen: [], phanHe: [] };
   var nguoi = () => S;
   var vaoDuoc = (me = toi()) => coQuyen("quan_tri", me);
   var datDS = (r) => {
@@ -149,6 +151,7 @@
     S.khoa = r.khoa || [];
     S.chucDanh = r.chuc_danh || r.chucDanh || [];
     S.quyen = r.quyen || [];
+    S.phanHe = r.phan_he || r.phanHe || [];
     return S;
   };
   async function napNguoi() {
@@ -169,14 +172,38 @@
   }
   var nguonQuyen = (ma, chucDanh, coTick) => macDinh(chucDanh).includes(ma) ? coTick ? "theo chức danh" : "đã thu lại so với chức danh" : coTick ? "cấp riêng" : "";
   var timNguoi = (id) => S.ds.find((x) => x.id === id) || null;
-  function locNguoi(ds, { loc = "", locKhoa = "", chuaTK = false } = {}) {
+  var phanHeCua = (ma, dsQuyen = S.quyen) => (dsQuyen.find((q) => q.ma === ma) || {}).phan_he_ma || PHAN_HE_GOC;
+  var tenPhanHe = (ma, dsPhanHe = S.phanHe) => (dsPhanHe.find((p) => p.ma === ma) || {}).ten || (ma === PHAN_HE_GOC ? PHAN_HE_GOC_TEN : ma);
+  function nhomQuyen(dsQuyen = S.quyen, dsPhanHe = S.phanHe) {
+    const thuTu = [PHAN_HE_GOC, ...dsPhanHe.map((p) => p.ma).filter((m) => m !== PHAN_HE_GOC)];
+    return thuTu.map((ma) => ({
+      ma,
+      ten: tenPhanHe(ma, dsPhanHe),
+      laGoc: ma === PHAN_HE_GOC,
+      quyen: dsQuyen.filter((q) => (q.phan_he_ma || PHAN_HE_GOC) === ma)
+    })).filter((n) => n.quyen.length);
+  }
+  var quyenChucDanh = (dsQuyen = S.quyen) => dsQuyen.filter((q) => (q.phan_he_ma || PHAN_HE_GOC) === PHAN_HE_GOC);
+  var phanHeNgoai = (dsPhanHe = S.phanHe) => dsPhanHe.filter((p) => p.ma !== PHAN_HE_GOC);
+  var laLamPhanHe = (n, ma, dsQuyen = S.quyen) => !!n.hoat_dong && (n.quyen || []).some((q) => phanHeCua(q, dsQuyen) === ma);
+  var demLamPhanHe = (ds, ma, dsQuyen = S.quyen) => ds.filter((n) => laLamPhanHe(n, ma, dsQuyen)).length;
+  var nhacChuaTK = (n, tick, dsQuyen = S.quyen) => !n.auth_id && (tick || []).some((q) => phanHeCua(q, dsQuyen) !== PHAN_HE_GOC) ? "Người này chưa có tài khoản nên chưa đăng nhập được phần mềm " + tenPhanHe(phanHeCua((tick || []).find((q) => phanHeCua(q, dsQuyen) !== PHAN_HE_GOC), dsQuyen)) + "." : "";
+  var ngayVN = (t) => {
+    const d = new Date(t);
+    return isNaN(d) ? "" : d.toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" });
+  };
+  function lichSuVai(n, maPhanHe, dsQuyen = S.quyen) {
+    return (n.lich_su_vai || []).filter((x) => phanHeCua(x.ma, dsQuyen) === maPhanHe).map((x) => ((dsQuyen.find((q) => q.ma === x.ma) || {}).ten || x.ma) + ": " + ngayVN(x.cap_luc) + " – " + ngayVN(x.ket_thuc_luc));
+  }
+  function locNguoi(ds, { loc = "", locKhoa = "", chuaTK = false, phanHe = "" } = {}) {
     const q = khongDau(loc), so = loc.replace(/\D/g, "");
-    return ds.filter((n) => (!locKhoa || n.khoa_phong_id === locKhoa) && (!chuaTK || !n.auth_id && n.hoat_dong) && (!q || khongDau(n.ho_ten).includes(q) || !!so && (n.so_dien_thoai || "").includes(so)));
+    return ds.filter((n) => (!locKhoa || n.khoa_phong_id === locKhoa) && (!chuaTK || !n.auth_id && n.hoat_dong) && (!phanHe || laLamPhanHe(n, phanHe)) && (!q || khongDau(n.ho_ten).includes(q) || !!so && (n.so_dien_thoai || "").includes(so)));
   }
   var demQuanTri = (ds) => ds.filter((n) => (n.quyen || []).includes("quan_tri") && n.hoat_dong).length;
   var demChuaTK = (ds) => ds.filter((n) => !n.auth_id && n.hoat_dong).length;
   function nhanQuyen(n) {
     const t = (n.quyen || []).filter((q) => TEN_NGAN[q]).map((q) => [TEN_NGAN[q], ""]);
+    phanHeNgoai().filter((p) => laLamPhanHe({ ...n, hoat_dong: true }, p.ma)).forEach((p) => t.push([p.ten, ""]));
     if (n.khong_truc) t.push(["Không trực", ""]);
     if (!n.hoat_dong) t.push(["Đã khoá", "red"]);
     if (!n.auth_id) t.push(["Chưa có tài khoản", "amb"]);
@@ -345,11 +372,11 @@
     if ($("#ndql")) $("#ndql").onclick = veNguoiDung;
     if ($("#ra")) $("#ra").onclick = () => app().dangXuat();
   }
-  var L = { loc: "", locKhoa: "", chuaTK: false, dangMo: null };
+  var L = { loc: "", locKhoa: "", chuaTK: false, phanHe: "", dangMo: null };
   async function veNguoiDung() {
     if (!vaoDuoc(app().me)) return toast("Chức năng dành cho quản trị");
     khung().innerHTML = '<p class="mut">Đang tải danh sách…</p>';
-    Object.assign(L, { loc: "", locKhoa: "", chuaTK: false, dangMo: null });
+    Object.assign(L, { loc: "", locKhoa: "", chuaTK: false, phanHe: "", dangMo: null });
     try {
       await napNguoi();
     } catch (e) {
@@ -368,6 +395,10 @@
         <option value="">Tất cả khoa</option>
         ${khoa.map((k) => `<option value="${k.id}" ${k.id === L.locKhoa ? "selected" : ""}>${esc(k.ten)}</option>`).join("")}
       </select>
+      ${phanHeNgoai().length ? `<select id="ndph" aria-label="Lọc theo phân hệ" style="width:auto">
+        <option value="">Mọi phân hệ</option>
+        ${phanHeNgoai().map((p) => `<option value="${p.ma}" ${p.ma === L.phanHe ? "selected" : ""}>Đang làm ${esc(p.ten)} (${demLamPhanHe(ds, p.ma)})</option>`).join("")}
+      </select>` : ""}
     </div>
     ${ctk || L.chuaTK ? `<label class="oq" style="margin-top:8px"><input type="checkbox" id="ndctk" ${L.chuaTK ? "checked" : ""}><span><b>Chỉ người chưa có tài khoản (${ctk})</b><em>Bấm vào từng người, chọn "Tạo tài khoản đăng nhập"</em></span></label>` : ""}
     <div class="muc"><b>${l.length} người</b><span class="mut">${qt} quản trị đang hoạt động</span></div>
@@ -396,6 +427,10 @@
       L.chuaTK = e.target.checked;
       veDS();
     };
+    if ($("#ndph")) $("#ndph").onchange = (e) => {
+      L.phanHe = e.target.value;
+      veDS();
+    };
     $("#ndthem").onclick = formThem;
     $("#ndcd").onclick = () => moChucDanh();
     $$("[data-nd]").forEach((el) => el.onclick = () => moNguoi(el.dataset.nd));
@@ -407,14 +442,19 @@
     const c = timChucDanh(ma);
     return c && c.duoc_nhan_tb_khoa ? "Nhận thông báo gửi đến lãnh đạo khoa/phòng." : "Không nhận thông báo gửi đến lãnh đạo khoa/phòng.";
   };
-  function oQuyen(tick, cd, them) {
-    return nguoi().quyen.map((q) => {
+  function oQuyen(tick, cd, them, n) {
+    const nhom = nhomQuyen(), coNhieu = nhom.length > 1;
+    const mot = (q) => {
       const co = tick.includes(q.ma), nguon = nguonQuyen(q.ma, cd, co);
       return `<label class="oq"><input type="checkbox" data-q="${q.ma}" ${co ? "checked" : ""}>
       <span><b>${esc(q.ten)}</b><em>${esc(q.mo_ta || "")}${nguon ? " (" + nguon + ")" : ""}</em></span></label>
       ${q.theo_khoa && co ? `<div class="f" style="margin:0 0 8px 34px"><label class="mut" for="qk_${q.ma}">Thêm khoa/phòng ngoài khoa của người này (không bắt buộc)</label>
         <select id="qk_${q.ma}" data-qk="${q.ma}"><option value="">Không thêm</option>${nguoi().khoa.map((k) => `<option value="${k.id}" ${k.id === (them[q.ma] || "") ? "selected" : ""}>${esc(k.ten)}</option>`).join("")}</select></div>` : ""}`;
-    }).join("");
+    };
+    return nhom.map((g) => {
+      const ls = !g.laGoc && n ? lichSuVai(n, g.ma) : [];
+      return (coNhieu ? `<div class="mut" style="margin:12px 0 2px;font-weight:600">${esc(g.ten)}${g.laGoc ? "" : " · giao riêng từng người"}</div>` : "") + g.quyen.map(mot).join("") + (ls.length ? `<div class="mut" style="margin:0 0 8px">Đã làm: ${ls.map(esc).join("; ")}</div>` : "");
+    }).join("") + (n ? `<div class="mut" id="ndnhacpt" role="status" style="color:#b45309">${esc(nhacChuaTK(n, tick))}</div>` : "");
   }
   var docTick = (hop) => [...hop.querySelectorAll("[data-q]")].filter((x) => x.checked).map((x) => x.dataset.q);
   var docThem = (hop) => Object.fromEntries([...hop.querySelectorAll("[data-qk]")].map((x) => [x.dataset.qk, x.value]).filter((x) => x[1]));
@@ -437,7 +477,7 @@
     <label for="ndcv">Chức vụ ghi trên hồ sơ</label>
     <input id="ndcv" value="${esc(n.chuc_vu || "")}" placeholder="vd Bác sĩ, Kế toán viên">
     <div class="muc"><b>Quyền sử dụng</b><span class="mut">Chức danh có sẵn quyền mặc định. Tick thêm hoặc bỏ tick để giao quyền riêng cho người này.</span></div>
-    <div id="ndq">${oQuyen(n.quyen || [], n.chuc_danh_ma, Object.fromEntries((n.quyen_them || []).map((x) => [x.ma, x.khoa_phong_id])))}</div>
+    <div id="ndq">${oQuyen(n.quyen || [], n.chuc_danh_ma, Object.fromEntries((n.quyen_them || []).map((x) => [x.ma, x.khoa_phong_id])), n)}</div>
     <label class="oq"><input type="checkbox" id="ndkt" ${n.khong_truc ? "checked" : ""}>
       <span><b>Không xếp trực</b><em>Nghỉ phép, thai sản, hợp đồng: không xếp vào lịch trực</em></span></label>
     <button class="full" id="ndluu">Lưu</button>
@@ -459,7 +499,7 @@
     let cd = n.chuc_danh_ma;
     const veQuyen = (tick) => {
       const th = docThem($("#ndq"));
-      $("#ndq").innerHTML = oQuyen(tick, cd, th);
+      $("#ndq").innerHTML = oQuyen(tick, cd, th, n);
       ganQuyen();
     };
     const ganQuyen = () => $$("#ndq [data-q]").forEach((x) => x.onchange = () => veQuyen(docTick($("#ndq"))));
@@ -529,7 +569,7 @@
     <label class="oq"><input type="checkbox" id="cdnhan" ${c.duoc_nhan_tb_khoa ? "checked" : ""}>
       <span><b>Lãnh đạo khoa/phòng</b><em>Nhận thông báo gửi đến lãnh đạo khoa/phòng (lịch công tác, đổi trực, nhắc việc của khoa)</em></span></label>
     <div class="muc"><b>Quyền mặc định</b></div>
-    <div id="cdq">${nguoi().quyen.map((q) => `<label class="oq"><input type="checkbox" data-q="${q.ma}" ${c.quyen.includes(q.ma) ? "checked" : ""}>
+    <div id="cdq">${quyenChucDanh().map((q) => `<label class="oq"><input type="checkbox" data-q="${q.ma}" ${c.quyen.includes(q.ma) ? "checked" : ""}>
       <span><b>${esc(q.ten)}</b><em>${esc(q.mo_ta || "")}</em></span></label>`).join("")}</div>
     <button class="full" id="cdluu">Lưu chức danh</button>
   </div>`;
@@ -607,7 +647,7 @@
     if (nut && nut.isConnected) app().ban(nut, false);
     if (r.trungTen) {
       if (confirm(r.loi + "\n\nBấm OK nếu đây là người KHÁC trùng tên và vẫn muốn tạo mới.")) return goi(action, { ...than, van_tao: true }, xong, napLai);
-      Object.assign(L, { dangMo: r.id, loc: "", locKhoa: "", chuaTK: false });
+      Object.assign(L, { dangMo: r.id, loc: "", locKhoa: "", chuaTK: false, phanHe: "" });
       return veDS();
     }
     xong(r.data);

@@ -6,6 +6,8 @@
 //   lưu hồ sơ + chức danh + quyền → hàm luu_nguoi_dung; quyền mặc định của chức danh → luu_chuc_danh (chỉ quản trị)
 //   tạo tài khoản · đặt lại mật khẩu · khoá · đổi số → Edge Function quan-tri-nd (cần service role)
 //   không để mất quản trị cuối cùng → trigger chan_mat_quan_tri trong CSDL
+// 2.10.0: mỗi quyền thuộc một phân hệ (qlhc, xn...). Vai của phân hệ khác QLHC cấp riêng từng người, không theo chức danh.
+//   bỏ tick thì máy chủ đóng dòng (giữ lịch sử), lich_su_vai trong hồ sơ là các vai đã thôi.
 import * as DL from './du_lieu.js';
 import { toi, coQuyen } from '../chung/phien.js';
 
@@ -13,6 +15,8 @@ import { toi, coQuyen } from '../chung/phien.js';
 export const TEN_NGAN = { quan_tri: 'Quản trị', toan_vien: 'Điều hành toàn viện', quan_ly_khoa: 'Điều hành khoa/phòng',
   xep_lich_truc: 'Xếp lịch trực', quan_ly_vat_tu: 'Quản lý vật tư', ky_phieu_vat_tu: 'Ký phiếu vật tư',
   lap_don_vat_tu: 'Lập đơn vật tư', nhap_tai_chinh: 'Nhập tài chính', xem_tai_chinh: 'Xem tài chính', gan_icd: 'Gán mã ICD' };
+export const PHAN_HE_GOC = 'qlhc';
+const PHAN_HE_GOC_TEN = 'Quản lý hành chính';
 const SAO_LUU_HAN_MS = 36 * 3600e3;   // sao lưu cũ hơn 36 giờ là có vấn đề
 const SDT_NGAN = 9, SDT_DAI = 11;
 
@@ -53,10 +57,11 @@ export async function moTaiKhoan(me = toi()) {
 }
 
 // ---------- Người dùng & phân quyền ----------
-const S = { ds: [], khoa: [], chucDanh: [], quyen: [] };
+const S = { ds: [], khoa: [], chucDanh: [], quyen: [], phanHe: [] };
 export const nguoi = () => S;
 export const vaoDuoc = (me = toi()) => coQuyen('quan_tri', me);
-const datDS = r => { S.ds = r.nguoi || []; S.khoa = r.khoa || []; S.chucDanh = r.chuc_danh || r.chucDanh || []; S.quyen = r.quyen || []; return S; };
+const datDS = r => { S.ds = r.nguoi || []; S.khoa = r.khoa || []; S.chucDanh = r.chuc_danh || r.chucDanh || []; S.quyen = r.quyen || [];
+  S.phanHe = r.phan_he || r.phanHe || []; return S; };
 export async function napNguoi() { return datDS(await DL.dsNguoi()); }
 export const tenKhoa = id => (S.khoa.find(k => k.id === id) || {}).ten || '';
 export const timChucDanh = ma => S.chucDanh.find(c => c.ma === ma) || null;
@@ -79,17 +84,47 @@ export const nguonQuyen = (ma, chucDanh, coTick) => macDinh(chucDanh).includes(m
   ? (coTick ? 'theo chức danh' : 'đã thu lại so với chức danh') : (coTick ? 'cấp riêng' : '');
 export const timNguoi = id => S.ds.find(x => x.id === id) || null;
 
-export function locNguoi(ds, { loc = '', locKhoa = '', chuaTK = false } = {}) {
+// ---------- phân hệ (2.10.0) ----------
+// Phân hệ của một mã quyền; máy chủ cũ không ghi phân hệ thì là QLHC.
+export const phanHeCua = (ma, dsQuyen = S.quyen) => ((dsQuyen.find(q => q.ma === ma) || {}).phan_he_ma) || PHAN_HE_GOC;
+export const tenPhanHe = (ma, dsPhanHe = S.phanHe) => ((dsPhanHe.find(p => p.ma === ma) || {}).ten) || (ma === PHAN_HE_GOC ? PHAN_HE_GOC_TEN : ma);
+// Chia danh mục quyền thành nhóm theo phân hệ, QLHC đầu tiên rồi theo thứ tự phân hệ. Nhóm rỗng thì bỏ.
+// Quyền của phân hệ đang tắt (không có trong danh mục phân hệ) không hiện, trừ khi máy chủ cũ chưa có danh mục phân hệ.
+export function nhomQuyen(dsQuyen = S.quyen, dsPhanHe = S.phanHe) {
+  const thuTu = [PHAN_HE_GOC, ...dsPhanHe.map(p => p.ma).filter(m => m !== PHAN_HE_GOC)];
+  return thuTu.map(ma => ({ ma, ten: tenPhanHe(ma, dsPhanHe), laGoc: ma === PHAN_HE_GOC,
+    quyen: dsQuyen.filter(q => (q.phan_he_ma || PHAN_HE_GOC) === ma) })).filter(n => n.quyen.length);
+}
+// Màn Chức danh: chỉ quyền QLHC (vai phân hệ khác không gán theo chức danh, máy chủ cũng chặn).
+export const quyenChucDanh = (dsQuyen = S.quyen) => dsQuyen.filter(q => (q.phan_he_ma || PHAN_HE_GOC) === PHAN_HE_GOC);
+// Phân hệ khác QLHC đang bật: dùng cho bộ lọc "Đang làm ...".
+export const phanHeNgoai = (dsPhanHe = S.phanHe) => dsPhanHe.filter(p => p.ma !== PHAN_HE_GOC);
+// Người đang làm một phân hệ = tài khoản còn hoạt động và có ít nhất một quyền của phân hệ đó.
+export const laLamPhanHe = (n, ma, dsQuyen = S.quyen) => !!n.hoat_dong && (n.quyen || []).some(q => phanHeCua(q, dsQuyen) === ma);
+export const demLamPhanHe = (ds, ma, dsQuyen = S.quyen) => ds.filter(n => laLamPhanHe(n, ma, dsQuyen)).length;
+// Tick vai phân hệ khác cho người chưa có tài khoản: nhắc, vì người đó chưa đăng nhập app kia được.
+export const nhacChuaTK = (n, tick, dsQuyen = S.quyen) => !n.auth_id && (tick || []).some(q => phanHeCua(q, dsQuyen) !== PHAN_HE_GOC)
+  ? 'Người này chưa có tài khoản nên chưa đăng nhập được phần mềm ' + tenPhanHe(phanHeCua((tick || []).find(q => phanHeCua(q, dsQuyen) !== PHAN_HE_GOC), dsQuyen)) + '.' : '';
+// Vai đã thôi (máy chủ tự ghi lúc cấp, lúc thôi), mỗi dòng: "Lấy mẫu: 20/12/2026 – 31/12/2026".
+const ngayVN = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric' }); };
+export function lichSuVai(n, maPhanHe, dsQuyen = S.quyen) {
+  return (n.lich_su_vai || []).filter(x => phanHeCua(x.ma, dsQuyen) === maPhanHe).map(x =>
+    ((dsQuyen.find(q => q.ma === x.ma) || {}).ten || x.ma) + ': ' + ngayVN(x.cap_luc) + ' – ' + ngayVN(x.ket_thuc_luc));
+}
+
+export function locNguoi(ds, { loc = '', locKhoa = '', chuaTK = false, phanHe = '' } = {}) {
   const q = khongDau(loc), so = loc.replace(/\D/g, '');
   return ds.filter(n => (!locKhoa || n.khoa_phong_id === locKhoa) && (!chuaTK || (!n.auth_id && n.hoat_dong)) &&
+    (!phanHe || laLamPhanHe(n, phanHe)) &&
     (!q || khongDau(n.ho_ten).includes(q) || (!!so && (n.so_dien_thoai || '').includes(so))));
 }
 export const demQuanTri = ds => ds.filter(n => (n.quyen || []).includes('quan_tri') && n.hoat_dong).length;
 export const demChuaTK = ds => ds.filter(n => !n.auth_id && n.hoat_dong).length;
 
-// Nhãn quyền của một người: [chữ, kiểu] — kiểu '' | 'red' | 'amb'.
+// Nhãn quyền của một người: [chữ, kiểu] — kiểu '' | 'red' | 'amb'. Vai phân hệ khác gộp thành một nhãn tên phân hệ.
 export function nhanQuyen(n) {
   const t = (n.quyen || []).filter(q => TEN_NGAN[q]).map(q => [TEN_NGAN[q], '']);
+  phanHeNgoai().filter(p => laLamPhanHe({ ...n, hoat_dong: true }, p.ma)).forEach(p => t.push([p.ten, '']));
   if (n.khong_truc) t.push(['Không trực', '']);
   if (!n.hoat_dong) t.push(['Đã khoá', 'red']);
   if (!n.auth_id) t.push(['Chưa có tài khoản', 'amb']);

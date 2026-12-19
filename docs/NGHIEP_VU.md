@@ -14,6 +14,7 @@
 - Phát thông báo/ghi lịch công tác (duoc_phat): BGĐ, TCHC, KHTH, TCKT. Thảo (TCHC) nhập lịch công tác.
 - Xếp lịch trực (duoc_xep): Lưu Văn Huy, Hà Huy Thành (KHTH) + quản trị.
 - Trưởng khoa/ĐD trưởng (vai_tro truong_khoa) chỉ thấy và giao việc trong khoa mình; nhân viên chỉ tự giao.
+- **Phân hệ (từ 2.10.0):** QLHC là nơi duy nhất giữ nhân sự và phân quyền cho mọi app của bệnh viện. Mỗi quyền thuộc một phân hệ (`dm_phan_he`: qlhc, xn). Vai Xét nghiệm tại nhà (Tổ trưởng, Tư vấn, Lấy mẫu, Kế toán đối chiếu) cấp riêng từng người ở màn Người dùng, không theo chức danh; chỉ quản trị (anh Linh, chị Thảo) tick. Bỏ tick là đóng dòng quyền, giữ lịch sử. App XN chỉ đọc view `giao_tiep.nhan_su_xn` bằng tài khoản CSDL `xn_dong_bo`, không có mật khẩu; đăng nhập XN kiểm mật khẩu qua cổng đăng nhập QLHC. Thêm app mới thì thêm phân hệ, view `giao_tiep.nhan_su_<phân hệ>` và tài khoản `<phân hệ>_dong_bo` theo đúng mẫu này, không thêm cột vào `nguoi_dung`.
 - Lãnh đạo khoa: Khám bệnh (đã GỘP YTCĐ + YHCT + Khám bệnh): BS Danh phụ trách, BS Lại Kim Hoàng phó phụ trách, ĐD Như Anh ĐD trưởng (anh Lê Anh Chính không còn là lãnh đạo). HSCC: BS Quang phụ trách + ĐD Thu Hương. Sản: NHS Ngô Thị Hải Yến phụ trách. BGĐ: Quốc, Trần Bích Nữ.
 
 ## 3. Nghiệp vụ theo mô-đun

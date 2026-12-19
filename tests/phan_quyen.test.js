@@ -45,7 +45,7 @@ kiem(!/mat_khau/.test(js.split('khoeMatKhau')[0].split('window.ND')[0].match(/lo
 
 // ---------- chức danh và quyền (2.6.0) ----------
 kiem(/chonCD\('ndcdm', n\.chuc_danh_ma\)/.test(js) && /chonCD\('ndtcd', 'nhan_vien'\)/.test(js), 'chọn chức danh khi sửa và khi thêm người');
-kiem(/data-q="\$\{q\.ma\}"/.test(js) && /NV\.nguoi\(\)\.quyen\.map/.test(js), 'tick quyền theo danh mục quyền máy chủ trả về (không cố định trong mã)');
+kiem(/data-q="\$\{q\.ma\}"/.test(js) && /NV\.nguoi\(\)\.quyen\.map|NV\.nhomQuyen\(\)/.test(js), 'tick quyền theo danh mục quyền máy chủ trả về (không cố định trong mã; 2.10.0 chia nhóm theo phân hệ)');
 kiem(/<em>\$\{esc\(q\.mo_ta \|\| ''\)\}/.test(js), 'mỗi quyền có một dòng giải thích nó mở ra cái gì');
 kiem(/id="ndkt"/.test(js) && /khong_truc: \$\('#ndkt'\)\.checked/.test(js), 'vẫn đánh dấu được người không xếp trực');
 kiem(/rpc\('luu_nguoi_dung'/.test(js) && /rpc\('luu_chuc_danh'/.test(js) && !/from\('nguoi_dung'\)\.update/.test(js), 'lưu qua hàm máy chủ (kiểm quản trị, nhật ký), không ghi thẳng bảng người dùng');
