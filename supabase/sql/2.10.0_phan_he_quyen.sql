@@ -22,12 +22,13 @@ do $k$
 declare r record; v_sai text := '';
 begin
   for r in select * from (values
-    ('public.co_quyen_cua(uuid,text,uuid)', '89b9e6579f1a3191076cab4ab5060ec2'),
-    ('public.luu_nguoi_dung(uuid,text,uuid,text,text,boolean,jsonb)', 'd3c2962a0f8cbb371b9a2350898565b4'),
-    ('public.luu_chuc_danh(text,boolean,text[])', '1cc6e54bfdfdfcebc506a3a74b5bb0ef'),
-    ('public.nd_ho_so(uuid)', 'e46b7397e7032bc9c9666ebbf0563934'),
-    ('public.nguoi_dung_ds()', 'ef9c1e69d7b1a8c69b2a126e1c5e8ad0')) t(ham, md5) loop
-    if (select md5(p.prosrc) from pg_proc p where p.oid = to_regprocedure(r.ham)) is distinct from r.md5 then
+    -- co_quyen_cua: máy chủ giữ bản 2.6.0 đã bỏ 3 dòng chú thích (eed98881...), phần lệnh giống hệt; nhận cả hai.
+    ('public.co_quyen_cua(uuid,text,uuid)', array['89b9e6579f1a3191076cab4ab5060ec2', 'eed988813283a9c1aa385b842da81751']),
+    ('public.luu_nguoi_dung(uuid,text,uuid,text,text,boolean,jsonb)', array['d3c2962a0f8cbb371b9a2350898565b4']),
+    ('public.luu_chuc_danh(text,boolean,text[])', array['1cc6e54bfdfdfcebc506a3a74b5bb0ef']),
+    ('public.nd_ho_so(uuid)', array['e46b7397e7032bc9c9666ebbf0563934']),
+    ('public.nguoi_dung_ds()', array['ef9c1e69d7b1a8c69b2a126e1c5e8ad0'])) t(ham, md5) loop
+    if coalesce((select md5(p.prosrc) from pg_proc p where p.oid = to_regprocedure(r.ham)) <> all (r.md5), true) then
       v_sai := v_sai || ' ' || r.ham;
     end if;
   end loop;
