@@ -127,7 +127,7 @@
   // src/lich_truc/nghiep_vu.js
   var BS3 = ["Nguyễn Đắc Lộc", "Nguyễn Hữu Danh", "Tô Văn Châu"];
   var CHAU = "Tô Văn Châu";
-  var laBS = (p) => !!p && /\bbs\b|bác s/i.test((p.chuc_vu || "") + " " + (p.chuyen_mon || ""));
+  var laBS = (p) => !!p && (p.nghe_nghiep_ma ? p.nghe_nghiep_ma === "bac_si" : /\bbs\b|bác s/i.test((p.chuc_vu || "") + " " + (p.chuyen_mon || "")));
   function dungDanhBa(o) {
     const C2 = { P: o.nguoi || [], PM: {}, VT: o.vi_tri || [], CAM: o.cam || [], NAME: {}, NHOM: {}, duocXep: !!o.duoc_xep };
     (o.nhom || []).forEach((g) => (C2.NHOM[g.vi_tri_id] = C2.NHOM[g.vi_tri_id] || []).push(g));

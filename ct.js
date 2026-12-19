@@ -192,6 +192,22 @@
   }
   var PREFIX = /^(bs|ds|ys|ktv|kt|dd|nhs|cn|ths|cki|ckii|pgd|gd|pho giam doc|giam doc|truong khoa|truong phong|bac si|duoc si|y si|dieu duong|ho sinh|thac si)\.?\s+/;
   var HINT = { bs: /bac s|\bbs\b/, "bac si": /bac s|\bbs\b/, ds: /duoc/, "duoc si": /duoc/, nhs: /nhs|ho sinh/, "ho sinh": /nhs|ho sinh/, dd: /dieu duong|\bdd\b/, "dieu duong": /dieu duong|\bdd\b/, ys: /y s[yi]|\bys\b/, "y si": /y s[yi]|\bys\b/, ktv: /ky thuat|ktv/, kt: /ky thuat|ktv/ };
+  var KTV = ["ktv_xet_nghiem", "ktv_hinh_anh", "ktv_khac"];
+  var HINT_NGHE = {
+    bs: ["bac_si"],
+    "bac si": ["bac_si"],
+    ds: ["duoc_si"],
+    "duoc si": ["duoc_si"],
+    nhs: ["ho_sinh"],
+    "ho sinh": ["ho_sinh"],
+    dd: ["dieu_duong"],
+    "dieu duong": ["dieu_duong"],
+    ys: ["y_si"],
+    "y si": ["y_si"],
+    ktv: KTV,
+    kt: KTV
+  };
+  var khopNghe = (p, h, re = HINT[h]) => p.nghe_nghiep_ma ? (HINT_NGHE[h] || []).includes(p.nghe_nghiep_ma) : !!re && re.test(f((p.chuc_vu || "") + " " + (p.chuyen_mon || "")));
   var biDanhKhoa = (ks) => (ks || []).map((k) => {
     const b = f(k.ten).replace(/^(khoa|phong) /, "");
     return { id: k.id, al: [b, f(k.ten), ...b === "ban giam doc" ? ["bgd", "ban giam doc"] : [], ...b === "kham benh" ? ["kb"] : []] };
@@ -217,7 +233,7 @@
     for (const h of hints) {
       const re = HINT[h];
       if (!re) continue;
-      const c2 = c.filter((p) => re.test(f((p.chuc_vu || "") + " " + (p.chuyen_mon || ""))));
+      const c2 = c.filter((p) => khopNghe(p, h, re));
       if (c2.length) c = c2;
     }
     return { ids: c.map((p) => p.id) };

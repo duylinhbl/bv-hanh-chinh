@@ -38,6 +38,12 @@ export function phanTich(raw, homIso) {
 }
 const PREFIX = /^(bs|ds|ys|ktv|kt|dd|nhs|cn|ths|cki|ckii|pgd|gd|pho giam doc|giam doc|truong khoa|truong phong|bac si|duoc si|y si|dieu duong|ho sinh|thac si)\.?\s+/;
 const HINT = { bs: /bac s|\bbs\b/, 'bac si': /bac s|\bbs\b/, ds: /duoc/, 'duoc si': /duoc/, nhs: /nhs|ho sinh/, 'ho sinh': /nhs|ho sinh/, dd: /dieu duong|\bdd\b/, 'dieu duong': /dieu duong|\bdd\b/, ys: /y s[yi]|\bys\b/, 'y si': /y s[yi]|\bys\b/, ktv: /ky thuat|ktv/, kt: /ky thuat|ktv/ };
+// 2.11.0: người đã có nghề nghiệp thì xét theo danh mục; chưa có thì dò chữ chức vụ, chuyên môn như cũ.
+const KTV = ['ktv_xet_nghiem', 'ktv_hinh_anh', 'ktv_khac'];
+const HINT_NGHE = { bs: ['bac_si'], 'bac si': ['bac_si'], ds: ['duoc_si'], 'duoc si': ['duoc_si'], nhs: ['ho_sinh'], 'ho sinh': ['ho_sinh'],
+  dd: ['dieu_duong'], 'dieu duong': ['dieu_duong'], ys: ['y_si'], 'y si': ['y_si'], ktv: KTV, kt: KTV };
+export const khopNghe = (p, h, re = HINT[h]) => p.nghe_nghiep_ma ? (HINT_NGHE[h] || []).includes(p.nghe_nghiep_ma)
+  : !!re && re.test(f((p.chuc_vu || '') + ' ' + (p.chuyen_mon || '')));
 // Bí danh khoa để khớp chữ dán: "khám bệnh", "kb", "ban giám đốc", "bgd"…
 export const biDanhKhoa = ks => (ks || []).map(k => { const b = f(k.ten).replace(/^(khoa|phong) /, ''); return { id: k.id, al: [b, f(k.ten), ...(b === 'ban giam doc' ? ['bgd', 'ban giam doc'] : []), ...(b === 'kham benh' ? ['kb'] : [])] }; });
 export function timNguoi(tok, PL, khoa) {
@@ -47,7 +53,7 @@ export function timNguoi(tok, PL, khoa) {
   const kk = khoa.find(k => k.al.includes(nt)); if (kk) return { khoa: [kk.id] };
   let c = PL.filter(p => { const full = f(p.ho_ten); return full === nt || (' ' + full + ' ').includes(' ' + nt + ' ') || f(p.ten_goi || '') === nt; });
   const ex = c.filter(p => f(p.ho_ten) === nt || f(p.ten_goi || '') === nt); if (ex.length) c = ex;
-  for (const h of hints) { const re = HINT[h]; if (!re) continue; const c2 = c.filter(p => re.test(f((p.chuc_vu || '') + ' ' + (p.chuyen_mon || '')))); if (c2.length) c = c2; }
+  for (const h of hints) { const re = HINT[h]; if (!re) continue; const c2 = c.filter(p => khopNghe(p, h, re)); if (c2.length) c = c2; }
   return { ids: c.map(p => p.id) };
 }
 // Áp kết quả dán nhanh vào lịch đang soạn: trả { e, sel, kh, amb, thieu, ghi } mới.

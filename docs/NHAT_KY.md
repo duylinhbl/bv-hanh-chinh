@@ -2,6 +2,20 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.11.0 (19/12/2026, chưa đưa lên)
+
+**Nghề nghiệp của người dùng.** Anh Linh 19/12: "Bên xn nó ko biết ai là bs ai là ktv để phân vai vô app nó đc xem kq, vậy này chắc phải sửa lại cột đó 1 chút rồi, để thứ 2 tui nói thảo cập nhật lại cho chuẩn, bồ tạo sẵn đi nhé". Trước bản này chức vụ, chuyên môn là chữ gõ tự do (khoảng 60 kiểu ghi), lịch trực đoán bác sĩ bằng cách dò chữ "bs".
+- Danh mục nghề nghiệp riêng, tách khỏi chức danh: 16 nghề ban đầu (bác sĩ, y sĩ, điều dưỡng, hộ sinh, kỹ thuật viên xét nghiệm, kỹ thuật viên hình ảnh, kỹ thuật viên khác, dược sĩ, kế toán viện phí, hành chính văn phòng, công nghệ thông tin, kỹ thuật bảo trì, lái xe, hộ lý, vệ sinh tạp vụ, khác).
+- Màn Người dùng: ô chọn Nghề nghiệp ngay dưới Chức danh; danh sách ghi nghề cạnh chức danh; ô lọc "Chỉ người chưa có nghề nghiệp" để chị Thảo cập nhật; nút Danh mục nghề nghiệp để thêm nghề, sửa tên, ẩn nghề. Người mới tạo chọn nghề sau khi tạo, như quyền riêng.
+- Khi cài, máy điền sẵn nghề cho người có chức vụ và chuyên môn khớp rõ (vd Điều dưỡng / Cử nhân điều dưỡng, KTV xét nghiệm / CN XN Y, trưởng khoa có chuyên môn bác sĩ). Chỗ hai ô nói khác nhau (Điều dưỡng / Y sỹ ĐK, KTV XQ / Y sỹ ĐK, Hành chánh / Dược sỹ, Nhân viên KHTH / Bác sĩ YHCT...) để trống cho quản trị chọn. Thử trên mẫu chữ đang có: khoảng 82 người được điền, khoảng 20 người để trống.
+- Lịch trực (ô trực viện chỉ gợi ý bác sĩ) và dán thành phần ở Lịch công tác (tiền tố BS, ĐD, DS, NHS, YS, KTV): người đã có nghề thì theo danh mục, chưa có thì đoán theo chữ như trước.
+
+**Cửa cho app Xét nghiệm tại nhà.** View `giao_tiep.nhan_su_xn` thêm 2 cột cuối `nghe_nghiep_ma`, `ten_nghe_nghiep`; 8 cột cũ giữ nguyên tên, kiểu, thứ tự. View nay trả mọi người dùng, không chỉ người đã từng có vai XN, để quản trị app XN thấy bác sĩ, kỹ thuật viên mà cấp vai bên đó (đề nghị của kênh XN 19/12, mục 2).
+
+**Kiểm thử**: `tests/v2110.test.js` (48 mục: danh mục, ô chọn có nghề đã ẩn, lọc chưa có nghề, gửi nghề khi lưu, máy chủ cũ, thêm sửa ẩn nghề, lịch trực, lịch công tác, kiểm tĩnh SQL và giao diện). `kiem_thu()` trên máy chủ thêm A34 (đủ 8 nghề chuyên môn), A35 (lưu nghề: ghi, giữ khi app cũ không gửi, bỏ trống, chặn mã lạ), A36 (chỉ quản trị sửa danh mục, chặn mã sai, tên trùng), A37 (view XN đủ mọi người, nghề khớp), A38 (ds_nguoi_truc có nghề khớp); sửa A31 (view 10 cột), A32 (hàm luu_nguoi_dung 8 tham số). Tệp SQL đã chạy thử trên CSDL thử dựng theo 2.10.0, kể cả khối hoàn tác rồi chạy lại.
+**CSDL**: `supabase/sql/2.11.0_nghe_nghiep.sql`. Bảng `dm_nghe_nghiep`; cột `nguoi_dung.nghe_nghiep_ma`; hàm mới `luu_nghe_nghiep`; `luu_nguoi_dung` thêm tham số `p_nghe_nghiep` (không gửi thì giữ nguyên, nên app bản cũ còn trong máy ai đó lưu vẫn không mất nghề); thay `nd_ho_so`, `nguoi_dung_ds`, `ds_nguoi_truc`, `giao_tiep.tinh_nhan_su_xn`. Định nghĩa cũ ở `sao_luu_ham_2110`.
+**Quay lại**: báo kênh XN trước, chạy khối HOÀN TÁC cuối tệp SQL, rồi đưa main về 86ed2c1 (2.10.0).
+
 ## 2.10.0 (19/12/2026)
 
 Dùng số 2.10.0 thay cho số 2.8.0 đã để dành ở mục 2.9.0, vì 2.9.0 đã đưa lên trước và số phiên bản không đi lùi.

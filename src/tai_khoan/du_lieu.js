@@ -29,14 +29,27 @@ export async function moTaiKhoan(quyen) {
 
 // Người dùng & phân quyền (2.6.0): người (mỗi người kèm chức danh, quyền hiệu lực), danh mục chức danh, quyền, khoa. 1 lượt.
 // 2.10.0: thêm danh mục phân hệ (máy chủ cũ chưa có thì trả mảng rỗng, nghiệp vụ coi mọi quyền là của QLHC).
+// 2.11.0: thêm danh mục nghề nghiệp (máy chủ cũ chưa có thì mảng rỗng, màn ẩn ô nghề nghiệp).
 export async function dsNguoi() {
   const d = lay(await sb().rpc('nguoi_dung_ds')) || {};
-  return { nguoi: d.nguoi || [], chucDanh: d.chuc_danh || [], quyen: d.quyen || [], phanHe: d.phan_he || [], khoa: d.khoa || [] };
+  return { nguoi: d.nguoi || [], chucDanh: d.chuc_danh || [], quyen: d.quyen || [], phanHe: d.phan_he || [], khoa: d.khoa || [],
+    ngheNghiep: d.nghe_nghiep || [] };
 }
 
-// Lưu hồ sơ + chức danh + quyền trong 1 hàm máy chủ (kiểm quản trị, ghi bảng quyền, nhật ký). Trả hồ sơ đã lưu.
-export const luuNguoi = (id, f) => sb().rpc('luu_nguoi_dung', { p_id: id, p_ho_ten: f.ho_ten, p_khoa: f.khoa_phong_id,
-  p_chuc_vu: f.chuc_vu, p_chuc_danh: f.chuc_danh_ma, p_khong_truc: f.khong_truc, p_quyen: f.quyen }).then(lay);
+// Lưu hồ sơ + chức danh + nghề nghiệp + quyền trong 1 hàm máy chủ (kiểm quản trị, ghi bảng quyền, nhật ký). Trả hồ sơ đã lưu.
+// nghe_nghiep_ma: null = giữ nguyên, '' = bỏ trống. Máy chủ chưa lên 2.11.0 (chưa có tham số này) thì lưu lại không kèm nghề.
+export async function luuNguoi(id, f) {
+  const than = { p_id: id, p_ho_ten: f.ho_ten, p_khoa: f.khoa_phong_id, p_chuc_vu: f.chuc_vu, p_chuc_danh: f.chuc_danh_ma,
+    p_khong_truc: f.khong_truc, p_quyen: f.quyen };
+  if (f.nghe_nghiep_ma === null || f.nghe_nghiep_ma === undefined) return lay(await sb().rpc('luu_nguoi_dung', than));
+  const r = await sb().rpc('luu_nguoi_dung', { ...than, p_nghe_nghiep: f.nghe_nghiep_ma });
+  if (r.error && thieuHam(r.error)) return lay(await sb().rpc('luu_nguoi_dung', than));
+  return lay(r);
+}
+
+// Thêm hoặc sửa một nghề trong danh mục (máy chủ kiểm quản trị). Trả cả danh mục mới.
+export const luuNgheNghiep = d => sb().rpc('luu_nghe_nghiep', { p_ma: d.ma, p_ten: d.ten, p_mo_ta: d.mo_ta,
+  p_hoat_dong: d.hoat_dong, p_thu_tu: d.thu_tu ?? null }).then(lay);
 
 // Quyền mặc định của một chức danh (áp cho mọi người giữ chức danh đó). Trả lại cả danh sách như dsNguoi.
 export const luuChucDanh = (ma, nhanTB, quyen) => sb().rpc('luu_chuc_danh', { p_ma: ma, p_nhan_tb: nhanTB, p_quyen: quyen }).then(lay);

@@ -7,7 +7,9 @@ import { add, pd, days, homNay } from '../chung/ngay.js';
 // ---------- Danh bạ trực (giữ trong lớp này suốt phiên mở màn) ----------
 export const BS3 = ['Nguyễn Đắc Lộc', 'Nguyễn Hữu Danh', 'Tô Văn Châu'];   // trực lãnh đạo thì kiêm trực viện
 export const CHAU = 'Tô Văn Châu';                                          // trực viện thì kiêm Siêu âm
-export const laBS = p => !!p && /\bbs\b|bác s/i.test((p.chuc_vu || '') + ' ' + (p.chuyen_mon || ''));
+// 2.11.0: người đã có nghề nghiệp thì theo danh mục (bác sĩ = bac_si); chưa có thì đoán theo chữ chức vụ, chuyên môn như cũ.
+export const laBS = p => !!p && (p.nghe_nghiep_ma ? p.nghe_nghiep_ma === 'bac_si'
+  : /\bbs\b|bác s/i.test((p.chuc_vu || '') + ' ' + (p.chuyen_mon || '')));
 
 export function dungDanhBa(o) {
   const C = { P: o.nguoi || [], PM: {}, VT: o.vi_tri || [], CAM: o.cam || [], NAME: {}, NHOM: {}, duocXep: !!o.duoc_xep };

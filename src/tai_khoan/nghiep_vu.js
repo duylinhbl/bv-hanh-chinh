@@ -8,6 +8,8 @@
 //   không để mất quản trị cuối cùng → trigger chan_mat_quan_tri trong CSDL
 // 2.10.0: mỗi quyền thuộc một phân hệ (qlhc, xn...). Vai của phân hệ khác QLHC cấp riêng từng người, không theo chức danh.
 //   bỏ tick thì máy chủ đóng dòng (giữ lịch sử), lich_su_vai trong hồ sơ là các vai đã thôi.
+// 2.11.0: nghề nghiệp (bác sĩ, điều dưỡng, kỹ thuật viên xét nghiệm...) là danh mục riêng, tách khỏi chức danh.
+//   mỗi người một nghề hoặc để trống; app Xét nghiệm tại nhà đọc nghề để biết ai là bác sĩ, kỹ thuật viên.
 import * as DL from './du_lieu.js';
 import { toi, coQuyen } from '../chung/phien.js';
 
@@ -57,11 +59,11 @@ export async function moTaiKhoan(me = toi()) {
 }
 
 // ---------- Người dùng & phân quyền ----------
-const S = { ds: [], khoa: [], chucDanh: [], quyen: [], phanHe: [] };
+const S = { ds: [], khoa: [], chucDanh: [], quyen: [], phanHe: [], ngheNghiep: [] };
 export const nguoi = () => S;
 export const vaoDuoc = (me = toi()) => coQuyen('quan_tri', me);
 const datDS = r => { S.ds = r.nguoi || []; S.khoa = r.khoa || []; S.chucDanh = r.chuc_danh || r.chucDanh || []; S.quyen = r.quyen || [];
-  S.phanHe = r.phan_he || r.phanHe || []; return S; };
+  S.phanHe = r.phan_he || r.phanHe || []; S.ngheNghiep = r.nghe_nghiep || r.ngheNghiep || []; return S; };
 export async function napNguoi() { return datDS(await DL.dsNguoi()); }
 export const tenKhoa = id => (S.khoa.find(k => k.id === id) || {}).ten || '';
 export const timChucDanh = ma => S.chucDanh.find(c => c.ma === ma) || null;
@@ -112,10 +114,10 @@ export function lichSuVai(n, maPhanHe, dsQuyen = S.quyen) {
     ((dsQuyen.find(q => q.ma === x.ma) || {}).ten || x.ma) + ': ' + ngayVN(x.cap_luc) + ' – ' + ngayVN(x.ket_thuc_luc));
 }
 
-export function locNguoi(ds, { loc = '', locKhoa = '', chuaTK = false, phanHe = '' } = {}) {
+export function locNguoi(ds, { loc = '', locKhoa = '', chuaTK = false, phanHe = '', chuaNghe = false } = {}) {
   const q = khongDau(loc), so = loc.replace(/\D/g, '');
   return ds.filter(n => (!locKhoa || n.khoa_phong_id === locKhoa) && (!chuaTK || (!n.auth_id && n.hoat_dong)) &&
-    (!phanHe || laLamPhanHe(n, phanHe)) &&
+    (!phanHe || laLamPhanHe(n, phanHe)) && (!chuaNghe || laChuaNghe(n)) &&
     (!q || khongDau(n.ho_ten).includes(q) || (!!so && (n.so_dien_thoai || '').includes(so))));
 }
 export const demQuanTri = ds => ds.filter(n => (n.quyen || []).includes('quan_tri') && n.hoat_dong).length;
@@ -132,10 +134,12 @@ export function nhanQuyen(n) {
 }
 
 // Gói dữ liệu gửi máy chủ (hàm thuần, kiểm thử được): quyền = [{ ma, khoa_them }], chỉ mã có trong danh mục.
+// nghe_nghiep_ma: form không có ô nghề (máy chủ cũ) thì null = giữ nguyên; có ô mà chọn "Chưa chọn" thì '' = bỏ trống.
 export function thanLuu(f) {
   const hop = new Set((S.quyen.length ? S.quyen.map(q => q.ma) : Object.keys(TEN_NGAN)));
   return { ho_ten: f.ho_ten, khoa_phong_id: f.khoa_phong_id || null, chuc_vu: String(f.chuc_vu || '').trim() || null,
     chuc_danh_ma: f.chuc_danh_ma, khong_truc: !!f.khong_truc,
+    nghe_nghiep_ma: f.nghe_nghiep_ma === undefined || f.nghe_nghiep_ma === null ? null : String(f.nghe_nghiep_ma).trim(),
     quyen: [...new Set(f.quyen || [])].filter(m => hop.has(m)).map(m => ({ ma: m, khoa_them: (f.khoa_them || {})[m] || null })) };
 }
 
@@ -158,6 +162,40 @@ export async function luuNguoi(id, f) {
   const i = S.ds.findIndex(x => x.id === id);
   if (i >= 0 && dong) S.ds[i] = dong;
   return dong;
+}
+
+// ---------- nghề nghiệp (2.11.0) ----------
+// Máy chủ chưa lên 2.11.0 thì không có danh mục: màn ẩn ô nghề nghiệp, bộ lọc, nút danh mục.
+export const coNgheNghiep = () => S.ngheNghiep.length > 0;
+export const timNghe = ma => S.ngheNghiep.find(d => d.ma === ma) || null;
+export const tenNghe = ma => (timNghe(ma) || {}).ten || '';
+// Ô chọn nghề: nghề đang dùng, cộng nghề người này đang mang dù nghề đó đã ẩn (để không mất khi lưu lại).
+export const ngheChon = maDangCo => S.ngheNghiep.filter(d => d.hoat_dong !== false || d.ma === maDangCo);
+// Người còn làm mà chưa có nghề: chị Thảo lọc ra để cập nhật.
+export const laChuaNghe = n => !!n.hoat_dong && !n.nghe_nghiep_ma;
+export const demChuaNghe = ds => ds.filter(laChuaNghe).length;
+export const demTheoNghe = (ds, ma) => ds.filter(n => n.nghe_nghiep_ma === ma && n.hoat_dong).length;
+// Mã cho nghề mới, lấy từ tên: "Kỹ thuật viên phục hồi chức năng" → ky_thuat_vien_phuc_hoi_chuc_nang. Trùng thì thêm _2, _3...
+export function taoMaNghe(ten, dsMa = S.ngheNghiep.map(d => d.ma)) {
+  let goc = khongDau(ten).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 36).replace(/_+$/, '');
+  if (!/^[a-z]/.test(goc)) goc = ('nghe_' + goc).replace(/_+$/, '');
+  if (goc.length < 2) goc = 'nghe';
+  let ma = goc, i = 2;
+  while (dsMa.includes(ma)) ma = goc + '_' + i++;
+  return ma;
+}
+// Thêm (ma trống) hoặc sửa một nghề. Mã đã có thì không đổi (app XN dùng mã). Trả { ma, ds } với ds là danh mục mới.
+export async function luuNghe(f) {
+  const ten = String(f.ten || '').trim().replace(/\s+/g, ' ');
+  if (ten.length < 2) throw new Error('Nhập tên nghề nghiệp');
+  const ma = f.ma || taoMaNghe(ten);
+  if (S.ngheNghiep.some(d => d.ma !== ma && khongDau(d.ten) === khongDau(ten))) throw new Error('Đã có nghề nghiệp tên ' + ten);
+  let ds;
+  try {
+    ds = await DL.luuNgheNghiep({ ma, ten, mo_ta: String(f.mo_ta || '').trim() || null, hoat_dong: f.hoat_dong !== false });
+  } catch (e) { throw new Error(loiVN(e.message)); }
+  if (Array.isArray(ds)) S.ngheNghiep = ds;
+  return { ma, ds: S.ngheNghiep };
 }
 
 // Đổi số: trả lỗi bằng chữ nếu không hợp lệ, null nếu đổi được.
