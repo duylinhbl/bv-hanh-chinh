@@ -338,6 +338,7 @@ select pg_temp._thay('public.kiem_thu()'::regprocedure,
       v_kq := luu_nguoi_dung(v_nv.i, v_nv.t, v_nv.k, null, v_nv.cd, false,
                 (select coalesce(jsonb_agg(jsonb_build_object('ma', x)), '[]'::jsonb) from jsonb_array_elements_text(quyen_hieu_luc(v_nv.i)) x)
                 || '[{"ma":"xn_lay_mau"}]'::jsonb);
+      reset role;   -- _kt_vai chuyển sang vai authenticated, vai này không gọi được co_quyen_cua: kiểm bằng vai gốc
       if not co_quyen_cua(v_nv.i, 'xn_lay_mau') then v := 'sai: tick rồi mà chưa có vai lấy mẫu'; end if;
       if v is null and not (v_kq -> 'quyen') ? 'xn_lay_mau' then v := 'sai: hồ sơ trả về thiếu vai lấy mẫu'; end if;
       if v is null and not exists (select 1 from giao_tiep.tinh_nhan_su_xn() s where s.nguoi_dung_id = v_nv.i and s.con_lam_xn and s.vai = array['xn_lay_mau']) then
@@ -355,15 +356,18 @@ select pg_temp._thay('public.kiem_thu()'::regprocedure,
                 || '[{"ma":"xn_lay_mau"}]'::jsonb);
       perform luu_nguoi_dung(v_nv.i, v_nv.t, v_nv.k, null, v_nv.cd, false,
                 (select coalesce(jsonb_agg(jsonb_build_object('ma', x)), '[]'::jsonb) from jsonb_array_elements_text(quyen_hieu_luc(v_nv.i)) x where x <> 'xn_lay_mau'));
+      reset role;
       if co_quyen_cua(v_nv.i, 'xn_lay_mau') then v := 'LỌT: bỏ tick mà vẫn còn vai'; end if;
       select count(*) filter (where ket_thuc_luc is not null and nguoi_ket_thuc = v_qt.i), count(*) into v_so, v_so2
         from nguoi_dung_quyen where nguoi_dung_id = v_nv.i and quyen_ma = 'xn_lay_mau';
       if v is null and not (v_so = 1 and v_so2 = 1) then v := 'sai: bỏ tick phải đóng 1 dòng, không xoá (đóng ' || v_so || '/' || v_so2 || ')'; end if;
       if v is null and exists (select 1 from giao_tiep.tinh_nhan_su_xn() s where s.nguoi_dung_id = v_nv.i and s.con_lam_xn) then v := 'sai: view vẫn báo còn làm XN'; end if;
+      perform _kt_vai(v_qt.a);
       if v is null and jsonb_array_length(nd_ho_so(v_nv.i) -> 'lich_su_vai') <> 1 then v := 'sai: hồ sơ không có lịch sử vai'; end if;
       perform luu_nguoi_dung(v_nv.i, v_nv.t, v_nv.k, null, v_nv.cd, false,
                 (select coalesce(jsonb_agg(jsonb_build_object('ma', x)), '[]'::jsonb) from jsonb_array_elements_text(quyen_hieu_luc(v_nv.i)) x)
                 || '[{"ma":"xn_lay_mau"}]'::jsonb);
+      reset role;
       select count(*) into v_so from nguoi_dung_quyen where nguoi_dung_id = v_nv.i and quyen_ma = 'xn_lay_mau';
       if v is null and (v_so <> 2 or not co_quyen_cua(v_nv.i, 'xn_lay_mau')) then v := 'sai: tick lại phải có 2 dòng (1 đóng, 1 mở), có ' || v_so; end if;
       raise exception using errcode = 'KT001', message = coalesce(v, 'OK: bỏ tick đóng dòng, mất vai; tick lại thêm dòng mới');
