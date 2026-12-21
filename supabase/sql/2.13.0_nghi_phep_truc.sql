@@ -475,6 +475,7 @@ select pg_temp._thay('public.kiem_thu()'::regprocedure,
   declare
     v_k uuid; v_tong int; v_ld int; v_sai text;
   begin
+    reset role;   -- như A27, A28: _kt_vai ở các mục trước có thể để vai authenticated, vai này không gọi được hàm chọn người nhận
     t_ten := 'A39 Phát thông báo: không tick Toàn bộ nhân viên thì chỉ lãnh đạo khoa/phòng, tick thì mọi người có tài khoản';
     select n.khoa_phong_id into v_k from nguoi_dung n where n.hoat_dong and n.auth_id is not null and n.khoa_phong_id is not null
       group by n.khoa_phong_id order by count(*) desc limit 1;
