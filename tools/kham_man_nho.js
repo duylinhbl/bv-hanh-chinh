@@ -72,12 +72,12 @@ const inAnh = async (p, ten) => {
     // 2.9.0: máy tính chụp thêm màn giao việc và chi tiết việc; thêm vai trưởng khoa (nhận việc giao cho khoa, soạn văn bản).
     for (const vai of man.width >= 1000 ? ['quan_tri', 'truong_khoa'] : ['quan_tri', 'nhan_vien', 'truong_khoa']) {
       const tv = TUY_VAI[vai] || {};
-      const { p, loi } = await moTab(b, VAI[vai], 'toi', true, { man, viec: tv.viec || VIEC, viecMo: tv.viecMo, nhap: tv.nhap });
+      const { p, loi } = await moTab(b, VAI[vai], 'toi', true, { man, viec: tv.viec || VIEC, viecMo: tv.viecMo, nhap: tv.nhap, khoaToi: vai === 'quan_tri' ? 'PHÒNG TCHC' : undefined });
       await p.waitForTimeout(1800);
       const cac = vai === 'truong_khoa' ? ['toi', 'chitiet', 'soanvb'] : man.width >= 1000 ? ['toi', 'moi', 'chitiet'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'np', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
       for (const t of cac) {
         if (t === 'chitiet') { await p.evaluate(() => window.BVAPP.veTab('toi')); await p.waitForTimeout(500); await p.evaluate(id => window.BVAPP.chiTiet(id), tv.mo || 'v1'); await p.waitForSelector('#lui', { timeout: 3000 }).catch(() => {}); }
-        // 2.13.0: màn Nghỉ phép của quản trị, đã chọn người nghỉ để hiện bảng ca.
+        // 2.14.0: màn Nghỉ phép của quản trị (phòng TCHC), chọn tài xế Thực để hiện ca phải xếp lại.
         else if (t === 'np') { await p.evaluate(() => window.BVAPP.veTab('lt')); await p.waitForTimeout(800); const co = await p.$('#nghiphep'); if (!co) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có nút Nghỉ phép' })); continue; } await co.click(); await p.waitForSelector('#npng', { timeout: 3000 }).catch(() => {}); await p.selectOption('#npng', 'u5').catch(() => {}); await p.waitForTimeout(800); await p.selectOption('[data-npk$="|11|0"]', 'u7').catch(() => {}); await p.waitForTimeout(300); }
         else if (t === 'soanvb') { const co = await p.$('#soanvb'); if (!co) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có nút Soạn văn bản' })); continue; } await co.click(); await p.waitForTimeout(1500); }
         else await p.evaluate(x => window.BVAPP.veTab(x), t);
