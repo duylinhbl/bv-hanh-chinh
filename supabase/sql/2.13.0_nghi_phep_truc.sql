@@ -518,7 +518,7 @@ declare
 begin
   select k.id, k.ten into v_k, v_kten from khoa_phong k
    where exists (select 1 from nguoi_dung n where n.hoat_dong and n.auth_id is not null and la_truong_bo_phan(n.id, k.id))
-     and (select count(*) from nguoi_dung n where n.hoat_dong and n.khoa_phong_id = k.id and not n.khong_truc) >= 4
+     and (select count(*) from nguoi_dung n where n.hoat_dong and n.auth_id is not null and n.khoa_phong_id = k.id and not n.khong_truc) >= 5
    order by (k.ten = 'PHÒNG TCHC') desc, k.ten limit 1;
   select n.id, n.auth_id a into v_truong from nguoi_dung n where n.hoat_dong and n.auth_id is not null and la_truong_bo_phan(n.id, v_k) limit 1;
   select n.id, n.auth_id a into v_khth from nguoi_dung n where n.hoat_dong and n.auth_id is not null and co_quyen_cua(n.id, 'xep_lich_truc')
@@ -535,9 +535,11 @@ begin
     if v_xep.id is null then raise exception using errcode = 'KT001', message = 'BỎ QUA: khoa không có nhân viên có tài khoản để đóng vai người lập'; end if;
     insert into nguoi_dung_quyen(nguoi_dung_id, quyen_ma, duoc_cap, khoa_phong_id, ghi_chu) values (v_xep.id, 'dieu_chinh_truc', true, v_k, 'thử 2.13.0')
       on conflict do nothing;
-    select id into v_a from nguoi_dung where hoat_dong and khoa_phong_id = v_k and not khong_truc and id not in (v_xep.id) order by ho_ten limit 1;
-    select id into v_b from nguoi_dung where hoat_dong and khoa_phong_id = v_k and not khong_truc and id not in (v_xep.id, v_a) order by ho_ten limit 1;
-    select id into v_c from nguoi_dung where hoat_dong and khoa_phong_id = v_k and not khong_truc and id not in (v_xep.id, v_a, v_b) order by ho_ten limit 1;
+    -- A, B, C phải có tài khoản: thông báo chỉ tới người có tài khoản (gui_tb_noi_bo), bước 4 đếm người nhận.
+    select id into v_a from nguoi_dung where hoat_dong and auth_id is not null and khoa_phong_id = v_k and not khong_truc and id not in (v_xep.id, v_truong.id) order by ho_ten limit 1;
+    select id into v_b from nguoi_dung where hoat_dong and auth_id is not null and khoa_phong_id = v_k and not khong_truc and id not in (v_xep.id, v_truong.id, v_a) order by ho_ten limit 1;
+    select id into v_c from nguoi_dung where hoat_dong and auth_id is not null and khoa_phong_id = v_k and not khong_truc and id not in (v_xep.id, v_truong.id, v_a, v_b) order by ho_ten limit 1;
+    if v_c is null then raise exception using errcode = 'KT001', message = 'BỎ QUA: khoa không đủ 3 người có tài khoản ngoài người lập, trưởng bộ phận'; end if;
     insert into vi_tri_truc(id, ma, ten, so_nguoi, nhom, goi_y_khoa, nhan_o) values (32000, 'kt_2130', 'Thử 2.13.0', 2, 'truc', array[v_kten], array['Trực chính', 'Trực phụ']);
     insert into lich_truc_ky(tu_ngay, den_ngay, trang_thai) values ('2099-01-01', '2099-01-14', 'cong_bo');
     insert into lich_truc(ngay, vi_tri_id, thu_tu, nguoi_id) values
