@@ -3,7 +3,7 @@
 import * as DL from './du_lieu.js';
 import { toi, coQuyen, laLanhDao } from '../chung/phien.js';
 
-export const NGAY = 864e5, TOI_DA_THE = 6, TOI_DA_PH = 5;
+export const NGAY = 864e5, TOI_DA_THE = 6, TOI_DA_PH = 5;   // TOI_DA_THE: số thẻ mỗi trang ở khối Sắp đến hạn
 const DONG = ['da_dong', 'huy'];
 
 // ---- Danh sách ----
@@ -29,11 +29,17 @@ export const chuanPH = (d, toiId) => (d || []).filter(v => v && v.trang_thai !==
 export const gopPH = (d, ph) => { const co = new Set((d || []).map(v => v.id)); return (d || []).concat((ph || []).filter(v => !co.has(v.id) && v.trang_thai !== 'huy')).sort((a, b) => thuHan(a) - thuHan(b)); };
 // Việc nhân viên TỰ GIAO cho mình là việc riêng của họ (anh Linh chốt 08/12) — màn Giao không hiện.
 export const locTuGiao = (d, toiId) => (d || []).filter(v => !(v.tu_giao && v.nguoi_giao !== toiId));
-// Chỉ hiện việc gần tới hạn, hạn gần nhất lên trước, cắt ở 6 thẻ; phần còn lại ở bảng cả năm.
+// Việc gần tới hạn (cả quá hạn và chưa có hạn), hạn gần nhất lên trước; xa: số việc hạn xa hơn, ở bảng cả năm.
+// 2.12.0: không cắt ở 6 thẻ nữa; giao diện chia trang, mỗi trang TOI_DA_THE thẻ (catTrang).
 export function locGan(data, soNgay, bay = Date.now()) {
   const moc = bay + soNgay * NGAY;
   const g = data.filter(v => !v.han || Date.parse(v.han) <= moc).sort((a, b) => thuHan(a) - thuHan(b));
-  return { sap: g.slice(0, TOI_DA_THE), xa: data.length - Math.min(g.length, TOI_DA_THE) };
+  return { sap: g, xa: data.length - g.length };
+}
+// 2.12.0: cắt một trang. Trang ngoài khoảng thì về trang đầu/cuối. tu: số việc đứng trước trang (để đánh STT).
+export function catTrang(ds, trang, co) {
+  const tong = (ds || []).length, soTrang = Math.max(1, Math.ceil(tong / co)), t = Math.min(Math.max(1, Math.floor(+trang) || 1), soTrang);
+  return { ds: (ds || []).slice((t - 1) * co, t * co), tong, trang: t, soTrang, tu: (t - 1) * co };
 }
 export function dem(data, bay = Date.now()) {
   const nay = new Date(bay).toDateString();
@@ -71,6 +77,20 @@ export function locViec(ds, { tu = '', tt = '' } = {}, tenFn = () => '', bay = D
     const chu = boDau([v.tieu_de, v.mo_ta, tenNoiNhan(v, tenFn), tenFn(v.nguoi_giao)].filter(Boolean).join(' '));
     return tus.every(t => chu.includes(t));
   });
+}
+// ---- Bảng theo năm chia trang (2.12.0) ----
+export const MOI_TRANG = 20;
+// Hỏi máy chủ đúng một trang (tìm, lọc, đếm ở máy chủ). Máy chủ chưa có viec_trang thì tìm, lọc, cắt trang
+// trên dữ liệu đã tải (ca: danh sách của moDanhSach). loc: { nam, tu, tt, trang }.
+export async function moTrangNam(pv, loc, ca, tenFn = () => '') {
+  const d = await DL.trangViec(pv, { nam: loc.nam, tu: (loc.tu || '').trim(), tt: loc.tt, trang: loc.trang, co: MOI_TRANG });
+  if (d) {
+    const co = d.co || MOI_TRANG;
+    return { nam: d.nam, nams: d.nams || [d.nam], tongNam: d.tong_nam || 0, mo: d.mo || 0, tong: d.tong || 0, trang: d.trang || 1,
+      soTrang: d.so_trang || 1, tu: ((d.trang || 1) - 1) * co, ds: (d.viec || []).map(({ gh_cho, ...v }) => gh_cho ? { ...v, ghCho: true } : v) };
+  }
+  const b = bangNam(ca, loc.nam), c = catTrang(locViec(b.ds, loc, tenFn), loc.trang, MOI_TRANG);
+  return { nam: b.nam, nams: b.nams, tongNam: b.ds.length, mo: b.mo, ...c };
 }
 // Gắn cờ "đang có đề nghị gia hạn chờ duyệt" lên việc (danh sách id từ viec_ds.gh).
 export const ganGiaHan = (ds, gh) => { const c = new Set(gh || []); return (ds || []).map(v => c.has(v.id) ? { ...v, ghCho: true } : v); };

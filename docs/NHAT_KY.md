@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.12.0 (21/12/2026, chưa đưa lên)
+
+**Phân trang danh sách việc.** Anh Linh 21/12: "tui giao việc mà tui cũng ko nhớ là đã giao hay chưa? mà việc thì chỉ hiện trên màn hình có từng đó thôi, nên bồ thêm trang vào giúp tui, việc trang 1-2-3"; "phân trang cho tui thấy việc ở trang 2 và 3. việc xếp như h là đúng, xếp theo hạn"; "bảng theo năm giống vậy luôn".
+- Khối Sắp đến hạn (Việc được giao, Việc đã giao): giữ tiêu chí đến hạn như cũ, mỗi trang 6 thẻ, nút Trước, Sau và "Trang 1/3" ngay dưới khối. Trước đây chỉ hiện 6 thẻ đầu, phần còn lại không xem được ở khối này.
+- Bảng việc theo năm: mỗi trang 20 việc, lấy từng trang từ máy chủ; ô tìm và lọc tình trạng tìm trên cả năm. STT đánh tiếp qua các trang.
+- Máy chủ không còn cắt danh sách việc ở 500 việc (gồm cả việc đã hoàn thành): danh sách cho thẻ và số đếm chỉ lấy việc chưa hoàn thành.
+
+**Kiểm thử**: `tests/v2120.test.js` (26 mục: cắt trang, tiêu chí đến hạn và 6 thẻ/trang, tham số gửi máy chủ, máy chủ cũ, lỗi mạng, kiểm tĩnh SQL và giao diện); sửa 1 mục `viec_nghiep_vu` (locGan trả đủ việc), 2 mục `v210`, 1 mục `cau_chu` theo cách gọi mới. Tệp SQL đã chạy thử trên CSDL thử (lược đồ giả + `viec_ds`, `khoi_dong` bản 2.9.0): 29 mục dữ liệu (chia trang, tìm không dấu, lọc tình trạng, việc tự giao, phối hợp không lặp, việc khoa/phòng, đổi năm), chạy lại thì Phần 0 chặn, khối hoàn tác trả đúng md5 cũ.
+**CSDL**: `supabase/sql/2.12.0_phan_trang_viec.sql`. Hàm mới `viec_trang(p_pv, p_nam, p_tu, p_tt, p_trang, p_co)` (security invoker, chỉ authenticated); thay `viec_ds`, `khoi_dong` (bỏ việc đã hoàn thành, giới hạn 2.000). Định nghĩa cũ ở `sao_luu_ham_2120`.
+**Quay lại**: chạy khối HOÀN TÁC cuối tệp SQL, rồi đưa main về 117786c (2.11.0).
+
 ## 2.11.0 (19/12/2026, chưa đưa lên)
 
 **Nghề nghiệp của người dùng.** Anh Linh 19/12: "Bên xn nó ko biết ai là bs ai là ktv để phân vai vô app nó đc xem kq, vậy này chắc phải sửa lại cột đó 1 chút rồi, để thứ 2 tui nói thảo cập nhật lại cho chuẩn, bồ tạo sẵn đi nhé". Trước bản này chức vụ, chuyên môn là chữ gõ tự do (khoảng 60 kiểu ghi), lịch trực đoán bác sĩ bằng cách dò chữ "bs".

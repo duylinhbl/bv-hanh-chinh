@@ -20,6 +20,16 @@ const dsThe = (ds, trong) => ds.length ? `<div class="ds">${ds.join('')}</div>` 
 const ghiLoc = (hien, xa) => `${hien} việc${xa ? `, còn ${xa} việc ở danh sách theo năm` : ''}`;
 const daiSo = o => `<div class="kpi">${o.map(([n, nhan, lop]) => `<div class="${lop}"><b>${n}</b><span>${nhan}</span></div>`).join('')}</div>`;
 const soDem = d => daiSo([[d.qua, 'QUÁ HẠN', 'r'], [d.homNay, 'HẠN HÔM NAY', 'a'], [d.mo, 'ĐANG XỬ LÝ', '']]);
+// 2.12.0: thanh trang dùng chung cho khối Sắp đến hạn (6 thẻ/trang) và bảng theo năm (20 việc/trang).
+const thanhTrang = t => t.soTrang < 2 ? '' : `<div class="trang-ds"><button type="button" class="sec" data-tr="-1"${t.trang < 2 ? ' disabled' : ''}>Trước</button>`
+  + `<span>Trang ${t.trang}/${t.soTrang}</span><button type="button" class="sec" data-tr="1"${t.trang >= t.soTrang ? ' disabled' : ''}>Sau</button></div>`;
+function veGan(o, ds, trong, veThe, trang = 1) {
+  if (!o) return;
+  const t = NV.catTrang(ds, trang, NV.TOI_DA_THE);
+  o.innerHTML = dsThe(t.ds.map(veThe), trong) + thanhTrang(t);
+  o.querySelectorAll('.vr[data-id]').forEach(c => c.onclick = () => chiTiet(c.dataset.id));
+  o.querySelectorAll('[data-tr]').forEach(n => n.onclick = () => veGan(o, ds, trong, veThe, t.trang + +n.dataset.tr));
+}
 const gan = () => $$('.card[data-id],.vr[data-id]').forEach(c => c.onclick = () => chiTiet(c.dataset.id));
 
 // ---- Việc của tôi ----
@@ -38,9 +48,9 @@ async function dsToi(san, lang) {
     if (!conMoi(l) || !khung()) return;
     khung().innerHTML = `<div class="hai"><div>${theBat}${kpi}`
       + `<div class="muc"><b>Sắp đến hạn</b><span>${ghiLoc(sap.length, xa)}</span></div>`
-      + dsThe(sap.map(v => A().the({ ...v, ben: v.ph ? 'Phối hợp, chủ trì: ' + ten(v.nguoi_nhan) : v.tu_giao ? 'Tự giao' : 'Người giao: ' + ten(v.nguoi_giao) + (NV.laViecKhoa(v) ? ' · Giao ' + (v.khoa_nhan_ten || 'khoa/phòng') : '') })), 'Không có việc đến hạn trong 3 ngày tới.')
-      + `</div><div id="bnam"></div></div>`;
-    gan(); ganChonXem('toi'); A().push.gan(); veBangNam('toi', null, s.ca);
+      + `<div id="gan"></div></div><div id="bnam"></div></div>`;
+    veGan($('#gan'), sap, 'Không có việc đến hạn trong 3 ngày tới.', v => A().the({ ...v, ben: v.ph ? 'Phối hợp, chủ trì: ' + ten(v.nguoi_nhan) : v.tu_giao ? 'Tự giao' : 'Người giao: ' + ten(v.nguoi_giao) + (NV.laViecKhoa(v) ? ' · Giao ' + (v.khoa_nhan_ten || 'khoa/phòng') : '') }));
+    gan(); ganChonXem('toi'); A().push.gan(); veBangNam('toi', s.ca);
   } catch (e) { if (lang) throw e; if (conMoi(l) && khung()) khung().innerHTML = baoLoi(e); }
 }
 
@@ -53,34 +63,44 @@ async function dsGiao() {
     const con = s.ca.filter(v => v.trang_thai !== 'da_dong'), { sap, xa } = NV.locGan(con, 7);
     khung().innerHTML = `<div class="hai"><div>` + chonXem('giao') + soDem(NV.dem(con))
       + `<div class="muc"><b>Sắp đến hạn</b><span>${ghiLoc(sap.length, xa)}</span></div>`
-      + dsThe(sap.map(v => A().the({ ...v, ben: NV.nhanNoiNhan(v) + NV.tenNoiNhan(v, ten) })), 'Không có việc đến hạn trong 7 ngày tới.')
-      + `</div><div id="bnam"></div></div>`;
-    gan(); ganChonXem('giao'); veBangNam('giao', null, s.ca);
+      + `<div id="gan"></div></div><div id="bnam"></div></div>`;
+    veGan($('#gan'), sap, 'Không có việc đến hạn trong 7 ngày tới.', v => A().the({ ...v, ben: NV.nhanNoiNhan(v) + NV.tenNoiNhan(v, ten) }));
+    gan(); ganChonXem('giao'); veBangNam('giao', s.ca);
   } catch (e) { if (conMoi(l) && khung()) khung().innerHTML = baoLoi(e); }
 }
 
-// Bảng cả năm, cạnh (máy tính) hoặc dưới (điện thoại) danh sách gần hạn. Dùng lại dữ liệu đã có, không hỏi lại.
+// Bảng cả năm, cạnh (máy tính) hoặc dưới (điện thoại) danh sách gần hạn.
 // 2.3.0: ô tìm (tên việc, nội dung, người) + lọc tình trạng; đổi năm vẫn giữ điều kiện tìm.
-function veBangNam(pv, nam, data, loc = { tu: '', tt: '' }) {
+// 2.12.0: mỗi lần chỉ lấy một trang 20 việc từ máy chủ; tìm, lọc, đổi năm thì về trang 1. ca: dữ liệu đã có, dùng khi máy chủ cũ.
+function veBangNam(pv, ca) {
   const o = $('#bnam'); if (!o) return;
-  const b = NV.bangNam(data, nam);
+  const loc = { nam: null, tu: '', tt: '', trang: 1 }, l = A().luot();
+  let lan = 0, cho = 0;
   o.innerHTML = `<div class="muc"><b>Danh sách việc theo năm</b><span class="mut" id="bnamdem"></span>
-    <select id="nnam" aria-label="Chọn năm">${b.nams.map(y => `<option value="${y}" ${y === b.nam ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
-    <div class="loc-viec"><input id="tviec" type="search" enterkeyhint="search" autocomplete="off" placeholder="Tìm theo tên việc, người thực hiện" aria-label="Tìm việc" value="${esc(loc.tu)}">
-    <select id="lttv" aria-label="Lọc theo tình trạng">${NV.LOC_TT.map(([k, t]) => `<option value="${k}" ${k === loc.tt ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-    <div id="bnamds"></div>`;
-  const veDs = () => {
-    const ds = NV.locViec(b.ds, loc, ten), dangLoc = !!(loc.tu.trim() || loc.tt);
-    o.querySelector('#bnamdem').textContent = dangLoc ? `Tìm thấy ${ds.length}/${b.ds.length} việc` : `${b.ds.length} việc${b.mo ? ', ' + b.mo + ' chưa hoàn thành' : ''}`;
-    const vung = o.querySelector('#bnamds');
-    vung.innerHTML = ds.length ? `<div class="ds"><table class="tb tb-nam"><thead><tr><th>STT</th><th>Nội dung</th><th>Hạn hoàn thành</th><th>Tình trạng</th></tr></thead><tbody>${ds.map((v, i) => `<tr data-id="${v.id}"><td>${i + 1}</td><td>${esc(v.tieu_de)}${v.ph ? ' <span class="mut">(phối hợp)</span>' : ''}${pv === 'giao' ? `<div class="mut">${esc(NV.tenNoiNhan(v, ten))}</div>` : ''}</td><td class="han${NV.qua(v) ? ' qua' : ''}">${v.han ? A().dmy(new Date(v.han)) : 'Chưa có hạn'}</td><td class="mut">${esc(A().nhanGon(v))}${v.ghCho ? ' <span class="tag amb">Đề nghị gia hạn</span>' : ''}</td></tr>`).join('')}</tbody></table></div>`
-      : `<div class="ds"><div class="ds-trong">${b.ds.length ? 'Không có việc phù hợp điều kiện tìm.' : 'Năm này chưa có việc.'}</div></div>`;
+    <select id="nnam" aria-label="Chọn năm"></select></div>
+    <div class="loc-viec"><input id="tviec" type="search" enterkeyhint="search" autocomplete="off" placeholder="Tìm theo tên việc, người thực hiện" aria-label="Tìm việc">
+    <select id="lttv" aria-label="Lọc theo tình trạng">${NV.LOC_TT.map(([k, t]) => `<option value="${k}">${t}</option>`).join('')}</select></div>
+    <div id="bnamds"><div class="ds"><div class="ds-trong">Đang tải…</div></div></div>`;
+  const vung = o.querySelector('#bnamds');
+  const veDs = async () => {
+    const so = ++lan;
+    let b;
+    try { b = await NV.moTrangNam(pv, loc, ca, ten); }
+    catch (e) { if (so === lan && conMoi(l) && vung.isConnected) vung.innerHTML = baoLoi(e); return; }
+    if (so !== lan || !conMoi(l) || !vung.isConnected) return;   // đã có lượt hỏi mới hơn, hoặc đã đổi màn
+    loc.nam = b.nam; loc.trang = b.trang;
+    o.querySelector('#nnam').innerHTML = b.nams.map(y => `<option value="${y}" ${y === b.nam ? 'selected' : ''}>${y}</option>`).join('');
+    const dangLoc = !!(loc.tu.trim() || loc.tt);
+    o.querySelector('#bnamdem').textContent = dangLoc ? `Tìm thấy ${b.tong}/${b.tongNam} việc` : `${b.tongNam} việc${b.mo ? ', ' + b.mo + ' chưa hoàn thành' : ''}`;
+    vung.innerHTML = b.ds.length ? `<div class="ds"><table class="tb tb-nam"><thead><tr><th>STT</th><th>Nội dung</th><th>Hạn hoàn thành</th><th>Tình trạng</th></tr></thead><tbody>${b.ds.map((v, i) => `<tr data-id="${v.id}"><td>${b.tu + i + 1}</td><td>${esc(v.tieu_de)}${v.ph ? ' <span class="mut">(phối hợp)</span>' : ''}${pv === 'giao' ? `<div class="mut">${esc(NV.tenNoiNhan(v, ten))}</div>` : ''}</td><td class="han${NV.qua(v) ? ' qua' : ''}">${v.han ? A().dmy(new Date(v.han)) : 'Chưa có hạn'}</td><td class="mut">${esc(A().nhanGon(v))}${v.ghCho ? ' <span class="tag amb">Đề nghị gia hạn</span>' : ''}</td></tr>`).join('')}</tbody></table></div>${thanhTrang(b)}`
+      : `<div class="ds"><div class="ds-trong">${b.tongNam ? 'Không có việc phù hợp điều kiện tìm.' : 'Năm này chưa có việc.'}</div></div>`;
     vung.querySelectorAll('tr[data-id]').forEach(r => r.onclick = () => chiTiet(r.dataset.id));
+    vung.querySelectorAll('[data-tr]').forEach(n => n.onclick = () => { loc.trang += +n.dataset.tr; veDs(); });
   };
   veDs();
-  const nsel = o.querySelector('#nnam'); if (nsel) nsel.onchange = () => veBangNam(pv, +nsel.value, data, loc);
-  o.querySelector('#tviec').oninput = e => { loc.tu = e.target.value; veDs(); };
-  o.querySelector('#lttv').onchange = e => { loc.tt = e.target.value; veDs(); };
+  o.querySelector('#nnam').onchange = e => { loc.nam = +e.target.value; loc.trang = 1; veDs(); };
+  o.querySelector('#tviec').oninput = e => { loc.tu = e.target.value; loc.trang = 1; clearTimeout(cho); cho = setTimeout(veDs, 300); };
+  o.querySelector('#lttv').onchange = e => { loc.tt = e.target.value; loc.trang = 1; veDs(); };
 }
 
 // 2.1.1: ô chọn người phối hợp 2 bước (khoa/phòng → người), dùng chung cho form giao việc và chi tiết việc.

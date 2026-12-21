@@ -2317,3 +2317,10 @@ Bối cảnh: tới 14/12 chưa có lượt đổi trực nào qua app; tài x�
 - Soạn văn bản từ việc: quyền `soan_vb_viec` (tách khỏi `soan_van_ban` của màn Soạn văn bản riêng), mặc định cho trưởng khoa, phụ trách khoa, trưởng phòng, phụ trách phòng, điều dưỡng trưởng khoa, điều dưỡng trưởng bệnh viện. Chỉ người nhận của việc đó mới soạn được; văn bản gắn việc ai xem được việc thì xem, tải được.
 - Chờ anh Linh chốt: người nhận việc của khoa có cần thu hẹp lại chỉ trưởng khoa và điều dưỡng trưởng (bỏ phó khoa, tổ trưởng) không.
 
+## 2.12.0 – Phân trang danh sách việc (21/12/2026)
+- Anh Linh 21/12: giao việc rồi không nhớ đã giao hay chưa, màn chỉ hiện có từng đó việc; muốn lật trang 1, 2, 3. Chốt: khối Sắp đến hạn và bảng theo năm đều chia trang, giữ xếp theo hạn (hạn gần trước, chưa có hạn xuống cuối).
+- **Sắp đến hạn:** giữ tiêu chí cũ (việc chưa hoàn thành có hạn trong 3 ngày ở Việc được giao, 7 ngày ở Việc đã giao, gồm cả việc quá hạn và chưa có hạn). Không cắt bỏ ở 6 thẻ nữa: mỗi trang 6 thẻ (TOI_DA_THE), thanh "Trang 1/3" với nút Trước, Sau ngay dưới khối. Dòng đầu khối ghi tổng số việc đến hạn và số việc hạn xa còn ở bảng theo năm.
+- **Bảng theo năm:** mỗi trang 20 việc (MOI_TRANG), lấy từng trang từ máy chủ (`viec_trang`), tìm và lọc tình trạng làm ở máy chủ trên cả năm rồi mới chia trang. Gõ tìm, đổi tình trạng, đổi năm thì về trang 1. STT đánh tiếp qua các trang (trang 2 bắt đầu từ 21).
+- **Mức 500 việc:** trước đây `viec_ds` và `khoi_dong` trả cả việc đã hoàn thành, cắt ở 500 việc xếp theo hạn, nên đủ nhiều việc thì việc hạn xa nhất (cả việc chưa xong) không hiện. Nay hai hàm chỉ trả việc chưa hoàn thành (giới hạn 2.000 để phòng hờ); việc đã hoàn thành chỉ xem ở bảng theo năm.
+- Máy chủ chưa có `viec_trang` (lùi bản SQL) thì app tự tìm, lọc, chia trang trên dữ liệu đã tải như trước. Mất mạng thì bảng theo năm báo lỗi, không lấy dữ liệu trên máy cho là đủ.
+

@@ -22,6 +22,12 @@
     const [a, b] = await Promise.all([q, pv === "toi" ? mayChu().from("viec_phoi_hop").select("viec(*)").eq("nguoi_id", toiId) : { data: [] }]);
     return { viec: lay(a) || [], ph: b.error ? [] : (b.data || []).map((x) => x.viec), gh: [] };
   }
+  async function trangViec(pv, { nam, tu, tt, trang, co }) {
+    const r = await mayChu().rpc("viec_trang", { p_pv: pv, p_nam: nam || null, p_tu: tu || "", p_tt: tt || "", p_trang: trang || 1, p_co: co });
+    if (!r.error && r.data) return r.data;
+    if (r.error && !thieuHam(r.error)) throw r.error;
+    return null;
+  }
   async function moViec(id) {
     const r = await mayChu().rpc("viec_mo", { p_id: id });
     if (!r.error && r.data) return { viec: r.data.viec || null, cn: r.data.cn || [], ph: r.data.ph || [], gh: r.data.gh || [], nhap: r.data.nhap || [] };
@@ -136,7 +142,11 @@
   function locGan(data, soNgay, bay = Date.now()) {
     const moc = bay + soNgay * NGAY;
     const g = data.filter((v) => !v.han || Date.parse(v.han) <= moc).sort((a, b) => thuHan(a) - thuHan(b));
-    return { sap: g.slice(0, TOI_DA_THE), xa: data.length - Math.min(g.length, TOI_DA_THE) };
+    return { sap: g, xa: data.length - g.length };
+  }
+  function catTrang(ds, trang, co) {
+    const tong = (ds || []).length, soTrang = Math.max(1, Math.ceil(tong / co)), t = Math.min(Math.max(1, Math.floor(+trang) || 1), soTrang);
+    return { ds: (ds || []).slice((t - 1) * co, t * co), tong, trang: t, soTrang, tu: (t - 1) * co };
   }
   function dem(data, bay = Date.now()) {
     const nay = new Date(bay).toDateString();
@@ -184,6 +194,26 @@
       const chu = boDau([v.tieu_de, v.mo_ta, tenNoiNhan(v, tenFn), tenFn(v.nguoi_giao)].filter(Boolean).join(" "));
       return tus.every((t) => chu.includes(t));
     });
+  }
+  var MOI_TRANG = 20;
+  async function moTrangNam(pv, loc, ca, tenFn = () => "") {
+    const d = await trangViec(pv, { nam: loc.nam, tu: (loc.tu || "").trim(), tt: loc.tt, trang: loc.trang, co: MOI_TRANG });
+    if (d) {
+      const co = d.co || MOI_TRANG;
+      return {
+        nam: d.nam,
+        nams: d.nams || [d.nam],
+        tongNam: d.tong_nam || 0,
+        mo: d.mo || 0,
+        tong: d.tong || 0,
+        trang: d.trang || 1,
+        soTrang: d.so_trang || 1,
+        tu: ((d.trang || 1) - 1) * co,
+        ds: (d.viec || []).map(({ gh_cho, ...v }) => gh_cho ? { ...v, ghCho: true } : v)
+      };
+    }
+    const b = bangNam(ca, loc.nam), c = catTrang(locViec(b.ds, loc, tenFn), loc.trang, MOI_TRANG);
+    return { nam: b.nam, nams: b.nams, tongNam: b.ds.length, mo: b.mo, ...c };
   }
   var ganGiaHan = (ds, gh) => {
     const c = new Set(gh || []);
@@ -466,6 +496,14 @@
   var ghiLoc = (hien, xa) => `${hien} việc${xa ? `, còn ${xa} việc ở danh sách theo năm` : ""}`;
   var daiSo = (o) => `<div class="kpi">${o.map(([n, nhan, lop]) => `<div class="${lop}"><b>${n}</b><span>${nhan}</span></div>`).join("")}</div>`;
   var soDem = (d) => daiSo([[d.qua, "QUÁ HẠN", "r"], [d.homNay, "HẠN HÔM NAY", "a"], [d.mo, "ĐANG XỬ LÝ", ""]]);
+  var thanhTrang = (t) => t.soTrang < 2 ? "" : `<div class="trang-ds"><button type="button" class="sec" data-tr="-1"${t.trang < 2 ? " disabled" : ""}>Trước</button><span>Trang ${t.trang}/${t.soTrang}</span><button type="button" class="sec" data-tr="1"${t.trang >= t.soTrang ? " disabled" : ""}>Sau</button></div>`;
+  function veGan(o, ds, trong, veThe, trang = 1) {
+    if (!o) return;
+    const t = catTrang(ds, trang, TOI_DA_THE);
+    o.innerHTML = dsThe(t.ds.map(veThe), trong) + thanhTrang(t);
+    o.querySelectorAll(".vr[data-id]").forEach((c) => c.onclick = () => chiTiet(c.dataset.id));
+    o.querySelectorAll("[data-tr]").forEach((n) => n.onclick = () => veGan(o, ds, trong, veThe, t.trang + +n.dataset.tr));
+  }
   var gan = () => $$(".card[data-id],.vr[data-id]").forEach((c) => c.onclick = () => chiTiet(c.dataset.id));
   async function dsToi(san, lang) {
     const l = app().luot();
@@ -479,11 +517,12 @@
       const kpi = `<div class="hero"><b>${ngayHomNay()}</b></div>` + chonXem("toi") + soDem(dem(s.mo));
       const theBat = await app().push.the(pst);
       if (!conMoi(l) || !khung()) return;
-      khung().innerHTML = `<div class="hai"><div>${theBat}${kpi}<div class="muc"><b>Sắp đến hạn</b><span>${ghiLoc(sap.length, xa)}</span></div>` + dsThe(sap.map((v) => app().the({ ...v, ben: v.ph ? "Phối hợp, chủ trì: " + ten(v.nguoi_nhan) : v.tu_giao ? "Tự giao" : "Người giao: " + ten(v.nguoi_giao) + (laViecKhoa(v) ? " · Giao " + (v.khoa_nhan_ten || "khoa/phòng") : "") })), "Không có việc đến hạn trong 3 ngày tới.") + `</div><div id="bnam"></div></div>`;
+      khung().innerHTML = `<div class="hai"><div>${theBat}${kpi}<div class="muc"><b>Sắp đến hạn</b><span>${ghiLoc(sap.length, xa)}</span></div><div id="gan"></div></div><div id="bnam"></div></div>`;
+      veGan($("#gan"), sap, "Không có việc đến hạn trong 3 ngày tới.", (v) => app().the({ ...v, ben: v.ph ? "Phối hợp, chủ trì: " + ten(v.nguoi_nhan) : v.tu_giao ? "Tự giao" : "Người giao: " + ten(v.nguoi_giao) + (laViecKhoa(v) ? " · Giao " + (v.khoa_nhan_ten || "khoa/phòng") : "") }));
       gan();
       ganChonXem("toi");
       app().push.gan();
-      veBangNam("toi", null, s.ca);
+      veBangNam("toi", s.ca);
     } catch (e) {
       if (lang) throw e;
       if (conMoi(l) && khung()) khung().innerHTML = baoLoi(e);
@@ -496,39 +535,63 @@
       const s = await moDanhSach("giao");
       if (!conMoi(l) || !khung()) return;
       const con = s.ca.filter((v) => v.trang_thai !== "da_dong"), { sap, xa } = locGan(con, 7);
-      khung().innerHTML = `<div class="hai"><div>` + chonXem("giao") + soDem(dem(con)) + `<div class="muc"><b>Sắp đến hạn</b><span>${ghiLoc(sap.length, xa)}</span></div>` + dsThe(sap.map((v) => app().the({ ...v, ben: nhanNoiNhan(v) + tenNoiNhan(v, ten) })), "Không có việc đến hạn trong 7 ngày tới.") + `</div><div id="bnam"></div></div>`;
+      khung().innerHTML = `<div class="hai"><div>` + chonXem("giao") + soDem(dem(con)) + `<div class="muc"><b>Sắp đến hạn</b><span>${ghiLoc(sap.length, xa)}</span></div><div id="gan"></div></div><div id="bnam"></div></div>`;
+      veGan($("#gan"), sap, "Không có việc đến hạn trong 7 ngày tới.", (v) => app().the({ ...v, ben: nhanNoiNhan(v) + tenNoiNhan(v, ten) }));
       gan();
       ganChonXem("giao");
-      veBangNam("giao", null, s.ca);
+      veBangNam("giao", s.ca);
     } catch (e) {
       if (conMoi(l) && khung()) khung().innerHTML = baoLoi(e);
     }
   }
-  function veBangNam(pv, nam, data, loc = { tu: "", tt: "" }) {
+  function veBangNam(pv, ca) {
     const o = $("#bnam");
     if (!o) return;
-    const b = bangNam(data, nam);
+    const loc = { nam: null, tu: "", tt: "", trang: 1 }, l = app().luot();
+    let lan = 0, cho = 0;
     o.innerHTML = `<div class="muc"><b>Danh sách việc theo năm</b><span class="mut" id="bnamdem"></span>
-    <select id="nnam" aria-label="Chọn năm">${b.nams.map((y) => `<option value="${y}" ${y === b.nam ? "selected" : ""}>${y}</option>`).join("")}</select></div>
-    <div class="loc-viec"><input id="tviec" type="search" enterkeyhint="search" autocomplete="off" placeholder="Tìm theo tên việc, người thực hiện" aria-label="Tìm việc" value="${esc(loc.tu)}">
-    <select id="lttv" aria-label="Lọc theo tình trạng">${LOC_TT.map(([k, t]) => `<option value="${k}" ${k === loc.tt ? "selected" : ""}>${t}</option>`).join("")}</select></div>
-    <div id="bnamds"></div>`;
-    const veDs = () => {
-      const ds = locViec(b.ds, loc, ten), dangLoc = !!(loc.tu.trim() || loc.tt);
-      o.querySelector("#bnamdem").textContent = dangLoc ? `Tìm thấy ${ds.length}/${b.ds.length} việc` : `${b.ds.length} việc${b.mo ? ", " + b.mo + " chưa hoàn thành" : ""}`;
-      const vung = o.querySelector("#bnamds");
-      vung.innerHTML = ds.length ? `<div class="ds"><table class="tb tb-nam"><thead><tr><th>STT</th><th>Nội dung</th><th>Hạn hoàn thành</th><th>Tình trạng</th></tr></thead><tbody>${ds.map((v, i) => `<tr data-id="${v.id}"><td>${i + 1}</td><td>${esc(v.tieu_de)}${v.ph ? ' <span class="mut">(phối hợp)</span>' : ""}${pv === "giao" ? `<div class="mut">${esc(tenNoiNhan(v, ten))}</div>` : ""}</td><td class="han${qua(v) ? " qua" : ""}">${v.han ? app().dmy(new Date(v.han)) : "Chưa có hạn"}</td><td class="mut">${esc(app().nhanGon(v))}${v.ghCho ? ' <span class="tag amb">Đề nghị gia hạn</span>' : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="ds"><div class="ds-trong">${b.ds.length ? "Không có việc phù hợp điều kiện tìm." : "Năm này chưa có việc."}</div></div>`;
+    <select id="nnam" aria-label="Chọn năm"></select></div>
+    <div class="loc-viec"><input id="tviec" type="search" enterkeyhint="search" autocomplete="off" placeholder="Tìm theo tên việc, người thực hiện" aria-label="Tìm việc">
+    <select id="lttv" aria-label="Lọc theo tình trạng">${LOC_TT.map(([k, t]) => `<option value="${k}">${t}</option>`).join("")}</select></div>
+    <div id="bnamds"><div class="ds"><div class="ds-trong">Đang tải…</div></div></div>`;
+    const vung = o.querySelector("#bnamds");
+    const veDs = async () => {
+      const so = ++lan;
+      let b;
+      try {
+        b = await moTrangNam(pv, loc, ca, ten);
+      } catch (e) {
+        if (so === lan && conMoi(l) && vung.isConnected) vung.innerHTML = baoLoi(e);
+        return;
+      }
+      if (so !== lan || !conMoi(l) || !vung.isConnected) return;
+      loc.nam = b.nam;
+      loc.trang = b.trang;
+      o.querySelector("#nnam").innerHTML = b.nams.map((y) => `<option value="${y}" ${y === b.nam ? "selected" : ""}>${y}</option>`).join("");
+      const dangLoc = !!(loc.tu.trim() || loc.tt);
+      o.querySelector("#bnamdem").textContent = dangLoc ? `Tìm thấy ${b.tong}/${b.tongNam} việc` : `${b.tongNam} việc${b.mo ? ", " + b.mo + " chưa hoàn thành" : ""}`;
+      vung.innerHTML = b.ds.length ? `<div class="ds"><table class="tb tb-nam"><thead><tr><th>STT</th><th>Nội dung</th><th>Hạn hoàn thành</th><th>Tình trạng</th></tr></thead><tbody>${b.ds.map((v, i) => `<tr data-id="${v.id}"><td>${b.tu + i + 1}</td><td>${esc(v.tieu_de)}${v.ph ? ' <span class="mut">(phối hợp)</span>' : ""}${pv === "giao" ? `<div class="mut">${esc(tenNoiNhan(v, ten))}</div>` : ""}</td><td class="han${qua(v) ? " qua" : ""}">${v.han ? app().dmy(new Date(v.han)) : "Chưa có hạn"}</td><td class="mut">${esc(app().nhanGon(v))}${v.ghCho ? ' <span class="tag amb">Đề nghị gia hạn</span>' : ""}</td></tr>`).join("")}</tbody></table></div>${thanhTrang(b)}` : `<div class="ds"><div class="ds-trong">${b.tongNam ? "Không có việc phù hợp điều kiện tìm." : "Năm này chưa có việc."}</div></div>`;
       vung.querySelectorAll("tr[data-id]").forEach((r) => r.onclick = () => chiTiet(r.dataset.id));
+      vung.querySelectorAll("[data-tr]").forEach((n) => n.onclick = () => {
+        loc.trang += +n.dataset.tr;
+        veDs();
+      });
     };
     veDs();
-    const nsel = o.querySelector("#nnam");
-    if (nsel) nsel.onchange = () => veBangNam(pv, +nsel.value, data, loc);
+    o.querySelector("#nnam").onchange = (e) => {
+      loc.nam = +e.target.value;
+      loc.trang = 1;
+      veDs();
+    };
     o.querySelector("#tviec").oninput = (e) => {
       loc.tu = e.target.value;
-      veDs();
+      loc.trang = 1;
+      clearTimeout(cho);
+      cho = setTimeout(veDs, 300);
     };
     o.querySelector("#lttv").onchange = (e) => {
       loc.tt = e.target.value;
+      loc.trang = 1;
       veDs();
     };
   }

@@ -21,7 +21,11 @@ const VAI = {
 // 2.9.0: việc giao cho cả khoa (không có người chủ trì) và một bản văn bản đã soạn cho việc đó, để chụp màn của trưởng khoa.
 const VIEC_KHOA = { id: 'v6', tieu_de: 'Rà soát quy trình tiếp đón người bệnh tại khoa, báo cáo trước ngày 25/12', han: ngay(5), trang_thai: 'moi', nguoi_nhan: null, khoa_nhan: 'k1', khoa_nhan_ten: 'KHOA KHÁM BỆNH', la_nhan: true, nguoi_giao: 'u2' };
 const NHAP_KHOA = [{ id: 'n1', viec_id: 'v6', nguoi_id: 'u1', ten_file: 'Bao cao - Ra soat quy trinh tiep don.docx', ve_viec: 'Báo cáo rà soát quy trình tiếp đón người bệnh', tao_luc: ngay(-0.1) }];
-const TUY_VAI = { truong_khoa: { viec: [VIEC_KHOA, ...VIEC], viecMo: VIEC_KHOA, nhap: NHAP_KHOA, mo: 'v6' } };
+// 2.12.0: quản trị có 9 việc đến hạn trong 3 ngày (khối Sắp đến hạn sang trang 2) và 25 việc trong năm (bảng theo năm 2 trang).
+const cuoiNam = new Date(new Date().getFullYear(), 11, 31, 12).getTime();
+const VIEC_THEM = Array.from({ length: 20 }, (_, i) => ({ id: 'p' + i, tieu_de: ['Báo cáo an toàn bức xạ', 'Hợp đồng bảo trì thang máy', 'Đề xuất mua văn phòng phẩm', 'Lịch trực Tết', 'Hồ sơ PCCC'][i % 5] + ' (' + (i + 1) + ')',
+  han: i < 5 ? ngay(0.3 + i * 0.4) : new Date(Math.min(Date.now() + (4 + i) * 864e5, cuoiNam)).toISOString(), trang_thai: i % 4 ? 'moi' : 'dang_lam', nguoi_nhan: 'u1', nguoi_giao: 'u2' }));
+const TUY_VAI = { truong_khoa: { viec: [VIEC_KHOA, ...VIEC], viecMo: VIEC_KHOA, nhap: NHAP_KHOA, mo: 'v6' }, quan_tri: { viec: [...VIEC, ...VIEC_THEM] } };
 const MAN = [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 1280, height: 800 }];
 // 2.7.5: thêm cỡ máy tính 1280px, chỉ chụp màn đăng nhập và màn chính của quản trị để so giao diện trên máy tính.
 const MAN_HINH = { toi: 'Việc của tôi', giao: 'Tôi giao', moi: 'Giao việc', chitiet: 'Chi tiết việc', soanvb: 'Soạn văn bản từ việc', ct: 'Lịch công tác', lt: 'Lịch trực', tc: 'Tra cứu', vt: 'Vật tư', tb: 'Tin', tk: 'Tôi' };

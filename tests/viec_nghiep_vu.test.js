@@ -22,7 +22,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(d.qua === 1 && d.mo === 4, 'đếm quá hạn / đang mở (việc đã đóng không tính)');
   kiem(!NV.qua(ds[4], NOW) && NV.qua(ds[0], NOW), 'việc đã đóng thì không bao giờ quá hạn');
   const nhieu = Array.from({ length: 9 }, (_, i) => ({ id: 'x' + i, han: iso(i), trang_thai: 'moi' }));
-  kiem(NV.locGan(nhieu, 3, NOW).sap.length === NV.TOI_DA_THE && NV.locGan(nhieu, 3, NOW).xa === 3, 'cắt ở 6 thẻ, còn lại sang bảng năm');
+  kiem(NV.locGan(nhieu, 3, NOW).sap.length === 9 && NV.locGan(nhieu, 3, NOW).xa === 0, '2.12.0: trả đủ việc gần hạn (không cắt ở 6 thẻ), giao diện chia trang');
   const ph = NV.chuanPH([{ id: 'p1', nguoi_nhan: 'khac', trang_thai: 'moi', han: iso(5) }, { id: 'p2', nguoi_nhan: 'khac', trang_thai: 'huy' }, { id: 'p3', nguoi_nhan: 'toi', trang_thai: 'moi' }, null], 'toi');
   kiem(ph.length === 1 && ph[0].ph === true, 'việc phối hợp: bỏ việc huỷ, bỏ việc mình chủ trì, gắn cờ phối hợp');
   kiem(NV.gopPH([{ id: 'p1', han: iso(1) }], ph).length === 1, 'gộp phối hợp không lặp việc đã có');

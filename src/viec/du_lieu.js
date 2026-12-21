@@ -5,7 +5,7 @@ const KHO = 'anh';   // kho tệp trên Supabase Storage
 // Hàm mới chưa có trên máy chủ (hoặc trả rỗng bất thường) thì lùi về cách hỏi cũ, không để trắng màn.
 const thieuHam = e => e && (e.code === 'PGRST202' || /Could not find the function/i.test(e.message || ''));
 
-// Danh sách việc cả năm ('toi' | 'giao'): 1 lượt viec_ds. Máy chủ chưa có hàm thì lùi về 2 lượt song song.
+// Danh sách việc chưa hoàn thành ('toi' | 'giao'): 1 lượt viec_ds (từ 2.12.0 máy chủ không trả việc đã đóng; máy chủ cũ còn trả). Máy chủ chưa có hàm thì lùi về 2 lượt song song.
 export async function dsViec(pv, toiId) {
   const r = await sb().rpc('viec_ds', { p_pv: pv });
   if (!r.error && r.data) return { viec: r.data.viec || [], ph: r.data.ph || [], gh: r.data.gh || [] };
@@ -14,6 +14,14 @@ export async function dsViec(pv, toiId) {
   if (pv === 'toi') q = q.eq('nguoi_nhan', toiId);
   const [a, b] = await Promise.all([q, pv === 'toi' ? sb().from('viec_phoi_hop').select('viec(*)').eq('nguoi_id', toiId) : { data: [] }]);
   return { viec: lay(a) || [], ph: b.error ? [] : (b.data || []).map(x => x.viec), gh: [] };
+}
+
+// 2.12.0: một trang của bảng việc theo năm; tìm, lọc, đếm ở máy chủ (viec_trang). Máy chủ chưa có hàm thì trả null.
+export async function trangViec(pv, { nam, tu, tt, trang, co }) {
+  const r = await sb().rpc('viec_trang', { p_pv: pv, p_nam: nam || null, p_tu: tu || '', p_tt: tt || '', p_trang: trang || 1, p_co: co });
+  if (!r.error && r.data) return r.data;
+  if (r.error && !thieuHam(r.error)) throw r.error;
+  return null;
 }
 
 // Chi tiết 1 việc: việc + cập nhật + người phối hợp + đề nghị gia hạn, 1 lượt viec_mo (lùi: 3 lượt song song).

@@ -32,8 +32,8 @@ kiem(/khoa_phong\(duoc_phat_thong_bao\)/.test((fs.readFileSync(require('path').j
 kiem(/danhBaNhanh\(\)/.test(kd)&&/localStorage\.getItem\(KDB\)/.test(app),'danh bạ dùng bản lưu trên máy, làm mới ngầm');
 kiem(/dongBoPush\(\);/.test(kd)&&!/dongBoPush\(true\)/.test(kd),'đăng ký push không gửi lại mỗi lần mở app (6 giờ/lần)');
 const dt=fn(vg,'async function dsToi(');
-kiem(/NV\.moDanhSach\('toi', san\)/.test(dt)&&/veBangNam\('toi', null, s\.ca\)/.test(dt)&&/rpc\('viec_ds'/.test(vd),'màn Việc: một lượt lấy cả năm, bảng năm dùng lại');
-kiem(/veBangNam\('giao', null, s\.ca\)/.test(fn(vg,'async function dsGiao(')),'màn Giao: bảng năm dùng lại dữ liệu');
+kiem(/NV\.moDanhSach\('toi', san\)/.test(dt)&&/veBangNam\('toi', s\.ca\)/.test(dt)&&/rpc\('viec_ds'/.test(vd),'màn Việc: một lượt lấy việc chưa xong; bảng năm lấy từng trang (2.12.0), máy chủ cũ thì dùng lại dữ liệu');
+kiem(/veBangNam\('giao', s\.ca\)/.test(fn(vg,'async function dsGiao(')),'màn Giao: bảng năm nhận dữ liệu đã có để dùng khi máy chủ cũ');
 
 console.log('4. Mở một việc: vẽ ngay');
 const vct=fn(vg,'async function veChiTiet');

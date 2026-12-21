@@ -38,5 +38,5 @@ kiem(/\['toi', 'Việc được giao'\], \['giao', 'Việc đã giao'\]/.test(vg
 kiem(/>Hạn hoàn thành<\/label>/.test(vg) && /<label>Tên công việc<\/label>/.test(vg) && /<label>Người chủ trì/.test(vg), 'form giao việc: Tên công việc, Người chủ trì, Hạn hoàn thành');
 kiem(/dang_lam:'Đang thực hiện'/.test(kh.replace(/\s/g, '')) || /'Đang thực hiện'/.test(kh), 'tình trạng việc: Đang thực hiện');
 kiem(/Đề nghị gia hạn/.test(vg) && /Đồng ý gia hạn/.test(vg) && /Không đồng ý/.test(vg) && /Rút đề nghị/.test(vg), 'thẻ đề nghị gia hạn đủ nút');
-kiem(/id="tviec"/.test(vg) && /id="lttv"/.test(vg) && /NV\.locViec\(/.test(vg), 'danh sách việc theo năm có ô tìm và ô lọc');
+kiem(/id="tviec"/.test(vg) && /id="lttv"/.test(vg) && /NV\.moTrangNam\(/.test(vg), 'danh sách việc theo năm có ô tìm và ô lọc (2.12.0: tìm, lọc theo từng trang)');
 ket('cau_chu');
