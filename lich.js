@@ -26,7 +26,7 @@
       sb().from("lich_truc_ky").select("*").order("tu_ngay", { ascending: false }).limit(12)
     ]);
     const doi = lay(await sb().from("doi_truc").select("*").gte("tao_luc", new Date(Date.now() - 45 * 864e5).toISOString()).order("tao_luc", { ascending: false }).limit(40)) || [];
-    return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi, dieu_chinh: [], nghi_phep: [] };
+    return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi, lap_nghi: false, loai_nghi: [], don_nghi: [] };
   }
   async function caTrongKy(tu, den) {
     return lay(await sb().from("lich_truc").select("ngay,vi_tri_id,thu_tu,nguoi_id").gte("ngay", tu).lte("ngay", den).limit(5e3)) || [];
@@ -83,12 +83,12 @@
     if (!dongY) p.p_y_kien = yKien;
     return lay(await sb().rpc(goi, p));
   }
-  async function taoNghiPhep(p) {
-    return lay(await sb().rpc("tao_nghi_phep_truc", p));
+  async function taoDonNghi(p) {
+    return lay(await sb().rpc("tao_don_nghi", p));
   }
-  async function xuLyNghiPhep(buoc, id, dongY, yKien) {
-    if (buoc === "h") return lay(await sb().rpc("huy_nghi_phep_truc", { p_id: id }));
-    const goi = { d: "duyet_nghi_phep_truc", x: "khth_xac_nhan_nghi_phep" }[buoc];
+  async function xuLyDonNghi(buoc, id, dongY, yKien) {
+    if (buoc === "h") return lay(await sb().rpc("huy_don_nghi", { p_id: id }));
+    const goi = { d: "duyet_don_nghi", x: "khth_xac_nhan_don_nghi" }[buoc];
     if (!goi) throw new Error("Bước không hợp lệ");
     const p = { p_id: id, p_dong_y: dongY };
     if (!dongY) p.p_y_kien = yKien;
@@ -158,6 +158,7 @@
     return C2;
   }
   var C = dungDanhBa({});
+  var LOAI = {};
   var danhBa = () => C;
   var idTen = (t, c = C) => (c.P.find((p) => p.ho_ten === t) || {}).id;
   var tenNgan = (id, c = C) => {
@@ -210,6 +211,7 @@
     if (cur && c.PM[cur] && !g.some((p) => p.id === cur)) g = [c.PM[cur], ...g];
     return g;
   }
+  var viTri = (id, c = C) => c.VT.find((v) => v.id === +id);
   var nhomCuaViTri = (vtId, c = C) => c.NHOM[vtId] || null;
   var tenO = (vtId, thuTu, c = C) => {
     const v = c.VT.find((x) => x.id === +vtId);
@@ -294,6 +296,7 @@
   async function moManHinh2() {
     const hom = homNay(), t = toi(), o = await moManHinh(hom, t.id);
     C = dungDanhBa(o);
+    LOAI = Object.fromEntries((o.loai_nghi || []).map((l) => [l.ma, l.ten]));
     return {
       hom,
       laQT: coQuyen("quan_tri", t),
@@ -302,85 +305,111 @@
       ky: o.ky || [],
       doi: doiDuocThay(o.doi || [], t.id, C.duocXep, coQuyen("quan_tri", t)),
       toiId: t.id,
-      dieuChinh: o.dieu_chinh || [],
-      nghiPhep: o.nghi_phep || []
+      lapNghi: !!o.lap_nghi,
+      loaiNghi: o.loai_nghi || [],
+      donNghi: o.don_nghi || []
     };
   }
-  var TRANG_THAI_NP = { cho_truong: ["Chờ trưởng bộ phận duyệt", "amb"], cho_khth: ["Chờ phòng KHTH xác nhận", "amb"], da_doi: ["Đã đổi", "grn"], tu_choi: ["Không đồng ý", "red"], huy: ["Đã hủy", ""] };
-  var DANG_CHO_NP = ["cho_truong", "cho_khth"];
-  var LY_DO_MAC_DINH = "Nghỉ phép";
-  var TOI_DA_NGAY_NP = 31;
-  function hanhDongNghiPhep(x, me) {
+  var TRANG_THAI_DN = { cho_truong: ["Chờ trưởng bộ phận duyệt", "amb"], cho_khth: ["Chờ phòng KHTH xác nhận", "amb"], da_duyet: ["Đã duyệt", "grn"], tu_choi: ["Không đồng ý", "red"], huy: ["Đã hủy", ""] };
+  var DANG_CHO_DN = ["cho_truong", "cho_khth"];
+  var LUI_TOI_DA_DN = 31;
+  function hanhDongDon(x, me) {
     const act = [];
     if (x.duyet_duoc) act.push(["d1", "Duyệt", ""], ["d0", "Không đồng ý", "sec"]);
     if (x.xac_nhan_duoc) act.push(["x1", "Xác nhận đổi lịch", ""], ["x0", "Không đồng ý", "sec"]);
-    if (x.nguoi_xep === me && DANG_CHO_NP.includes(x.trang_thai)) act.push(["h", "Hủy", "sec"]);
+    if (x.nguoi_lap === me && DANG_CHO_DN.includes(x.trang_thai)) act.push(["h", "Hủy", "sec"]);
     return act;
   }
-  var viTriNghiPhep = (dieuChinh, c = C) => {
-    const ids = new Set((dieuChinh || []).map((d) => d.vi_tri_id));
-    return c.VT.filter((v) => ids.has(v.id));
+  var khoaCua = (id, c = C) => (c.PM[id] || {}).khoa || null;
+  var nguoiNghiDuoc = (me, c = C) => {
+    const k = khoaCua(me, c);
+    return k ? c.P.filter((p) => p.khoa === k) : [];
   };
-  var nguoiNghiDuoc = (vt, c = C) => ungVienNhom(vt, c);
-  function dongCaNghiPhep(x, c = C) {
-    const theoNgay = {};
-    (x.ca_moi || []).forEach((r) => {
-      (theoNgay[r.ngay] = theoNgay[r.ngay] || []).push(r);
-    });
-    return Object.keys(theoNgay).sort().map((n) => dm(n) + ": " + theoNgay[n].sort((a, b) => a.thu_tu - b.thu_tu).map((r) => nguoiTrongO(x.vi_tri_id, r.thu_tu, r.nguoi_id, c)).join(", "));
+  function nguoiThayDuoc(vt, cur, nguoiNghi, me, c = C) {
+    const k = khoaCua(me, c), nghe = vt.nghe_nghiep || [], cho = vt.nguoi_cho_phep || [];
+    const g = c.P.filter((p) => p.khoa === k && !p.khong_truc && p.id !== nguoiNghi && (!nghe.length || nghe.includes(p.nghe_nghiep_ma)) && (!cho.length || cho.includes(p.id)));
+    return cur && cur !== nguoiNghi && c.PM[cur] && !g.some((p) => p.id === cur) ? [c.PM[cur], ...g] : g;
   }
-  function bangNghiPhep(mAll, vt, dsNgay, nguoiNghi) {
+  var ngayKhoang = (tu, den) => tu === den ? dm(tu) : `${dm(tu)} – ${dm(den)}`;
+  var moTaDon = (x, c = C) => `${hoTen(x.nguoi_nghi, c)} · ${tenLoai(x.loai_nghi_ma)} ${ngayKhoang(x.tu_ngay, x.den_ngay)}`;
+  var tenLoai = (ma) => LOAI[ma] || "Nghỉ";
+  function dongCaDon(x, c = C) {
+    const out = [];
+    (x.ca || []).forEach((v) => {
+      const theoNgay = {};
+      (v.ca_moi || []).forEach((r) => {
+        (theoNgay[r.ngay] = theoNgay[r.ngay] || []).push(r);
+      });
+      Object.keys(theoNgay).sort().forEach((n) => out.push(`${c.tenViTri[v.vi_tri_id] || ""} ${dm(n)}: ` + theoNgay[n].sort((a, b) => a.thu_tu - b.thu_tu).map((r) => nguoiTrongO(v.vi_tri_id, r.thu_tu, r.nguoi_id, c)).join(", ")));
+    });
+    return out;
+  }
+  function caCuaNguoiNghi(mAll, nguoiNghi, tu, den, hom = homNay()) {
+    const bd = tu > hom ? tu : hom, r = {};
+    for (const [k, v] of Object.entries(mAll)) {
+      const [n, vt] = k.split("|");
+      if (v === nguoiNghi && n >= bd && n <= den) (r[vt] = r[vt] || /* @__PURE__ */ new Set()).add(n);
+    }
+    return Object.keys(r).map(Number).sort((a, b) => a - b).map((vt) => [vt, [...r[vt]].sort()]);
+  }
+  function bangDon(mAll, ca, nguoiNghi, c = C) {
     const goc = {}, m = {};
-    dsNgay.forEach((n) => {
-      for (let i = 0; i < vt.so_nguoi; i++) {
-        const k = `${n}|${vt.id}|${i}`, v = mAll[k] || null;
-        goc[k] = v;
-        m[k] = v === nguoiNghi ? null : v;
-      }
+    ca.forEach(([vtId, ds]) => {
+      const vt = c.VT.find((v) => v.id === vtId), so = vt ? vt.so_nguoi : 1;
+      ds.forEach((n) => {
+        for (let i = 0; i < so; i++) {
+          const k = `${n}|${vtId}|${i}`, v = mAll[k] || null;
+          goc[k] = v;
+          m[k] = v === nguoiNghi ? null : v;
+        }
+      });
     });
     return { goc, m };
   }
-  var thanhCaNghiPhep = (m, vt) => Object.entries(m).filter(([k, v]) => v && +k.split("|")[1] === vt.id).map(([k, v]) => {
-    const [ngay, , tt] = k.split("|");
-    return { ngay, thu_tu: +tt, nguoi_id: v };
+  var thanhCaDon = (m) => Object.keys(m).sort().map((k) => {
+    const [ngay, vt, tt] = k.split("|");
+    return { vi_tri_id: +vt, ngay, thu_tu: +tt, nguoi_id: m[k] || null };
   });
-  function kiemNghiPhep(f, hom = homNay(), c = C) {
-    if (!f.vt) return "Chọn vị trí trực";
+  function kiemDon(f, hom = homNay(), c = C) {
     if (!f.nguoiNghi) return "Chọn người nghỉ";
+    if (!f.loai) return "Chọn loại nghỉ";
     if (!f.tu || !f.den) return "Chọn ngày";
     if (f.den < f.tu) return "Đến ngày phải sau từ ngày";
-    if (f.tu < hom) return "Không điều chỉnh được ca của ngày đã qua";
-    const ds = days(f.tu, f.den);
-    if (ds.length > TOI_DA_NGAY_NP) return `Mỗi lần điều chỉnh tối đa ${TOI_DA_NGAY_NP} ngày`;
-    if (!String(f.lyDo || "").trim()) return "Nhập lý do";
-    const m = f.m || {}, goc = f.goc || {}, o = (mm, n) => Array.from({ length: f.vt.so_nguoi }, (_, i) => mm[`${n}|${f.vt.id}|${i}`]).filter(Boolean);
-    if (!ds.some((n) => o(goc, n).includes(f.nguoiNghi))) return `${hoTen(f.nguoiNghi, c)} không có ca ${f.vt.ten} trong các ngày đã chọn`;
-    for (const n of ds) {
-      const ids = o(m, n);
-      if (ids.includes(f.nguoiNghi)) return `${hoTen(f.nguoiNghi, c)} nghỉ, không xếp ca ngày ${dm(n)}`;
-      if (new Set(ids).size !== ids.length) return `Ngày ${dm(n)} có một người trực hai ô`;
+    if (f.tu < add(hom, -LUI_TOI_DA_DN)) return `Chỉ ghi đơn nghỉ trong vòng ${LUI_TOI_DA_DN} ngày đã qua`;
+    if (days(f.tu, f.den).length > 366) return "Mỗi đơn tối đa 366 ngày";
+    if (String(f.lyDo || "").length > 300) return "Lý do tối đa 300 ký tự";
+    const m = f.m || {}, nhom = {};
+    for (const [k, v] of Object.entries(m)) {
+      if (!v) continue;
+      const [n, vt] = k.split("|");
+      if (v === f.nguoiNghi) return `${hoTen(f.nguoiNghi, c)} nghỉ, không xếp ca ngày ${dm(n)}`;
+      const g = n + "|" + vt;
+      if ((nhom[g] = nhom[g] || /* @__PURE__ */ new Set()).has(v)) return `Ngày ${dm(n)} có một người trực hai ô`;
+      nhom[g].add(v);
     }
-    if (!nguoiThayDoi(goc, m).length) return "Lịch chưa thay đổi";
     return null;
   }
-  function canhBaoNghiPhep(mAll, m, dsNgay, c = C) {
-    const moi = { ...mAll, ...m };
-    return dsNgay.map((n) => [n, canhBao(moi, n, c).filter((w) => !canhBao(mAll, n, c).includes(w))]).filter(([, w]) => w.length);
+  function canhBaoDon(mAll, m, c = C) {
+    const moi = { ...mAll, ...m }, ds = [...new Set(Object.keys(m).map((k) => k.split("|")[0]))].sort();
+    return ds.map((n) => [n, canhBao(moi, n, c).filter((w) => !canhBao(mAll, n, c).includes(w))]).filter(([, w]) => w.length);
   }
-  var moCaNghiPhep = async (tu, den) => thanhBang(await caTrongKy(tu, den));
-  function guiNghiPhep(f) {
-    const loi = kiemNghiPhep(f);
+  async function moCaDon(tu, den, hom = homNay()) {
+    const bd = tu > hom ? tu : hom;
+    return bd > den ? {} : thanhBang(await caTrongKy(bd, den));
+  }
+  function guiDon(f) {
+    const loi = kiemDon(f);
     if (loi) throw new Error(loi);
-    return taoNghiPhep({
-      p_vi_tri: f.vt.id,
+    return taoDonNghi({
       p_nguoi_nghi: f.nguoiNghi,
+      p_loai: f.loai,
       p_tu: f.tu,
       p_den: f.den,
-      p_ly_do: String(f.lyDo).trim(),
-      p_ca: thanhCaNghiPhep(f.m, f.vt)
+      p_ly_do: String(f.lyDo || "").trim() || null,
+      p_ca: thanhCaDon(f.m || {})
     });
   }
-  var xuLyNghiPhep2 = (ma, id, yKien) => xuLyNghiPhep(ma[0], id, ma[1] === "1", yKien);
+  var xuLyDon = (ma, id, yKien) => xuLyDonNghi(ma[0], id, ma[1] === "1", yKien);
   function viTriSuaDuoc(c = C, me = toi()) {
     if (!me) return [];
     const coNhom = c.VT.filter((v) => v.nhom === "truc");
@@ -474,13 +503,13 @@
     khung().innerHTML = "Đang tải…";
     try {
       const s = S = await moManHinh2(), vtn = danhBa().tenViTri;
-      khung().innerHTML = nghiPhepHtml(s, vtn) + doiHtml(s, vtn) + `<div class="luoi l2"><div class="card"><h3>Ca trực sắp tới</h3>${s.caCuaToi.map((r) => `<div class="row" style="justify-content:space-between;padding:4px 0"><b>${thuNgay(r.ngay)}</b><span>${esc(moTaCa(r.vi_tri_id, r.thu_tu))} ${r.ngay > s.hom ? `<button class="sec" style="padding:4px 10px;font-size:13px" data-dt="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}"><i class="ic" data-i="lam-moi"></i> Đổi trực</button>` : ""}</span></div>`).join("") || '<p class="mut">Chưa có ca nào được công bố.</p>'}</div>
+      khung().innerHTML = donNghiHtml(s) + doiHtml(s, vtn) + `<div class="luoi l2"><div class="card"><h3>Ca trực sắp tới</h3>${s.caCuaToi.map((r) => `<div class="row" style="justify-content:space-between;padding:4px 0"><b>${thuNgay(r.ngay)}</b><span>${esc(moTaCa(r.vi_tri_id, r.thu_tu))} ${r.ngay > s.hom ? `<button class="sec" style="padding:4px 10px;font-size:13px" data-dt="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}"><i class="ic" data-i="lam-moi"></i> Đổi trực</button>` : ""}</span></div>`).join("") || '<p class="mut">Chưa có ca nào được công bố.</p>'}</div>
     <div class="card"><h3>Lịch trực toàn viện</h3>${s.ky.map((k) => `<div class="row" style="justify-content:space-between;padding:6px 0"><span>${dm(k.tu_ngay)} – ${dm(k.den_ngay)} ${nutKy(k)}</span><span><button class="sec" data-xem="${k.id}"><i class="ic" data-i="xem"></i> Xem</button> ${s.duocXep ? `<button data-sua="${k.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ""} ${s.laQT ? `<button class="dng" data-xoa="${k.id}"><i class="ic" data-i="xoa"></i> Xóa</button>` : ""}</span></div>`).join("") || '<p class="mut">Chưa có kỳ lịch.</p>'}
     ${s.duocXep ? '<button class="full" id="moiky"><i class="ic" data-i="lich"></i> Tạo kỳ lịch mới</button>' : ""}
     ${suaNhomDuoc() ? '<button class="sec full" id="nhomtua" style="margin-top:8px"><i class="ic" data-i="nguoi"></i> Nhóm tua trực</button>' : ""}
-    ${s.dieuChinh.length ? '<button class="sec full" id="nghiphep" style="margin-top:8px"><i class="ic" data-i="lich"></i> Nghỉ phép</button>' : ""}</div></div>`;
+    ${s.lapNghi ? '<button class="sec full" id="nghiphep" style="margin-top:8px"><i class="ic" data-i="lich"></i> Nghỉ phép</button>' : ""}</div></div>`;
       ganDoi();
-      ganNghiPhep();
+      ganDonNghi();
       $$("[data-dt]").forEach((b) => b.onclick = () => moMan(() => formDoi(b.dataset.dt)));
       const kmap = Object.fromEntries(s.ky.map((k) => [k.id, k]));
       $$("[data-xem]").forEach((b) => b.onclick = () => moMan(() => xem(kmap[b.dataset.xem])));
@@ -488,7 +517,7 @@
       $$("[data-xoa]").forEach((b) => b.onclick = () => xoaKy3(kmap[b.dataset.xoa]));
       if ($("#moiky")) $("#moiky").onclick = () => moMan(() => kyMoi(s.ky));
       if ($("#nhomtua")) $("#nhomtua").onclick = () => moMan(() => manNhom());
-      if ($("#nghiphep")) $("#nghiphep").onclick = () => moMan(() => formNghiPhep(s));
+      if ($("#nghiphep")) $("#nghiphep").onclick = () => moMan(() => formDonNghi(s));
     } catch (e) {
       khung().innerHTML = baoLoi(e);
     }
@@ -647,28 +676,33 @@
     const t = tenO(vtId, i);
     return t ? `<div class="mut" style="font-size:13px;margin-top:4px">${esc(t)}</div>` : "";
   };
-  function nghiPhepHtml(s, vtn) {
-    if (!s.nghiPhep.length) return "";
+  function donNghiHtml(s) {
+    if (!s.donNghi.length) return "";
     const ht = (id) => esc(hoTen(id));
-    const cards = s.nghiPhep.map((x) => {
-      const t = TRANG_THAI_NP[x.trang_thai] || [x.trang_thai, ""], act = hanhDongNghiPhep(x, s.toiId);
-      const ngay = x.tu_ngay === x.den_ngay ? dm(x.tu_ngay) : `${dm(x.tu_ngay)} – ${dm(x.den_ngay)}`;
-      return `<div class="card" style="border-left:5px solid var(--gold)"><div class="row" style="justify-content:space-between"><b><i class="ic" data-i="lich"></i> ${ht(x.nguoi_nghi)} nghỉ ${ngay}</b><span class="tag ${t[1]}">${t[0]}</span></div>
-      <div class="mut">${esc(vtn[x.vi_tri_id] || "")}<br>${dongCaNghiPhep(x).map(esc).join("<br>")}<br>Lý do: ${esc(x.ly_do)}<br>Người lập: ${ht(x.nguoi_xep)}${x.y_kien_tu_choi ? '<br><span style="color:var(--red)">' + esc(x.y_kien_tu_choi) + "</span>" : ""}</div>
+    const cards = s.donNghi.map((x) => {
+      const t = TRANG_THAI_DN[x.trang_thai] || [x.trang_thai, ""], act = hanhDongDon(x, s.toiId);
+      const dong = [
+        ...dongCaDon(x).map(esc),
+        x.ly_do ? "Lý do: " + esc(x.ly_do) : "",
+        "Người lập: " + ht(x.nguoi_lap),
+        x.y_kien_tu_choi ? '<span style="color:var(--red)">' + esc(x.y_kien_tu_choi) + "</span>" : ""
+      ].filter(Boolean);
+      return `<div class="card" style="border-left:5px solid var(--gold)"><div class="row" style="justify-content:space-between"><b><i class="ic" data-i="lich"></i> ${esc(moTaDon(x))}</b><span class="tag ${t[1]}">${t[0]}</span></div>
+      <div class="mut">${dong.join("<br>")}</div>
       ${act.length ? `<div class="row" style="margin-top:8px">${act.map((a) => `<button class="${a[2]}" data-np="${a[0]}|${x.id}">${a[1]}</button>`).join("")}</div>` : ""}</div>`;
     }).join("");
-    return `<div class="card" style="padding:10px 12px 2px"><h3>Nghỉ phép</h3>${cards}</div>`;
+    return `<div class="card" style="padding:10px 12px 2px"><h3>Đơn nghỉ</h3>${cards}</div>`;
   }
-  function ganNghiPhep() {
+  function ganDonNghi() {
     $$("[data-np]").forEach((b) => b.onclick = async () => {
       const [ma, id] = b.dataset.np.split("|");
       let yKien = null;
       if (ma.endsWith("0")) yKien = prompt("Lý do (không bắt buộc):") || null;
       if (ma === "x1" && !confirm("Xác nhận đổi lịch trực?")) return;
-      if (ma === "h" && !confirm("Hủy đề nghị này?")) return;
+      if (ma === "h" && !confirm("Hủy đơn này?")) return;
       b.disabled = true;
       try {
-        await xuLyNghiPhep2(ma, id, yKien);
+        await xuLyDon(ma, id, yKien);
       } catch (e) {
         b.disabled = false;
         return toast("Lỗi: " + e.message);
@@ -677,84 +711,63 @@
       ve();
     });
   }
-  function formNghiPhep(s) {
-    const dsVt = viTriNghiPhep(s.dieuChinh), mai = add(homNay(), 1);
-    if (!dsVt.length) {
-      khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><p class="mut">Không có vị trí trực nào được điều chỉnh.</p></div>`;
-      $("#lui").onclick = quayLai;
-      return;
-    }
+  function formDonNghi(s) {
+    const dsNguoi = nguoiNghiDuoc(s.toiId), mai = add(homNay(), 1);
     khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><h3><i class="ic" data-i="lich"></i> Nghỉ phép</h3>
-   <label>Vị trí trực</label><select id="npvt">${dsVt.map((v) => `<option value="${v.id}">${esc(v.ten)}</option>`).join("")}</select>
-   <label>Người nghỉ</label><select id="npng"></select>
+   <label>Người nghỉ</label><select id="npng"><option value="">Chọn</option>${dsNguoi.map((p) => `<option value="${p.id}">${esc(p.ho_ten)}</option>`).join("")}</select>
+   <label>Loại nghỉ</label><select id="nplo">${s.loaiNghi.map((l) => `<option value="${esc(l.ma)}">${esc(l.ten)}</option>`).join("")}</select>
    <label>Từ ngày</label><input id="nptu" type="date" value="${mai}">
    <label>Đến ngày</label><input id="npden" type="date" value="${mai}">
-   <label>Lý do</label><input id="npld" value="${esc(LY_DO_MAC_DINH)}"></div>
+   <label>Lý do</label><input id="npld" maxlength="300"></div>
    <div id="npca"></div>
    <div class="card"><button class="full" id="npgui"><i class="ic" data-i="gui"></i> Gửi</button><p class="mut" id="loi"></p></div>`;
     $("#lui").onclick = quayLai;
     let F = null, luot = 0;
-    const vtChon = () => dsVt.find((v) => v.id === +$("#npvt").value);
-    const dienNguoi = () => {
-      const vt = vtChon(), cu = $("#npng").value;
-      $("#npng").innerHTML = '<option value="">Chọn</option>' + nguoiNghiDuoc(vt).map((p) => `<option value="${p.id}"${p.id === cu ? " selected" : ""}>${esc(p.ho_ten)}${p.khoa ? " · " + esc(khoaNgan(p.khoa)) : ""}</option>`).join("");
-    };
     const veBang = async () => {
-      const vt = vtChon(), nguoiNghi = $("#npng").value, tu = $("#nptu").value, den = $("#npden").value, l = ++luot;
+      const nguoiNghi = $("#npng").value, tu = $("#nptu").value, den = $("#npden").value, l = ++luot;
       F = null;
       $("#loi").textContent = "";
-      if (!nguoiNghi || !tu || !den || den < tu) {
-        $("#npca").innerHTML = "";
-        return;
-      }
-      const ds = days(tu, den);
-      if (ds.length > TOI_DA_NGAY_NP) {
-        $("#npca").innerHTML = "";
-        $("#loi").textContent = `Mỗi lần điều chỉnh tối đa ${TOI_DA_NGAY_NP} ngày`;
-        return;
-      }
+      $("#npca").innerHTML = "";
+      if (!nguoiNghi || !tu || !den || den < tu) return;
       $("#npca").innerHTML = '<div class="card">Đang tải…</div>';
       let mAll;
       try {
-        mAll = await moCaNghiPhep(tu, den);
+        mAll = await moCaDon(tu, den);
       } catch (e) {
         if (l === luot && $("#npca")) $("#npca").innerHTML = baoLoi(e);
         return;
       }
       if (l !== luot || !$("#npca")) return;
-      const b = bangNghiPhep(mAll, vt, ds, nguoiNghi);
-      F = { vt, nguoiNghi, tu, den, mAll, goc: b.goc, m: b.m };
-      const uv = (cur) => ungVien(vt, cur, false).filter((p) => p.id !== nguoiNghi);
-      const o = (k) => `<option value="">Trống</option>${uv(F.m[k]).map((p) => `<option value="${p.id}"${p.id === F.m[k] ? " selected" : ""}>${esc(tenNgan(p.id))} · ${esc(khoaNgan(p.khoa))}</option>`).join("")}`;
-      $("#npca").innerHTML = ds.map((n) => `<div class="card"><h3>${thuNgay(n)}</h3>${Array.from({ length: vt.so_nguoi }, (_, i) => {
-        const k = `${n}|${vt.id}|${i}`;
-        return nhanO(vt.id, i) + `<select data-npk="${k}" style="margin-bottom:4px">${o(k)}</select>`;
-      }).join("")}</div>`).join("");
+      const ca = caCuaNguoiNghi(mAll, nguoiNghi, tu, den), b = bangDon(mAll, ca, nguoiNghi);
+      F = { nguoiNghi, tu, den, mAll, goc: b.goc, m: b.m };
+      const o = (vt, k) => `<option value="">Trống</option>${nguoiThayDuoc(vt, F.m[k], nguoiNghi, s.toiId).map((p) => `<option value="${p.id}"${p.id === F.m[k] ? " selected" : ""}>${esc(tenNgan(p.id))}</option>`).join("")}`;
+      $("#npca").innerHTML = ca.map(([vtId, ds]) => {
+        const vt = viTri(vtId);
+        return ds.map((n) => `<div class="card"><h3>${esc(vt.ten)} · ${thuNgay(n)}</h3>${Array.from({ length: vt.so_nguoi }, (_, i) => {
+          const k = `${n}|${vtId}|${i}`;
+          return nhanO(vtId, i) + `<select data-npk="${k}" style="margin-bottom:4px">${o(vt, k)}</select>`;
+        }).join("")}</div>`).join("");
+      }).join("");
       $$("[data-npk]").forEach((x) => x.onchange = () => {
         F.m[x.dataset.npk] = x.value || null;
       });
     };
-    $("#npvt").onchange = () => {
-      dienNguoi();
-      veBang();
-    };
     ["#npng", "#nptu", "#npden"].forEach((id) => {
       $(id).onchange = veBang;
     });
-    dienNguoi();
     $("#npgui").onclick = async () => {
-      const nut = $("#npgui"), lyDo = $("#npld").value;
+      const nut = $("#npgui"), g = { nguoiNghi: $("#npng").value, loai: $("#nplo").value, tu: $("#nptu").value, den: $("#npden").value, lyDo: $("#npld").value };
       if (!F) {
-        $("#loi").textContent = kiemNghiPhep({ vt: vtChon(), nguoiNghi: $("#npng").value, tu: $("#nptu").value, den: $("#npden").value, lyDo }) || "Chưa có ca để xếp";
+        $("#loi").textContent = kiemDon(g) || "Đang tải lịch trực";
         return;
       }
-      const f = { ...F, lyDo, m: { ...F.m } };
-      const loi = kiemNghiPhep(f);
+      const f = { ...F, ...g, m: { ...F.m } };
+      const loi = kiemDon(f);
       if (loi) {
         $("#loi").textContent = loi;
         return;
       }
-      const cb = canhBaoNghiPhep(f.mAll, f.m, days(f.tu, f.den));
+      const cb = canhBaoDon(f.mAll, f.m);
       if (cb.length && !await hop(
         "Sai quy tắc trực",
         cb.map(([n, w]) => `${thuNgay(n)}: ${w.join(" · ")}`),
@@ -763,7 +776,7 @@
       $("#loi").textContent = "";
       nut.disabled = true;
       try {
-        await guiNghiPhep(f);
+        await guiDon(f);
       } catch (e) {
         if ($("#npgui")) {
           $("#npgui").disabled = false;

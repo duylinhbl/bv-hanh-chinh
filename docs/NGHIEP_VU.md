@@ -2339,3 +2339,20 @@ Bối cảnh: tài xế Võ Thành Thực nghỉ phép 23–25/12; lịch tài x
 **Tên ô của vị trí (`vi_tri_truc.nhan_o`)**: Tài xế = Trực chính, Trực phụ (thu_tu 0, 1). Ghi chữ "TC", "TP/B" trong tin cũ của anh Linh là cách gọi tắt của hai ô này.
 
 **Người nhận thông báo**: `nguoi_nhan_thong_bao(toàn viện, khoa, toàn bộ nhân viên, trừ người)`. Không tick "Toàn bộ nhân viên": chỉ người có chức danh `duoc_nhan_tb_khoa` (lãnh đạo khoa/phòng, gồm BGĐ, trưởng/phó/phụ trách khoa, phòng, ĐD trưởng khoa, tổ trưởng). Tick: mọi người có tài khoản. Tin chờ duyệt giữ lựa chọn trên `thong_bao.toan_bo_nhan_vien`.
+
+## 2.14.0 – Đơn nghỉ cho mọi nhân viên (21/12/2026)
+
+Anh Linh 21/12: nghỉ không cần có ca trực, "ko có ca nghỉ vẫn ghi nhận chấm công"; "khoa nào khoa đó thấy"; "chọn tài xế thì chỉ có tx thôi, còn chọn đ d thì show chức danh đ d"; "Tui và Thảo chỉ thấy phòng mình thôi, ko chơi cả viện". Bảng công là chức năng riêng của phòng TCKT, làm sau; đơn nghỉ là sườn cho bảng công.
+
+**Đơn nghỉ (`don_nghi`, thay `nghi_phep_truc`)**
+- Một đơn: một người nghỉ, một loại nghỉ (`dm_loai_nghi`), từ ngày đến ngày (tối đa 366 ngày, ghi bù tối đa 31 ngày đã qua), lý do không bắt buộc. Một người không có hai đơn còn hiệu lực trùng ngày.
+- Bảng công đọc đơn `trang_thai = 'da_duyet'` theo người, theo ngày.
+- Loại nghỉ để sẵn 4 loại tạm: Nghỉ phép năm, Nghỉ ốm, Nghỉ việc riêng, Nghỉ không lương. Chỉnh theo bảng công anh Linh đưa.
+- Ai lập: người có quyền `dieu_chinh_truc` (tên mới "Lập đơn nghỉ") của khoa/phòng mình, chỉ cho người cùng khoa/phòng. Quản trị cũng chỉ lập cho khoa/phòng mình.
+- Trưởng bộ phận của khoa/phòng người nghỉ duyệt. Người lập là trưởng bộ phận thì bỏ bước duyệt. Không ai tự duyệt đơn của chính mình (trưởng bộ phận nghỉ thì quản trị duyệt).
+- Có ca trực: các ô người nghỉ có tên từ hôm nay đến ngày cuối của đơn (mọi vị trí, `don_nghi_ca`, mỗi vị trí một dòng) phải xếp lại; trưởng bộ phận duyệt xong thì phòng KHTH xác nhận, lịch mới đổi. Ngày đã qua giữ nguyên lịch.
+- Không có ca: trưởng bộ phận duyệt là xong.
+
+**Chọn người thay**: cùng khoa/phòng người lập, tham gia trực, đúng nghề của vị trí (`vi_tri_truc.nghe_nghiep`), trong danh sách cho phép nếu vị trí có. Người đang có tên ở ô đó luôn có trong danh sách. Máy chủ không chặn theo nghề.
+
+**Nghề của vị trí** (theo lịch thật tới 17/12 và anh Linh 21/12): Trực viện: bác sĩ. KT Ngoại: điều dưỡng (đang là anh Phạm Thanh Cảnh). Siêu âm / X-quang: bác sĩ, KTV hình ảnh. ĐD Cấp cứu: điều dưỡng. Nội: điều dưỡng, y sĩ. Nhi, Ngoại: điều dưỡng. Sản: hộ sinh. XN: KTV xét nghiệm. Tài xế: lái xe. IT: công nghệ thông tin. Trực lãnh đạo giữ danh sách cho phép. Vị trí ngoài giờ (giặt đồ, viện phí, tiêm ngừa): không lọc nghề.

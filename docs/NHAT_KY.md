@@ -2,7 +2,22 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 2.13.0 (21/12/2026, chưa đưa lên)
+## 2.14.0 (21/12/2026, chưa đưa lên)
+
+**Đơn nghỉ cho mọi nhân viên.** Anh Linh 21/12: "khoa, phòng nào của khoa phòng đó thấy nhân sự … mà ông cho chọn tài xế sao nó show hết viện vậy? Nếu chọn tài xế thì chỉ có tx thôi, còn chọn đ d thì show chức danh đ d"; "ko cần thiết phải có ca, ko có ca nghỉ vẫn ghi nhận chấm công nhé, vì sắp tới tui đưa bản công dô"; "Tạm màn trực đi … h chỉ build cái sườn trước. Tui và Thảo chỉ thấy phòng mình thôi, ko chơi cả viện nhé".
+- Nút Nghỉ phép ở màn Trực mở form mới: Người nghỉ (chỉ người cùng khoa/phòng với người lập), Loại nghỉ, Từ ngày, Đến ngày, Lý do (không bắt buộc). Không chọn vị trí trực trước nữa.
+- Người nghỉ có ca trực trong các ngày nghỉ (từ hôm nay trở đi, mọi vị trí) thì app hiện các ca đó, ô của người nghỉ để trống. Ô chọn người thay chỉ có người cùng khoa/phòng, đúng nghề của vị trí (Tài xế chỉ hiện tài xế). Không có ca thì gửi luôn.
+- Luồng: lập → trưởng bộ phận duyệt; có ca thì phòng KHTH xác nhận rồi lịch đổi; không có ca thì duyệt là xong. Người lập là trưởng bộ phận thì bỏ bước duyệt. Không ai tự duyệt đơn của chính mình.
+- Ghi bù được đơn nghỉ trong 31 ngày đã qua (ngày đã qua không đổi lịch trực). Mỗi đơn tối đa 366 ngày.
+- Danh mục loại nghỉ riêng, để sẵn 4 loại tạm (phép năm, ốm, việc riêng, không lương) chờ bảng công.
+- Quyền "Điều chỉnh ca trực" đổi tên thành "Lập đơn nghỉ" (giữ mã, giữ người đã có quyền, gồm chị Thảo).
+- Thẻ "Đơn nghỉ" ở màn Trực ghi người, loại nghỉ, ngày, ca sau điều chỉnh, người lập, trạng thái; nút theo bước như 2.13.0.
+
+**Kiểm thử**: `tests/v2140.test.js` (người được chọn theo khoa và nghề, ca phải xếp lại, kiểm form, nút theo bước, tham số gửi máy chủ, máy chủ cũ, kiểm tĩnh SQL và giao diện); `v2130` bỏ phần nghỉ phép cũ. `kiem_thu()` viết lại A40, A41 cho đơn nghỉ, thêm A42 (mã nghề của vị trí có trong danh mục, còn loại nghỉ dùng được). Tệp SQL đã chạy trên CSDL thử: đề nghị 2.13.0 của Thực 23–25/12 đang chờ được chuyển sang đơn nghỉ rồi đi tiếp trọn luồng mới (anh Linh duyệt → KHTH xác nhận → lịch 23–25/12 đúng ý anh), RLS (khoa khác không thấy), chặn lập cho khoa khác. Phần 9 của tệp tự chạy trọn luồng (có ca, không có ca, trưởng bộ phận tự lập, trùng đơn, khoa khác) trên ca giả năm 2099 rồi hoàn tác.
+**CSDL**: `supabase/sql/2.14.0_don_nghi.sql`. Bảng `don_nghi`, `don_nghi_ca`, `dm_loai_nghi`; cột `vi_tri_truc.nghe_nghiep`; hàm `tao_don_nghi`, `duyet_don_nghi`, `khth_xac_nhan_don_nghi`, `huy_don_nghi`, `xem_don_nghi`, `mo_ta_don_nghi`, `ds_duyet_don_nghi`; thay `lich_truc_mo`, `kiem_thu`. Xoá 6 hàm nghỉ phép 2.13.0; bảng `nghi_phep_truc` đổi tên `sao_luu_nghi_phep_truc_2140` sau khi chuyển dữ liệu. Định nghĩa cũ ở `sao_luu_ham_2140`.
+**Quay lại**: chạy khối HOÀN TÁC cuối tệp SQL (đơn lập ở 2.14.0 mất; đề nghị chuyển từ 2.13.0 về lại bảng cũ), rồi đưa main về f161b6b (2.13.0).
+
+## 2.13.0 (21/12/2026)
 
 **Nghỉ phép, điều chỉnh ca trực.** Anh Linh 21/12: "tài xế Thực nghỉ phép 3 ngày thứ 4-5-6 thì lịch trực thay đổi … Bồ nghĩ cách cho tui và thảo cập nhật được trên app"; "tạo 1 nút nghỉ phép"; "trưởng khoa, điều dưỡng trưởng khoa và trưởng phòng và 1 số người có quyền ví dụ như Thảo sẽ xếp lịch nhé, sau khi xếp xong trưởng bộ phận duyệt rồi mới tới ông khth xác nhận đổi lịch trực".
 - Màn Trực có nút Nghỉ phép (hiện cho người có quyền Điều chỉnh ca trực, và quản trị). Chọn vị trí, người nghỉ, từ ngày, đến ngày, lý do; app hiện ca của vị trí đó trong các ngày nghỉ, ô của người nghỉ để trống để chọn người thay, các ô khác sửa được (đổi trực chính, trực phụ).

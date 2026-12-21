@@ -23,6 +23,7 @@ export function dungDanhBa(o) {
   return C;
 }
 let C = dungDanhBa({});
+let LOAI = {};   // mã loại nghỉ → tên (dm_loai_nghi), nạp khi mở màn
 export const danhBa = () => C;
 export const datDanhBa = c => { C = c; };
 const idTen = (t, c = C) => (c.P.find(p => p.ho_ten === t) || {}).id;
@@ -74,6 +75,7 @@ export function ungVien(vt, cur, tatCa, c = C) {
   if (cur && c.PM[cur] && !g.some(p => p.id === cur)) g = [c.PM[cur], ...g];
   return g;
 }
+export const viTri = (id, c = C) => c.VT.find(v => v.id === +id);
 export const nhomCuaViTri = (vtId, c = C) => c.NHOM[vtId] || null;
 // 2.13.0: tên từng ô của vị trí (vi_tri_truc.nhan_o), vd Tài xế: Trực chính, Trực phụ. Vị trí không đặt tên ô thì rỗng.
 export const tenO = (vtId, thuTu, c = C) => { const v = c.VT.find(x => x.id === +vtId); return (v && v.nhan_o && v.nhan_o[+thuTu]) || ''; };
@@ -135,93 +137,113 @@ export function nguoiDoiDuoc(q, me, c = C) {
 export async function moManHinh() {
   const hom = homNay(), t = toi(), o = await DL.moManHinh(hom, t.id);
   C = dungDanhBa(o);
+  LOAI = Object.fromEntries((o.loai_nghi || []).map(l => [l.ma, l.ten]));
   return {
     hom, laQT: coQuyen('quan_tri', t), duocXep: C.duocXep, caCuaToi: o.mine || [], ky: o.ky || [],
     doi: doiDuocThay(o.doi || [], t.id, C.duocXep, coQuyen('quan_tri', t)), toiId: t.id,
-    dieuChinh: o.dieu_chinh || [], nghiPhep: o.nghi_phep || [],
+    lapNghi: !!o.lap_nghi, loaiNghi: o.loai_nghi || [], donNghi: o.don_nghi || [],
   };
 }
 
-/* ---------- Nghỉ phép, điều chỉnh ca (2.13.0) ----------
-   Anh Duy Linh 21/12: người có quyền của khoa/phòng phụ trách vị trí xếp lại ca → trưởng bộ phận duyệt
-   → phòng KHTH xác nhận thì lịch mới đổi. Người lập là trưởng bộ phận thì bỏ bước duyệt.
-   Máy chủ quyết định quyền và người duyệt (tao_nghi_phep_truc…); ở đây chỉ dựng bảng, kiểm form, chọn nút. */
-export const TRANG_THAI_NP = { cho_truong: ['Chờ trưởng bộ phận duyệt', 'amb'], cho_khth: ['Chờ phòng KHTH xác nhận', 'amb'], da_doi: ['Đã đổi', 'grn'], tu_choi: ['Không đồng ý', 'red'], huy: ['Đã hủy', ''] };
-export const DANG_CHO_NP = ['cho_truong', 'cho_khth'];
-export const LY_DO_MAC_DINH = 'Nghỉ phép';
-export const TOI_DA_NGAY_NP = 31;
-// Nút trên 1 đề nghị: [mã, nhãn, kiểu]. Mã: d1/d0 trưởng bộ phận, x1/x0 phòng KHTH, h người lập hủy.
+/* ---------- Đơn nghỉ (2.14.0) ----------
+   Anh Duy Linh 21/12: nghỉ ghi cho mọi nhân viên (bảng công đọc sau), có ca trực thì xếp người thay;
+   ai lập cũng chỉ thấy người khoa/phòng mình; chọn người thay đúng nghề của vị trí.
+   Máy chủ quyết định quyền, người duyệt và các ô phải xếp lại (tao_don_nghi…); ở đây chỉ dựng bảng, kiểm form, chọn nút. */
+export const TRANG_THAI_DN = { cho_truong: ['Chờ trưởng bộ phận duyệt', 'amb'], cho_khth: ['Chờ phòng KHTH xác nhận', 'amb'], da_duyet: ['Đã duyệt', 'grn'], tu_choi: ['Không đồng ý', 'red'], huy: ['Đã hủy', ''] };
+export const DANG_CHO_DN = ['cho_truong', 'cho_khth'];
+export const LUI_TOI_DA_DN = 31;   // ghi bù đơn nghỉ tối đa 31 ngày đã qua (máy chủ kiểm lại)
+// Nút trên 1 đơn: [mã, nhãn, kiểu]. Mã: d1/d0 trưởng bộ phận, x1/x0 phòng KHTH, h người lập hủy.
 // duyet_duoc, xac_nhan_duoc do máy chủ tính (lich_truc_mo).
-export function hanhDongNghiPhep(x, me) {
+export function hanhDongDon(x, me) {
   const act = [];
   if (x.duyet_duoc) act.push(['d1', 'Duyệt', ''], ['d0', 'Không đồng ý', 'sec']);
   if (x.xac_nhan_duoc) act.push(['x1', 'Xác nhận đổi lịch', ''], ['x0', 'Không đồng ý', 'sec']);
-  if (x.nguoi_xep === me && DANG_CHO_NP.includes(x.trang_thai)) act.push(['h', 'Hủy', 'sec']);
+  if (x.nguoi_lap === me && DANG_CHO_DN.includes(x.trang_thai)) act.push(['h', 'Hủy', 'sec']);
   return act;
 }
-// Vị trí người này được lập nghỉ phép, theo thứ tự danh mục.
-export const viTriNghiPhep = (dieuChinh, c = C) => {
-  const ids = new Set((dieuChinh || []).map(d => d.vi_tri_id));
-  return c.VT.filter(v => ids.has(v.id));
-};
-// Người chọn làm người nghỉ / người thay: người tham gia trực, người của khoa phụ trách vị trí lên trước.
-export const nguoiNghiDuoc = (vt, c = C) => ungVienNhom(vt, c);
-// Các ca theo ngày của 1 đề nghị: ["23/12: Trực chính Lộc, Trực phụ Nam", …].
-export function dongCaNghiPhep(x, c = C) {
-  const theoNgay = {};
-  (x.ca_moi || []).forEach(r => { (theoNgay[r.ngay] = theoNgay[r.ngay] || []).push(r); });
-  return Object.keys(theoNgay).sort().map(n => dm(n) + ': ' + theoNgay[n].sort((a, b) => a.thu_tu - b.thu_tu)
-    .map(r => nguoiTrongO(x.vi_tri_id, r.thu_tu, r.nguoi_id, c)).join(', '));
+export const khoaCua = (id, c = C) => (c.PM[id] || {}).khoa || null;
+// Người được lập đơn nghỉ: người cùng khoa/phòng với người lập (kể cả người không trực).
+export const nguoiNghiDuoc = (me, c = C) => { const k = khoaCua(me, c); return k ? c.P.filter(p => p.khoa === k) : []; };
+// Người thay 1 ô: cùng khoa/phòng người lập, có tham gia trực, đúng nghề của vị trí (vi_tri_truc.nghe_nghiep),
+// trong danh sách cho phép nếu vị trí có. Người đang có tên ở ô đó luôn có trong danh sách.
+export function nguoiThayDuoc(vt, cur, nguoiNghi, me, c = C) {
+  const k = khoaCua(me, c), nghe = vt.nghe_nghiep || [], cho = vt.nguoi_cho_phep || [];
+  const g = c.P.filter(p => p.khoa === k && !p.khong_truc && p.id !== nguoiNghi
+    && (!nghe.length || nghe.includes(p.nghe_nghiep_ma)) && (!cho.length || cho.includes(p.id)));
+  return cur && cur !== nguoiNghi && c.PM[cur] && !g.some(p => p.id === cur) ? [c.PM[cur], ...g] : g;
 }
-// Bảng ca của 1 vị trí trong các ngày nghỉ, lấy từ lịch hiện tại; ô của người nghỉ để trống để xếp người thay.
-export function bangNghiPhep(mAll, vt, dsNgay, nguoiNghi) {
+const ngayKhoang = (tu, den) => tu === den ? dm(tu) : `${dm(tu)} – ${dm(den)}`;
+export const moTaDon = (x, c = C) => `${hoTen(x.nguoi_nghi, c)} · ${tenLoai(x.loai_nghi_ma)} ${ngayKhoang(x.tu_ngay, x.den_ngay)}`;
+export const tenLoai = ma => LOAI[ma] || 'Nghỉ';
+// Ca sau điều chỉnh của 1 đơn: ["Tài xế 23/12: Trực chính Lộc, Trực phụ Nam", …].
+export function dongCaDon(x, c = C) {
+  const out = [];
+  (x.ca || []).forEach(v => {
+    const theoNgay = {};
+    (v.ca_moi || []).forEach(r => { (theoNgay[r.ngay] = theoNgay[r.ngay] || []).push(r); });
+    Object.keys(theoNgay).sort().forEach(n => out.push(`${c.tenViTri[v.vi_tri_id] || ''} ${dm(n)}: ` + theoNgay[n].sort((a, b) => a.thu_tu - b.thu_tu)
+      .map(r => nguoiTrongO(v.vi_tri_id, r.thu_tu, r.nguoi_id, c)).join(', ')));
+  });
+  return out;
+}
+// Các ca của người nghỉ trong các ngày nghỉ, từ hôm nay trở đi: [[vtId, [ngày…]], …] theo thứ tự vị trí.
+export function caCuaNguoiNghi(mAll, nguoiNghi, tu, den, hom = homNay()) {
+  const bd = tu > hom ? tu : hom, r = {};
+  for (const [k, v] of Object.entries(mAll)) {
+    const [n, vt] = k.split('|');
+    if (v === nguoiNghi && n >= bd && n <= den) (r[vt] = r[vt] || new Set()).add(n);
+  }
+  return Object.keys(r).map(Number).sort((a, b) => a - b).map(vt => [vt, [...r[vt]].sort()]);
+}
+// Bảng các ô phải xếp lại: lấy từ lịch hiện tại, ô của người nghỉ để trống.
+export function bangDon(mAll, ca, nguoiNghi, c = C) {
   const goc = {}, m = {};
-  dsNgay.forEach(n => {
-    for (let i = 0; i < vt.so_nguoi; i++) {
-      const k = `${n}|${vt.id}|${i}`, v = mAll[k] || null;
-      goc[k] = v; m[k] = v === nguoiNghi ? null : v;
-    }
+  ca.forEach(([vtId, ds]) => {
+    const vt = c.VT.find(v => v.id === vtId), so = vt ? vt.so_nguoi : 1;
+    ds.forEach(n => { for (let i = 0; i < so; i++) { const k = `${n}|${vtId}|${i}`, v = mAll[k] || null; goc[k] = v; m[k] = v === nguoiNghi ? null : v; } });
   });
   return { goc, m };
 }
-// Ca gửi máy chủ: mọi ô có người của vị trí trong các ngày đã chọn.
-export const thanhCaNghiPhep = (m, vt) => Object.entries(m).filter(([k, v]) => v && +k.split('|')[1] === vt.id)
-  .map(([k, v]) => { const [ngay, , tt] = k.split('|'); return { ngay, thu_tu: +tt, nguoi_id: v }; });
+// Ca gửi máy chủ: đủ mọi ô đã dựng (ô trống gửi null).
+export const thanhCaDon = m => Object.keys(m).sort().map(k => { const [ngay, vt, tt] = k.split('|'); return { vi_tri_id: +vt, ngay, thu_tu: +tt, nguoi_id: m[k] || null }; });
 // Kiểm form trước khi gửi. Trả câu báo lỗi, hoặc null khi được. Máy chủ kiểm lại lần nữa.
-export function kiemNghiPhep(f, hom = homNay(), c = C) {
-  if (!f.vt) return 'Chọn vị trí trực';
+export function kiemDon(f, hom = homNay(), c = C) {
   if (!f.nguoiNghi) return 'Chọn người nghỉ';
+  if (!f.loai) return 'Chọn loại nghỉ';
   if (!f.tu || !f.den) return 'Chọn ngày';
   if (f.den < f.tu) return 'Đến ngày phải sau từ ngày';
-  if (f.tu < hom) return 'Không điều chỉnh được ca của ngày đã qua';
-  const ds = days(f.tu, f.den);
-  if (ds.length > TOI_DA_NGAY_NP) return `Mỗi lần điều chỉnh tối đa ${TOI_DA_NGAY_NP} ngày`;
-  if (!String(f.lyDo || '').trim()) return 'Nhập lý do';
-  const m = f.m || {}, goc = f.goc || {}, o = (mm, n) => Array.from({ length: f.vt.so_nguoi }, (_, i) => mm[`${n}|${f.vt.id}|${i}`]).filter(Boolean);
-  if (!ds.some(n => o(goc, n).includes(f.nguoiNghi))) return `${hoTen(f.nguoiNghi, c)} không có ca ${f.vt.ten} trong các ngày đã chọn`;
-  for (const n of ds) {
-    const ids = o(m, n);
-    if (ids.includes(f.nguoiNghi)) return `${hoTen(f.nguoiNghi, c)} nghỉ, không xếp ca ngày ${dm(n)}`;
-    if (new Set(ids).size !== ids.length) return `Ngày ${dm(n)} có một người trực hai ô`;
+  if (f.tu < add(hom, -LUI_TOI_DA_DN)) return `Chỉ ghi đơn nghỉ trong vòng ${LUI_TOI_DA_DN} ngày đã qua`;
+  if (days(f.tu, f.den).length > 366) return 'Mỗi đơn tối đa 366 ngày';
+  if (String(f.lyDo || '').length > 300) return 'Lý do tối đa 300 ký tự';
+  const m = f.m || {}, nhom = {};
+  for (const [k, v] of Object.entries(m)) {
+    if (!v) continue;
+    const [n, vt] = k.split('|');
+    if (v === f.nguoiNghi) return `${hoTen(f.nguoiNghi, c)} nghỉ, không xếp ca ngày ${dm(n)}`;
+    const g = n + '|' + vt;
+    if ((nhom[g] = nhom[g] || new Set()).has(v)) return `Ngày ${dm(n)} có một người trực hai ô`;
+    nhom[g].add(v);
   }
-  if (!nguoiThayDoi(goc, m).length) return 'Lịch chưa thay đổi';
   return null;
 }
 // Cảnh báo quy tắc trực MỚI phát sinh do điều chỉnh (không chặn): [[ngày, [câu…]], …].
-export function canhBaoNghiPhep(mAll, m, dsNgay, c = C) {
-  const moi = { ...mAll, ...m };
-  return dsNgay.map(n => [n, canhBao(moi, n, c).filter(w => !canhBao(mAll, n, c).includes(w))]).filter(([, w]) => w.length);
+export function canhBaoDon(mAll, m, c = C) {
+  const moi = { ...mAll, ...m }, ds = [...new Set(Object.keys(m).map(k => k.split('|')[0]))].sort();
+  return ds.map(n => [n, canhBao(moi, n, c).filter(w => !canhBao(mAll, n, c).includes(w))]).filter(([, w]) => w.length);
 }
-// Lịch toàn viện các ngày nghỉ (để dựng bảng và soát quy tắc). 1 lượt hỏi.
-export const moCaNghiPhep = async (tu, den) => thanhBang(await DL.caTrongKy(tu, den));
-export function guiNghiPhep(f) {
-  const loi = kiemNghiPhep(f);
+// Lịch toàn viện các ngày nghỉ còn tới (để dựng bảng và soát quy tắc). 1 lượt hỏi; ngày đã qua thì không hỏi.
+export async function moCaDon(tu, den, hom = homNay()) {
+  const bd = tu > hom ? tu : hom;
+  return bd > den ? {} : thanhBang(await DL.caTrongKy(bd, den));
+}
+export function guiDon(f) {
+  const loi = kiemDon(f);
   if (loi) throw new Error(loi);
-  return DL.taoNghiPhep({ p_vi_tri: f.vt.id, p_nguoi_nghi: f.nguoiNghi, p_tu: f.tu, p_den: f.den,
-    p_ly_do: String(f.lyDo).trim(), p_ca: thanhCaNghiPhep(f.m, f.vt) });
+  return DL.taoDonNghi({ p_nguoi_nghi: f.nguoiNghi, p_loai: f.loai, p_tu: f.tu, p_den: f.den,
+    p_ly_do: String(f.lyDo || '').trim() || null, p_ca: thanhCaDon(f.m || {}) });
 }
-// ma: d1/d0 x1/x0 h (xem hanhDongNghiPhep).
-export const xuLyNghiPhep = (ma, id, yKien) => DL.xuLyNghiPhep(ma[0], id, ma[1] === '1', yKien);
+// ma: d1/d0 x1/x0 h (xem hanhDongDon).
+export const xuLyDon = (ma, id, yKien) => DL.xuLyDonNghi(ma[0], id, ma[1] === '1', yKien);
 /* ---------- Nhóm tua trực (2.4.0) ----------
    Anh Duy Linh 14/12: khoa sắp xếp lại nhân sự tua thì tự điều chỉnh, không báo lại KHTH.
    Ẩn/hiện ở đây chỉ cho gọn mắt; chặn thật nằm ở RLS nhom_truc (hàm duoc_sua_nhom). */
