@@ -69,6 +69,6 @@ const src = f => import(path.join(root, 'src', f));
   kiem(/-- HOÀN TÁC/.test(sql) && /sao_luu_ham_2120/.test(sql) && /drop function public\.viec_trang/.test(sql), 'SQL có sao lưu và HOÀN TÁC');
   kiem(/revoke all on function public\.viec_trang[^;]*from public, anon/.test(sql) && /grant execute on function public\.viec_trang[^;]*to authenticated/.test(sql), 'viec_trang chỉ cho người đã đăng nhập');
   kiem(!/security definer/i.test(sql.split('-- ===== Phần 4')[1].split('-- ===== Phần 5')[0]), 'viec_trang chạy theo quyền người gọi (RLS)');
-  kiem(/const VS='2\.12\.0'/.test(doc('sw.js')), 'phiên bản 2.12.0');
+  { const [a, b] = (doc('sw.js').match(/const VS='(\d+)\.(\d+)\.\d+'/) || []).slice(1).map(Number); kiem(a > 2 || (a === 2 && b >= 12), 'phiên bản từ 2.12.0'); }
   ket('v2120 phân trang việc');
 })();

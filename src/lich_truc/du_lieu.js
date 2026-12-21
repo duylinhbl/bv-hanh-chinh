@@ -18,7 +18,8 @@ export async function moManHinh(hom, toiId) {
     sb().from('lich_truc_ky').select('*').order('tu_ngay', { ascending: false }).limit(12)]);
   const doi = lay(await sb().from('doi_truc').select('*')
     .gte('tao_luc', new Date(Date.now() - 45 * 864e5).toISOString()).order('tao_luc', { ascending: false }).limit(40)) || [];
-  return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi };
+  // Máy chủ cũ (trước 2.13.0) chưa có nghỉ phép: không hiện nút, không hiện danh sách.
+  return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi, dieu_chinh: [], nghi_phep: [] };
 }
 
 // Các ca trong 1 kỳ.
@@ -70,6 +71,19 @@ export async function taoDoi(p) { return lay(await sb().rpc('tao_doi_truc', p));
 export async function xuLyDoi(buoc, id, dongY, yKien) {
   const goi = { b: 'tra_loi_doi_b', k: 'khth_duyet_doi' }[buoc];
   if (buoc === 'h') return lay(await sb().rpc('huy_doi_truc', { p_id: id }));
+  if (!goi) throw new Error('Bước không hợp lệ');
+  const p = { p_id: id, p_dong_y: dongY };
+  if (!dongY) p.p_y_kien = yKien;
+  return lay(await sb().rpc(goi, p));
+}
+
+// ---------- Nghỉ phép, điều chỉnh ca (2.13.0) ----------
+// Lập: máy chủ kiểm quyền, chụp lịch hiện tại, gửi trưởng bộ phận (hoặc thẳng phòng KHTH nếu người lập là trưởng bộ phận).
+export async function taoNghiPhep(p) { return lay(await sb().rpc('tao_nghi_phep_truc', p)); }
+// buoc: d (trưởng bộ phận duyệt), x (phòng KHTH xác nhận, lịch đổi ngay), h (người lập hủy).
+export async function xuLyNghiPhep(buoc, id, dongY, yKien) {
+  if (buoc === 'h') return lay(await sb().rpc('huy_nghi_phep_truc', { p_id: id }));
+  const goi = { d: 'duyet_nghi_phep_truc', x: 'khth_xac_nhan_nghi_phep' }[buoc];
   if (!goi) throw new Error('Bước không hợp lệ');
   const p = { p_id: id, p_dong_y: dongY };
   if (!dongY) p.p_y_kien = yKien;

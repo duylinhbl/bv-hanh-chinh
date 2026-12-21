@@ -26,7 +26,7 @@
       sb().from("lich_truc_ky").select("*").order("tu_ngay", { ascending: false }).limit(12)
     ]);
     const doi = lay(await sb().from("doi_truc").select("*").gte("tao_luc", new Date(Date.now() - 45 * 864e5).toISOString()).order("tao_luc", { ascending: false }).limit(40)) || [];
-    return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi };
+    return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi, dieu_chinh: [], nghi_phep: [] };
   }
   async function caTrongKy(tu, den) {
     return lay(await sb().from("lich_truc").select("ngay,vi_tri_id,thu_tu,nguoi_id").gte("ngay", tu).lte("ngay", den).limit(5e3)) || [];
@@ -78,6 +78,17 @@
   async function xuLyDoi(buoc, id, dongY, yKien) {
     const goi = { b: "tra_loi_doi_b", k: "khth_duyet_doi" }[buoc];
     if (buoc === "h") return lay(await sb().rpc("huy_doi_truc", { p_id: id }));
+    if (!goi) throw new Error("Bước không hợp lệ");
+    const p = { p_id: id, p_dong_y: dongY };
+    if (!dongY) p.p_y_kien = yKien;
+    return lay(await sb().rpc(goi, p));
+  }
+  async function taoNghiPhep(p) {
+    return lay(await sb().rpc("tao_nghi_phep_truc", p));
+  }
+  async function xuLyNghiPhep(buoc, id, dongY, yKien) {
+    if (buoc === "h") return lay(await sb().rpc("huy_nghi_phep_truc", { p_id: id }));
+    const goi = { d: "duyet_nghi_phep_truc", x: "khth_xac_nhan_nghi_phep" }[buoc];
     if (!goi) throw new Error("Bước không hợp lệ");
     const p = { p_id: id, p_dong_y: dongY };
     if (!dongY) p.p_y_kien = yKien;
@@ -200,6 +211,18 @@
     return g;
   }
   var nhomCuaViTri = (vtId, c = C) => c.NHOM[vtId] || null;
+  var tenO = (vtId, thuTu, c = C) => {
+    const v = c.VT.find((x) => x.id === +vtId);
+    return v && v.nhan_o && v.nhan_o[+thuTu] || "";
+  };
+  var moTaCa = (vtId, thuTu, c = C) => {
+    const t = tenO(vtId, thuTu, c);
+    return (c.tenViTri[vtId] || "") + (t ? " · " + t : "");
+  };
+  var nguoiTrongO = (vtId, thuTu, id, c = C) => {
+    const t = tenO(vtId, thuTu, c);
+    return (t ? t + " " : "") + tenNgan(id, c);
+  };
   var viTriTrongNgay = (ngay, c = C) => {
     const d = pd(ngay).getDay(), cb = d === 0 || d === 6;
     return c.VT.filter((v) => v.nhom === "truc" || cb && v.nhom === "cbvc");
@@ -278,9 +301,86 @@
       caCuaToi: o.mine || [],
       ky: o.ky || [],
       doi: doiDuocThay(o.doi || [], t.id, C.duocXep, coQuyen("quan_tri", t)),
-      toiId: t.id
+      toiId: t.id,
+      dieuChinh: o.dieu_chinh || [],
+      nghiPhep: o.nghi_phep || []
     };
   }
+  var TRANG_THAI_NP = { cho_truong: ["Chờ trưởng bộ phận duyệt", "amb"], cho_khth: ["Chờ phòng KHTH xác nhận", "amb"], da_doi: ["Đã đổi", "grn"], tu_choi: ["Không đồng ý", "red"], huy: ["Đã hủy", ""] };
+  var DANG_CHO_NP = ["cho_truong", "cho_khth"];
+  var LY_DO_MAC_DINH = "Nghỉ phép";
+  var TOI_DA_NGAY_NP = 31;
+  function hanhDongNghiPhep(x, me) {
+    const act = [];
+    if (x.duyet_duoc) act.push(["d1", "Duyệt", ""], ["d0", "Không đồng ý", "sec"]);
+    if (x.xac_nhan_duoc) act.push(["x1", "Xác nhận đổi lịch", ""], ["x0", "Không đồng ý", "sec"]);
+    if (x.nguoi_xep === me && DANG_CHO_NP.includes(x.trang_thai)) act.push(["h", "Hủy", "sec"]);
+    return act;
+  }
+  var viTriNghiPhep = (dieuChinh, c = C) => {
+    const ids = new Set((dieuChinh || []).map((d) => d.vi_tri_id));
+    return c.VT.filter((v) => ids.has(v.id));
+  };
+  var nguoiNghiDuoc = (vt, c = C) => ungVienNhom(vt, c);
+  function dongCaNghiPhep(x, c = C) {
+    const theoNgay = {};
+    (x.ca_moi || []).forEach((r) => {
+      (theoNgay[r.ngay] = theoNgay[r.ngay] || []).push(r);
+    });
+    return Object.keys(theoNgay).sort().map((n) => dm(n) + ": " + theoNgay[n].sort((a, b) => a.thu_tu - b.thu_tu).map((r) => nguoiTrongO(x.vi_tri_id, r.thu_tu, r.nguoi_id, c)).join(", "));
+  }
+  function bangNghiPhep(mAll, vt, dsNgay, nguoiNghi) {
+    const goc = {}, m = {};
+    dsNgay.forEach((n) => {
+      for (let i = 0; i < vt.so_nguoi; i++) {
+        const k = `${n}|${vt.id}|${i}`, v = mAll[k] || null;
+        goc[k] = v;
+        m[k] = v === nguoiNghi ? null : v;
+      }
+    });
+    return { goc, m };
+  }
+  var thanhCaNghiPhep = (m, vt) => Object.entries(m).filter(([k, v]) => v && +k.split("|")[1] === vt.id).map(([k, v]) => {
+    const [ngay, , tt] = k.split("|");
+    return { ngay, thu_tu: +tt, nguoi_id: v };
+  });
+  function kiemNghiPhep(f, hom = homNay(), c = C) {
+    if (!f.vt) return "Chọn vị trí trực";
+    if (!f.nguoiNghi) return "Chọn người nghỉ";
+    if (!f.tu || !f.den) return "Chọn ngày";
+    if (f.den < f.tu) return "Đến ngày phải sau từ ngày";
+    if (f.tu < hom) return "Không điều chỉnh được ca của ngày đã qua";
+    const ds = days(f.tu, f.den);
+    if (ds.length > TOI_DA_NGAY_NP) return `Mỗi lần điều chỉnh tối đa ${TOI_DA_NGAY_NP} ngày`;
+    if (!String(f.lyDo || "").trim()) return "Nhập lý do";
+    const m = f.m || {}, goc = f.goc || {}, o = (mm, n) => Array.from({ length: f.vt.so_nguoi }, (_, i) => mm[`${n}|${f.vt.id}|${i}`]).filter(Boolean);
+    if (!ds.some((n) => o(goc, n).includes(f.nguoiNghi))) return `${hoTen(f.nguoiNghi, c)} không có ca ${f.vt.ten} trong các ngày đã chọn`;
+    for (const n of ds) {
+      const ids = o(m, n);
+      if (ids.includes(f.nguoiNghi)) return `${hoTen(f.nguoiNghi, c)} nghỉ, không xếp ca ngày ${dm(n)}`;
+      if (new Set(ids).size !== ids.length) return `Ngày ${dm(n)} có một người trực hai ô`;
+    }
+    if (!nguoiThayDoi(goc, m).length) return "Lịch chưa thay đổi";
+    return null;
+  }
+  function canhBaoNghiPhep(mAll, m, dsNgay, c = C) {
+    const moi = { ...mAll, ...m };
+    return dsNgay.map((n) => [n, canhBao(moi, n, c).filter((w) => !canhBao(mAll, n, c).includes(w))]).filter(([, w]) => w.length);
+  }
+  var moCaNghiPhep = async (tu, den) => thanhBang(await caTrongKy(tu, den));
+  function guiNghiPhep(f) {
+    const loi = kiemNghiPhep(f);
+    if (loi) throw new Error(loi);
+    return taoNghiPhep({
+      p_vi_tri: f.vt.id,
+      p_nguoi_nghi: f.nguoiNghi,
+      p_tu: f.tu,
+      p_den: f.den,
+      p_ly_do: String(f.lyDo).trim(),
+      p_ca: thanhCaNghiPhep(f.m, f.vt)
+    });
+  }
+  var xuLyNghiPhep2 = (ma, id, yKien) => xuLyNghiPhep(ma[0], id, ma[1] === "1", yKien);
   function viTriSuaDuoc(c = C, me = toi()) {
     if (!me) return [];
     const coNhom = c.VT.filter((v) => v.nhom === "truc");
@@ -374,11 +474,13 @@
     khung().innerHTML = "Đang tải…";
     try {
       const s = S = await moManHinh2(), vtn = danhBa().tenViTri;
-      khung().innerHTML = doiHtml(s, vtn) + `<div class="luoi l2"><div class="card"><h3>Ca trực sắp tới</h3>${s.caCuaToi.map((r) => `<div class="row" style="justify-content:space-between;padding:4px 0"><b>${thuNgay(r.ngay)}</b><span>${esc(vtn[r.vi_tri_id] || "")} ${r.ngay > s.hom ? `<button class="sec" style="padding:4px 10px;font-size:13px" data-dt="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}"><i class="ic" data-i="lam-moi"></i> Đổi trực</button>` : ""}</span></div>`).join("") || '<p class="mut">Chưa có ca nào được công bố.</p>'}</div>
+      khung().innerHTML = nghiPhepHtml(s, vtn) + doiHtml(s, vtn) + `<div class="luoi l2"><div class="card"><h3>Ca trực sắp tới</h3>${s.caCuaToi.map((r) => `<div class="row" style="justify-content:space-between;padding:4px 0"><b>${thuNgay(r.ngay)}</b><span>${esc(moTaCa(r.vi_tri_id, r.thu_tu))} ${r.ngay > s.hom ? `<button class="sec" style="padding:4px 10px;font-size:13px" data-dt="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}"><i class="ic" data-i="lam-moi"></i> Đổi trực</button>` : ""}</span></div>`).join("") || '<p class="mut">Chưa có ca nào được công bố.</p>'}</div>
     <div class="card"><h3>Lịch trực toàn viện</h3>${s.ky.map((k) => `<div class="row" style="justify-content:space-between;padding:6px 0"><span>${dm(k.tu_ngay)} – ${dm(k.den_ngay)} ${nutKy(k)}</span><span><button class="sec" data-xem="${k.id}"><i class="ic" data-i="xem"></i> Xem</button> ${s.duocXep ? `<button data-sua="${k.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ""} ${s.laQT ? `<button class="dng" data-xoa="${k.id}"><i class="ic" data-i="xoa"></i> Xóa</button>` : ""}</span></div>`).join("") || '<p class="mut">Chưa có kỳ lịch.</p>'}
     ${s.duocXep ? '<button class="full" id="moiky"><i class="ic" data-i="lich"></i> Tạo kỳ lịch mới</button>' : ""}
-    ${suaNhomDuoc() ? '<button class="sec full" id="nhomtua" style="margin-top:8px"><i class="ic" data-i="nguoi"></i> Nhóm tua trực</button>' : ""}</div></div>`;
+    ${suaNhomDuoc() ? '<button class="sec full" id="nhomtua" style="margin-top:8px"><i class="ic" data-i="nguoi"></i> Nhóm tua trực</button>' : ""}
+    ${s.dieuChinh.length ? '<button class="sec full" id="nghiphep" style="margin-top:8px"><i class="ic" data-i="lich"></i> Nghỉ phép</button>' : ""}</div></div>`;
       ganDoi();
+      ganNghiPhep();
       $$("[data-dt]").forEach((b) => b.onclick = () => moMan(() => formDoi(b.dataset.dt)));
       const kmap = Object.fromEntries(s.ky.map((k) => [k.id, k]));
       $$("[data-xem]").forEach((b) => b.onclick = () => moMan(() => xem(kmap[b.dataset.xem])));
@@ -386,6 +488,7 @@
       $$("[data-xoa]").forEach((b) => b.onclick = () => xoaKy3(kmap[b.dataset.xoa]));
       if ($("#moiky")) $("#moiky").onclick = () => moMan(() => kyMoi(s.ky));
       if ($("#nhomtua")) $("#nhomtua").onclick = () => moMan(() => manNhom());
+      if ($("#nghiphep")) $("#nghiphep").onclick = () => moMan(() => formNghiPhep(s));
     } catch (e) {
       khung().innerHTML = baoLoi(e);
     }
@@ -460,7 +563,7 @@
       }
     };
   }
-  var caTxt = (n, v, vtn) => n ? `${thuNgay(n)} · ${vtn[v] || ""}` : "";
+  var caTxt = (n, v, tt) => n ? `${thuNgay(n)} · ${moTaCa(v, tt)}` : "";
   function doiHtml(s, vtn) {
     if (!s.doi.length) return "";
     const ht = (id) => esc(hoTen(id));
@@ -468,7 +571,7 @@
       const t = TRANG_THAI_DOI[x.trang_thai] || [x.trang_thai, ""];
       const act = hanhDongDoi(x, s.toiId, s.duocXep);
       return `<div class="card" style="border-left:5px solid var(--gold)"><div class="row" style="justify-content:space-between"><b><i class="ic" data-i="lam-moi"></i> ${ht(x.nguoi_a)} đổi với ${ht(x.nguoi_b)}</b><span class="tag ${t[1]}">${t[0]}</span></div>
-      <div class="mut">${ht(x.nguoi_a)}: ${esc(caTxt(x.ngay_a, x.vt_a, vtn))}<br>${x.ngay_b ? ht(x.nguoi_b) + ": " + esc(caTxt(x.ngay_b, x.vt_b, vtn)) : ht(x.nguoi_b) + " trực thay (không trả ca)"}${x.ly_do ? "<br>Lý do: " + esc(x.ly_do) : ""}${x.y_kien_tu_choi ? '<br><span style="color:var(--red)">' + esc(x.y_kien_tu_choi) + "</span>" : ""}</div>
+      <div class="mut">${ht(x.nguoi_a)}: ${esc(caTxt(x.ngay_a, x.vt_a, x.tt_a))}<br>${x.ngay_b ? ht(x.nguoi_b) + ": " + esc(caTxt(x.ngay_b, x.vt_b, x.tt_b)) : ht(x.nguoi_b) + " trực thay (không trả ca)"}${x.ly_do ? "<br>Lý do: " + esc(x.ly_do) : ""}${x.y_kien_tu_choi ? '<br><span style="color:var(--red)">' + esc(x.y_kien_tu_choi) + "</span>" : ""}</div>
       ${act.length ? `<div class="row" style="margin-top:8px">${act.map((a) => `<button class="${a[2]}" data-da="${a[0]}|${x.id}">${a[1]}</button>`).join("")}</div>` : ""}</div>`;
     }).join("");
     return `<div class="card" style="padding:10px 12px 2px"><h3>Đổi trực</h3>${cards}</div>`;
@@ -492,9 +595,9 @@
     });
   }
   function formDoi(key) {
-    const [ng, vt] = key.split("|"), vtn = danhBa().tenViTri, me = S.toiId;
+    const [ng, vt, tt] = key.split("|"), me = S.toiId;
     khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><h3><i class="ic" data-i="lam-moi"></i> Đổi trực</h3>
-   <div class="mut">Ca hiện tại: <b>${thuNgay(ng)} · ${esc(vtn[vt] || "")}</b></div>
+   <div class="mut">Ca hiện tại: <b>${thuNgay(ng)} · ${esc(moTaCa(vt, tt))}</b></div>
    <label>Đổi với ai</label><input id="nq" placeholder="Gõ tên để lọc…" autocomplete="off"><select id="nb"></select>
    <label>Ca nhận lại (của người được đề nghị)</label><select id="cb"></select>
    <label>Lý do</label><textarea id="ld"></textarea>
@@ -511,7 +614,7 @@
         return toast("Lỗi: " + e.message);
       }
       if (l !== luot || !$("#cb")) return;
-      $("#cb").innerHTML += ds.map((r) => `<option value="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}">${thuNgay(r.ngay)} · ${esc(vtn[r.vi_tri_id] || "")}</option>`).join("");
+      $("#cb").innerHTML += ds.map((r) => `<option value="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}">${thuNgay(r.ngay)} · ${esc(moTaCa(r.vi_tri_id, r.thu_tu))}</option>`).join("");
     };
     const dien = (q) => {
       const l = nguoiDoiDuoc(q, me);
@@ -537,6 +640,138 @@
         return;
       }
       toast("Đã gửi đề nghị đổi trực");
+      quayLai();
+    };
+  }
+  var nhanO = (vtId, i) => {
+    const t = tenO(vtId, i);
+    return t ? `<div class="mut" style="font-size:13px;margin-top:4px">${esc(t)}</div>` : "";
+  };
+  function nghiPhepHtml(s, vtn) {
+    if (!s.nghiPhep.length) return "";
+    const ht = (id) => esc(hoTen(id));
+    const cards = s.nghiPhep.map((x) => {
+      const t = TRANG_THAI_NP[x.trang_thai] || [x.trang_thai, ""], act = hanhDongNghiPhep(x, s.toiId);
+      const ngay = x.tu_ngay === x.den_ngay ? dm(x.tu_ngay) : `${dm(x.tu_ngay)} – ${dm(x.den_ngay)}`;
+      return `<div class="card" style="border-left:5px solid var(--gold)"><div class="row" style="justify-content:space-between"><b><i class="ic" data-i="lich"></i> ${ht(x.nguoi_nghi)} nghỉ ${ngay}</b><span class="tag ${t[1]}">${t[0]}</span></div>
+      <div class="mut">${esc(vtn[x.vi_tri_id] || "")}<br>${dongCaNghiPhep(x).map(esc).join("<br>")}<br>Lý do: ${esc(x.ly_do)}<br>Người lập: ${ht(x.nguoi_xep)}${x.y_kien_tu_choi ? '<br><span style="color:var(--red)">' + esc(x.y_kien_tu_choi) + "</span>" : ""}</div>
+      ${act.length ? `<div class="row" style="margin-top:8px">${act.map((a) => `<button class="${a[2]}" data-np="${a[0]}|${x.id}">${a[1]}</button>`).join("")}</div>` : ""}</div>`;
+    }).join("");
+    return `<div class="card" style="padding:10px 12px 2px"><h3>Nghỉ phép</h3>${cards}</div>`;
+  }
+  function ganNghiPhep() {
+    $$("[data-np]").forEach((b) => b.onclick = async () => {
+      const [ma, id] = b.dataset.np.split("|");
+      let yKien = null;
+      if (ma.endsWith("0")) yKien = prompt("Lý do (không bắt buộc):") || null;
+      if (ma === "x1" && !confirm("Xác nhận đổi lịch trực?")) return;
+      if (ma === "h" && !confirm("Hủy đề nghị này?")) return;
+      b.disabled = true;
+      try {
+        await xuLyNghiPhep2(ma, id, yKien);
+      } catch (e) {
+        b.disabled = false;
+        return toast("Lỗi: " + e.message);
+      }
+      toast(ma === "x1" ? "Đã đổi lịch" : "Đã ghi nhận");
+      ve();
+    });
+  }
+  function formNghiPhep(s) {
+    const dsVt = viTriNghiPhep(s.dieuChinh), mai = add(homNay(), 1);
+    if (!dsVt.length) {
+      khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><p class="mut">Không có vị trí trực nào được điều chỉnh.</p></div>`;
+      $("#lui").onclick = quayLai;
+      return;
+    }
+    khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><h3><i class="ic" data-i="lich"></i> Nghỉ phép</h3>
+   <label>Vị trí trực</label><select id="npvt">${dsVt.map((v) => `<option value="${v.id}">${esc(v.ten)}</option>`).join("")}</select>
+   <label>Người nghỉ</label><select id="npng"></select>
+   <label>Từ ngày</label><input id="nptu" type="date" value="${mai}">
+   <label>Đến ngày</label><input id="npden" type="date" value="${mai}">
+   <label>Lý do</label><input id="npld" value="${esc(LY_DO_MAC_DINH)}"></div>
+   <div id="npca"></div>
+   <div class="card"><button class="full" id="npgui"><i class="ic" data-i="gui"></i> Gửi</button><p class="mut" id="loi"></p></div>`;
+    $("#lui").onclick = quayLai;
+    let F = null, luot = 0;
+    const vtChon = () => dsVt.find((v) => v.id === +$("#npvt").value);
+    const dienNguoi = () => {
+      const vt = vtChon(), cu = $("#npng").value;
+      $("#npng").innerHTML = '<option value="">Chọn</option>' + nguoiNghiDuoc(vt).map((p) => `<option value="${p.id}"${p.id === cu ? " selected" : ""}>${esc(p.ho_ten)}${p.khoa ? " · " + esc(khoaNgan(p.khoa)) : ""}</option>`).join("");
+    };
+    const veBang = async () => {
+      const vt = vtChon(), nguoiNghi = $("#npng").value, tu = $("#nptu").value, den = $("#npden").value, l = ++luot;
+      F = null;
+      $("#loi").textContent = "";
+      if (!nguoiNghi || !tu || !den || den < tu) {
+        $("#npca").innerHTML = "";
+        return;
+      }
+      const ds = days(tu, den);
+      if (ds.length > TOI_DA_NGAY_NP) {
+        $("#npca").innerHTML = "";
+        $("#loi").textContent = `Mỗi lần điều chỉnh tối đa ${TOI_DA_NGAY_NP} ngày`;
+        return;
+      }
+      $("#npca").innerHTML = '<div class="card">Đang tải…</div>';
+      let mAll;
+      try {
+        mAll = await moCaNghiPhep(tu, den);
+      } catch (e) {
+        if (l === luot && $("#npca")) $("#npca").innerHTML = baoLoi(e);
+        return;
+      }
+      if (l !== luot || !$("#npca")) return;
+      const b = bangNghiPhep(mAll, vt, ds, nguoiNghi);
+      F = { vt, nguoiNghi, tu, den, mAll, goc: b.goc, m: b.m };
+      const uv = (cur) => ungVien(vt, cur, false).filter((p) => p.id !== nguoiNghi);
+      const o = (k) => `<option value="">Trống</option>${uv(F.m[k]).map((p) => `<option value="${p.id}"${p.id === F.m[k] ? " selected" : ""}>${esc(tenNgan(p.id))} · ${esc(khoaNgan(p.khoa))}</option>`).join("")}`;
+      $("#npca").innerHTML = ds.map((n) => `<div class="card"><h3>${thuNgay(n)}</h3>${Array.from({ length: vt.so_nguoi }, (_, i) => {
+        const k = `${n}|${vt.id}|${i}`;
+        return nhanO(vt.id, i) + `<select data-npk="${k}" style="margin-bottom:4px">${o(k)}</select>`;
+      }).join("")}</div>`).join("");
+      $$("[data-npk]").forEach((x) => x.onchange = () => {
+        F.m[x.dataset.npk] = x.value || null;
+      });
+    };
+    $("#npvt").onchange = () => {
+      dienNguoi();
+      veBang();
+    };
+    ["#npng", "#nptu", "#npden"].forEach((id) => {
+      $(id).onchange = veBang;
+    });
+    dienNguoi();
+    $("#npgui").onclick = async () => {
+      const nut = $("#npgui"), lyDo = $("#npld").value;
+      if (!F) {
+        $("#loi").textContent = kiemNghiPhep({ vt: vtChon(), nguoiNghi: $("#npng").value, tu: $("#nptu").value, den: $("#npden").value, lyDo }) || "Chưa có ca để xếp";
+        return;
+      }
+      const f = { ...F, lyDo, m: { ...F.m } };
+      const loi = kiemNghiPhep(f);
+      if (loi) {
+        $("#loi").textContent = loi;
+        return;
+      }
+      const cb = canhBaoNghiPhep(f.mAll, f.m, days(f.tu, f.den));
+      if (cb.length && !await hop(
+        "Sai quy tắc trực",
+        cb.map(([n, w]) => `${thuNgay(n)}: ${w.join(" · ")}`),
+        [["Quay lại", "sec", false], ["Vẫn gửi", "", true]]
+      )) return;
+      $("#loi").textContent = "";
+      nut.disabled = true;
+      try {
+        await guiNghiPhep(f);
+      } catch (e) {
+        if ($("#npgui")) {
+          $("#npgui").disabled = false;
+          $("#loi").textContent = e.message;
+        }
+        return;
+      }
+      toast("Đã gửi");
       quayLai();
     };
   }
@@ -610,7 +845,7 @@
     <div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)} ${nutKy(ky)}</h3>
     <div class="row"><button class="sec" id="cp"><i class="ic" data-i="bang"></i> Sao chép từ kỳ trước</button><button class="sec" id="in"><i class="ic" data-i="in"></i> In</button></div>
     <label style="font-weight:400;margin-top:8px"><input id="ta" type="checkbox" style="width:auto" ${tatca ? "checked" : ""}> Hiện toàn bộ nhân sự</label></div>
-    ${dsNgay.map((n) => `<div class="card ngay" data-n="${n}"><h3>${thuNgay(n)}<span class="loisl"></span></h3>${viTriTrongNgay(n).map((v) => `<label>${esc(v.ten)}</label>` + (nhomCuaViTri(v.id) ? `<select data-g="${n}|${v.id}" style="margin-bottom:4px">${nhomOpt(v, n)}</select>` : "") + Array.from({ length: v.so_nguoi }, (_, i) => `<select data-k="${n}|${v.id}|${i}" style="margin-bottom:4px">${opt(v, m[`${n}|${v.id}|${i}`])}</select>`).join("")).join("")}</div>`).join("")}
+    ${dsNgay.map((n) => `<div class="card ngay" data-n="${n}"><h3>${thuNgay(n)}<span class="loisl"></span></h3>${viTriTrongNgay(n).map((v) => `<label>${esc(v.ten)}</label>` + (nhomCuaViTri(v.id) ? `<select data-g="${n}|${v.id}" style="margin-bottom:4px">${nhomOpt(v, n)}</select>` : "") + Array.from({ length: v.so_nguoi }, (_, i) => nhanO(v.id, i) + `<select data-k="${n}|${v.id}|${i}" style="margin-bottom:4px">${opt(v, m[`${n}|${v.id}|${i}`])}</select>`).join("")).join("")}</div>`).join("")}
     <div class="card"><button class="full" id="luu">Lưu</button>${ky.trang_thai === "nhap" ? '<button class="full" id="cb"><i class="ic" data-i="loa"></i> Công bố lịch</button>' : ""}<p class="mut" id="loi"></p></div>`;
       const wr = () => $$("[data-n]").forEach((c) => {
         const w = canhBao(m, c.dataset.n);
@@ -708,7 +943,7 @@
     }
     const C2 = danhBa();
     khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)}</h3><button class="sec" id="in"><i class="ic" data-i="in"></i> In / lưu PDF</button></div>` + days(ky.tu_ngay, ky.den_ngay).map((n) => `<div class="card"><h3>${thuNgay(n)}</h3>${C2.VT.filter((v) => v.nhom === "truc").map((v) => {
-      const l = [0, 1, 2].map((i) => m[`${n}|${v.id}|${i}`]).filter(Boolean).map((id) => tenNgan(id)).join(", ");
+      const l = [0, 1, 2].map((i) => [i, m[`${n}|${v.id}|${i}`]]).filter(([, id]) => id).map(([i, id]) => nguoiTrongO(v.id, i, id)).join(", ");
       return l ? `<div class="row" style="justify-content:space-between"><span class="mut">${esc(v.ten)}</span><span>${esc(l)}</span></div>` : "";
     }).join("")}</div>`).join("");
     $("#lui").onclick = quayLai;
@@ -728,7 +963,7 @@
   .t{display:flex;justify-content:space-between;text-align:center;font-weight:bold}</style>
   <div class="t"><div>CÔNG TY TNHH MTV CAO SU DẦU TIẾNG<br>BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG</div><div>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM<br>Độc lập - Tự do - Hạnh phúc</div></div>
   <h2>LỊCH TRỰC TUẦN BỆNH VIỆN TỪ NGÀY ${dm(ky.tu_ngay)}/${nam(ky.tu_ngay)} ĐẾN NGÀY ${dm(ky.den_ngay)}/${nam(ky.den_ngay)}</h2>
-  <table><tr><th>Thứ</th><th>Ngày</th>${cols.map((v) => `<th>${esc(v.ten)}</th>`).join("")}</tr>${rows}</table>
+  <table><tr><th>Thứ</th><th>Ngày</th>${cols.map((v) => `<th>${esc(v.ten)}${v.nhan_o ? `<br><span style="font-weight:400">${esc(v.nhan_o.join(" / "))}</span>` : ""}</th>`).join("")}</tr>${rows}</table>
   <p><b>* CBVC LÀM NGÀY:</b></p><table style="width:60%"><tr><th>Thứ</th><th>Ngày</th>${cb.map((v) => `<th>${esc(v.ten)}</th>`).join("")}</tr>${cbr}</table>
   <div class="t" style="margin-top:20px;justify-content:flex-end"><div>TP. Hồ Chí Minh, ngày ... tháng ... năm ${nam(ky.tu_ngay)}<br>GIÁM ĐỐC</div></div>
   <script>setTimeout(()=>print(),300)<\/script>`);

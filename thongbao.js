@@ -158,7 +158,7 @@
     const toanVien = chiKhoa ? false : !!f.toanVien;
     const khoa = chiKhoa ? [me.khoa_phong_id] : f.khoa || [];
     if (!toanVien && !khoa.length) throw new Error("Chọn ít nhất một khoa/phòng nhận");
-    return {
+    const p = {
       p_tieu_de: tieuDe,
       p_noi_dung: noiDung,
       p_khan: !!f.khan,
@@ -167,6 +167,8 @@
       p_khoa: toanVien ? [] : khoa,
       p_sua_id: f.suaId || null
     };
+    if (f.toanBo) p.p_toan_bo = true;
+    return p;
   }
   var phat = (f) => phatTB(thamSoPhat(f));
   var tuGhiDaDoc = (ct) => !!ct && !!ct.laNguoiNhan && !ct.daDocLuc;
@@ -324,6 +326,7 @@
     khung().innerHTML = `<button class="sec" id="lui">← Quay lại</button><div class="card" style="margin-top:10px"><label>Tiêu đề</label><input id="tt" value="${cu ? esc(cu.tieu_de) : ""}"><label>Nội dung</label><textarea id="nd2" style="min-height:140px">${cu ? esc(cu.noi_dung) : ""}</textarea>
   ${chiKhoa ? `<label>Nơi nhận</label><div class="mut">Trong ${esc(tenKhoa ? tenKhoa.ten : "khoa/phòng phụ trách")}. Trưởng khoa chỉ gửi trong khoa/phòng.</div>` : `<label>Nơi nhận</label><select id="pv"><option value="all"${toanCu ? " selected" : ""}>Toàn viện</option><option value="chon"${toanCu ? "" : " selected"}>Chọn khoa/phòng…</option></select>
   <div id="ks" style="display:${toanCu ? "none" : "block"}">${f.khoa.map((k) => `<label style="font-weight:400;margin:6px 0"><input type="checkbox" value="${k.id}" style="width:auto"${chon.has(k.id) ? " checked" : ""}> ${esc(k.ten)}</label>`).join("")}</div>`}
+  <label style="font-weight:400"><input id="tbnv" type="checkbox" style="width:auto"${cu && cu.toan_bo_nhan_vien ? " checked" : ""}> Toàn bộ nhân viên</label>
   <label style="font-weight:400"><input id="kh" type="checkbox" style="width:auto"${cu && cu.khan ? " checked" : ""}> Khẩn (nhắc lại sớm)</label>
   ${q.tuPhat ? "" : '<div class="mut">Thông báo được chuyển trưởng bộ phận duyệt trước khi phát.</div>'}
   <button class="full" id="ph">${ic("loa", q.tuPhat ? "Phát thông báo" : "Gửi trưởng bộ phận duyệt")}</button><p class="mut" id="loi"></p></div>`;
@@ -337,6 +340,7 @@
         tieuDe: $("#tt").value,
         noiDung: $("#nd2").value,
         khan: $("#kh").checked,
+        toanBo: $("#tbnv").checked,
         suaId: cu ? cu.id : null,
         toanVien: $("#pv") ? $("#pv").value === "all" : false,
         khoa: [...$$("#ks input:checked")].map((x) => x.value)

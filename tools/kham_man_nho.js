@@ -28,7 +28,7 @@ const VIEC_THEM = Array.from({ length: 20 }, (_, i) => ({ id: 'p' + i, tieu_de: 
 const TUY_VAI = { truong_khoa: { viec: [VIEC_KHOA, ...VIEC], viecMo: VIEC_KHOA, nhap: NHAP_KHOA, mo: 'v6' }, quan_tri: { viec: [...VIEC, ...VIEC_THEM] } };
 const MAN = [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 1280, height: 800 }];
 // 2.7.5: thêm cỡ máy tính 1280px, chỉ chụp màn đăng nhập và màn chính của quản trị để so giao diện trên máy tính.
-const MAN_HINH = { toi: 'Việc của tôi', giao: 'Tôi giao', moi: 'Giao việc', chitiet: 'Chi tiết việc', soanvb: 'Soạn văn bản từ việc', ct: 'Lịch công tác', lt: 'Lịch trực', tc: 'Tra cứu', vt: 'Vật tư', tb: 'Tin', tk: 'Tôi' };
+const MAN_HINH = { toi: 'Việc của tôi', giao: 'Tôi giao', moi: 'Giao việc', chitiet: 'Chi tiết việc', soanvb: 'Soạn văn bản từ việc', ct: 'Lịch công tác', lt: 'Lịch trực', np: 'Nghỉ phép', tc: 'Tra cứu', vt: 'Vật tư', tb: 'Tin', tk: 'Tôi' };
 
 // Khám một màn: chạy trong trang.
 const kham = () => {
@@ -74,9 +74,11 @@ const inAnh = async (p, ten) => {
       const tv = TUY_VAI[vai] || {};
       const { p, loi } = await moTab(b, VAI[vai], 'toi', true, { man, viec: tv.viec || VIEC, viecMo: tv.viecMo, nhap: tv.nhap });
       await p.waitForTimeout(1800);
-      const cac = vai === 'truong_khoa' ? ['toi', 'chitiet', 'soanvb'] : man.width >= 1000 ? ['toi', 'moi', 'chitiet'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
+      const cac = vai === 'truong_khoa' ? ['toi', 'chitiet', 'soanvb'] : man.width >= 1000 ? ['toi', 'moi', 'chitiet'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'np', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
       for (const t of cac) {
         if (t === 'chitiet') { await p.evaluate(() => window.BVAPP.veTab('toi')); await p.waitForTimeout(500); await p.evaluate(id => window.BVAPP.chiTiet(id), tv.mo || 'v1'); await p.waitForSelector('#lui', { timeout: 3000 }).catch(() => {}); }
+        // 2.13.0: màn Nghỉ phép của quản trị, đã chọn người nghỉ để hiện bảng ca.
+        else if (t === 'np') { await p.evaluate(() => window.BVAPP.veTab('lt')); await p.waitForTimeout(800); const co = await p.$('#nghiphep'); if (!co) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có nút Nghỉ phép' })); continue; } await co.click(); await p.waitForSelector('#npng', { timeout: 3000 }).catch(() => {}); await p.selectOption('#npng', { index: 1 }).catch(() => {}); await p.waitForTimeout(800); }
         else if (t === 'soanvb') { const co = await p.$('#soanvb'); if (!co) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có nút Soạn văn bản' })); continue; } await co.click(); await p.waitForTimeout(1500); }
         else await p.evaluate(x => window.BVAPP.veTab(x), t);
         await p.waitForTimeout(900); await p.evaluate(() => scrollTo(0, 0));

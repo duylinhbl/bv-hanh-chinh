@@ -2,7 +2,25 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 2.12.0 (21/12/2026, chưa đưa lên)
+## 2.13.0 (21/12/2026, chưa đưa lên)
+
+**Nghỉ phép, điều chỉnh ca trực.** Anh Linh 21/12: "tài xế Thực nghỉ phép 3 ngày thứ 4-5-6 thì lịch trực thay đổi … Bồ nghĩ cách cho tui và thảo cập nhật được trên app"; "tạo 1 nút nghỉ phép"; "trưởng khoa, điều dưỡng trưởng khoa và trưởng phòng và 1 số người có quyền ví dụ như Thảo sẽ xếp lịch nhé, sau khi xếp xong trưởng bộ phận duyệt rồi mới tới ông khth xác nhận đổi lịch trực".
+- Màn Trực có nút Nghỉ phép (hiện cho người có quyền Điều chỉnh ca trực, và quản trị). Chọn vị trí, người nghỉ, từ ngày, đến ngày, lý do; app hiện ca của vị trí đó trong các ngày nghỉ, ô của người nghỉ để trống để chọn người thay, các ô khác sửa được (đổi trực chính, trực phụ).
+- Luồng: lập → trưởng bộ phận của khoa/phòng phụ trách vị trí duyệt → phòng KHTH xác nhận thì lịch đổi ngay, đúng các ô đã lập. Người lập là trưởng bộ phận thì bỏ bước duyệt. Người lập, người duyệt không tự xác nhận thay KHTH. Lịch đã bị sửa sau khi lập thì KHTH không xác nhận được, người lập hủy và lập lại.
+- Báo từng bước: lập → trưởng bộ phận; duyệt → phòng KHTH và người lập; KHTH xác nhận → người có ca thay đổi, người lập, người duyệt (nội dung ghi từng ngày, từng ô); không đồng ý → người lập, kèm lý do.
+- Quyền mới "Điều chỉnh ca trực" theo khoa: có sẵn cho trưởng khoa, phụ trách khoa, trưởng phòng, phụ trách phòng, điều dưỡng trưởng khoa; cấp riêng ở màn Người dùng. Tệp SQL cấp cho chị Lê Thanh Thảo (phòng TCHC). Trưởng bộ phận lấy theo chức danh (cột mới `dm_chuc_danh.la_truong_bo_phan`), không gắn tên người.
+
+**Trực chính, Trực phụ.** Anh Linh: "về lịch trực, tách cho tui trực chính và trực phụ". Vị trí Tài xế đặt tên ô 1 là Trực chính, ô 2 là Trực phụ; hiện ở màn Soạn lịch, Xem lịch, Ca trực sắp tới, Đổi trực, Nghỉ phép, tiêu đề cột bản in. Vị trí khác giữ như cũ.
+
+**Người nhận thông báo.** Anh Linh: "gửi khoa phòng thì chỉ có trưởng khoa và điều dưỡng trưởng khoa thôi … toàn viện cũng chỉ có trưởng khoa phòng. tách cho tui 1 nút là check box full nhân viên"; "không tick thì chỉ có trưởng và điều dưỡng trưởng khoa/phòng". Trước bản này tin phát tới mọi người có tài khoản của khoa đã chọn hoặc toàn viện.
+- Form phát tin có ô "Toàn bộ nhân viên". Không tick: chỉ lãnh đạo khoa/phòng (chức danh nhận thông báo theo khoa, cùng nhóm với Lịch công tác) của khoa đã chọn, hoặc của mọi khoa khi chọn Toàn viện. Tick: mọi người có tài khoản trong phạm vi đó.
+- Áp cho cả tin phải qua trưởng bộ phận duyệt (lưu lựa chọn trên tin, duyệt xong mới chọn người nhận).
+
+**Kiểm thử**: `tests/v2130.test.js` (39 mục: tên ô, bảng nghỉ phép, kiểm form với đúng lịch Thực nghỉ 23–25/12, nút theo bước, tham số gửi máy chủ, máy chủ cũ, ô Toàn bộ nhân viên, kiểm tĩnh SQL và giao diện); sửa mục phiên bản của `v2120`. `kiem_thu()` thêm A39 (người nhận thông báo theo ô tick), A40 (bảng nghỉ phép chỉ ghi qua hàm), A41 (lần điều chỉnh đã xác nhận khớp lịch). Tệp SQL đã chạy trên CSDL thử dựng theo hàm đang chạy (md5 khớp): trọn luồng Thực nghỉ 23–25/12 (Thảo lập → anh Linh duyệt → KHTH xác nhận), các trường hợp chặn (không quyền, ngày qua, ngoài kỳ, người nghỉ còn ca, trùng đề nghị, tự duyệt, tự xác nhận, lịch đổi sau khi lập), xem theo RLS, người nhận thông báo 6 kiểu; khối hoàn tác trả đúng md5 cũ, chạy lại tệp đạt. Phần 9 của tệp tự chạy trọn luồng trên ca giả năm 2099 rồi hoàn tác.
+**CSDL**: `supabase/sql/2.13.0_nghi_phep_truc.sql`. Bảng `nghi_phep_truc`; cột `thong_bao.toan_bo_nhan_vien`, `vi_tri_truc.nhan_o`, `dm_chuc_danh.la_truong_bo_phan`; quyền `dieu_chinh_truc`; hàm mới `nguoi_nhan_thong_bao`, `la_truong_bo_phan`, `vi_tri_dieu_chinh_duoc`, `tao_nghi_phep_truc`, `duyet_nghi_phep_truc`, `khth_xac_nhan_nghi_phep`, `huy_nghi_phep_truc`, `mo_ta_nghi_phep`, `ds_truong_bo_phan`, `ds_khth_xac_nhan`; `phat_thong_bao` thêm tham số `p_toan_bo` (mặc định false); thay `duyet_thong_bao`, `lich_truc_mo`, `kiem_thu`. Định nghĩa cũ ở `sao_luu_ham_2130`.
+**Quay lại**: chạy khối HOÀN TÁC cuối tệp SQL (lịch đã đổi do KHTH xác nhận giữ nguyên), rồi đưa main về 0825257 (2.12.0).
+
+## 2.12.0 (21/12/2026)
 
 **Phân trang danh sách việc.** Anh Linh 21/12: "tui giao việc mà tui cũng ko nhớ là đã giao hay chưa? mà việc thì chỉ hiện trên màn hình có từng đó thôi, nên bồ thêm trang vào giúp tui, việc trang 1-2-3"; "phân trang cho tui thấy việc ở trang 2 và 3. việc xếp như h là đúng, xếp theo hạn"; "bảng theo năm giống vậy luôn".
 - Khối Sắp đến hạn (Việc được giao, Việc đã giao): giữ tiêu chí đến hạn như cũ, mỗi trang 6 thẻ, nút Trước, Sau và "Trang 1/3" ngay dưới khối. Trước đây chỉ hiện 6 thẻ đầu, phần còn lại không xem được ở khối này.

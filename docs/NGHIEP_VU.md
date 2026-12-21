@@ -2324,3 +2324,18 @@ Bối cảnh: tới 14/12 chưa có lượt đổi trực nào qua app; tài x�
 - **Mức 500 việc:** trước đây `viec_ds` và `khoi_dong` trả cả việc đã hoàn thành, cắt ở 500 việc xếp theo hạn, nên đủ nhiều việc thì việc hạn xa nhất (cả việc chưa xong) không hiện. Nay hai hàm chỉ trả việc chưa hoàn thành (giới hạn 2.000 để phòng hờ); việc đã hoàn thành chỉ xem ở bảng theo năm.
 - Máy chủ chưa có `viec_trang` (lùi bản SQL) thì app tự tìm, lọc, chia trang trên dữ liệu đã tải như trước. Mất mạng thì bảng theo năm báo lỗi, không lấy dữ liệu trên máy cho là đủ.
 
+## 2.13.0 – Nghỉ phép, điều chỉnh ca trực; người nhận thông báo (21/12/2026)
+
+Bối cảnh: tài xế Võ Thành Thực nghỉ phép 23–25/12; lịch tài xế đổi thành 23/12 Trực chính Lộc, Trực phụ Nam; 24/12 Trực chính Nam, Trực phụ Lộc; 25/12 Trực chính Lộc, Trực phụ Nam; 26/12 trở lại lịch tuần.
+
+**Nghỉ phép (bảng `nghi_phep_truc`)**
+- Ai lập: người có quyền `dieu_chinh_truc` (theo khoa) của khoa/phòng phụ trách vị trí (`vi_tri_truc.goi_y_khoa`, như nhóm tua); quản trị lập được mọi vị trí. Mặc định theo chức danh: trưởng khoa, phụ trách khoa, trưởng phòng, phụ trách phòng, điều dưỡng trưởng khoa. Người khác thì cấp riêng (chị Thảo).
+- Trưởng bộ phận: người giữ chức danh có `la_truong_bo_phan` (trưởng khoa, phụ trách khoa, trưởng phòng, phụ trách phòng) của khoa/phòng đó; quản trị duyệt thay. Người lập là trưởng bộ phận, hoặc vị trí không ghi khoa phụ trách, thì chuyển thẳng phòng KHTH.
+- Phòng KHTH xác nhận: người có quyền xếp lịch trực (quản trị làm thay được), trừ người lập và người duyệt.
+- Lịch chỉ đổi ở bước KHTH xác nhận, đúng các ô của vị trí trong các ngày đã lập (`ca_moi`). Lúc lập máy chụp lịch các ô đó (`ca_cu`); tới lúc xác nhận mà lịch khác ảnh chụp thì không đổi.
+- Mỗi vị trí, trong cùng khoảng ngày, chỉ một đề nghị đang chờ. Mỗi lần tối đa 31 ngày, không gồm ngày đã qua, các ngày phải nằm trong kỳ lịch đã tạo.
+- Không ghi chữ "nghỉ phép" lên lịch xem và bản in (anh Linh chốt 21/12: bỏ).
+
+**Tên ô của vị trí (`vi_tri_truc.nhan_o`)**: Tài xế = Trực chính, Trực phụ (thu_tu 0, 1). Ghi chữ "TC", "TP/B" trong tin cũ của anh Linh là cách gọi tắt của hai ô này.
+
+**Người nhận thông báo**: `nguoi_nhan_thong_bao(toàn viện, khoa, toàn bộ nhân viên, trừ người)`. Không tick "Toàn bộ nhân viên": chỉ người có chức danh `duoc_nhan_tb_khoa` (lãnh đạo khoa/phòng, gồm BGĐ, trưởng/phó/phụ trách khoa, phòng, ĐD trưởng khoa, tổ trưởng). Tick: mọi người có tài khoản. Tin chờ duyệt giữ lựa chọn trên `thong_bao.toan_bo_nhan_vien`.

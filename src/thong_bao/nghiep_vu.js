@@ -91,8 +91,12 @@ export function thamSoPhat(f, q = quyenPhat(), me = toi()) {
   const toanVien = chiKhoa ? false : !!f.toanVien;
   const khoa = chiKhoa ? [me.khoa_phong_id] : (f.khoa || []);
   if (!toanVien && !khoa.length) throw new Error('Chọn ít nhất một khoa/phòng nhận');
-  return { p_tieu_de: tieuDe, p_noi_dung: noiDung, p_khan: !!f.khan, p_nhac_gio: f.khan ? NHAC_KHAN : NHAC_THUONG,
+  const p = { p_tieu_de: tieuDe, p_noi_dung: noiDung, p_khan: !!f.khan, p_nhac_gio: f.khan ? NHAC_KHAN : NHAC_THUONG,
     p_toan_vien: toanVien, p_khoa: toanVien ? [] : khoa, p_sua_id: f.suaId || null };
+  // 2.13.0: không tick "Toàn bộ nhân viên" thì máy chủ chỉ gửi lãnh đạo khoa/phòng. Chỉ gửi tham số khi tick,
+  // để máy chủ cũ (chưa có tham số này) vẫn phát được tin thường.
+  if (f.toanBo) p.p_toan_bo = true;
+  return p;
 }
 export const phat = f => DL.phatTB(thamSoPhat(f));
 

@@ -126,6 +126,7 @@ async function veForm(cu) {
     ? `<label>Nơi nhận</label><div class="mut">Trong ${esc(tenKhoa ? tenKhoa.ten : 'khoa/phòng phụ trách')}. Trưởng khoa chỉ gửi trong khoa/phòng.</div>`
     : `<label>Nơi nhận</label><select id="pv"><option value="all"${toanCu ? ' selected' : ''}>Toàn viện</option><option value="chon"${toanCu ? '' : ' selected'}>Chọn khoa/phòng…</option></select>
   <div id="ks" style="display:${toanCu ? 'none' : 'block'}">${f.khoa.map(k => `<label style="font-weight:400;margin:6px 0"><input type="checkbox" value="${k.id}" style="width:auto"${chon.has(k.id) ? ' checked' : ''}> ${esc(k.ten)}</label>`).join('')}</div>`}
+  <label style="font-weight:400"><input id="tbnv" type="checkbox" style="width:auto"${cu && cu.toan_bo_nhan_vien ? ' checked' : ''}> Toàn bộ nhân viên</label>
   <label style="font-weight:400"><input id="kh" type="checkbox" style="width:auto"${cu && cu.khan ? ' checked' : ''}> Khẩn (nhắc lại sớm)</label>
   ${q.tuPhat ? '' : '<div class="mut">Thông báo được chuyển trưởng bộ phận duyệt trước khi phát.</div>'}
   <button class="full" id="ph">${ic('loa', q.tuPhat ? 'Phát thông báo' : 'Gửi trưởng bộ phận duyệt')}</button><p class="mut" id="loi"></p></div>`;
@@ -134,7 +135,7 @@ async function veForm(cu) {
   $('#ph').onclick = async () => {
     const nut = $('#ph');
     // Chụp ô nhập trước khi chờ mạng.
-    const du = { tieuDe: $('#tt').value, noiDung: $('#nd2').value, khan: $('#kh').checked, suaId: cu ? cu.id : null,
+    const du = { tieuDe: $('#tt').value, noiDung: $('#nd2').value, khan: $('#kh').checked, toanBo: $('#tbnv').checked, suaId: cu ? cu.id : null,
       toanVien: $('#pv') ? $('#pv').value === 'all' : false, khoa: [...$$('#ks input:checked')].map(x => x.value) };
     $('#loi').textContent = ''; A().ban(nut);
     try { await NV.phat(du); toast(q.tuPhat ? 'Đã phát thông báo' : 'Đã gửi trưởng bộ phận duyệt'); ve(); }

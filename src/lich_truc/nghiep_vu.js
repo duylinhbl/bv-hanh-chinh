@@ -2,7 +2,7 @@
 // Không đụng DOM, không gọi thẳng máy chủ (chỉ qua du_lieu.js) → kiểm thử được bằng node.
 import * as DL from './du_lieu.js';
 import { toi, coQuyen } from '../chung/phien.js';
-import { add, pd, days, homNay } from '../chung/ngay.js';
+import { add, pd, dm, days, homNay } from '../chung/ngay.js';
 
 // ---------- Danh bạ trực (giữ trong lớp này suốt phiên mở màn) ----------
 export const BS3 = ['Nguyễn Đắc Lộc', 'Nguyễn Hữu Danh', 'Tô Văn Châu'];   // trực lãnh đạo thì kiêm trực viện
@@ -75,6 +75,11 @@ export function ungVien(vt, cur, tatCa, c = C) {
   return g;
 }
 export const nhomCuaViTri = (vtId, c = C) => c.NHOM[vtId] || null;
+// 2.13.0: tên từng ô của vị trí (vi_tri_truc.nhan_o), vd Tài xế: Trực chính, Trực phụ. Vị trí không đặt tên ô thì rỗng.
+export const tenO = (vtId, thuTu, c = C) => { const v = c.VT.find(x => x.id === +vtId); return (v && v.nhan_o && v.nhan_o[+thuTu]) || ''; };
+export const moTaCa = (vtId, thuTu, c = C) => { const t = tenO(vtId, thuTu, c); return (c.tenViTri[vtId] || '') + (t ? ' · ' + t : ''); };
+// Người của 1 ô kèm tên ô: "Trực chính Lộc"; ô không có tên thì chỉ tên người.
+export const nguoiTrongO = (vtId, thuTu, id, c = C) => { const t = tenO(vtId, thuTu, c); return (t ? t + ' ' : '') + tenNgan(id, c); };
 export const viTriTrongNgay = (ngay, c = C) => { const d = pd(ngay).getDay(), cb = d === 0 || d === 6; return c.VT.filter(v => v.nhom === 'truc' || (cb && v.nhom === 'cbvc')); };
 
 // ---------- Kỳ lịch ----------
@@ -133,8 +138,90 @@ export async function moManHinh() {
   return {
     hom, laQT: coQuyen('quan_tri', t), duocXep: C.duocXep, caCuaToi: o.mine || [], ky: o.ky || [],
     doi: doiDuocThay(o.doi || [], t.id, C.duocXep, coQuyen('quan_tri', t)), toiId: t.id,
+    dieuChinh: o.dieu_chinh || [], nghiPhep: o.nghi_phep || [],
   };
 }
+
+/* ---------- Nghỉ phép, điều chỉnh ca (2.13.0) ----------
+   Anh Duy Linh 21/12: người có quyền của khoa/phòng phụ trách vị trí xếp lại ca → trưởng bộ phận duyệt
+   → phòng KHTH xác nhận thì lịch mới đổi. Người lập là trưởng bộ phận thì bỏ bước duyệt.
+   Máy chủ quyết định quyền và người duyệt (tao_nghi_phep_truc…); ở đây chỉ dựng bảng, kiểm form, chọn nút. */
+export const TRANG_THAI_NP = { cho_truong: ['Chờ trưởng bộ phận duyệt', 'amb'], cho_khth: ['Chờ phòng KHTH xác nhận', 'amb'], da_doi: ['Đã đổi', 'grn'], tu_choi: ['Không đồng ý', 'red'], huy: ['Đã hủy', ''] };
+export const DANG_CHO_NP = ['cho_truong', 'cho_khth'];
+export const LY_DO_MAC_DINH = 'Nghỉ phép';
+export const TOI_DA_NGAY_NP = 31;
+// Nút trên 1 đề nghị: [mã, nhãn, kiểu]. Mã: d1/d0 trưởng bộ phận, x1/x0 phòng KHTH, h người lập hủy.
+// duyet_duoc, xac_nhan_duoc do máy chủ tính (lich_truc_mo).
+export function hanhDongNghiPhep(x, me) {
+  const act = [];
+  if (x.duyet_duoc) act.push(['d1', 'Duyệt', ''], ['d0', 'Không đồng ý', 'sec']);
+  if (x.xac_nhan_duoc) act.push(['x1', 'Xác nhận đổi lịch', ''], ['x0', 'Không đồng ý', 'sec']);
+  if (x.nguoi_xep === me && DANG_CHO_NP.includes(x.trang_thai)) act.push(['h', 'Hủy', 'sec']);
+  return act;
+}
+// Vị trí người này được lập nghỉ phép, theo thứ tự danh mục.
+export const viTriNghiPhep = (dieuChinh, c = C) => {
+  const ids = new Set((dieuChinh || []).map(d => d.vi_tri_id));
+  return c.VT.filter(v => ids.has(v.id));
+};
+// Người chọn làm người nghỉ / người thay: người tham gia trực, người của khoa phụ trách vị trí lên trước.
+export const nguoiNghiDuoc = (vt, c = C) => ungVienNhom(vt, c);
+// Các ca theo ngày của 1 đề nghị: ["23/12: Trực chính Lộc, Trực phụ Nam", …].
+export function dongCaNghiPhep(x, c = C) {
+  const theoNgay = {};
+  (x.ca_moi || []).forEach(r => { (theoNgay[r.ngay] = theoNgay[r.ngay] || []).push(r); });
+  return Object.keys(theoNgay).sort().map(n => dm(n) + ': ' + theoNgay[n].sort((a, b) => a.thu_tu - b.thu_tu)
+    .map(r => nguoiTrongO(x.vi_tri_id, r.thu_tu, r.nguoi_id, c)).join(', '));
+}
+// Bảng ca của 1 vị trí trong các ngày nghỉ, lấy từ lịch hiện tại; ô của người nghỉ để trống để xếp người thay.
+export function bangNghiPhep(mAll, vt, dsNgay, nguoiNghi) {
+  const goc = {}, m = {};
+  dsNgay.forEach(n => {
+    for (let i = 0; i < vt.so_nguoi; i++) {
+      const k = `${n}|${vt.id}|${i}`, v = mAll[k] || null;
+      goc[k] = v; m[k] = v === nguoiNghi ? null : v;
+    }
+  });
+  return { goc, m };
+}
+// Ca gửi máy chủ: mọi ô có người của vị trí trong các ngày đã chọn.
+export const thanhCaNghiPhep = (m, vt) => Object.entries(m).filter(([k, v]) => v && +k.split('|')[1] === vt.id)
+  .map(([k, v]) => { const [ngay, , tt] = k.split('|'); return { ngay, thu_tu: +tt, nguoi_id: v }; });
+// Kiểm form trước khi gửi. Trả câu báo lỗi, hoặc null khi được. Máy chủ kiểm lại lần nữa.
+export function kiemNghiPhep(f, hom = homNay(), c = C) {
+  if (!f.vt) return 'Chọn vị trí trực';
+  if (!f.nguoiNghi) return 'Chọn người nghỉ';
+  if (!f.tu || !f.den) return 'Chọn ngày';
+  if (f.den < f.tu) return 'Đến ngày phải sau từ ngày';
+  if (f.tu < hom) return 'Không điều chỉnh được ca của ngày đã qua';
+  const ds = days(f.tu, f.den);
+  if (ds.length > TOI_DA_NGAY_NP) return `Mỗi lần điều chỉnh tối đa ${TOI_DA_NGAY_NP} ngày`;
+  if (!String(f.lyDo || '').trim()) return 'Nhập lý do';
+  const m = f.m || {}, goc = f.goc || {}, o = (mm, n) => Array.from({ length: f.vt.so_nguoi }, (_, i) => mm[`${n}|${f.vt.id}|${i}`]).filter(Boolean);
+  if (!ds.some(n => o(goc, n).includes(f.nguoiNghi))) return `${hoTen(f.nguoiNghi, c)} không có ca ${f.vt.ten} trong các ngày đã chọn`;
+  for (const n of ds) {
+    const ids = o(m, n);
+    if (ids.includes(f.nguoiNghi)) return `${hoTen(f.nguoiNghi, c)} nghỉ, không xếp ca ngày ${dm(n)}`;
+    if (new Set(ids).size !== ids.length) return `Ngày ${dm(n)} có một người trực hai ô`;
+  }
+  if (!nguoiThayDoi(goc, m).length) return 'Lịch chưa thay đổi';
+  return null;
+}
+// Cảnh báo quy tắc trực MỚI phát sinh do điều chỉnh (không chặn): [[ngày, [câu…]], …].
+export function canhBaoNghiPhep(mAll, m, dsNgay, c = C) {
+  const moi = { ...mAll, ...m };
+  return dsNgay.map(n => [n, canhBao(moi, n, c).filter(w => !canhBao(mAll, n, c).includes(w))]).filter(([, w]) => w.length);
+}
+// Lịch toàn viện các ngày nghỉ (để dựng bảng và soát quy tắc). 1 lượt hỏi.
+export const moCaNghiPhep = async (tu, den) => thanhBang(await DL.caTrongKy(tu, den));
+export function guiNghiPhep(f) {
+  const loi = kiemNghiPhep(f);
+  if (loi) throw new Error(loi);
+  return DL.taoNghiPhep({ p_vi_tri: f.vt.id, p_nguoi_nghi: f.nguoiNghi, p_tu: f.tu, p_den: f.den,
+    p_ly_do: String(f.lyDo).trim(), p_ca: thanhCaNghiPhep(f.m, f.vt) });
+}
+// ma: d1/d0 x1/x0 h (xem hanhDongNghiPhep).
+export const xuLyNghiPhep = (ma, id, yKien) => DL.xuLyNghiPhep(ma[0], id, ma[1] === '1', yKien);
 /* ---------- Nhóm tua trực (2.4.0) ----------
    Anh Duy Linh 14/12: khoa sắp xếp lại nhân sự tua thì tự điều chỉnh, không báo lại KHTH.
    Ẩn/hiện ở đây chỉ cho gọn mắt; chặn thật nằm ở RLS nhom_truc (hàm duoc_sua_nhom). */
@@ -216,4 +303,4 @@ export function guiDoi(caA, nguoiB, caB, lyDo) {
 }
 // ma: b1/b0 d1/d0 k1/k0 h (xem hanhDongDoi).
 export const xuLyDoi = (ma, id, yKien) => DL.xuLyDoi(ma[0], id, ma[1] === '1', yKien);
-export { days };
+export { days, add };
