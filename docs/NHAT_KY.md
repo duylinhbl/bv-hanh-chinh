@@ -4,13 +4,14 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
 ## 2.15.1 (22/12/2026, chưa đưa lên)
 
-**Thông báo đơn nghỉ không đánh dấu Khẩn.** Anh Linh 22/12: "ghi chữ khẩn dô chi dạ? mọi thứ khi đổi ok rồi, ko cần ghi khẩn đâu"; "chỗ duyệt nghỉ phép, đâu cần ghi khẩn đâu".
-- 6 thông báo của đơn nghỉ (chờ duyệt, chờ KHTH xác nhận, không được duyệt, KHTH không đồng ý, lịch trực đã điều chỉnh) gửi thường, không Khẩn. Luồng duyệt, xác nhận giữ nguyên. Thông báo đổi trực không đổi.
-- Thông báo đơn nghỉ đã gửi trước đó cũng bỏ đánh dấu Khẩn.
+**Thông báo đơn nghỉ và đổi trực không đánh dấu Khẩn.** Anh Linh 22/12: "ghi chữ khẩn dô chi dạ? mọi thứ khi đổi ok rồi, ko cần ghi khẩn đâu"; "chỗ duyệt nghỉ phép, đâu cần ghi khẩn đâu"; sau đó bỏ luôn ở đổi trực giữa hai người.
+- 6 thông báo của đơn nghỉ (chờ duyệt, chờ KHTH xác nhận, không được duyệt, KHTH không đồng ý, lịch trực đã điều chỉnh) gửi thường, không Khẩn. Luồng duyệt, xác nhận giữ nguyên.
+- 4 thông báo đổi trực (đề nghị đổi trực, chờ KHTH duyệt, KHTH không đồng ý, đổi trực đã được duyệt) gửi thường, không Khẩn.
+- Thông báo đơn nghỉ, đổi trực đã gửi trước đó cũng bỏ đánh dấu Khẩn.
 - App không đổi màn hình, chỉ đổi số phiên bản.
 
-**Kiểm thử**: `tests/v2151.test.js` (kiểm tĩnh SQL). Tệp SQL chạy trên CSDL thử dựng theo 2.15.0: Phần 3 đạt (3 hàm không còn thông báo Khẩn, số lời gọi giữ nguyên, thông báo đơn nghỉ cũ bỏ Khẩn, thông báo khác giữ nguyên); chạy lại luồng lập đơn, trưởng bộ phận duyệt, KHTH xác nhận trên ca giả 2099: không thông báo nào Khẩn, lịch ra đúng; khối hoàn tác trả lại đúng như cũ.
-**CSDL**: `supabase/sql/2.15.1_bo_khan_don_nghi.sql`. Định nghĩa cũ ở `sao_luu_ham_2151`, id thông báo đã sửa ở `sao_luu_tb_khan_2151`.
+**Kiểm thử**: `tests/v2151.test.js` (kiểm tĩnh SQL). Tệp SQL chạy trên CSDL thử dựng theo 2.15.0: Phần 3 đạt (6 hàm không còn thông báo Khẩn, số lời gọi giữ nguyên, thông báo đơn nghỉ, đổi trực cũ bỏ Khẩn, thông báo khác giữ nguyên); chạy lại luồng lập đơn, trưởng bộ phận duyệt, KHTH xác nhận và luồng đổi trực (đề nghị, người kia đồng ý, KHTH duyệt) trên ca giả 2099: không thông báo nào Khẩn, lịch ra đúng; khối hoàn tác trả lại đúng như cũ.
+**CSDL**: `supabase/sql/2.15.1_bo_khan_thong_bao.sql`. Định nghĩa cũ ở `sao_luu_ham_2151`, id thông báo đã sửa ở `sao_luu_tb_khan_2151`.
 **Quay lại**: chạy khối HOÀN TÁC cuối tệp SQL, rồi đưa main về 4b9be75 (2.15.0).
 
 ## 2.15.0 (22/12/2026, lên lúc 09:35)
