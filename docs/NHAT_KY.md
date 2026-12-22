@@ -2,7 +2,20 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 2.14.1 (22/12/2026, chưa đưa lên)
+## 2.15.0 (22/12/2026, chưa đưa lên)
+
+**Lịch trực ghi chú người trực nghỉ phép.** Anh Linh 22/12: "lịch trực thêm ghi chú bs hoặc điều dưỡng hoặc tài xế nghỉ phép, thêm trên chỗ hấp sấy và viện phí"; "1. đúng; 2. chỉ hiện ai có trực thôi, bs mai ko trực khỏi lên; đơn nghỉ phép cứ ghi nghỉ phép; ghi chú chỉ có thì lên, ko có bỏ qua khỏi ghi".
+- Chỉ đơn đã duyệt xong (đơn có ca: sau khi KHTH xác nhận). Đơn đang chờ, bị từ chối, đã hủy không ghi.
+- Chỉ người có trực: không đánh dấu "không trực" và đã từng có ca ở vị trí nhóm trực hoặc đang trong nhóm tua.
+- Mỗi ngày một dòng "BS An, ĐD Lụa, TX Thực nghỉ phép" (BS, YS, ĐD, HS, KTV, TX, CNTT theo nghề; chưa có nghề thì đoán bác sĩ theo chức vụ như cũ). Ngày không ai nghỉ thì không có dòng.
+- Màn Sửa lịch: dòng Ghi chú đặt trên Hấp sấy, Viện phí. Màn Xem: cuối thẻ ngày. Bản in: phần "* GHI CHÚ:" trên phần "* CBVC LÀM NGÀY:", chỉ những ngày có người nghỉ, không có ai thì không in phần này.
+- Máy chủ chưa có hàm hoặc lỗi mạng thì lịch vẫn mở, chỉ không có ghi chú.
+
+**Kiểm thử**: `tests/v2150.test.js` (13 mục: chức danh, thứ tự, không lặp tên, chưa có nghề, ngày trống, máy chủ lỗi, vị trí trên Hấp sấy, bản in, lớp dữ liệu, SQL). `v2140`, `v2141` kiểm số phiên bản "từ 2.14" để không hỏng khi lên bản sau. Ảnh màn Xem, Sửa và bản in thêm vào `tools/kham_man_nho.js` (máy chủ giả có kỳ 01–07/01/2099, Thực nghỉ 03–04). Tệp SQL chạy trên CSDL thử dựng theo 2.14.1: Phần 2 chạy thử (đơn đã duyệt hiện, đơn chờ KHTH không hiện, người chưa từng trực không hiện, đơn hủy không hiện, chưa đăng nhập không đọc được).
+**CSDL**: `supabase/sql/2.15.0_nghi_phep_tren_lich.sql`, thêm hàm `nghi_phep_tren_lich(từ, đến)` (chỉ trả ngày và người, không trả loại nghỉ, lý do).
+**Quay lại**: chạy khối HOÀN TÁC cuối tệp SQL, rồi đưa main về 45e8321 (2.14.1).
+
+## 2.14.1 (22/12/2026, lên lúc 08:02)
 
 **Đơn nghỉ có ca trực: hiện đủ ngày, gợi ý tài xế chạy đôi.** Anh Linh 22/12: "lịch nên hiện lên ngày 25 để đổi lịch tài xế nhé … mặc dù ngày đó Thực ko trực nhưng 2 tx vẫn thay đổi, bồ xem lại logic của 2 ông tx trực giả chày đôi thay ông Thực"; "sau ngày nghỉ thì lịch theo như lịch trực nhé, bồ lam gợi ý ok đó và phải hiện đủ ngày".
 - Màn Nghỉ phép hiện đủ mọi ngày của đơn (từ hôm nay, trong kỳ lịch đã tạo) cho vị trí người nghỉ có ca, kể cả ngày người nghỉ không trực. Ngày không sửa thì lịch giữ nguyên. Sau ngày cuối của đơn không đổi gì.

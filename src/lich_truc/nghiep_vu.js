@@ -324,6 +324,28 @@ export async function luuNhom(id, viTriId, ten, ids) {
 export const xoaNhom = id => DL.xoaNhom(id);
 
 export const moKy = async ky => thanhBang(await DL.caTrongKy(ky.tu_ngay, ky.den_ngay));
+
+/* ---------- 2.15.0: ghi chú nghỉ phép trên lịch trực ----------
+   Anh Linh 22/12: chỉ người có trực, chỉ đơn đã duyệt xong, ghi "nghỉ phép"; ngày không ai nghỉ thì không ghi. */
+const NGHE_NGAN = { bac_si: 'BS', y_si: 'YS', dieu_duong: 'ĐD', ho_sinh: 'HS', ktv_xet_nghiem: 'KTV', ktv_hinh_anh: 'KTV', ktv_khac: 'KTV', lai_xe: 'TX', cong_nghe_thong_tin: 'CNTT' };
+const THU_NGHE = ['bac_si', 'y_si', 'dieu_duong', 'ho_sinh', 'ktv_xet_nghiem', 'ktv_hinh_anh', 'ktv_khac', 'lai_xe', 'cong_nghe_thong_tin'];
+export const tenNghi = (id, c = C) => {
+  const p = c.PM[id]; if (!p) return '?';
+  const t = p.nghe_nghiep_ma ? NGHE_NGAN[p.nghe_nghiep_ma] : (laBS(p) ? 'BS' : '');
+  return (t ? t + ' ' : '') + c.NAME[id];
+};
+// ds: [{ ngay, nguoi_id }] → { ngay: 'BS An, TX Thực nghỉ phép' }; ngày không ai nghỉ thì không có khóa.
+export function ghiChuNghi(ds, c = C) {
+  const theoNgay = {};
+  (ds || []).forEach(r => { const a = theoNgay[r.ngay] = theoNgay[r.ngay] || []; if (!a.includes(r.nguoi_id)) a.push(r.nguoi_id); });
+  const hang = id => { const i = THU_NGHE.indexOf((c.PM[id] || {}).nghe_nghiep_ma); return i < 0 ? THU_NGHE.length : i; };
+  return Object.fromEntries(Object.entries(theoNgay).map(([n, ids]) =>
+    [n, ids.slice().sort((x, y) => hang(x) - hang(y) || tenNghi(x, c).localeCompare(tenNghi(y, c), 'vi')).map(id => tenNghi(id, c)).join(', ') + ' nghỉ phép']));
+}
+// Máy chủ chưa có hàm hoặc lỗi mạng thì lịch vẫn mở, chỉ không có ghi chú.
+export async function nghiTrongKy(ky) {
+  try { return ghiChuNghi(await DL.nghiTrongKy(ky.tu_ngay, ky.den_ngay)); } catch (_) { return {}; }
+}
 export const taoKy = (tu, den) => DL.taoKy(tu, den);
 export async function xoaKy(ky) {
   if (!coQuyen('quan_tri')) throw new Error('Chỉ quản trị được xóa kỳ lịch');

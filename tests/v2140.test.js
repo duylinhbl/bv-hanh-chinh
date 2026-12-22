@@ -114,6 +114,6 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   kiem(/v_khoa is distinct from v_khoa_toi/.test(sql) && /Chỉ lập đơn nghỉ cho người trong khoa\/phòng mình/.test(sql), 'máy chủ chặn lập đơn cho người khoa khác (cả quản trị)');
   kiem(/revoke all on public\.don_nghi, public\.don_nghi_ca from public, anon, authenticated/.test(sql) && /grant select on public\.don_nghi, public\.don_nghi_ca to authenticated/.test(sql), 'đơn nghỉ chỉ đọc qua RLS, ghi qua hàm');
   kiem(/alter table public\.nghi_phep_truc rename to sao_luu_nghi_phep_truc_2140/.test(sql) && /insert into public\.don_nghi\(id,/.test(sql), 'đề nghị 2.13.0 chuyển sang đơn nghỉ, giữ id');
-  kiem(/const VS='2\.14\.\d+'/.test(doc('sw.js')), 'phiên bản 2.14');
+  { const [a, b] = (doc('sw.js').match(/const VS='(\d+)\.(\d+)\.\d+'/) || []).slice(1).map(Number); kiem(a > 2 || (a === 2 && b >= 14), 'phiên bản từ 2.14'); }
   ket('v2140 đơn nghỉ');
 })();

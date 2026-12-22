@@ -31,6 +31,9 @@
   async function caTrongKy(tu, den) {
     return lay(await sb().from("lich_truc").select("ngay,vi_tri_id,thu_tu,nguoi_id").gte("ngay", tu).lte("ngay", den).limit(5e3)) || [];
   }
+  async function nghiTrongKy(tu, den) {
+    return lay(await sb().rpc("nghi_phep_tren_lich", { p_tu: tu, p_den: den })) || [];
+  }
   async function luuCa(tu, den, hang) {
     return lay(await sb().rpc("luu_lich_truc", { p_tu: tu, p_den: den, p_hang: hang }));
   }
@@ -472,6 +475,33 @@
   }
   var xoaNhom2 = (id) => xoaNhom(id);
   var moKy = async (ky) => thanhBang(await caTrongKy(ky.tu_ngay, ky.den_ngay));
+  var NGHE_NGAN = { bac_si: "BS", y_si: "YS", dieu_duong: "ĐD", ho_sinh: "HS", ktv_xet_nghiem: "KTV", ktv_hinh_anh: "KTV", ktv_khac: "KTV", lai_xe: "TX", cong_nghe_thong_tin: "CNTT" };
+  var THU_NGHE = ["bac_si", "y_si", "dieu_duong", "ho_sinh", "ktv_xet_nghiem", "ktv_hinh_anh", "ktv_khac", "lai_xe", "cong_nghe_thong_tin"];
+  var tenNghi = (id, c = C) => {
+    const p = c.PM[id];
+    if (!p) return "?";
+    const t = p.nghe_nghiep_ma ? NGHE_NGAN[p.nghe_nghiep_ma] : laBS(p) ? "BS" : "";
+    return (t ? t + " " : "") + c.NAME[id];
+  };
+  function ghiChuNghi(ds, c = C) {
+    const theoNgay = {};
+    (ds || []).forEach((r) => {
+      const a = theoNgay[r.ngay] = theoNgay[r.ngay] || [];
+      if (!a.includes(r.nguoi_id)) a.push(r.nguoi_id);
+    });
+    const hang = (id) => {
+      const i = THU_NGHE.indexOf((c.PM[id] || {}).nghe_nghiep_ma);
+      return i < 0 ? THU_NGHE.length : i;
+    };
+    return Object.fromEntries(Object.entries(theoNgay).map(([n, ids]) => [n, ids.slice().sort((x, y) => hang(x) - hang(y) || tenNghi(x, c).localeCompare(tenNghi(y, c), "vi")).map((id) => tenNghi(id, c)).join(", ") + " nghỉ phép"]));
+  }
+  async function nghiTrongKy2(ky) {
+    try {
+      return ghiChuNghi(await nghiTrongKy(ky.tu_ngay, ky.den_ngay));
+    } catch (_) {
+      return {};
+    }
+  }
   var taoKy2 = (tu, den) => taoKy(tu, den);
   async function xoaKy2(ky) {
     if (!coQuyen("quan_tri")) throw new Error("Chỉ quản trị được xóa kỳ lịch");
@@ -841,9 +871,9 @@
   }
   async function soan(ky) {
     khung().innerHTML = "Đang tải…";
-    let m, m0;
+    let m, m0, gc;
     try {
-      m = await moKy(ky);
+      [m, gc] = await Promise.all([moKy(ky), nghiTrongKy2(ky)]);
     } catch (e) {
       khung().innerHTML = baoLoi(e);
       return;
@@ -862,6 +892,8 @@
         return `<option value="${g.id}" ${ds.join(",") === cur ? "selected" : ""}>${esc(g.ten)} · NT ${esc(C2.NAME[ds[0]] || "?")}: ${esc(ds.map((i) => C2.NAME[i] || "?").join(", "))}</option>`;
       }).join("");
     };
+    const oNgay = (n, loc) => viTriTrongNgay(n).filter(loc).map((v) => `<label>${esc(v.ten)}</label>` + (nhomCuaViTri(v.id) ? `<select data-g="${n}|${v.id}" style="margin-bottom:4px">${nhomOpt(v, n)}</select>` : "") + Array.from({ length: v.so_nguoi }, (_, i) => nhanO(v.id, i) + `<select data-k="${n}|${v.id}|${i}" style="margin-bottom:4px">${opt(v, m[`${n}|${v.id}|${i}`])}</select>`).join("")).join("");
+    const gcSoan = (n) => gc[n] ? `<label>Ghi chú</label><div style="margin-bottom:4px">${esc(gc[n])}</div>` : "";
     const setCell = (key, id) => {
       m[key] = id || null;
       const el = document.querySelector(`[data-k="${key}"]`);
@@ -879,7 +911,7 @@
     <div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)} ${nutKy(ky)}</h3>
     <div class="row"><button class="sec" id="cp"><i class="ic" data-i="bang"></i> Sao chép từ kỳ trước</button><button class="sec" id="in"><i class="ic" data-i="in"></i> In</button></div>
     <label style="font-weight:400;margin-top:8px"><input id="ta" type="checkbox" style="width:auto" ${tatca ? "checked" : ""}> Hiện toàn bộ nhân sự</label></div>
-    ${dsNgay.map((n) => `<div class="card ngay" data-n="${n}"><h3>${thuNgay(n)}<span class="loisl"></span></h3>${viTriTrongNgay(n).map((v) => `<label>${esc(v.ten)}</label>` + (nhomCuaViTri(v.id) ? `<select data-g="${n}|${v.id}" style="margin-bottom:4px">${nhomOpt(v, n)}</select>` : "") + Array.from({ length: v.so_nguoi }, (_, i) => nhanO(v.id, i) + `<select data-k="${n}|${v.id}|${i}" style="margin-bottom:4px">${opt(v, m[`${n}|${v.id}|${i}`])}</select>`).join("")).join("")}</div>`).join("")}
+    ${dsNgay.map((n) => `<div class="card ngay" data-n="${n}"><h3>${thuNgay(n)}<span class="loisl"></span></h3>${oNgay(n, (v) => v.nhom !== "cbvc")}${gcSoan(n)}${oNgay(n, (v) => v.nhom === "cbvc")}</div>`).join("")}
     <div class="card"><button class="full" id="luu">Lưu</button>${ky.trang_thai === "nhap" ? '<button class="full" id="cb"><i class="ic" data-i="loa"></i> Công bố lịch</button>' : ""}<p class="mut" id="loi"></p></div>`;
       const wr = () => $$("[data-n]").forEach((c) => {
         const w = canhBao(m, c.dataset.n);
@@ -911,7 +943,7 @@
         tatca = $("#ta").checked;
         dung();
       };
-      $("#in").onclick = () => inLich(ky, m);
+      $("#in").onclick = () => inLich(ky, m, gc);
       $("#cp").onclick = async () => {
         let src;
         try {
@@ -968,9 +1000,9 @@
   }
   async function xem(ky) {
     khung().innerHTML = "Đang tải…";
-    let m;
+    let m, gc;
     try {
-      m = await moKy(ky);
+      [m, gc] = await Promise.all([moKy(ky), nghiTrongKy2(ky)]);
     } catch (e) {
       khung().innerHTML = baoLoi(e);
       return;
@@ -979,16 +1011,17 @@
     khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)}</h3><button class="sec" id="in"><i class="ic" data-i="in"></i> In / lưu PDF</button></div>` + days(ky.tu_ngay, ky.den_ngay).map((n) => `<div class="card"><h3>${thuNgay(n)}</h3>${C2.VT.filter((v) => v.nhom === "truc").map((v) => {
       const l = [0, 1, 2].map((i) => [i, m[`${n}|${v.id}|${i}`]]).filter(([, id]) => id).map(([i, id]) => nguoiTrongO(v.id, i, id)).join(", ");
       return l ? `<div class="row" style="justify-content:space-between"><span class="mut">${esc(v.ten)}</span><span>${esc(l)}</span></div>` : "";
-    }).join("")}</div>`).join("");
+    }).join("")}${gc[n] ? `<div class="row" style="justify-content:space-between"><span class="mut">Ghi chú</span><span>${esc(gc[n])}</span></div>` : ""}</div>`).join("");
     $("#lui").onclick = quayLai;
-    $("#in").onclick = () => inLich(ky, m);
+    $("#in").onclick = () => inLich(ky, m, gc);
   }
-  function inLich(ky, m) {
+  function inLich(ky, m, gc = {}) {
     const C2 = danhBa(), ds = days(ky.tu_ngay, ky.den_ngay), cols = C2.VT.filter((v) => v.nhom === "truc");
     const cell = (n, v) => [0, 1, 2].map((i) => m[`${n}|${v.id}|${i}`]).filter(Boolean).map((id, i) => nhomCuaViTri(v.id) && i === 0 ? `<b>${esc(tenNgan(id))}</b>` : esc(tenNgan(id))).join("<br>");
     const cb = C2.VT.filter((v) => v.nhom === "cbvc");
     const rows = ds.map((n, i) => (i && i % 7 === 0 ? `<tr class="sp"><td colspan="${2 + cols.length}"></td></tr>` : "") + `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}</td>${cols.map((v) => `<td>${cell(n, v)}</td>`).join("")}</tr>`).join("");
     const cbr = ds.filter((n) => [0, 6].includes(pd(n).getDay())).map((n) => `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}</td>${cb.map((v) => `<td>${cell(n, v)}</td>`).join("")}</tr>`).join("");
+    const gcr = ds.filter((n) => gc[n]).map((n) => `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}</td><td style="text-align:left">${esc(gc[n])}</td></tr>`).join("");
     const w = window.open("", "_blank");
     if (!w) return toast("Trình duyệt chặn cửa sổ in");
     const nam = (s) => pd(s).getFullYear();
@@ -998,6 +1031,7 @@
   <div class="t"><div>CÔNG TY TNHH MTV CAO SU DẦU TIẾNG<br>BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG</div><div>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM<br>Độc lập - Tự do - Hạnh phúc</div></div>
   <h2>LỊCH TRỰC TUẦN BỆNH VIỆN TỪ NGÀY ${dm(ky.tu_ngay)}/${nam(ky.tu_ngay)} ĐẾN NGÀY ${dm(ky.den_ngay)}/${nam(ky.den_ngay)}</h2>
   <table><tr><th>Thứ</th><th>Ngày</th>${cols.map((v) => `<th>${esc(v.ten)}${v.nhan_o ? `<br><span style="font-weight:400">${esc(v.nhan_o.join(" / "))}</span>` : ""}</th>`).join("")}</tr>${rows}</table>
+  ${gcr ? `<p><b>* GHI CHÚ:</b></p><table style="width:60%"><tr><th>Thứ</th><th>Ngày</th><th>Nội dung</th></tr>${gcr}</table>` : ""}
   <p><b>* CBVC LÀM NGÀY:</b></p><table style="width:60%"><tr><th>Thứ</th><th>Ngày</th>${cb.map((v) => `<th>${esc(v.ten)}</th>`).join("")}</tr>${cbr}</table>
   <div class="t" style="margin-top:20px;justify-content:flex-end"><div>TP. Hồ Chí Minh, ngày ... tháng ... năm ${nam(ky.tu_ngay)}<br>GIÁM ĐỐC</div></div>
   <script>setTimeout(()=>print(),300)<\/script>`);

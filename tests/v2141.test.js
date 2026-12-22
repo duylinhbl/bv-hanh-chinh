@@ -41,6 +41,6 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   kiem(/NV\.caCuaNguoiNghi\(mAll, nguoiNghi, tu, den, homNay\(\), s\.ky\)/.test(gd) && /NV\.goiYDon\(b\.m, b\.goc, ca, nguoiNghi\)/.test(gd), 'màn Nghỉ phép dùng kỳ lịch và gợi ý chạy đôi');
   kiem(/a5632a34bf33987dfe0931a139e54d86/.test(sql) && /-- HOÀN TÁC/.test(sql) && /sao_luu_ham_2141/.test(sql), 'SQL đối chiếu md5 tao_don_nghi 2.14.0, có sao lưu và HOÀN TÁC');
   kiem(/generate_series\(greatest\(p_tu, v_hom\), p_den/.test(sql) && /lich_truc_ky k where g::date between/.test(sql), 'máy chủ đòi xếp đủ mọi ngày của đơn trong kỳ lịch');
-  kiem(/const VS='2\.14\.[1-9]'/.test(doc('sw.js')), 'phiên bản 2.14.1');
+  { const [a, b, c] = (doc('sw.js').match(/const VS='(\d+)\.(\d+)\.(\d+)'/) || []).slice(1).map(Number); kiem(a > 2 || (a === 2 && (b > 14 || (b === 14 && c >= 1))), 'phiên bản từ 2.14.1'); }
   ket('v2141 hiện đủ ngày, gợi ý chạy đôi');
 })();

@@ -26,6 +26,10 @@ export async function moManHinh(hom, toiId) {
 export async function caTrongKy(tu, den) {
   return lay(await sb().from('lich_truc').select('ngay,vi_tri_id,thu_tu,nguoi_id').gte('ngay', tu).lte('ngay', den).limit(5000)) || [];
 }
+// 2.15.0: người có trực nghỉ theo đơn đã duyệt, từng ngày trong khoảng [{ ngay, nguoi_id }].
+export async function nghiTrongKy(tu, den) {
+  return lay(await sb().rpc('nghi_phep_tren_lich', { p_tu: tu, p_den: den })) || [];
+}
 // Lưu cả kỳ: 1 lượt, 1 giao dịch phía máy chủ (xóa + chèn cùng lúc, lỗi thì không mất gì).
 export async function luuCa(tu, den, hang) {
   return lay(await sb().rpc('luu_lich_truc', { p_tu: tu, p_den: den, p_hang: hang }));
