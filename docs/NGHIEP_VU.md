@@ -2361,3 +2361,5 @@ Anh Linh 21/12: nghỉ không cần có ca trực, "ko có ca nghỉ vẫn ghi n
 
 **2.15.0 (22/12/2026)**: lịch trực ghi chú người trực nghỉ phép theo đơn đã duyệt xong, mỗi ngày một dòng "TX Thực nghỉ phép" (chức danh theo nghề). Chỉ người có trực, ngày không ai nghỉ thì không ghi. Màn Sửa và bản in đặt trên phần Hấp sấy, Viện phí; màn Xem ở cuối thẻ ngày.
 Màn Soạn văn bản: danh mục căn cứ nạp từ file của anh Linh theo số hiệu (căn cứ không còn trong file thì ẩn, không xóa); ô tìm loại văn bản và ô tìm căn cứ (nhiều chữ, không dấu); văn bản hết hiệu lực không hiện để chọn, không gợi ý.
+
+**2.15.1 (22/12/2026)**: thông báo của đơn nghỉ (mọi bước) gửi thường, không đánh dấu Khẩn.
