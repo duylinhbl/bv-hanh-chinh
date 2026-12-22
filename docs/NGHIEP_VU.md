@@ -2356,3 +2356,5 @@ Anh Linh 21/12: nghỉ không cần có ca trực, "ko có ca nghỉ vẫn ghi n
 **Chọn người thay**: cùng khoa/phòng người lập, tham gia trực, đúng nghề của vị trí (`vi_tri_truc.nghe_nghiep`), trong danh sách cho phép nếu vị trí có. Người đang có tên ở ô đó luôn có trong danh sách. Máy chủ không chặn theo nghề.
 
 **Nghề của vị trí** (theo lịch thật tới 17/12 và anh Linh 21/12): Trực viện: bác sĩ. KT Ngoại: điều dưỡng (đang là anh Phạm Thanh Cảnh). Siêu âm / X-quang: bác sĩ, KTV hình ảnh. ĐD Cấp cứu: điều dưỡng. Nội: điều dưỡng, y sĩ. Nhi, Ngoại: điều dưỡng. Sản: hộ sinh. XN: KTV xét nghiệm. Tài xế: lái xe. IT: công nghệ thông tin. Trực lãnh đạo giữ danh sách cho phép. Vị trí ngoài giờ (giặt đồ, viện phí, tiêm ngừa): không lọc nghề.
+
+**2.14.1 (22/12/2026)**: đơn có ca trực thì xếp lại đủ mọi ngày của đơn (từ hôm nay, trong kỳ lịch) cho vị trí người nghỉ có ca, kể cả ngày người nghỉ không trực; sau ngày cuối giữ nguyên lịch. Vị trí 2 người (tài xế): app điền sẵn 2 người còn lại chạy đôi, đổi chính phụ mỗi ngày (ngày đầu người nghỉ có ca: người còn lại giữ ô mình, người kia vào ô người nghỉ). Người lập sửa được.

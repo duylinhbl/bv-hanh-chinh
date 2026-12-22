@@ -344,13 +344,34 @@
     });
     return out;
   }
-  function caCuaNguoiNghi(mAll, nguoiNghi, tu, den, hom = homNay()) {
-    const bd = tu > hom ? tu : hom, r = {};
+  function caCuaNguoiNghi(mAll, nguoiNghi, tu, den, hom = homNay(), ky = []) {
+    const bd = tu > hom ? tu : hom, vts = /* @__PURE__ */ new Set();
+    if (bd > den) return [];
     for (const [k, v] of Object.entries(mAll)) {
       const [n, vt] = k.split("|");
-      if (v === nguoiNghi && n >= bd && n <= den) (r[vt] = r[vt] || /* @__PURE__ */ new Set()).add(n);
+      if (v === nguoiNghi && n >= bd && n <= den) vts.add(+vt);
     }
-    return Object.keys(r).map(Number).sort((a, b) => a - b).map((vt) => [vt, [...r[vt]].sort()]);
+    const ds = days(bd, den).filter((n) => !ky.length || ky.some((x) => n >= x.tu_ngay && n <= x.den_ngay));
+    return [...vts].sort((a, b) => a - b).map((vt) => [vt, ds]);
+  }
+  function goiYChayDoi(m, goc, vt, ds, nguoiNghi) {
+    if (!vt || vt.so_nguoi !== 2) return m;
+    const k = (n, i) => `${n}|${vt.id}|${i}`;
+    const con = new Set(ds.flatMap((n) => [goc[k(n, 0)], goc[k(n, 1)]]).filter((x) => x && x !== nguoiNghi));
+    const moc = ds.find((n) => goc[k(n, 0)] === nguoiNghi || goc[k(n, 1)] === nguoiNghi);
+    if (con.size !== 2 || !moc) return m;
+    const oNghi = goc[k(moc, 0)] === nguoiNghi ? 0 : 1, giu = goc[k(moc, 1 - oNghi)];
+    if (!giu || !con.has(giu)) return m;
+    const kia = [...con].find((x) => x !== giu), dau = oNghi === 0 ? [kia, giu] : [giu, kia], r = { ...m };
+    ds.filter((n) => n >= moc).forEach((n) => {
+      const le = Math.round((pd(n) - pd(moc)) / 864e5) % 2 === 1, cap = le ? [dau[1], dau[0]] : dau;
+      r[k(n, 0)] = cap[0];
+      r[k(n, 1)] = cap[1];
+    });
+    return r;
+  }
+  function goiYDon(m, goc, ca, nguoiNghi, c = C) {
+    return ca.reduce((r, [vtId, ds]) => goiYChayDoi(r, goc, c.VT.find((v) => v.id === vtId), ds, nguoiNghi), m);
   }
   function bangDon(mAll, ca, nguoiNghi, c = C) {
     const goc = {}, m = {};
@@ -738,8 +759,8 @@
         return;
       }
       if (l !== luot || !$("#npca")) return;
-      const ca = caCuaNguoiNghi(mAll, nguoiNghi, tu, den), b = bangDon(mAll, ca, nguoiNghi);
-      F = { nguoiNghi, tu, den, mAll, goc: b.goc, m: b.m };
+      const ca = caCuaNguoiNghi(mAll, nguoiNghi, tu, den, homNay(), s.ky), b = bangDon(mAll, ca, nguoiNghi);
+      F = { nguoiNghi, tu, den, mAll, goc: b.goc, m: goiYDon(b.m, b.goc, ca, nguoiNghi) };
       const o = (vt, k) => `<option value="">Trống</option>${nguoiThayDuoc(vt, F.m[k], nguoiNghi, s.toiId).map((p) => `<option value="${p.id}"${p.id === F.m[k] ? " selected" : ""}>${esc(tenNgan(p.id))}</option>`).join("")}`;
       $("#npca").innerHTML = ca.map(([vtId, ds]) => {
         const vt = viTri(vtId);

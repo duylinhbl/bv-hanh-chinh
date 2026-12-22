@@ -186,14 +186,40 @@ export function dongCaDon(x, c = C) {
   });
   return out;
 }
-// Các ca của người nghỉ trong các ngày nghỉ, từ hôm nay trở đi: [[vtId, [ngày…]], …] theo thứ tự vị trí.
-export function caCuaNguoiNghi(mAll, nguoiNghi, tu, den, hom = homNay()) {
-  const bd = tu > hom ? tu : hom, r = {};
+// Các ô phải xếp lại: vị trí người nghỉ có ca trong các ngày nghỉ (từ hôm nay), mỗi vị trí đủ mọi ngày của đơn
+// từ hôm nay tới ngày cuối, nằm trong kỳ lịch đã tạo (anh Linh 22/12: ngày người nghỉ không trực, người khác vẫn đổi).
+// ky: [{tu_ngay, den_ngay}]; trống thì lấy mọi ngày. Trả [[vtId, [ngày…]], …] theo thứ tự vị trí.
+export function caCuaNguoiNghi(mAll, nguoiNghi, tu, den, hom = homNay(), ky = []) {
+  const bd = tu > hom ? tu : hom, vts = new Set();
+  if (bd > den) return [];
   for (const [k, v] of Object.entries(mAll)) {
     const [n, vt] = k.split('|');
-    if (v === nguoiNghi && n >= bd && n <= den) (r[vt] = r[vt] || new Set()).add(n);
+    if (v === nguoiNghi && n >= bd && n <= den) vts.add(+vt);
   }
-  return Object.keys(r).map(Number).sort((a, b) => a - b).map(vt => [vt, [...r[vt]].sort()]);
+  const ds = days(bd, den).filter(n => !ky.length || ky.some(x => n >= x.tu_ngay && n <= x.den_ngay));
+  return [...vts].sort((a, b) => a - b).map(vt => [vt, ds]);
+}
+// Gợi ý cho vị trí 2 người xoay vòng (tài xế): người nghỉ vắng thì 2 người còn lại chạy đôi, đổi chính phụ mỗi ngày.
+// Ngày đầu người nghỉ có ca: người còn lại giữ ô của mình, người kia vào ô người nghỉ; các ngày sau đổi ô xen kẽ.
+// Ngày trước đó giữ nguyên. Không đúng 2 người còn lại thì không gợi ý. Trả bảng m mới (không sửa bảng cũ).
+export function goiYChayDoi(m, goc, vt, ds, nguoiNghi) {
+  if (!vt || vt.so_nguoi !== 2) return m;
+  const k = (n, i) => `${n}|${vt.id}|${i}`;
+  const con = new Set(ds.flatMap(n => [goc[k(n, 0)], goc[k(n, 1)]]).filter(x => x && x !== nguoiNghi));
+  const moc = ds.find(n => goc[k(n, 0)] === nguoiNghi || goc[k(n, 1)] === nguoiNghi);
+  if (con.size !== 2 || !moc) return m;
+  const oNghi = goc[k(moc, 0)] === nguoiNghi ? 0 : 1, giu = goc[k(moc, 1 - oNghi)];
+  if (!giu || !con.has(giu)) return m;
+  const kia = [...con].find(x => x !== giu), dau = oNghi === 0 ? [kia, giu] : [giu, kia], r = { ...m };
+  ds.filter(n => n >= moc).forEach(n => {
+    const le = Math.round((pd(n) - pd(moc)) / 864e5) % 2 === 1, cap = le ? [dau[1], dau[0]] : dau;
+    r[k(n, 0)] = cap[0]; r[k(n, 1)] = cap[1];
+  });
+  return r;
+}
+// Gợi ý cho mọi vị trí của đơn.
+export function goiYDon(m, goc, ca, nguoiNghi, c = C) {
+  return ca.reduce((r, [vtId, ds]) => goiYChayDoi(r, goc, c.VT.find(v => v.id === vtId), ds, nguoiNghi), m);
 }
 // Bảng các ô phải xếp lại: lấy từ lịch hiện tại, ô của người nghỉ để trống.
 export function bangDon(mAll, ca, nguoiNghi, c = C) {

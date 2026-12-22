@@ -196,8 +196,8 @@ function formDonNghi(s) {
     $('#npca').innerHTML = '<div class="card">Đang tải…</div>';
     let mAll; try { mAll = await NV.moCaDon(tu, den); } catch (e) { if (l === luot && $('#npca')) $('#npca').innerHTML = baoLoi(e); return; }
     if (l !== luot || !$('#npca')) return;   // đã đổi lựa chọn / đã rời màn
-    const ca = NV.caCuaNguoiNghi(mAll, nguoiNghi, tu, den), b = NV.bangDon(mAll, ca, nguoiNghi);
-    F = { nguoiNghi, tu, den, mAll, goc: b.goc, m: b.m };
+    const ca = NV.caCuaNguoiNghi(mAll, nguoiNghi, tu, den, homNay(), s.ky), b = NV.bangDon(mAll, ca, nguoiNghi);
+    F = { nguoiNghi, tu, den, mAll, goc: b.goc, m: NV.goiYDon(b.m, b.goc, ca, nguoiNghi) };
     const o = (vt, k) => `<option value="">Trống</option>${NV.nguoiThayDuoc(vt, F.m[k], nguoiNghi, s.toiId).map(p => `<option value="${p.id}"${p.id === F.m[k] ? ' selected' : ''}>${esc(NV.tenNgan(p.id))}</option>`).join('')}`;
     $('#npca').innerHTML = ca.map(([vtId, ds]) => {
       const vt = NV.viTri(vtId);

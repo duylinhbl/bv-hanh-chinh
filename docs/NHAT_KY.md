@@ -2,7 +2,18 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 2.14.0 (21/12/2026, chưa đưa lên)
+## 2.14.1 (22/12/2026, chưa đưa lên)
+
+**Đơn nghỉ có ca trực: hiện đủ ngày, gợi ý tài xế chạy đôi.** Anh Linh 22/12: "lịch nên hiện lên ngày 25 để đổi lịch tài xế nhé … mặc dù ngày đó Thực ko trực nhưng 2 tx vẫn thay đổi, bồ xem lại logic của 2 ông tx trực giả chày đôi thay ông Thực"; "sau ngày nghỉ thì lịch theo như lịch trực nhé, bồ lam gợi ý ok đó và phải hiện đủ ngày".
+- Màn Nghỉ phép hiện đủ mọi ngày của đơn (từ hôm nay, trong kỳ lịch đã tạo) cho vị trí người nghỉ có ca, kể cả ngày người nghỉ không trực. Ngày không sửa thì lịch giữ nguyên. Sau ngày cuối của đơn không đổi gì.
+- Vị trí 2 người (tài xế): app điền sẵn 2 người còn lại chạy đôi. Ngày đầu người nghỉ có ca, người còn lại giữ ô của mình, người kia vào ô người nghỉ; các ngày sau đổi chính phụ xen kẽ. Thực nghỉ 23–25/12 ra 23 Lộc/Nam, 24 Nam/Lộc, 25 Lộc/Nam. Người lập sửa được trước khi gửi. Còn hơn 2 người trong các ngày đó thì không điền sẵn.
+- Máy chủ đòi gửi đủ mọi ngày đó (thiếu ngày thì báo "Chưa xếp lại ca … ngày …").
+
+**Kiểm thử**: `tests/v2141.test.js` (15 mục: đủ ngày, ngày ngoài kỳ, đơn toàn ngày đã qua, gợi ý chạy đôi đúng lịch Thực, bắt đầu từ ngày khác, hơn 2 người, vị trí 1 người, kiểm tĩnh SQL và giao diện); sửa 4 mục `v2140` theo cách hiện đủ ngày. Tệp SQL đã chạy trên CSDL thử dựng theo 2.14.0 (md5 khớp): Phần 3 chạy thử ca giả 2099 giống lịch tài xế (thiếu ngày cuối thì chặn, đủ ngày thì KHTH xác nhận ra đúng lịch, ngày sau đơn giữ nguyên); khối hoàn tác trả đúng md5 cũ.
+**CSDL**: `supabase/sql/2.14.1_don_nghi_du_ngay.sql`, chỉ thay đoạn chọn ô phải xếp lại trong `tao_don_nghi`. Định nghĩa cũ ở `sao_luu_ham_2141`.
+**Quay lại**: chạy khối HOÀN TÁC cuối tệp SQL, rồi đưa main về fb9eb65 (2.14.0).
+
+## 2.14.0 (21/12/2026)
 
 **Đơn nghỉ cho mọi nhân viên.** Anh Linh 21/12: "khoa, phòng nào của khoa phòng đó thấy nhân sự … mà ông cho chọn tài xế sao nó show hết viện vậy? Nếu chọn tài xế thì chỉ có tx thôi, còn chọn đ d thì show chức danh đ d"; "ko cần thiết phải có ca, ko có ca nghỉ vẫn ghi nhận chấm công nhé, vì sắp tới tui đưa bản công dô"; "Tạm màn trực đi … h chỉ build cái sườn trước. Tui và Thảo chỉ thấy phòng mình thôi, ko chơi cả viện nhé".
 - Nút Nghỉ phép ở màn Trực mở form mới: Người nghỉ (chỉ người cùng khoa/phòng với người lập), Loại nghỉ, Từ ngày, Đến ngày, Lý do (không bắt buộc). Không chọn vị trí trực trước nữa.
@@ -16,6 +27,7 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 **Kiểm thử**: `tests/v2140.test.js` (người được chọn theo khoa và nghề, ca phải xếp lại, kiểm form, nút theo bước, tham số gửi máy chủ, máy chủ cũ, kiểm tĩnh SQL và giao diện); `v2130` bỏ phần nghỉ phép cũ. `kiem_thu()` viết lại A40, A41 cho đơn nghỉ, thêm A42 (mã nghề của vị trí có trong danh mục, còn loại nghỉ dùng được). Tệp SQL đã chạy trên CSDL thử: đề nghị 2.13.0 của Thực 23–25/12 đang chờ được chuyển sang đơn nghỉ rồi đi tiếp trọn luồng mới (anh Linh duyệt → KHTH xác nhận → lịch 23–25/12 đúng ý anh), RLS (khoa khác không thấy), chặn lập cho khoa khác. Phần 9 của tệp tự chạy trọn luồng (có ca, không có ca, trưởng bộ phận tự lập, trùng đơn, khoa khác) trên ca giả năm 2099 rồi hoàn tác.
 **CSDL**: `supabase/sql/2.14.0_don_nghi.sql`. Bảng `don_nghi`, `don_nghi_ca`, `dm_loai_nghi`; cột `vi_tri_truc.nghe_nghiep`; hàm `tao_don_nghi`, `duyet_don_nghi`, `khth_xac_nhan_don_nghi`, `huy_don_nghi`, `xem_don_nghi`, `mo_ta_don_nghi`, `ds_duyet_don_nghi`; thay `lich_truc_mo`, `kiem_thu`. Xoá 6 hàm nghỉ phép 2.13.0; bảng `nghi_phep_truc` đổi tên `sao_luu_nghi_phep_truc_2140` sau khi chuyển dữ liệu. Định nghĩa cũ ở `sao_luu_ham_2140`.
 **Quay lại**: chạy khối HOÀN TÁC cuối tệp SQL (đơn lập ở 2.14.0 mất; đề nghị chuyển từ 2.13.0 về lại bảng cũ), rồi đưa main về f161b6b (2.13.0).
+**Triển khai 21/12**: SQL 19:10:37 (sao lưu `/srv/qlhc/chuyen/2140/`, chưa có đề nghị nào cần chuyển, kiem_thu 53/54, chỉ E2); app lên main fb9eb65, trang có 2.14.0 lúc 19:32:38; canh 15 phút không có lỗi app. 6 người đã trực chưa có nghề, chuyển chị Thảo nhập.
 
 ## 2.13.0 (21/12/2026)
 

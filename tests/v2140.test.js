@@ -40,11 +40,12 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   const HOM = '2026-12-21';
   const mAll = { '2026-12-23|11|0': 'thuc', '2026-12-23|11|1': 'nam', '2026-12-24|11|0': 'nam', '2026-12-24|11|1': 'loc',
     '2026-12-25|11|0': 'loc', '2026-12-25|11|1': 'thuc', '2026-12-26|11|0': 'thuc', '2026-12-23|2|0': 'bs', '2026-12-20|11|0': 'thuc' };
-  const ca = NV.caCuaNguoiNghi(mAll, 'thuc', '2026-12-19', '2026-12-25', HOM);
-  kiem(JSON.stringify(ca) === JSON.stringify([[11, ['2026-12-23', '2026-12-25']]]), 'chỉ ngày có ca của người nghỉ, từ hôm nay đến ngày cuối (ngày đã qua, ngày sau đơn: không)');
+  const KY = [{ tu_ngay: '2026-12-23', den_ngay: '2027-01-05' }];
+  const ca = NV.caCuaNguoiNghi(mAll, 'thuc', '2026-12-19', '2026-12-25', HOM, KY);
+  kiem(JSON.stringify(ca) === JSON.stringify([[11, ['2026-12-23', '2026-12-24', '2026-12-25']]]), '2.14.1: đủ mọi ngày của đơn từ hôm nay, trong kỳ lịch (ngày đã qua, ngày sau đơn: không)');
   kiem(NV.caCuaNguoiNghi(mAll, 'kn', '2026-12-23', '2026-12-25', HOM).length === 0, 'người không có ca: không phải xếp gì');
   const b = NV.bangDon(mAll, ca, 'thuc');
-  kiem(Object.keys(b.m).length === 4 && b.m['2026-12-23|11|0'] === null && b.m['2026-12-23|11|1'] === 'nam' && b.goc['2026-12-25|11|1'] === 'thuc', 'dựng đủ ô các ngày có ca; ô người nghỉ để trống');
+  kiem(Object.keys(b.m).length === 6 && b.m['2026-12-23|11|0'] === null && b.m['2026-12-23|11|1'] === 'nam' && b.goc['2026-12-25|11|1'] === 'thuc', 'dựng đủ ô mọi ngày; ô người nghỉ để trống');
 
   console.log('Kiểm form');
   const f = { nguoiNghi: 'thuc', loai: 'phep_nam', tu: '2026-12-23', den: '2026-12-25', lyDo: '', goc: b.goc, m: { ...b.m } };
@@ -56,7 +57,7 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   kiem(/31 ngày đã qua/.test(NV.kiemDon({ ...f, tu: '2026-11-19' }, HOM)) && NV.kiemDon({ ...f, tu: '2026-11-25', m: {} }, HOM) === null, 'ghi bù tối đa 31 ngày đã qua');
   kiem(/366 ngày/.test(NV.kiemDon({ ...f, den: '2027-12-31', m: {} }, HOM)) && /sau từ ngày/.test(NV.kiemDon({ ...f, den: '2026-12-22' }, HOM)), 'quá 366 ngày, đến ngày trước từ ngày: chặn');
   const caGui = NV.thanhCaDon(f.m);
-  kiem(caGui.length === 4 && JSON.stringify(caGui[0]) === JSON.stringify({ vi_tri_id: 11, ngay: '2026-12-23', thu_tu: 0, nguoi_id: 'loc' }), 'ca gửi máy chủ: đủ mọi ô, có vị trí');
+  kiem(caGui.length === 6 && JSON.stringify(caGui[0]) === JSON.stringify({ vi_tri_id: 11, ngay: '2026-12-23', thu_tu: 0, nguoi_id: 'loc' }), 'ca gửi máy chủ: đủ mọi ô, có vị trí');
   kiem(JSON.stringify(NV.thanhCaDon({ '2026-12-23|6|0': null })) === JSON.stringify([{ vi_tri_id: 6, ngay: '2026-12-23', thu_tu: 0, nguoi_id: null }]), 'ô để trống gửi null');
   kiem(NV.canhBaoDon(mAll, f.m).length === 0, 'tài xế không vướng quy tắc trực bác sĩ');
 
@@ -67,7 +68,7 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   kiem(NV.hanhDongDon({ ...x, duyet_duoc: true }, 'linh').map(a => a[0]).join() === 'd1,d0', 'trưởng bộ phận: Duyệt, Không đồng ý');
   kiem(NV.hanhDongDon({ ...x, trang_thai: 'cho_khth', xac_nhan_duoc: true }, 'huy').map(a => a[1]).join() === 'Xác nhận đổi lịch,Không đồng ý', 'phòng KHTH: Xác nhận đổi lịch, Không đồng ý');
   kiem(NV.hanhDongDon({ ...x, trang_thai: 'da_duyet' }, 'thao').length === 0, 'đã duyệt: không còn nút');
-  kiem(NV.dongCaDon(x).join(' | ') === 'Tài xế 23/12: Trực chính Lộc, Trực phụ Nam | Tài xế 25/12: Trực chính Lộc, Trực phụ Nam', 'thẻ đơn ghi ca từng ngày, có tên ô');
+  kiem(NV.dongCaDon(x).join(' | ') === 'Tài xế 23/12: Trực chính Lộc, Trực phụ Nam | Tài xế 24/12: Trực chính Nam, Trực phụ Lộc | Tài xế 25/12: Trực chính Lộc, Trực phụ Nam', 'thẻ đơn ghi ca từng ngày, có tên ô');
 
   console.log('Gọi máy chủ');
   let sb = sbGia({ 'rpc:tao_don_nghi': { data: 'd1', error: null }, 'rpc:duyet_don_nghi': { data: null, error: null },
