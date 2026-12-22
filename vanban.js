@@ -182,19 +182,33 @@
     return sapTheoThuBac((ds || []).filter((cc) => chon.has(Number(cc.id)) && cc.trang_thai !== HET_HIEU_LUC)).map((cc) => ({ ...cc, dong: vietDongCanCu(cc) }));
   }
   var boDau = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
+  var cacChu = (tu) => boDau(tu).split(/\s+/).filter(Boolean);
   function locCanCu(ds, tu, linhVuc) {
-    const t = boDau(tu).trim();
+    const t = cacChu(tu);
     return (ds || []).filter((cc) => {
       if (linhVuc && !String(cc.linh_vuc || "").includes(linhVuc)) return false;
-      if (!t) return true;
-      return boDau(`${cc.so_hieu || ""} ${cc.trich_yeu || ""} ${cc.noi_dung_ap_dung || ""} ${cc.co_quan || ""}`).includes(t);
+      if (!t.length) return true;
+      const k = boDau(`${cc.loai || ""} ${cc.so_hieu || ""} ${cc.trich_yeu || ""} ${cc.noi_dung_ap_dung || ""} ${cc.co_quan || ""}`);
+      return t.every((w) => k.includes(w));
+    });
+  }
+  function canCuChonDuoc(ds, ids) {
+    const chon = new Set((ids || []).map(Number));
+    return (ds || []).filter((cc) => cc.trang_thai !== HET_HIEU_LUC || chon.has(Number(cc.id)));
+  }
+  function locMau(ds, tu) {
+    const t = cacChu(tu);
+    if (!t.length) return ds || [];
+    return (ds || []).filter((m) => {
+      const k = boDau(`${m.ten || ""} ${m.mo_ta || ""} ${m.ky_hieu || ""}`);
+      return t.every((w) => k.includes(w));
     });
   }
   function goiYCanCu(doiChieu, canCu, nhom) {
     const d = (doiChieu || []).find((x) => x.nhom === nhom);
     if (!d || !d.so_hieu_ds) return [];
     const ds = d.so_hieu_ds.split(";").map((s) => s.trim()).filter(Boolean);
-    return (canCu || []).filter((cc) => cc.so_hieu && ds.includes(cc.so_hieu)).map((cc) => Number(cc.id));
+    return (canCu || []).filter((cc) => cc.so_hieu && ds.includes(cc.so_hieu) && cc.trang_thai !== HET_HIEU_LUC).map((cc) => Number(cc.id));
   }
   function theoNhom(nhiemVu) {
     const map = /* @__PURE__ */ new Map();
@@ -340,7 +354,6 @@
     if (!$("#nd")) return;
     if (!C.duocSoan) return n.innerHTML = the('<h3>Soạn văn bản</h3><p class="mut">Chức năng này mở cho phòng Tổ chức Hành chính, phòng Kế hoạch Tổng hợp và Ban Giám đốc. Cần dùng thì báo quản trị cấp quyền.</p>');
     n.innerHTML = the(`<h3>Soạn văn bản</h3>
-    <p class="mut">Chọn loại văn bản, chọn căn cứ pháp lý, điền nội dung. Phần mềm dựng ra file Word theo khung của bệnh viện.</p>
     <button class="full" id="vbmoi">Soạn văn bản mới</button>`) + (C.canCu.length ? "" : the(`<b>Danh mục căn cứ còn trống</b>
       <p class="mut">Chưa nạp căn cứ pháp lý nào. Vẫn soạn được, nhưng phải tự nhập căn cứ vào mục nội dung.</p>`)) + the(`<b>Bản nháp gần đây</b>` + (nhap.length ? `<div class="ds">${nhap.map((x) => {
       const m = C.mau.find((y) => y.ma === x.mau_ma);
@@ -365,6 +378,7 @@
       oNhap: nhap ? { ...nhap.o_nhap || {} } : {},
       ids: nhap ? (nhap.can_cu_ids || []).map(Number) : [],
       tim: "",
+      timMau: "",
       nhom: "",
       moCanCu: false,
       kq: null
@@ -379,18 +393,20 @@
       });
     };
     const veCanCu = () => {
-      const ds = locCanCu(C.canCu, S.tim);
+      if (!S.moCanCu && !S.tim.trim()) return "";
+      const ds = locCanCu(canCuChonDuoc(C.canCu, S.ids), S.tim);
       const chon = new Set(S.ids);
       return `<div class="vbcc">${ds.length ? ds.slice(0, 80).map((cc) => `
       <label class="vlb"><input type="checkbox" class="vck" data-cc="${cc.id}" ${chon.has(Number(cc.id)) ? "checked" : ""}>
         <span><b>${esc(cc.so_hieu || cc.trich_yeu)}</b>${cc.so_hieu ? " — " + esc(cc.trich_yeu) : ""}
         <br><span class="mut">${esc(cc.loai)}${cc.co_quan ? " · " + esc(cc.co_quan) : ""}${cc.trang_thai !== "Còn hiệu lực" ? " · " + esc(cc.trang_thai) : ""}${cc.da_tra ? "" : " · chưa tra lại"}</span></span></label>`).join("") : '<p class="mut">Không có căn cứ nào khớp.</p>'}
-      ${ds.length > 80 ? '<p class="mut">Mới hiện 80 căn cứ đầu, gõ thêm để thu hẹp.</p>' : ""}</div>`;
+      ${ds.length > 80 ? `<p class="mut">Hiện 80/${ds.length} căn cứ</p>` : ""}</div>`;
     };
     const veMan = () => {
       const m = mau(), ds = daChon(), nhac = nhacCanCu(ds);
       n.innerHTML = `<button class="sec" id="vblui" style="margin-bottom:10px">← ${S.viecId ? "Công việc" : "Soạn văn bản"}</button>` + (viec ? the(`<b>Văn bản cho công việc</b><p class="mut">${esc(viec.tieu_de || "")}. Người xem được công việc này xem và tải được văn bản.</p>`) : "") + the(`<b>1. Loại văn bản</b>
-      ${C.mau.map((x) => `<label class="vlb"><input type="radio" name="vbmau" class="vck" value="${esc(x.ma)}" ${x.ma === S.mauMa ? "checked" : ""}>
+      <input id="vbtimmau" placeholder="Tìm loại văn bản" value="${esc(S.timMau)}">
+      ${C.mau.map((x) => `<label class="vlb" data-mau="${esc(x.ma)}"${locMau([x], S.timMau).length || x.ma === S.mauMa ? "" : ' style="display:none"'}><input type="radio" name="vbmau" class="vck" value="${esc(x.ma)}" ${x.ma === S.mauMa ? "checked" : ""}>
         <span><b>${esc(x.ten)}</b><br><span class="mut">${esc(x.mo_ta || "")}</span></span></label>`).join("")}`) + the(`<b>2. Về việc</b>
       <input id="vbvv" placeholder="Ví dụ: Sửa chữa máy X-quang tại Khoa Chẩn đoán hình ảnh" value="${esc(S.veViec || "")}">
       ${C.nhom.length ? `<select id="vbnv"><option value="">Hoặc chọn nội dung có sẵn trong danh mục…</option>
@@ -398,10 +414,11 @@
       ${ds.length ? `<div class="vbdong">${ds.map((cc) => `<div class="tlm"><span class="mut">${esc(cc.dong)};</span></div>`).join("")}</div>` : '<p class="mut">Chưa chọn căn cứ nào.</p>'}
       ${nhac.length ? `<p class="mut">${nhac.map((x) => esc(x)).join(" ")}</p>` : ""}
       ${S.nhom && goiYCanCu(C.doiChieu, C.canCu, S.nhom).length ? '<button class="sec" id="vbgy">Lấy căn cứ gợi ý của nhóm này</button>' : ""}
-      <button class="sec full" id="vbmocc">${S.moCanCu ? "Thu gọn danh mục" : "Chọn căn cứ trong danh mục"}</button>
-      ${S.moCanCu ? `<input id="vbtim" placeholder="Tìm theo số hiệu, trích yếu" value="${esc(S.tim)}">${veCanCu()}` : ""}`) + (m ? the(`<b>4. Nội dung</b>
+      <input id="vbtim" placeholder="Tìm theo số hiệu, trích yếu" value="${esc(S.tim)}">
+      <button class="sec full" id="vbmocc">${S.moCanCu ? "Thu gọn danh mục" : "Xem toàn bộ danh mục"}</button>
+      <div id="vbccds">${veCanCu()}</div>`) + (m ? the(`<b>4. Nội dung</b>
       ${(m.o_nhap || []).map((o) => o.kieu === "area" ? `<label class="mut" style="display:block;margin-top:8px">${esc(o.nhan)}</label><textarea data-o="${esc(o.ma)}" rows="4" placeholder="${esc(o.goi_y || "")}">${esc(S.oNhap[o.ma] || "")}</textarea>` : `<label class="mut" style="display:block;margin-top:8px">${esc(o.nhan)}</label><input data-o="${esc(o.ma)}" placeholder="${esc(o.goi_y || "")}" value="${esc(S.oNhap[o.ma] || "")}">`).join("")}
-      <p class="mut">Chỗ nào bỏ trống mà văn bản vẫn cần thì phần mềm để dấu [...] để người ký thấy ngay.</p>`) : the('<b>4. Nội dung</b><p class="mut">Chọn loại văn bản ở mục 1 trước.</p>')) + the(`<b>5. Dựng văn bản</b>
+`) : the('<b>4. Nội dung</b><p class="mut">Chọn loại văn bản ở mục 1 trước.</p>')) + the(`<b>5. Dựng văn bản</b>
       <button class="sec full" id="vbxem">Xem trước thân văn bản</button>
       <button class="full" id="vbdung">Dựng file Word</button>
       <p class="mut" id="vbtt"></p><div id="vbkq"></div>`);
@@ -442,11 +459,17 @@
         S.ids = [.../* @__PURE__ */ new Set([...S.ids, ...them])];
         veMan();
       };
-      if ($("#vbtim")) $("#vbtim").oninput = () => {
+      $("#vbtim").oninput = () => {
         S.tim = $("#vbtim").value;
-        const k = $(".vbcc");
-        if (k) k.outerHTML = veCanCu();
+        $("#vbccds").innerHTML = veCanCu();
         gangCanCu();
+      };
+      $("#vbtimmau").oninput = () => {
+        S.timMau = $("#vbtimmau").value;
+        const hien = new Set(locMau(C.mau, S.timMau).map((x) => x.ma));
+        [...$$("[data-mau]")].forEach((l) => {
+          l.style.display = hien.has(l.dataset.mau) || l.dataset.mau === S.mauMa ? "" : "none";
+        });
       };
       gangCanCu();
       $("#vbxem").onclick = () => {

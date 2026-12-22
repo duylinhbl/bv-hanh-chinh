@@ -92,15 +92,32 @@ export function canCuDaChon(ds, ids) {
     .map(cc => ({ ...cc, dong: vietDongCanCu(cc) }));
 }
 
-// Tìm theo số hiệu, trích yếu, nội dung áp dụng (không dấu).
+// Tìm theo số hiệu, trích yếu, nội dung áp dụng (không dấu). 2.15.0: gõ nhiều chữ thì căn cứ phải có đủ các chữ
+// ("nd 96" ra 96/2023/NĐ-CP), không cần đúng thứ tự.
 const boDau = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+const cacChu = tu => boDau(tu).split(/\s+/).filter(Boolean);
 export function locCanCu(ds, tu, linhVuc) {
-  const t = boDau(tu).trim();
+  const t = cacChu(tu);
   return (ds || []).filter(cc => {
     if (linhVuc && !String(cc.linh_vuc || '').includes(linhVuc)) return false;
-    if (!t) return true;
-    return boDau(`${cc.so_hieu || ''} ${cc.trich_yeu || ''} ${cc.noi_dung_ap_dung || ''} ${cc.co_quan || ''}`).includes(t);
+    if (!t.length) return true;
+    const k = boDau(`${cc.loai || ''} ${cc.so_hieu || ''} ${cc.trich_yeu || ''} ${cc.noi_dung_ap_dung || ''} ${cc.co_quan || ''}`);
+    return t.every(w => k.includes(w));
   });
+}
+
+// 2.15.0: danh mục để chọn bỏ văn bản hết hiệu lực (sheet HuongDan: "Hết hiệu lực: app không gợi ý"),
+// trừ căn cứ bản nháp đã chọn từ trước để người soạn còn thấy mà bỏ tích.
+export function canCuChonDuoc(ds, ids) {
+  const chon = new Set((ids || []).map(Number));
+  return (ds || []).filter(cc => cc.trang_thai !== HET_HIEU_LUC || chon.has(Number(cc.id)));
+}
+
+// 2.15.0: ô tìm loại văn bản (mục 1), theo tên và mô tả của khung.
+export function locMau(ds, tu) {
+  const t = cacChu(tu);
+  if (!t.length) return ds || [];
+  return (ds || []).filter(m => { const k = boDau(`${m.ten || ''} ${m.mo_ta || ''} ${m.ky_hieu || ''}`); return t.every(w => k.includes(w)); });
 }
 
 // Căn cứ gợi ý sẵn cho một nhóm nhiệm vụ (bảng đối chiếu ghi theo số hiệu).
@@ -108,7 +125,7 @@ export function goiYCanCu(doiChieu, canCu, nhom) {
   const d = (doiChieu || []).find(x => x.nhom === nhom);
   if (!d || !d.so_hieu_ds) return [];
   const ds = d.so_hieu_ds.split(';').map(s => s.trim()).filter(Boolean);
-  return (canCu || []).filter(cc => cc.so_hieu && ds.includes(cc.so_hieu)).map(cc => Number(cc.id));
+  return (canCu || []).filter(cc => cc.so_hieu && ds.includes(cc.so_hieu) && cc.trang_thai !== HET_HIEU_LUC).map(cc => Number(cc.id));
 }
 
 // Nhóm nhiệm vụ -> các nội dung V/v, để màn hình vẽ theo nhóm.

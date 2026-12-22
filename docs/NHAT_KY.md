@@ -11,9 +11,16 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - Màn Sửa lịch: dòng Ghi chú đặt trên Hấp sấy, Viện phí. Màn Xem: cuối thẻ ngày. Bản in: phần "* GHI CHÚ:" trên phần "* CBVC LÀM NGÀY:", chỉ những ngày có người nghỉ, không có ai thì không in phần này.
 - Máy chủ chưa có hàm hoặc lỗi mạng thì lịch vẫn mở, chỉ không có ghi chú.
 
-**Kiểm thử**: `tests/v2150.test.js` (13 mục: chức danh, thứ tự, không lặp tên, chưa có nghề, ngày trống, máy chủ lỗi, vị trí trên Hấp sấy, bản in, lớp dữ liệu, SQL). `v2140`, `v2141` kiểm số phiên bản "từ 2.14" để không hỏng khi lên bản sau. Ảnh màn Xem, Sửa và bản in thêm vào `tools/kham_man_nho.js` (máy chủ giả có kỳ 01–07/01/2099, Thực nghỉ 03–04). Tệp SQL chạy trên CSDL thử dựng theo 2.14.1: Phần 2 chạy thử (đơn đã duyệt hiện, đơn chờ KHTH không hiện, người chưa từng trực không hiện, đơn hủy không hiện, chưa đăng nhập không đọc được).
-**CSDL**: `supabase/sql/2.15.0_nghi_phep_tren_lich.sql`, thêm hàm `nghi_phep_tren_lich(từ, đến)` (chỉ trả ngày và người, không trả loại nghỉ, lý do).
-**Quay lại**: chạy khối HOÀN TÁC cuối tệp SQL, rồi đưa main về 45e8321 (2.14.1).
+**Màn Soạn văn bản: nạp căn cứ, ô tìm.** Anh Linh 22/12: "nạp trước đi, chỗ căn cứ cho tìm kiếm nhé, tương tự chỗ 1. cho luôn tìm kiếm đi, chứ loại văn bản nhiều lắm lựa nó lâu".
+- Nạp file "Can cu phap ly BV - da dien" của anh: 170 căn cứ, 43 nội dung V/v (thêm cột Nguồn), 16 dòng đối chiếu nhóm → căn cứ gợi ý. Giữ nguyên giá trị như file (TT 21/2023/TT-BYT vẫn "Cần kiểm tra"; giá dịch vụ của bệnh viện theo QĐ 10/QĐ-BVĐK). Cả 170 dòng "Chưa xác minh" nên đều có nhắc "chưa tra lại".
+- Nạp theo số hiệu (khóa): có rồi thì sửa theo file, chưa có thì thêm, không còn trong file thì ẩn (không xóa) để bản nháp cũ vẫn trỏ đúng. `nap_can_cu` của app đổi theo cách này.
+- Mục 1: ô tìm loại văn bản, gõ là lọc ngay. Mục 3: ô tìm căn cứ luôn có, gõ số hiệu hoặc chữ trong trích yếu (nhiều chữ, không dấu, không cần đúng thứ tự: "nd 96") là ra; nút "Xem toàn bộ danh mục" để duyệt cả danh mục. Văn bản hết hiệu lực không hiện để chọn, không vào căn cứ gợi ý.
+- Bỏ dòng hướng dẫn trên màn (dòng giới thiệu đầu màn, dòng "Chỗ nào bỏ trống…").
+
+**Kiểm thử**: `tests/v2150.test.js` (25 mục: chức danh, thứ tự, không lặp tên, chưa có nghề, ngày trống, máy chủ lỗi, vị trí trên Hấp sấy, bản in, lớp dữ liệu, SQL). `v2140`, `v2141` kiểm số phiên bản "từ 2.14" để không hỏng khi lên bản sau. Ảnh màn Xem, Sửa và bản in thêm vào `tools/kham_man_nho.js` (máy chủ giả có kỳ 01–07/01/2099, Thực nghỉ 03–04). Tệp SQL chạy trên CSDL thử dựng theo 2.14.1: Phần 2 chạy thử (đơn đã duyệt hiện, đơn chờ KHTH không hiện, người chưa từng trực không hiện, đơn hủy không hiện, chưa đăng nhập không đọc được).
+Thêm 12 mục: tìm căn cứ nhiều chữ, theo loại, hết hiệu lực, gợi ý, tìm loại văn bản, kiểm tĩnh SQL nạp. `soan_vb_man` (trình duyệt): ô tìm loại, ô tìm căn cứ có sẵn, "nd 30", xoá ô tìm; máy chủ giả thêm khung Quyết định. Tệp `2.15.0_can_cu_soan_vb.sql` chạy trên CSDL thử dựng bảng theo 2.7.0 có sẵn 2 căn cứ: căn cứ trùng số hiệu giữ id, căn cứ không còn trong file bị ẩn, đủ 170/43/16; khối hoàn tác trả lại đúng dữ liệu và hàm cũ.
+**CSDL**: `supabase/sql/2.15.0_nghi_phep_tren_lich.sql` (hàm `nghi_phep_tren_lich(từ, đến)`, chỉ trả ngày và người) và `supabase/sql/2.15.0_can_cu_soan_vb.sql` (cột `dm_nhiem_vu.nguon`, hàm `_nap_can_cu`, `_nap_nhiem_vu`, sửa `nap_can_cu`, nạp dữ liệu; sao lưu `sao_luu_*_2150`). Chạy tệp nghỉ phép trước, căn cứ sau.
+**Quay lại**: chạy khối HOÀN TÁC cuối `2.15.0_can_cu_soan_vb.sql`, rồi khối HOÀN TÁC cuối `2.15.0_nghi_phep_tren_lich.sql`, rồi đưa main về 45e8321 (2.14.1).
 
 ## 2.14.1 (22/12/2026, lên lúc 08:02)
 

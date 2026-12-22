@@ -36,6 +36,26 @@ const { moTab } = require('./trinh_duyet_gia.js');
   kiem(/1\. Loại văn bản/.test(chu1) && /5\. Dựng văn bản/.test(chu1), 'form đủ 5 mục theo thứ tự');
   kiem(/Chọn loại văn bản ở mục 1 trước/.test(chu1), 'chưa chọn loại thì mục Nội dung nhắc chọn loại trước');
 
+  kiem(!/Chọn loại văn bản, chọn căn cứ pháp lý|Chỗ nào bỏ trống/.test(chu1 + chu0), '2.15.0: không còn dòng hướng dẫn trên màn');
+  // 2.15.0: ô tìm loại văn bản lọc tại chỗ
+  await p.fill('#vbtimmau', 'quyet dinh');
+  await p.waitForTimeout(200);
+  kiem((await p.$$eval('[data-mau]', e => e.filter(x => x.style.display !== 'none').map(x => x.dataset.mau))).join() === 'qd_giam_doc', 'gõ "quyet dinh" chỉ còn khung Quyết định');
+  await p.fill('#vbtimmau', '');
+  await p.waitForTimeout(200);
+  kiem((await p.$$eval('[data-mau]', e => e.filter(x => x.style.display !== 'none').length)) === 2, 'xoá ô tìm thì hiện lại đủ loại');
+  // 2.15.0: ô tìm căn cứ có sẵn, gõ là ra, không phải bấm mở danh mục
+  kiem(await p.$('#vbtim') !== null && (await p.$$('[data-cc]')).length === 0, 'ô tìm căn cứ có sẵn, chưa gõ thì chưa hiện danh sách');
+  await p.fill('#vbtim', 'qh15');
+  await p.waitForTimeout(200);
+  kiem((await p.$$eval('[data-cc]', e => e.map(x => x.dataset.cc))).join() === '1', 'gõ số hiệu thì ra đúng căn cứ');
+  await p.fill('#vbtim', 'nd 30');
+  await p.waitForTimeout(200);
+  kiem((await p.$$eval('[data-cc]', e => e.map(x => x.dataset.cc))).join() === '2', 'gõ "nd 30" ra Nghị định 30/2020 (nhiều chữ, không dấu)');
+  await p.fill('#vbtim', '');
+  await p.waitForTimeout(200);
+  kiem((await p.$$('[data-cc]')).length === 0, 'xoá ô tìm thì danh sách thu lại');
+
   // Chọn loại văn bản -> các ô nhập hiện ra đúng theo khung
   await p.click('input[name="vbmau"]');
   await p.waitForSelector('[data-o="tinh_hinh"]', { timeout: 8000 });

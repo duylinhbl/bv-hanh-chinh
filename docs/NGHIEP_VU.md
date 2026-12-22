@@ -2360,3 +2360,4 @@ Anh Linh 21/12: nghỉ không cần có ca trực, "ko có ca nghỉ vẫn ghi n
 **2.14.1 (22/12/2026)**: đơn có ca trực thì xếp lại đủ mọi ngày của đơn (từ hôm nay, trong kỳ lịch) cho vị trí người nghỉ có ca, kể cả ngày người nghỉ không trực; sau ngày cuối giữ nguyên lịch. Vị trí 2 người (tài xế): app điền sẵn 2 người còn lại chạy đôi, đổi chính phụ mỗi ngày (ngày đầu người nghỉ có ca: người còn lại giữ ô mình, người kia vào ô người nghỉ). Người lập sửa được.
 
 **2.15.0 (22/12/2026)**: lịch trực ghi chú người trực nghỉ phép theo đơn đã duyệt xong, mỗi ngày một dòng "TX Thực nghỉ phép" (chức danh theo nghề). Chỉ người có trực, ngày không ai nghỉ thì không ghi. Màn Sửa và bản in đặt trên phần Hấp sấy, Viện phí; màn Xem ở cuối thẻ ngày.
+Màn Soạn văn bản: danh mục căn cứ nạp từ file của anh Linh theo số hiệu (căn cứ không còn trong file thì ẩn, không xóa); ô tìm loại văn bản và ô tìm căn cứ (nhiều chữ, không dấu); văn bản hết hiệu lực không hiện để chọn, không gợi ý.
