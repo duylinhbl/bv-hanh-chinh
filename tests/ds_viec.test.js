@@ -7,6 +7,8 @@ const ngay = d => new Date(Date.now() + d * 864e5).toISOString();
 // và bài kiểm thử sẽ đỏ oan mỗi khi chạy gần cuối năm.
 const cuoiNam = new Date(new Date().getFullYear(), 11, 31, 12).getTime();
 const xa = n => new Date(Math.min(Date.now() + n * 864e5, cuoiNam)).toISOString();
+// Số việc giả có năm (theo hạn, chưa có hạn thì ngày tạo) trùng năm nay: cuối năm, việc hạn 10 ngày nữa sang năm sau.
+const SO_NAM = [ngay(-2), ngay(1), ngay(10), xa(40), ngay(-20), ngay(-1)].filter(x => new Date(x).getFullYear() === new Date().getFullYear()).length;
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 400, height: 800 } });
   const errs = []; p.on('pageerror', e => { if (!/ServiceWorker|sw\.js/i.test(e.message)) errs.push(e.message); });
@@ -46,7 +48,7 @@ const xa = n => new Date(Math.min(Date.now() + n * 864e5, cuoiNam)).toISOString(
   const cot = await p.$$eval('.tb thead th', ts => ts.map(x => x.textContent));
   kiem(cot.join('|') === 'STT|Nội dung|Hạn hoàn thành|Tình trạng', 'bảng năm đủ 4 cột STT, Nội dung, Hạn hoàn thành, Tình trạng');
   let hang = await p.$$eval('.tb tbody tr', rs => rs.map(r => [...r.children].map(c => c.textContent)));
-  kiem(hang.length === 6 && hang[0][0] === '1' && hang[5][0] === '6', 'bảng năm liệt kê đủ 6 việc trong năm, có đánh số thứ tự');
+  kiem(hang.length === SO_NAM && hang[0][0] === '1' && hang[SO_NAM - 1][0] === String(SO_NAM), `bảng năm liệt kê đủ ${SO_NAM} việc trong năm, có đánh số thứ tự`);
   kiem(hang.some(r => /Hạn 40 ngày nữa/.test(r[1])) && hang.some(r => /Việc đã xong/.test(r[1]) && /Hoàn thành/.test(r[3])), 'bảng năm có cả việc hạn xa và việc đã hoàn thành kèm tình trạng');
   kiem(hang.some(r => /Chưa có hạn/.test(r[2])), 'việc không có hạn ghi rõ "Chưa có hạn" ở cột Hạn hoàn thành');
   kiem(!/chưa có việc nào/.test(phai), 'không liệt kê các tháng trống');
@@ -71,7 +73,7 @@ const xa = n => new Date(Math.min(Date.now() + n * 864e5, cuoiNam)).toISOString(
   trai = await p.textContent('.hai>div');
   kiem(!/Hạn 10 ngày nữa/.test(trai) && !/Hạn 40 ngày nữa/.test(trai) && /Hạn ngày mai/.test(trai), 'màn Giao: chỉ hiện việc tới hạn trong 7 ngày');
   hang = await p.$$eval('.tb tbody tr', rs => rs.length);
-  kiem(hang === 6, 'màn Giao cũng có bảng cả năm bên cạnh');
+  kiem(hang === SO_NAM, 'màn Giao cũng có bảng cả năm bên cạnh');
   await p.click('.tb tbody tr'); await p.waitForTimeout(200);
   kiem(await p.$('.tb') === null, 'bấm một dòng trong bảng thì mở chi tiết việc');
   kiem(errs.length === 0, 'không có lỗi JS' + (errs.length ? ': ' + errs[0] : ''));
