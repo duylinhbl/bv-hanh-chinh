@@ -1,7 +1,9 @@
 -- 2.18.1: Ban Giám đốc chấm đủ công hành chính, ngày trực lãnh đạo chấm I, không nghỉ bù sau ca trực.
 -- Anh Linh 23/12: "Bs Q chấm đủ công hành chính trong tháng. Ngày nào trực chấm I ( trực lãnh đạo ).
---   Cuối trang tổng hợp công hành chính trong tháng vào công trực".
+--   Cuối trang tổng hợp công hành chính trong tháng vào công trực"; "Bs Quốc e chọn giúp: hai cột riêng (hành chính 23, trực 8)".
 --   - Nhóm chấm công mới "Ban Giám đốc" (lanh_dao, 5 ngày/tuần, khong_bu): ngày làm việc sau ca trực vẫn X, không B.
+--   - Cột tổng hai cột riêng: Số công = công hành chính (I, T, X ngày làm việc 1 công; T7, CN, lễ 0), cột phiên trực
+--     (24/24, NV) đếm ca trực. Vd sếp Quốc T12: số công 23, 24/24 = 8.
 --   - Bùi Minh Quốc (bảng KHTH) và Trần Bích Nữ (bảng TCKT) vào nhóm này.
 --   - Hàm khong_bu(người) dùng chung cho tính bảng công và công cụ đối chiếu.
 --   - Tính lại bảng tháng 12 đang chấm của PHÒNG KHTH và PHÒNG TCKT (chỉ ô tự động; ô sửa tay giữ nguyên).
@@ -42,6 +44,8 @@ select c.nguoi_id, c.nhom_cong_ma from public.cham_cong_nguoi c join public.nguo
 alter table public.dm_nhom_cong add column khong_bu boolean not null default false;
 comment on column public.dm_nhom_cong.khong_bu is 'Không nghỉ bù sau ca trực: ngày làm việc kế tiếp vẫn chấm X (Ban Giám đốc)';
 insert into public.dm_nhom_cong(ma, ten, so_ngay_tuan, thu_tu, khong_bu) values ('lanh_dao', 'Ban Giám đốc (trực không bù)', 5, 50, true);
+insert into public.dm_nhom_cong_ky_hieu(nhom_cong_ma, ky_hieu_ma, cong_thuong, cong_t7, cong_cn, cong_le) values
+  ('lanh_dao', 'I', 1, 0, 0, 0), ('lanh_dao', 'T', 1, 0, 0, 0), ('lanh_dao', 'X', 1, 0, 0, 0);
 update public.cham_cong_nguoi c set nhom_cong_ma = 'lanh_dao', sua_luc = now()
   from public.sao_luu_nhom_2181b s where s.nguoi_id = c.nguoi_id;
 
@@ -76,6 +80,8 @@ begin
     into v_b, v_i from bang_cong_o o join bang_cong b on b.id = o.bang_cong_id
    where o.nguoi_id = v_q and b.thang = date '2026-12-01' and o.nguon = 'tu_dong';
   if v_b > 0 then raise exception 'sai: bảng công T12 của Bùi Minh Quốc còn % ngày bù', v_b; end if;
+  if (select count(*) from dm_nhom_cong_ky_hieu where nhom_cong_ma = 'lanh_dao' and cong_t7 = 0 and cong_cn = 0 and cong_le = 0) <> 3 then
+    raise exception 'sai: số công riêng nhóm Ban Giám đốc'; end if;
   raise notice 'Phần 4: đạt (Bùi Minh Quốc T12: % ngày trực I, 0 ngày bù)', v_i;
 end $t$;
 
@@ -88,6 +94,7 @@ notify pgrst, 'reload schema';
 --   for r in select dinh_nghia from public.sao_luu_ham_2181b order by id loop execute r.dinh_nghia; end loop;
 -- end $h$;
 -- update public.cham_cong_nguoi c set nhom_cong_ma = s.nhom_cong_ma from public.sao_luu_nhom_2181b s where s.nguoi_id = c.nguoi_id;
+-- delete from public.dm_nhom_cong_ky_hieu where nhom_cong_ma = 'lanh_dao';
 -- drop function public.khong_bu(uuid);
 -- delete from public.dm_nhom_cong where ma = 'lanh_dao';
 -- alter table public.dm_nhom_cong drop column khong_bu;

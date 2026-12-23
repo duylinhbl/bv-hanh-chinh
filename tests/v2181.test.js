@@ -15,6 +15,15 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
   kiem(/add column khong_bu boolean/.test(g) && /values \('lanh_dao', 'Ban Giám đốc \(trực không bù\)', 5, 50, true\)/.test(g), 'nhóm chấm công Ban Giám đốc, không nghỉ bù');
   kiem(/and not khong_bu\(t\.id\) then 'B'/.test(g) && /'Bùi Minh Quốc', 'Trần Bích Nữ'/.test(g), 'tính bảng công: không ghi B cho nhóm này; sếp Quốc, sếp Nữ');
   kiem(/0 ngày bù/.test(g) && /-- HOÀN TÁC/.test(g), 'tự kiểm không còn ngày bù; HOÀN TÁC');
+  kiem(/\('lanh_dao', 'I', 1, 0, 0, 0\), \('lanh_dao', 'T', 1, 0, 0, 0\), \('lanh_dao', 'X', 1, 0, 0, 0\)/.test(g), 'Ban Giám đốc: trực T7, CN, lễ không cộng vào công hành chính');
+  {
+    const NV = await import(path.join(R, 'src/cham_cong/nghiep_vu.js'));
+    const kh = ['X', 'I'].map(ma => ({ ma, cong_thuong: 1, cong_t7: ma === 'I' ? 2 : 1, cong_cn: 1, cong_le: ma === 'I' ? 3 : 1, cong_lan_banh: 0 }));
+    const S = { kh: Object.fromEntries(kh.map(k => [k.ma, k])), nk: { lanh_dao: { I: { cong_thuong: 1, cong_t7: 0, cong_cn: 0, cong_le: 0 } } } };
+    const q = { nhom_cong: 'lanh_dao' }, tk = { nhom_cong: 'truc_24' }, o = { k: 'I', p: '24' };
+    kiem(NV.congO(S, o, q, 'thuong') === 1 && NV.congO(S, o, q, 't7') === 0 && NV.congO(S, o, tk, 't7') === 2,
+      'sếp Quốc trực T7: 0 công hành chính (khoa trực vẫn 2), ngày thường 1');
+  }
   kiem((doc('tools/doi_chieu_cong_lich.sql').match(/khong_bu\(/g) || []).length === 2, 'đối chiếu công với lịch theo cùng luật');
   { const [x, y, z] = (doc('sw.js').match(/const VS='(\d+)\.(\d+)\.(\d+)'/) || []).slice(1).map(Number); kiem(x > 2 || (x === 2 && (y > 18 || (y === 18 && z >= 1))), 'phiên bản từ 2.18.1'); }
   ket('v2181 người duyệt đơn nghỉ');
