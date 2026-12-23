@@ -166,15 +166,18 @@ def che_mau(dong):
 
 # ---------- Lọc văn bản dính bệnh viện (2.18.1, anh Linh chọn cách 1: đọc mục "Nơi nhận" trong tệp) ----------
 # Có tên bệnh viện trong Nơi nhận → dính. "Các đơn vị (trực thuộc)" gửi chung → tạm tính dính (anh chưa chốt, 23/12).
-DINH_BV = re.compile(r"bệnh\s*viện|\bbv\b|\bbvđk\b|\bbvcs\b", re.I)
-DINH_CHUNG = re.compile(r"các\s+đơn\s+vị|đơn\s+vị\s+trực\s+thuộc|đơn\s+vị\s+thành\s+viên", re.I)
+# Văn bản cũ hay dùng phông TCVN3 (.VnTime) hoặc VNI: chữ đọc ra là mã cũ ("N¬i nhËn", "Nôi nhaän"), nên so cả mã cũ.
+DINH_BV = re.compile(r"bệnh\s*viện|\bbv\b|\bbvđk\b|\bbvcs\b|bÖnh\s*viÖn|beänh\s*vieän", re.I)
+DINH_CHUNG = re.compile(r"các\s+đơn\s+vị|đơn\s+vị\s+trực\s+thuộc|đơn\s+vị\s+thành\s+viên"
+                        r"|c¸c\s+®¬n\s+vÞ|®¬n\s+vÞ\s+trùc\s+thuéc|caùc\s+ñôn\s+vò|ñôn\s+vò\s+tröïc\s+thuoäc", re.I)
+NOI_NHAN = re.compile(r"n\s*ơ\s*i\s+nh\s*ậ\s*n\s*:?|n¬i\s+nhËn\s*:?|nôi\s+nhaän\s*:?", re.I)
 
 def doan_noi_nhan(chu):
     """Đoạn sau chữ "Nơi nhận" cuối cùng trong văn bản (tối đa 600 ký tự), None nếu không có."""
     if not chu:
         return None
     t = unicodedata.normalize("NFC", chu)
-    m = list(re.finditer(r"n\s*ơ\s*i\s+nh\s*ậ\s*n\s*:?", t, re.I))
+    m = list(NOI_NHAN.finditer(t))
     if not m:
         return None
     doan = t[m[-1].end(): m[-1].end() + 600]

@@ -62,6 +62,8 @@ ok(nv.loc_van_ban([None])[0] == "khong_doc" and nv.loc_van_ban(["Phụ lục kh�
    "không đọc được hoặc không có Nơi nhận: vẫn vào Mới")
 ok(nv.loc_van_ban([CHU("- Phòng KT;"), CHU("- Bệnh viện;")])[0] == "dinh", "nhiều tệp: một tệp dính là dính")
 ok(nv.loc_van_ban(["Bệnh viện được nhắc trong nội dung " * 3 + CHU("- Nông trường A;")])[0] == "khong_dinh", "chỉ xét mục Nơi nhận, không xét nội dung")
+ok(nv.loc_van_ban(["Néi dung " * 10 + "\nN¬i nhËn:\n- BÖnh viÖn §K Cao su;\n- L­u VT"])[0] == "dinh", "phông TCVN3 (.VnTime): đọc được Nơi nhận, Bệnh viện")
+ok(nv.loc_van_ban(["Noäi dung " * 10 + "\nNôi nhaän:\n- Noâng tröôøng A;"])[0] == "khong_dinh", "phông VNI: đọc được Nơi nhận")
 import zipfile as _z, io as _io, doc_tep
 _b = _io.BytesIO(); _f = _z.ZipFile(_b, "w"); _f.writestr("word/document.xml", "<w:document><w:body>" + "".join("<w:p><w:r><w:t>%s</w:t></w:r></w:p>" % x for x in CHU("- Bệnh viện;").split("\n")) + "</w:body></w:document>"); _f.close()
 ok(nv.loc_van_ban([doc_tep.chu(_b.getvalue(), "docx")])[0] == "dinh", "đọc chữ tệp .docx")
