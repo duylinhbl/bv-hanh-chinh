@@ -12,5 +12,7 @@ export const trinh = (id, xuLy, xem, han, ghiChu) => rpc('van_ban_den_trinh', { 
 export const boQua = (id, bo) => rpc('van_ban_den_bo_qua', { p_id: id, p_bo: !!bo });
 export const phe = (id, yKien, chuTri, phoiHop, han) => rpc('van_ban_den_phe', { p_id: id, p_y_kien: yKien || null, p_chu_tri: chuTri || null, p_phoi_hop: phoiHop || [], p_han: han || null });
 // Link xem / tải một tệp (1 giờ). Quyền xem kiểm ở máy chủ (chính sách kho theo duoc_xem_van_ban_den).
+// 2.18.2: nội dung tệp để xem trong app (bản PDF). Quyền xem kiểm ở máy chủ như link.
+export const taiNoiDung = async path => { const r = await sb().storage.from(KHO).download(path); if (r.error) throw r.error; return r.data.arrayBuffer(); };
 export const linkXem = path => sb().storage.from(KHO).createSignedUrl(path, 3600).then(r => (r.data && r.data.signedUrl) || null);
 export const linkTai = (path, ten) => sb().storage.from(KHO).createSignedUrl(path, 3600, { download: ten || true }).then(r => (r.data && r.data.signedUrl) || null);

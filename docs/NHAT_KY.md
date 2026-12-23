@@ -2,6 +2,29 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.18.2 (23/12/2026, chưa đưa lên)
+
+**Văn bản đến: bấm tệp là xem ngay trong app; sửa bộ lọc Nơi nhận.** Anh Linh 23/12 19:23 đồng ý: bấm vào tệp là mở xem ngay trong app, giống iOffice công ty; PDF hiện thẳng, Word, Excel đời cũ máy chủ đổi sẵn sang PDF để xem, vẫn có nút tải bản gốc. Bản 2.18.1 lên 19:21 thì 27/28 văn bản lọc ra "không đọc được" (vào Mới hết).
+- Bấm tên tệp: mở bộ xem trong app, vẽ từng trang PDF (pdf.js), xem được trên Android, iPhone và máy tính; mở lại trong phiên không tải lại. Nút Tải bản gốc riêng. Chi tiết việc giao từ văn bản đến dùng cùng bộ xem.
+- Máy chủ đổi Word, Excel (.doc, .docx, .xls, .xlsx) sang PDF bằng LibreOffice lúc lấy văn bản (tệp `<mã>.xem.pdf` cùng thư mục); tệp đã tải trước đổi bù 20 tệp mỗi lần chạy.
+- Bộ lọc đọc Nơi nhận trên bản PDF (Word cũ đọc được, không cần antiword) và đọc cả phông cũ TCVN3 (.VnTime), VNI. Văn bản lọc "không đọc được" mà chưa ai đụng tới thì lọc lại.
+- `tools/ioffice/do_loc.py` (chỉ đọc): in số đo từng tệp đã lưu (đuôi, công cụ, độ dài chữ, có thấy "Nơi nhận" kiểu Unicode/TCVN3/VNI, phông, có ảnh) để biết vì sao không đọc được. Không in nội dung.
+- Văn bản là ảnh quét (không có chữ) vẫn chưa đọc được Nơi nhận, vẫn vào Mới. Muốn đọc được phải thêm nhận dạng chữ (tesseract tiếng Việt), chưa làm.
+
+**CSDL** (`supabase/sql/2.18.2_van_ban_den_xem.sql`, sau 2.18.1): `van_ban_den_tep.xem_path`, `xem_loi`; `van_ban_den_tep_xong` thêm `p_xem_path`; `van_ban_den_tep_can_xem`, `van_ban_den_tep_xem` (service_role); `van_ban_den_mo`, `van_ban_den_cua_viec`, `van_ban_den_nhan` trả `xem_path`. Dữ liệu: PDF đã tải dùng luôn làm bản xem; văn bản `khong_doc` chưa ai đụng tới về chờ lọc. Định nghĩa cũ ở `sao_luu_ham_2182_vbd`, trạng thái cũ ở `sao_luu_vbd_2182`; HOÀN TÁC ở cuối tệp.
+
+**Máy chủ, theo thứ tự** (lịch qlhc-ioffice.timer đang bật từ 2.18.1: tắt trước, bật lại cuối):
+1. `sudo systemctl stop qlhc-ioffice.timer`.
+2. Gói cần có: `apt-get install -y --no-install-recommends libreoffice-writer libreoffice-calc poppler-utils fonts-liberation fonts-dejavu-core`. Văn bản Word phông .VnTime (TCVN3) muốn xem đúng chữ thì chép bộ phông .VnTime từ máy văn thư vào `/usr/local/share/fonts/` rồi `fc-cache -f` (không có thì vẫn lọc được, nhưng bản xem sai chữ).
+3. Chạy SQL `2.18.2_van_ban_den_xem.sql`, thấy "2.18.2: chạy thử đạt, đã hoàn tác".
+4. `sudo bash tools/ioffice/cai-dat` (thay cả bộ công cụ: có `do_loc.py`; tai_tep, tep_xong đổi).
+5. `sudo python3 -I /srv/qlhc/ioffice/do_loc.py 40`: gửi kết quả cho luồng Văn bản đến để biết tệp nào đọc được.
+6. `sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --thu`: số thử lọc 10 văn bản đầu, gửi anh Linh xem.
+7. Chạy thật `sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py` (đổi bù 20 tệp mỗi lần; chạy vài lượt tới khi hết). Mở app: bấm một tệp PDF, một tệp Word xem được trong app, trên điện thoại.
+8. `sudo systemctl start qlhc-ioffice.timer`; theo dõi loi_app 10 phút.
+
+**Quay lại**: tắt lịch, chạy HOÀN TÁC của tệp SQL, công cụ tools/ioffice về bản 2.18.1, main về commit trước đợt này.
+
 ## 2.18.1 (23/12/2026, vá)
 
 **Đơn nghỉ: chỉ người duyệt đúng luật mới thấy nút Duyệt.** Anh Linh 23/12: "sao chỗ k nội gửi nghỉ phép mà tui duyệt là sao? Tk duyệt mà". Kiểm trên máy chủ: 4 đơn khoa Nội đều gửi đúng trưởng khoa Nguyễn Đắc Lộc, bs Lộc đã duyệt 14:44; không đơn nào gửi anh Linh. Lỗi ở 2.14.0: người có quyền Quản trị thấy nút Duyệt và duyệt được mọi đơn.

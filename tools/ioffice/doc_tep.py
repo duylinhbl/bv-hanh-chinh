@@ -31,5 +31,27 @@ def chu(b, duoi):
         return None
     return t
 
+DOI_PDF = ("doc", "docx", "xls", "xlsx", "rtf", "odt", "ods")
+
+def sang_pdf(b, duoi):
+    """Đổi Word, Excel sang PDF để xem trong app (2.18.2) bằng LibreOffice không giao diện. Không đổi được thì None."""
+    lenh = shutil.which("soffice") or shutil.which("libreoffice")
+    if not lenh or (duoi or "").lower() not in DOI_PDF:
+        return None
+    with tempfile.TemporaryDirectory() as d:
+        vao = os.path.join(d, "tep." + duoi.lower())
+        with open(vao, "wb") as f:
+            f.write(b)
+        try:
+            subprocess.run([lenh, "--headless", "--norestore", "-env:UserInstallation=file://" + os.path.join(d, "hs"),
+                            "--convert-to", "pdf", "--outdir", d, vao], capture_output=True, timeout=180, env=dict(os.environ, HOME=d))
+        except (FileNotFoundError, subprocess.TimeoutExpired):
+            return None
+        ra = os.path.join(d, "tep.pdf")
+        if not os.path.exists(ra) or os.path.getsize(ra) < 100:
+            return None
+        with open(ra, "rb") as f:
+            return f.read()
+
 def co_cong_cu():
-    return {c: bool(shutil.which(c)) for c in ("pdftotext", "antiword", "catdoc")}
+    return {c: bool(shutil.which(c)) for c in ("pdftotext", "soffice", "antiword", "catdoc")}

@@ -841,3 +841,8 @@ label.o-tv{margin-top:4px;font-weight:600}
 .vbd-tt td:first-child{white-space:nowrap}
 #vbdf label.row{min-height:44px;margin:0}
 .vbd-ph{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px 8px}
+/* 2.18.2 xem tệp văn bản đến trong app */
+.vbd-tep{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.vbd-tep a{min-height:44px;display:inline-flex;align-items:center;gap:4px}
+.vbd-trang{background:#fff;margin:0 auto 10px;max-width:900px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.vbd-trang canvas{display:block}

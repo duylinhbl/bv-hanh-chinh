@@ -759,9 +759,9 @@
   }
   function theVbd(b) {
     if (!b) return "";
-    const tep = (b.tep || []).map((t) => {
+    const tep = (b.tep || []).map((t, k) => {
       const n = tenTepVbd(t);
-      return `<div><a href="#" data-vtai="${esc(t.file_path)}" data-xt="${esc(n)}">${app().tep.bieuTuong(n)} ${esc(n)}</a> · <a href="#" data-vxp="${esc(t.file_path)}" data-xt="${esc(n)}"><i class="ic" data-i="xem"></i> Xem</a></div>`;
+      return `<div class="vbd-tep"><a href="#" data-vxem="${k}">${app().tep.bieuTuong(n)} ${esc(n)}</a> <a href="#" class="mut" data-vtai="${esc(t.file_path)}" data-xt="${esc(n)}"><i class="ic" data-i="tai-ve"></i> Tải bản gốc</a></div>`;
     }).join("");
     return `<div class="card"><label>Văn bản đến</label><div class="mut">${esc(kyHieuVbd(b))}</div><div>${esc(b.trich_yeu)}</div>${tep}
     <a href="#" data-vbd="${b.id}"><i class="ic" data-i="xem"></i> Quá trình xử lý văn bản</a></div>`;
@@ -966,11 +966,10 @@
       e.preventDefault();
       app().xemTep(a.dataset.xp, a.dataset.xt, id);
     });
-    $$("[data-vxp]").forEach((a) => a.onclick = async (e) => {
+    $$("[data-vxem]").forEach((a) => a.onclick = (e) => {
       e.preventDefault();
-      const u = await kyTepVbd2(a.dataset.vxp, null).catch(() => null);
-      if (!u) return toast("Không mở được tệp");
-      app().xemTep(null, a.dataset.xt, null, u);
+      const t = (vbd.tep || [])[+a.dataset.vxem];
+      app().moTep(["vanbanden.js"], () => window.VANBANDEN.xemTep(t));
     });
     $$("[data-vtai]").forEach((a) => a.onclick = async (e) => {
       e.preventDefault();

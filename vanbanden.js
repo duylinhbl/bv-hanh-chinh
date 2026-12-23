@@ -17,7 +17,11 @@
   var trinh = (id, xuLy, xem, han, ghiChu) => rpc("van_ban_den_trinh", { p_id: id, p_xu_ly: xuLy, p_xem: xem, p_han: han || null, p_ghi_chu: ghiChu || null });
   var boQua = (id, bo) => rpc("van_ban_den_bo_qua", { p_id: id, p_bo: !!bo });
   var phe = (id, yKien, chuTri, phoiHop, han) => rpc("van_ban_den_phe", { p_id: id, p_y_kien: yKien || null, p_chu_tri: chuTri || null, p_phoi_hop: phoiHop || [], p_han: han || null });
-  var linkXem = (path) => sb().storage.from(KHO).createSignedUrl(path, 3600).then((r) => r.data && r.data.signedUrl || null);
+  var taiNoiDung = async (path) => {
+    const r = await sb().storage.from(KHO).download(path);
+    if (r.error) throw r.error;
+    return r.data.arrayBuffer();
+  };
   var linkTai = (path, ten) => sb().storage.from(KHO).createSignedUrl(path, 3600, { download: ten || true }).then((r) => r.data && r.data.signedUrl || null);
 
   // src/chung/ngay.js
@@ -79,10 +83,17 @@
     if (loi) throw new Error(loi);
     return phe(id, (f.yKien || "").trim(), giao ? f.chuTri : null, giao ? (f.phoiHop || []).filter((x) => x !== f.chuTri) : [], giao ? f.han : null);
   }
-  var linkXem2 = (p) => linkXem(p);
+  var banXem = (t) => t.xem_path || (/\.pdf$/i.test(t.file_path || "") ? t.file_path : null);
+  var NHO = /* @__PURE__ */ new Map();
+  async function noiDungXem(path) {
+    if (NHO.has(path)) return NHO.get(path).slice(0);
+    const b = await taiNoiDung(path);
+    NHO.set(path, b);
+    if (NHO.size > 12) NHO.delete(NHO.keys().next().value);
+    return b.slice(0);
+  }
   var linkTai2 = (p, ten) => linkTai(p, ten);
   var tenTep = (t) => /\.[a-z0-9]{2,5}$/i.test(t.file_ten || "") ? t.file_ten : (t.file_ten || "tep") + ((t.file_path || "").match(/\.[a-z0-9]{2,5}$/i) || [""])[0];
-  var coTheXem = (t) => /\.(pdf|docx|xlsx?|jpe?g|png)$/i.test(tenTep(t));
 
   // src/chung/khung.js
   var B = () => window.BVAPP;
@@ -180,7 +191,7 @@
   <div class="card" style="margin-top:10px"><div class="mut">${esc(kyHieu(v))}</div><h3>${esc(v.trich_yeu)}</h3>${tagTT(v.trang_thai)} ${tagKhan(v.do_khan)}
     <table class="vbd-tt" style="margin-top:8px">${o("Ngày ban hành", ngayVN(v.ngay_ban_hanh))}${o("Đơn vị soạn thảo", esc(v.don_vi_soan_thao || ""))}${o("Đơn vị ban hành", esc(v.don_vi_ban_hanh || ""))}
       ${o("Người ký", esc(v.nguoi_ky || ""))}${o("Nơi nhận", v.noi_nhan ? `<span style="white-space:pre-line">${esc(v.noi_nhan)}</span>` : "")}${o("Số đến", soDen(v))}${o("Ngày đến", ngayVN(v.ngay_den))}${o("Hạn xử lý", ngayVN(v.han_xu_ly))}</table></div>
-  <div class="card"><label>Tệp đính kèm</label>${d.tep.map((t) => `<div class="tlm">${t.file_path ? `<a href="#" data-tai="${esc(t.file_path)}" data-xt="${esc(tenTep(t))}">${app().tep.bieuTuong(tenTep(t))} ${esc(tenTep(t))}</a>${coTheXem(t) ? ` · <a href="#" data-xp="${esc(t.file_path)}" data-xt="${esc(tenTep(t))}">${ic("xem", "Xem")}</a>` : ""}` : `<span class="mut">${esc(t.file_ten)} · đang tải từ iOffice</span>`}</div>`).join("") || '<p class="mut">Không có tệp.</p>'}</div>
+  <div class="card"><label>Tệp đính kèm</label>${d.tep.map(dongTep).join("") || '<p class="mut">Không có tệp.</p>'}</div>
   ${d.khoa.length ? `<div class="card"><label>Khoa/phòng thực hiện</label>${d.khoa.map((k) => `<div class="tlm"><b>${esc(k.ten)}</b> · ${VAI[k.vai]}${k.viec_id ? ` · ${app().tag(k.trang_thai)} <a href="#" data-viec="${k.viec_id}">${ic("xem", "Xem việc")}</a>` : ""}</div>`).join("")}</div>` : ""}
   ${d.xu_ly.length ? `<div class="card"><label>Quá trình xử lý</label><div class="timeline">${d.xu_ly.map((x) => `<div class="it"><b>${esc(x.nguoi_gui)}</b> <span class="mut">${gioVN(x.nhan_luc)}</span> · ${THAO_TAC[x.thao_tac] || x.thao_tac}
       ${x.nguoi_nhan ? ` → <b>${esc(x.nguoi_nhan)}</b> (${VAI[x.vai] || ""})${x.xong_luc && x.vai === "xu_ly_chinh" ? " · đã xử lý" : x.mo_luc ? " · đã xem " + gioVN(x.mo_luc) : " · chưa xem"}` : ""}
@@ -191,23 +202,116 @@
       e.preventDefault();
       app().chiTiet(a.dataset.viec);
     });
-    $$("[data-xp]").forEach((a) => a.onclick = async (e) => {
-      e.preventDefault();
-      const u = await linkXem2(a.dataset.xp).catch(() => null);
-      if (!u) return toast("Không mở được tệp");
-      app().xemTep(null, a.dataset.xt, null, u);
-    });
-    $$("[data-tai]").forEach((a) => a.onclick = async (e) => {
-      e.preventDefault();
-      if (a.getAttribute("aria-busy")) return;
-      a.setAttribute("aria-busy", "true");
-      const u = await linkTai2(a.dataset.tai, a.dataset.xt).catch(() => null);
-      a.removeAttribute("aria-busy");
-      if (!u) return toast("Không tải được tệp");
-      location.href = u;
-    });
+    ganTep(d.tep);
     if (d.trinh_duoc) formTrinh(d);
     else if (d.phe_duoc) formPhe(d);
+  }
+  var dongTep = (t) => !t.file_path ? `<div class="tlm"><span class="mut">${esc(t.file_ten)} · đang tải từ iOffice</span></div>` : `<div class="tlm vbd-tep"><a href="#" data-xem="${t.id}">${app().tep.bieuTuong(tenTep(t))} ${esc(tenTep(t))}</a>
+     <a href="#" class="mut" data-tai="${t.id}">${ic("tai-ve", "Tải bản gốc")}</a></div>`;
+  function ganTep(ds3) {
+    const tim = (id) => ds3.find((t) => String(t.id) === id);
+    $$("[data-xem]").forEach((a) => a.onclick = (e) => {
+      e.preventDefault();
+      xemTep(tim(a.dataset.xem));
+    });
+    $$("[data-tai]").forEach((a) => a.onclick = (e) => {
+      e.preventDefault();
+      taiGoc(tim(a.dataset.tai), a);
+    });
+  }
+  async function taiGoc(t, a) {
+    if (!t || a && a.getAttribute("aria-busy")) return;
+    if (a) a.setAttribute("aria-busy", "true");
+    const u = await linkTai2(t.file_path, tenTep(t)).catch(() => null);
+    if (a) a.removeAttribute("aria-busy");
+    if (!u) return toast("Không tải được tệp");
+    location.href = u;
+  }
+  var pdfP = null;
+  var napJs = (src) => new Promise((ok, no) => {
+    const t = document.createElement("script");
+    t.src = src;
+    t.onload = ok;
+    t.onerror = () => no(new Error("Không tải được bộ xem tệp, kiểm tra mạng"));
+    document.head.appendChild(t);
+  });
+  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  var taiPdfJs = () => pdfP || (pdfP = napJs(PDFJS + "pdf.min.js").then(() => {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+  }).catch((e) => {
+    pdfP = null;
+    throw e;
+  }));
+  async function xemTep(t) {
+    if (!t) return;
+    const p = banXem(t);
+    if (!p) return taiGoc(t);
+    const ov = document.createElement("div");
+    ov.className = "vw vbd-xem";
+    ov.innerHTML = `<div class="vwh"><b>${esc(tenTep(t))}</b><span><a href="#" id="vbdxtai">${ic("tai-ve", "Tải bản gốc")}</a> <button class="sec" id="vbdxd">Đóng</button></span></div><div class="vwb" id="vbdxb">Đang mở…</div>`;
+    document.body.appendChild(ov);
+    let dong2 = false, tl = null;
+    const phim = (e) => {
+      if (e.key === "Escape") thoat();
+    };
+    const thoat = () => {
+      dong2 = true;
+      if (tl) tl.disconnect();
+      ov.parentNode && ov.parentNode.removeChild(ov);
+      document.removeEventListener("keydown", phim);
+    };
+    document.addEventListener("keydown", phim);
+    ov.querySelector("#vbdxd").onclick = thoat;
+    ov.querySelector("#vbdxtai").onclick = (e) => {
+      e.preventDefault();
+      taiGoc(t, e.currentTarget);
+    };
+    const b = ov.querySelector("#vbdxb");
+    try {
+      const [buf] = await Promise.all([noiDungXem(p), taiPdfJs()]);
+      if (dong2) return;
+      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+      if (dong2) return;
+      b.innerHTML = "";
+      b.style.background = "var(--soft)";
+      const rong = () => Math.max(280, b.clientWidth - 20);
+      const trang = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const o = document.createElement("div");
+        o.className = "vbd-trang";
+        o.dataset.so = i;
+        o.style.aspectRatio = "1 / 1.414";
+        b.appendChild(o);
+        trang.push(o);
+      }
+      const veTrang = async (o) => {
+        if (o.dataset.ve) return;
+        o.dataset.ve = "1";
+        const pg = await pdf.getPage(+o.dataset.so), v0 = pg.getViewport({ scale: 1 });
+        const dpr = Math.min(2, window.devicePixelRatio || 1), vp = pg.getViewport({ scale: rong() / v0.width * dpr });
+        const c = document.createElement("canvas");
+        c.width = Math.round(vp.width);
+        c.height = Math.round(vp.height);
+        c.style.width = "100%";
+        c.setAttribute("aria-label", "Trang " + o.dataset.so);
+        o.style.aspectRatio = v0.width + " / " + v0.height;
+        o.appendChild(c);
+        await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+      };
+      tl = new IntersectionObserver((es) => es.forEach((x) => {
+        if (x.isIntersecting) veTrang(x.target).catch(() => {
+        });
+      }), { root: b, rootMargin: "600px 0px" });
+      trang.forEach((o) => tl.observe(o));
+    } catch (e) {
+      if (dong2) return;
+      b.innerHTML = `<p style="color:#b91c1c">Không mở được tệp: ${esc(e.message || String(e))}</p><p><a href="#" id="vbdxtai2">${ic("tai-ve", "Tải bản gốc")}</a></p>`;
+      const a2 = ov.querySelector("#vbdxtai2");
+      if (a2) a2.onclick = (ev) => {
+        ev.preventDefault();
+        taiGoc(t, a2);
+      };
+    }
   }
   function formTrinh(d) {
     const v = d.vb, f = macDinhTrinh(d);
@@ -262,5 +366,5 @@
     $("#vbdgiao").onclick = (e) => chay(e.currentTarget, true);
     $("#vbdluu").onclick = (e) => chay(e.currentTarget, false);
   }
-  window.VANBANDEN = { ve, chiTiet, veChiTiet };
+  window.VANBANDEN = { ve, chiTiet, veChiTiet, xemTep };
 })();

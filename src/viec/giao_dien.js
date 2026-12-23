@@ -209,7 +209,8 @@ function theVanBan(v, nhap, q) {
 // 2.18.0: việc giao từ văn bản đến (trình lãnh đạo): thẻ văn bản kèm tệp.
 function theVbd(b) {
   if (!b) return '';
-  const tep = (b.tep || []).map(t => { const n = NV.tenTepVbd(t); return `<div><a href="#" data-vtai="${esc(t.file_path)}" data-xt="${esc(n)}">${A().tep.bieuTuong(n)} ${esc(n)}</a> · <a href="#" data-vxp="${esc(t.file_path)}" data-xt="${esc(n)}"><i class="ic" data-i="xem"></i> Xem</a></div>`; }).join('');
+  // 2.18.2: bấm tên tệp là xem ngay trong app (bộ xem của màn Văn bản đến); Tải bản gốc riêng.
+  const tep = (b.tep || []).map((t, k) => { const n = NV.tenTepVbd(t); return `<div class="vbd-tep"><a href="#" data-vxem="${k}">${A().tep.bieuTuong(n)} ${esc(n)}</a> <a href="#" class="mut" data-vtai="${esc(t.file_path)}" data-xt="${esc(n)}"><i class="ic" data-i="tai-ve"></i> Tải bản gốc</a></div>`; }).join('');
   return `<div class="card"><label>Văn bản đến</label><div class="mut">${esc(NV.kyHieuVbd(b))}</div><div>${esc(b.trich_yeu)}</div>${tep}
     <a href="#" data-vbd="${b.id}"><i class="ic" data-i="xem"></i> Quá trình xử lý văn bản</a></div>`;
 }
@@ -327,7 +328,7 @@ async function veChiTiet(id) {
   if ($('#bxong')) $('#bxong').onclick = () => lamBuoc(false);
   if ($('#bbo')) $('#bbo').onclick = () => lamBuoc(true);
   $$('[data-xp]').forEach(a => a.onclick = e => { e.preventDefault(); A().xemTep(a.dataset.xp, a.dataset.xt, id); });
-  $$('[data-vxp]').forEach(a => a.onclick = async e => { e.preventDefault(); const u = await NV.kyTepVbd(a.dataset.vxp, null).catch(() => null); if (!u) return toast('Không mở được tệp'); A().xemTep(null, a.dataset.xt, null, u); });
+  $$('[data-vxem]').forEach(a => a.onclick = e => { e.preventDefault(); const t = (vbd.tep || [])[+a.dataset.vxem]; A().moTep(['vanbanden.js'], () => window.VANBANDEN.xemTep(t)); });
   $$('[data-vtai]').forEach(a => a.onclick = async e => { e.preventDefault(); const u = await NV.kyTepVbd(a.dataset.vtai, a.dataset.xt).catch(() => null); if (!u) return toast('Không tải được tệp'); location.href = u; });
   $$('[data-vbd]').forEach(a => a.onclick = e => { e.preventDefault(); A().moMan(() => A().moTep(['vanbanden.js'], () => window.VANBANDEN.veChiTiet(a.dataset.vbd))); });
   $$('[data-tai]').forEach(a => a.onclick = async e => { e.preventDefault(); if (a.getAttribute('aria-busy')) return; a.setAttribute('aria-busy', 'true');

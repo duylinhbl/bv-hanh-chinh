@@ -37,7 +37,9 @@ class AppGia:
         return {"moi": len(ds), "cho_loc": cho_loc, "tep": [{"id": i + 1, "van_ban_den_id": "vb" + t["ma_nguon"], "ma_nguon": t["ma_nguon"], "file_ten": t["file_ten"],
                                          "ma_nguon_vb": v["ma_nguon"], "ma_nguon_ct": None} for i, v in enumerate(nhan[:3]) for t in v["tep"]
                          if not any(x[0] == i + 1 and x[1] for x in xong)]}
-    def tep_xong(self, tep, duong, kt, loi, ten=None): xong.append((tep, duong, loi, ten))
+    def tep_xong(self, tep, duong, kt, loi, ten=None, xem=None): xong.append((tep, duong, loi, ten, xem))
+    def tep_can_xem(self, so): return []
+    def tep_xem(self, *a): pass
     def ghi_log(self, *a): log.append(a)
     def loc(self, nguon, ds):
         for x in ds: da_loc[x["id"]] = x["loc"]
@@ -61,7 +63,7 @@ ok([v["ma_nguon"] for v in nhan] == ["1", "2", "3"], "chỉ gửi văn bản t�
 ok(goi["ct"] == ["2"], "chỉ mở chi tiết văn bản có tệp mà danh sách không có mã tệp")
 ok(all("url" not in t for v in nhan for t in v["tep"]), "không gửi địa chỉ tải lên app")
 ok([x[2] is None for x in xong] == [False, True] and xong[0][2].startswith("LoiIoffice"), "tệp lỗi ghi lỗi, tệp tốt ghi đường dẫn")
-ok(len_kho == [("vb29/2.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")], "tệp đưa vào kho theo văn bản/tệp.đuôi")
+ok(len_kho[:1] == [("vb29/2.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")] and all(x[0].endswith(".xem.pdf") for x in len_kho[1:]), "tệp đưa vào kho theo văn bản/tệp.đuôi")
 ok(log and log[-1][:4] == ("vrg_noi_bo", 5, 3, 1), "ghi nhật ký lần lấy: đọc 5, mới 3, tải 1")
 ok(da_loc.get("vb2") == "khong_doc" and da_loc.get("vb3") == "khong_doc" and "vb1" not in da_loc,
    "lọc văn bản đủ tệp (không đọc được chữ thì vẫn vào Mới); văn bản còn tệp lỗi chờ lần sau")

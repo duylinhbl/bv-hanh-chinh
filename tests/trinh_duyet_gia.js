@@ -35,6 +35,8 @@ const CC_MO = { bang: { id: 'bc1', thang: '2026-12-01', den: '2026-12-31', trang
     hang: [[5, 'A', 89, 1], [5, 'B', 85, 2], [5, 'C', 80, 3], [5, 'KK', 75, 4], [7, 'A', 93, 1], [7, 'B', 89, 2], [7, 'C', 85, 3], [7, 'KK', 81, 4]].map(([so_ngay_tuan, hang, diem_tu, thu_tu]) => ({ so_ngay_tuan, hang, diem_tu, thu_tu })),
     tham_so: Object.fromEntries(CC_TS.map(([m, , g]) => [m, g])), tham_so_ds: CC_TS.map(([ma, ten, gia_tri], i) => ({ ma, ten, gia_tri, thu_tu: i })) } };
 const CC_DS = { thang: '2026-12-01', khoa_toi: 'k1', quyen: CC_MO.quyen, khoa: [{ id: 'k1', ten: 'KHOA KHÁM BỆNH', so_nguoi: 6, trang_thai: 'dang_cham' }] };
+// 2.18.2: tệp PDF mẫu (tự soạn, chữ giả) cho bộ xem tệp văn bản đến.
+const MAU_PDF = require('fs').readFileSync(require('path').join(__dirname, 'mau_xem.pdf.b64'), 'utf8').trim();
 // 2.18.0: văn bản đến giả (chữ tự đặt, không phải văn bản thật) cho màn Văn bản đến và chi tiết việc.
 const VBD = [
   { id: 'd1', hinh_thuc: 'Công văn', so_ky_hieu: '1234/CSDT-TCHC', trich_yeu: 'Triển khai kế hoạch kiểm tra công tác an toàn vệ sinh lao động cuối năm 2026', ngay_ban_hanh: '2026-12-22', don_vi_soan_thao: 'Phòng Tổ chức Hành chính', do_khan: 'khan', trang_thai: 'moi', so_tep: 2, da_mo: null },
@@ -43,7 +45,7 @@ const VBD = [
 const VBD_CHO = VBD.slice(0, 2).map((v, i) => ({ ...v, trang_thai: 'cho_phe', nam: 2026, so_den: 15 - i, ngay_den: '2026-12-23', da_mo: i === 1 }));
 const vbdMo = phe => ({ vb: phe ? { ...VBD_CHO[0], han_xu_ly: '2026-12-31', don_vi_ban_hanh: 'Công ty TNHH MTV Cao su Dầu Tiếng', nguoi_ky: 'Nguyễn Văn A' } : { ...VBD[0], don_vi_ban_hanh: 'Công ty TNHH MTV Cao su Dầu Tiếng', nguoi_ky: 'Nguyễn Văn A' },
   quyen: { trinh: !phe, phe: phe, xem: false },
-  tep: [{ id: 1, file_ten: 'CV 1234 kiem tra ATVSLD.pdf', file_path: 'd1/1.pdf', kich_thuoc: 120000 }, { id: 2, file_ten: 'Phu luc bieu mau.doc', file_path: phe ? 'd1/2.doc' : null }],
+  tep: [{ id: 1, file_ten: 'CV 1234 kiem tra ATVSLD.pdf', file_path: 'd1/1.pdf', xem_path: 'd1/1.pdf', kich_thuoc: 120000 }, { id: 2, file_ten: 'Phu luc bieu mau.doc', file_path: phe ? 'd1/2.doc' : null, xem_path: phe ? 'd1/2.xem.pdf' : null }],
   xu_ly: phe ? [{ id: 1, thao_tac: 'trinh', nguoi_gui: 'Bùi Lê Duy Linh', nguoi_nhan: 'Bùi Minh Quốc', vai: 'xu_ly_chinh', y_kien: 'Kính trình anh xem.', nhan_luc: '2026-12-23T01:10:00Z', mo_luc: '2026-12-23T01:30:00Z' },
     { id: 2, thao_tac: 'trinh', nguoi_gui: 'Bùi Lê Duy Linh', nguoi_nhan: 'Trần Bích Nữ', vai: 'xem_biet', nhan_luc: '2026-12-23T01:10:00Z', mo_luc: null }] : [],
   khoa: [], phe_duoc: phe, trinh_duoc: !phe,
@@ -106,7 +108,8 @@ const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `win
     functions:{invoke:async(ten,o)=>{GOI.push('fn:'+ten+':'+((o&&o.body&&o.body.action)||''));
       return{data:{ok:true,ten:'To trinh - Sua chua may X-quang.docx',url:'about:blank',text:'Căn cứ ...'},error:null}}},channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){},
     auth:{getSession:async()=>{await new Promise(r=>setTimeout(r,${tuy.khach?0:800}));return{data:{session:${tuy.khach?'null':"{user:{id:'a1'}}"}},error:null}},signOut:async()=>{},onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}},
-    storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:'about:blank'}}),createSignedUrls:async()=>({data:[]}),upload:async()=>({})})}})};`; };
+    storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:'about:blank'}}),createSignedUrls:async()=>({data:[]}),upload:async()=>({}),
+      download:async()=>{GOI.push('storage:download');const b=atob(${JSON.stringify(MAU_PDF)});const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return{data:new Blob([u],{type:'application/pdf'}),error:null}}})}})};`; };
 
 async function moTab(b, me, hash, gop, tuy = {}) {
   const p = await b.newPage({ viewport: tuy.man || { width: 400, height: 800 } }); const loi = [];

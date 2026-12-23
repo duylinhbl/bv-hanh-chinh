@@ -5,7 +5,7 @@ Chạy tay:  sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py          lấy và
            sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --thu    chỉ đọc, đếm, thử lọc 10 văn bản đầu, không ghi
            sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --mau    in cấu trúc một dòng (đã che chữ), không ghi
 Không in mật khẩu, không in nội dung văn bản."""
-import sys, os, fcntl, datetime, traceback
+import sys, os, re, fcntl, datetime, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ioffice_doc, nghiep_vu, qlhc_ghi, doc_tep
 
@@ -79,9 +79,9 @@ def tai_tep(io, qlhc, cho, url_biet, nho=None):
             duoi = nghiep_vu.duoi_tep(ten, b[:8])
             duong = "%s/%s.%s" % (t["van_ban_den_id"], t["id"], duoi)
             qlhc.tai_len(duong, b, nghiep_vu.loai_tep(duoi))
-            qlhc.tep_xong(t["id"], duong, len(b), None, ten)
             if nho is not None:
                 nho[duong] = b
+            qlhc.tep_xong(t["id"], duong, len(b), None, ten, ban_xem(qlhc, duong, b, duoi, nho))
             xong += 1
         except Exception as e:
             qlhc.tep_xong(t["id"], None, None, "%s: %s" % (type(e).__name__, str(e)[:150]))
@@ -141,9 +141,38 @@ def chay(thu=False, mau=False):
         cho = kq["tep"]
     nho = {}
     so_tep = tai_tep(io, qlhc, cho, url_biet, nho)
+    doi_bu(qlhc, nho)
     da_loc = loc(qlhc, "vrg_noi_bo", nho)
     qlhc.ghi_log("vrg_noi_bo", doc, moi, so_tep, None)
     print("Đọc %d, mới %d, tải %d tệp, lọc: vào Mới %d, không liên quan %d." % (doc, moi, so_tep, da_loc["moi"], da_loc["khong_lq"]))
+
+
+def ban_xem(qlhc, duong, b, duoi, nho):
+    """Bản PDF để xem trong app: PDF gốc là chính nó; Word, Excel đổi sang <tệp>.xem.pdf cùng thư mục. Không đổi được thì None."""
+    if duoi == "pdf":
+        return duong
+    pdf = doc_tep.sang_pdf(b, duoi)
+    if not pdf:
+        return None
+    xem = re.sub(r"\.[A-Za-z0-9]+$", "", duong) + ".xem.pdf"
+    qlhc.tai_len(xem, pdf, "application/pdf")
+    nho[xem] = pdf
+    return xem
+
+
+def doi_bu(qlhc, nho, so=20):
+    """Tệp tải trước 2.18.2 chưa có bản xem: đổi bù mỗi lần so tệp."""
+    n = 0
+    for t in qlhc.tep_can_xem(so):
+        try:
+            b = qlhc.tai_ve(t["file_path"])
+            duoi = nghiep_vu.duoi_tep(t["file_path"], b[:8])
+            xem = ban_xem(qlhc, t["file_path"], b, duoi, nho)
+            qlhc.tep_xem(t["id"], xem, None if xem else "không đổi được sang PDF")
+            n += 1 if xem else 0
+        except Exception as e:
+            qlhc.tep_xem(t["id"], None, "%s: %s" % (type(e).__name__, str(e)[:120]))
+    return n
 
 
 def loc(qlhc, nguon, nho):
@@ -156,8 +185,9 @@ def loc(qlhc, nguon, nho):
         cac_chu = []
         for t in v["tep"]:
             try:
-                b = nho.get(t["file_path"]) or qlhc.tai_ve(t["file_path"])
-                cac_chu.append(doc_tep.chu(b, nghiep_vu.duoi_tep(t["file_path"], b[:8])))
+                p = t.get("xem_path") or t["file_path"]   # bản PDF đổi sẵn đọc được cả Word cũ
+                b = nho.get(p) or qlhc.tai_ve(p)
+                cac_chu.append(doc_tep.chu(b, nghiep_vu.duoi_tep(p, b[:8])))
             except Exception:
                 cac_chu.append(None)
         kq, doan = nghiep_vu.loc_van_ban(cac_chu)

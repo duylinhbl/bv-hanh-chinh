@@ -64,6 +64,16 @@ export async function phe(id, f, giao) {
 }
 
 // ---------- Tệp ----------
+// 2.18.2: xem trong app. Bản xem: xem_path (PDF gốc hoặc bản máy chủ đổi từ Word, Excel); không có thì PDF gốc.
+export const banXem = t => t.xem_path || (/\.pdf$/i.test(t.file_path || '') ? t.file_path : null);
+const NHO = new Map();   // đóng ra mở lại không tải lại (giữ trong phiên, tối đa 12 tệp)
+export async function noiDungXem(path) {
+  if (NHO.has(path)) return NHO.get(path).slice(0);
+  const b = await DL.taiNoiDung(path);
+  NHO.set(path, b);
+  if (NHO.size > 12) NHO.delete(NHO.keys().next().value);
+  return b.slice(0);
+}
 export const linkXem = p => DL.linkXem(p);
 export const linkTai = (p, ten) => DL.linkTai(p, ten);
 // Tên tệp để xem/tải: tên bên tập đoàn không có đuôi thì lấy đuôi của tệp đã lưu.

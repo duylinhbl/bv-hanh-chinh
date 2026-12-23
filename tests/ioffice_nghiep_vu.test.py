@@ -68,6 +68,13 @@ import zipfile as _z, io as _io, doc_tep
 _b = _io.BytesIO(); _f = _z.ZipFile(_b, "w"); _f.writestr("word/document.xml", "<w:document><w:body>" + "".join("<w:p><w:r><w:t>%s</w:t></w:r></w:p>" % x for x in CHU("- Bệnh viện;").split("\n")) + "</w:body></w:document>"); _f.close()
 ok(nv.loc_van_ban([doc_tep.chu(_b.getvalue(), "docx")])[0] == "dinh", "đọc chữ tệp .docx")
 ok(doc_tep.chu(b"\x89PNG....", "png") is None, "ảnh, định dạng khác: không đọc được")
+import shutil as _sh
+if _sh.which("soffice") and _sh.which("pdftotext"):
+    _doc = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mau_noi_nhan.doc"), "rb").read()   # Word 97 tự soạn, chữ giả
+    _pdf = doc_tep.sang_pdf(_doc, "doc")
+    ok(_pdf and _pdf[:5] == b"%PDF-" and nv.loc_van_ban([doc_tep.chu(_pdf, "pdf")])[0] == "dinh", "Word đời cũ (.doc): đổi sang PDF để xem, đọc được Nơi nhận có Bệnh viện")
+else:
+    print("  (bỏ qua thử đổi Word cũ sang PDF: máy không có soffice hoặc pdftotext)")
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "ioffice", "nghiep_vu.py"), encoding="utf-8").read()
 ok("urllib" not in src and "http.cookiejar" not in src, "lớp nghiệp vụ không gọi mạng")
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "ioffice", "lay_van_ban.py"), encoding="utf-8").read()

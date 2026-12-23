@@ -76,7 +76,7 @@ const inAnh = async (p, ten) => {
       const tv = TUY_VAI[vai] || {};
       const { p, loi } = await moTab(b, VAI[vai], 'toi', true, { man, viec: tv.viec || VIEC, viecMo: tv.viecMo, nhap: tv.nhap, vbdPhe: tv.vbdPhe, vbdViec: tv.vbdViec, khoaToi: vai === 'quan_tri' ? 'PHÒNG TCHC' : undefined, coKy: vai === 'quan_tri' });
       await p.waitForTimeout(1800);
-      const cac = vai === 'sep' ? ['vd', 'vdct'] : vai === 'truong_khoa' ? ['toi', 'chitiet', 'soanvb', 'cc', 'cco', 'cclt', 'ccabc', 'ccdm'] : man.width >= 1000 ? ['toi', 'moi', 'chitiet', 'vd', 'vdct'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'np', 'lx', 'ls', 'li', 'vbs', 'vd', 'vdct', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
+      const cac = vai === 'sep' ? ['vd', 'vdct', 'vdxem'] : vai === 'truong_khoa' ? ['toi', 'chitiet', 'soanvb', 'cc', 'cco', 'cclt', 'ccabc', 'ccdm'] : man.width >= 1000 ? ['toi', 'moi', 'chitiet', 'vd', 'vdct'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'np', 'lx', 'ls', 'li', 'vbs', 'vd', 'vdct', 'vdxem', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
       for (const t of cac) {
         if (t === 'chitiet') { await p.evaluate(() => window.BVAPP.veTab('toi')); await p.waitForTimeout(500); await p.evaluate(id => window.BVAPP.chiTiet(id), tv.mo || 'v1'); await p.waitForSelector('#lui', { timeout: 3000 }).catch(() => {}); }
         // 2.14.0: màn Nghỉ phép của quản trị (phòng TCHC), chọn tài xế Thực để hiện ca phải xếp lại.
@@ -108,10 +108,12 @@ const inAnh = async (p, ten) => {
           if (t === 'cclt' || t === 'ccabc' || t === 'ccdm') { await p.click(`[data-the="${t === 'cclt' ? 'lt' : t === 'ccabc' ? 'abc' : 'dm'}"]`).catch(() => {}); await p.waitForTimeout(600); }
         }
         // 2.18.0: màn Văn bản đến (người trình: Mới; lãnh đạo: Chờ phê) và chi tiết kèm form trình / phê.
-        else if (t === 'vd' || t === 'vdct') {
+        else if (t === 'vd' || t === 'vdct' || t === 'vdxem') {
           await p.evaluate(() => window.BVAPP.veTab('vd')); await p.waitForSelector('.vbd-the', { timeout: 4000 }).catch(() => {});
           if (!(await p.$('.vbd-the'))) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có màn Văn bản đến' })); continue; }
-          if (t === 'vdct') { await p.click('[data-vbd]').catch(() => {}); await p.waitForSelector('#vbdf .card', { timeout: 3000 }).catch(() => {}); }
+          if (t === 'vdct' || t === 'vdxem') { await p.click('[data-vbd]').catch(() => {}); await p.waitForSelector('#vbdf .card', { timeout: 3000 }).catch(() => {}); }
+          // 2.18.2: bấm tệp là xem trong app (pdf.js vẽ trang).
+          if (t === 'vdxem') { await p.click('[data-xem]').catch(() => {}); await p.waitForSelector('.vbd-trang canvas', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(800); }
         }
         else if (t === 'soanvb') { const co = await p.$('#soanvb'); if (!co) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có nút Soạn văn bản' })); continue; } await co.click(); await p.waitForTimeout(1500); }
         else await p.evaluate(x => window.BVAPP.veTab(x), t);
