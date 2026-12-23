@@ -16,7 +16,7 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
   kiem(/when 'khong_lq' then v\.trang_thai = 'khong_lq'/.test(sql) && /v\.trang_thai in \('moi', 'bo_qua', 'khong_lq'\)/.test(sql), 'thẻ Không liên quan, trình được, đưa lại được');
   kiem(sql.includes("(tệp|file|tập tin)\\s+đính\\s+kèm") && sql.includes('set loi = null where file_path is null'), 'sửa trích yếu đã lấy, tải lại tệp lỗi');
   kiem(/to service_role;/.test(sql) && !/van_ban_den_loc\(text, jsonb\)[^;]*to authenticated/.test(sql), 'hàm lọc chỉ cho máy chủ');
-  kiem(/HOÀN TÁC \(chạy tay/.test(sql) && /sao_luu_ham_2181/.test(sql) && /enable row level security/.test(sql), 'có HOÀN TÁC, bảng sao lưu bật RLS');
+  kiem(/HOÀN TÁC \(chạy tay/.test(sql) && /sao_luu_ham_2181_vbd/.test(sql) && /enable row level security/.test(sql), 'có HOÀN TÁC, bảng sao lưu bật RLS');
   kiem(/'KT181'/.test(sql), 'chạy thử tự lùi');
   ket('v2181 Văn bản đến: tệp, lọc dính bệnh viện');
 })().catch(e => { console.error(e); process.exit(1); });

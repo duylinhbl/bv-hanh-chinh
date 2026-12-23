@@ -14,6 +14,21 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
 **CSDL** (`supabase/sql/2.18.1_duyet_don_nghi.sql`): sửa `lich_truc_mo` (cờ `duyet_duoc`) và `duyet_don_nghi`; định nghĩa cũ ở `sao_luu_ham_2181`; HOÀN TÁC ở cuối tệp.
 
+**Văn bản đến: tải được tệp, tên tệp gốc, chỉ lấy văn bản dính bệnh viện.** Anh Linh 23/12 sau khi 2.18.0 lên: tệp chưa tải được (hiện tep-877044, đang tải), tên tệp phải đúng tên gốc Văn phòng Công ty ban hành; "chỉ lấy nào dính đến bv thôi nhe, ko lùa hết". Dò trang tập đoàn 2 lượt (chỉ đọc): tệp đầu của mỗi văn bản nằm trong `openViewFileMozilla2('…')`, không trong href; trang tập đoàn gửi tên gốc khi tải; danh sách và trang chi tiết không có trường nơi nhận. Anh chọn cách 1: đọc mục "Nơi nhận" trong tệp.
+- Công cụ lấy địa chỉ tệp ở cả onclick và href; tên tệp lấy theo tên gốc khi tải (Content-Disposition); trang trả về HTML thì báo lỗi, không lưu nhầm.
+- Trích yếu bỏ phần "n tệp đính kèm …" dính ở cuối.
+- Văn bản mới về chờ lọc (ẩn). Tải tệp xong, công cụ đọc chữ trong tệp (PDF bằng pdftotext, .docx, .doc bằng antiword nếu có), lấy đoạn sau "Nơi nhận": có "Bệnh viện"/"BV" hoặc gửi chung "các đơn vị (trực thuộc)" → vào Mới, báo anh; không có → thẻ Không liên quan (không báo, Đưa lại Mới được, trình được). Không đọc được chữ (bản quét, thiếu công cụ, không có mục Nơi nhận) → vẫn vào Mới cho khỏi sót. "Các đơn vị trực thuộc" tạm tính là dính, chờ anh chốt.
+- Chi tiết văn bản hiện dòng Nơi nhận đọc được.
+
+**CSDL** (`supabase/sql/2.18.1_van_ban_den_loc.sql`, chạy sau `2.18.1_duyet_don_nghi.sql`): cột `van_ban_den.noi_nhan`, `loc`; trạng thái thêm `cho_loc`, `khong_lq`; hàm `van_ban_den_loc` (service_role); `van_ban_den_tep_xong` thêm `p_file_ten`; `van_ban_den_nhan` không báo nữa (báo sau khi lọc); ds, mo, trinh, bo_qua nhận `khong_lq`. Sửa dữ liệu: cắt trích yếu, văn bản chưa ai đụng tới về chờ lọc, tệp lỗi tải lại. Định nghĩa cũ ở `sao_luu_ham_2181_vbd`, trích yếu và trạng thái cũ ở `sao_luu_vbd_2181`; HOÀN TÁC ở cuối tệp.
+
+**Máy chủ, công cụ iOffice** (làm cùng lúc với SQL; lịch đang tắt):
+1. Cài gói đọc chữ nếu thiếu: `apt-get install -y poppler-utils antiword` (thiếu thì văn bản vẫn vào Mới, không lọc được).
+2. Chạy SQL `2.18.1_van_ban_den_loc.sql`, thấy "2.18.1 Phần 4: chạy thử đạt, đã hoàn tác".
+3. `sudo bash tools/ioffice/cai-dat` (chép công cụ mới, có `doc_tep.py`; tai_tep, tep_xong đổi nên phải thay cả bộ).
+4. `sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --thu`: in số văn bản, công cụ đọc chữ, kết quả thử lọc 10 văn bản đầu. Gửi anh Linh xem số dính / không liên quan trước khi chạy thật.
+5. Chạy thật một lượt, mở app xem thẻ Mới, Không liên quan, tệp mở được, tên tệp đúng. Đạt rồi `cai-dat --bat`.
+
 ## 2.18.0 (23/12/2026; đưa lên một lượt cùng 2.17.0)
 
 **Văn bản đến, trình lãnh đạo.** Sếp giao anh Linh tự kiểm văn bản trên iOffice của Tập đoàn Công nghiệp Cao su Việt Nam (qlvbcs.vrg.vn, không có API). Anh Linh chốt (23/12): lấy tự động, đưa hết văn bản nội bộ mới, từ 01/12/2026; anh chọn văn bản liên quan bệnh viện để trình; trình sếp Quốc xử lý chính, sếp Nữ xem để biết; sếp ghi ý kiến, chọn khoa/phòng chủ trì, phối hợp, hạn, việc đứng tên sếp; hoặc Đã xem, lưu; không có Trả lại; app tự nhắc, không gửi mail; số đến cấp khi trình, cách xử lý theo iOffice VNPT của bệnh viện.

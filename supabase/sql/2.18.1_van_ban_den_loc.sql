@@ -18,10 +18,10 @@ begin
   if to_regprocedure('public.van_ban_den_tep_xong(bigint,text,bigint,text)') is null then raise exception 'Thiếu van_ban_den_tep_xong bản 2.18.0. Dừng lại'; end if;
 end $k$;
 
-create table public.sao_luu_ham_2181 (ham text primary key, dinh_nghia text not null, luc timestamptz not null default now());
-alter table public.sao_luu_ham_2181 enable row level security;
-revoke all on public.sao_luu_ham_2181 from public, anon, authenticated;
-insert into public.sao_luu_ham_2181(ham, dinh_nghia)
+create table public.sao_luu_ham_2181_vbd (ham text primary key, dinh_nghia text not null, luc timestamptz not null default now());
+alter table public.sao_luu_ham_2181_vbd enable row level security;
+revoke all on public.sao_luu_ham_2181_vbd from public, anon, authenticated;
+insert into public.sao_luu_ham_2181_vbd(ham, dinh_nghia)
 select p.oid::regprocedure::text, pg_get_functiondef(p.oid) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public' and p.proname in ('van_ban_den_dong', 'van_ban_den_ds', 'van_ban_den_mo', 'van_ban_den_trinh', 'van_ban_den_bo_qua', 'van_ban_den_nhan', 'van_ban_den_tep_xong');
 create table public.sao_luu_vbd_2181 as select id, trich_yeu, trang_thai from public.van_ban_den;
@@ -289,10 +289,10 @@ end $t$;
 -- update public.van_ban_den set trang_thai = 'moi' where trang_thai in ('cho_loc', 'khong_lq');
 -- alter table public.van_ban_den drop constraint van_ban_den_trang_thai_check;
 -- alter table public.van_ban_den add constraint van_ban_den_trang_thai_check check (trang_thai in ('moi', 'bo_qua', 'cho_phe', 'da_giao', 'da_luu'));
--- do $h$ declare r record; begin for r in select dinh_nghia from public.sao_luu_ham_2181 loop execute r.dinh_nghia; end loop; end $h$;
+-- do $h$ declare r record; begin for r in select dinh_nghia from public.sao_luu_ham_2181_vbd loop execute r.dinh_nghia; end loop; end $h$;
 -- revoke all on function public.van_ban_den_tep_xong(bigint, text, bigint, text) from public, anon, authenticated;
 -- grant execute on function public.van_ban_den_tep_xong(bigint, text, bigint, text) to service_role;
 -- alter table public.van_ban_den drop column noi_nhan, drop column loc;
--- drop table public.sao_luu_ham_2181, public.sao_luu_vbd_2181;
+-- drop table public.sao_luu_ham_2181_vbd, public.sao_luu_vbd_2181;
 -- notify pgrst, 'reload schema';
 -- commit;
