@@ -35,9 +35,11 @@ def doc_luc(s):
         return None
     return d.strftime("%Y-%m-%dT%H:%M:00+07:00")
 
+DUOI_TEP_DINH_KEM = re.compile(r"\s*\(?\s*\d+\s+(?:tệp|file|tập tin)\s+đính\s+kèm\b.*$", re.I | re.S)
+
 def tach_trich_yeu(s):
     """'Thông báo số 2217/TB-CSDT v/v triển khai ...' → ('Thông báo', '2217/TB-CSDT', 'Triển khai ...')."""
-    s = bo_the(s)
+    s = DUOI_TEP_DINH_KEM.sub("", bo_the(s)).strip()
     m = re.match(r"^(.{2,40}?)\s+số\s+(\S+)\s+(?:v/v|V/v|về việc)\s+(.+)$", s)
     if m:
         ty = m.group(3).strip()
@@ -56,10 +58,22 @@ def ma_trong(dong):
     return ma, (b.group(1) if b else None)
 
 def tep_trong(chuoi):
-    """Tệp trong một đoạn HTML (ô tệp của danh sách hoặc trang chi tiết): [{ma_nguon, file_ten, url}] không trùng.
-    url là địa chỉ tải có sẵn trong trang (None nếu không thấy)."""
+    """Tệp trong một đoạn HTML (ô của danh sách hoặc trang chi tiết): [{ma_nguon, file_ten, url}] không trùng.
+    Tên: thuộc tính title của liên kết, rồi chữ của liên kết, rồi tên có đuôi tệp gần đó. url: địa chỉ tải có sẵn (None nếu không thấy)."""
     s = html.unescape(str(chuoi or ""))
-    lien = {}
+    lien, ten_lk = {}, {}
+    for m in re.finditer(r"<a\b([^>]*)>(.*?)</a>", s, re.S | re.I):
+        tt, chu = m.group(1), bo_the(m.group(2))
+        a = re.search(r"documentattachid[=\"':\\]+(\d+)", tt)
+        if not a:
+            continue
+        h = re.search(r'href=["\']([^"\']*ViewPDFMozillaController[^"\']*)["\']', tt)
+        if h:
+            lien.setdefault(a.group(1), h.group(1))
+        tit = re.search(r'(?:title|data-original-title)=["\']([^"\']+)["\']', tt)
+        ten = (tit.group(1).strip() if tit else "") or chu
+        if ten and not ten_lk.get(a.group(1)):
+            ten_lk[a.group(1)] = ten
     for m in re.finditer(r'href=["\']([^"\']*ViewPDFMozillaController[^"\']*)["\']', s):
         a = re.search(r"documentattachid=(\d+)", m.group(1))
         if a:
@@ -70,9 +84,12 @@ def tep_trong(chuoi):
         if ma in thay:
             continue
         thay.add(ma)
-        sau = bo_the(s[m.end(): m.end() + 600])
-        ten = re.search(r"([^<>\"/\\]{1,160}\.(?:pdf|docx?|xlsx?|pptx?|zip|rar|jpe?g|png))", sau, re.I)
-        ra.append({"ma_nguon": ma, "file_ten": ten.group(1).strip() if ten else "tep-" + ma, "url": lien.get(ma)})
+        ten = ten_lk.get(ma)
+        if not ten:
+            sau = bo_the(s[m.end(): m.end() + 600])
+            k = re.search(r"([^<>\"/\\]{1,160}\.(?:pdf|docx?|xlsx?|pptx?|zip|rar|jpe?g|png))", sau, re.I)
+            ten = k.group(1).strip() if k else None
+        ra.append({"ma_nguon": ma, "file_ten": (ten or "tep-" + ma)[:200], "url": lien.get(ma)})
     return ra
 
 def co_tep_khong_ma(chuoi):
@@ -95,7 +112,7 @@ def thanh_van_ban(dong):
             "ngay_ban_hanh": ngay.isoformat() if ngay else None, "don_vi_ban_hanh": bo_the(dong.get("issueorganizationname")) or None,
             "don_vi_soan_thao": bo_the(dong.get("writername")) or None, "do_khan": do_khan(dong.get("emergency")),
             "chuyen_den_luc": doc_luc(dong.get("assignInfo")),
-            "tep": tep_trong(dong.get("fileInfo"))}
+            "tep": tep_trong(str(dong.get("fileInfo") or "") + " " + str(dong.get("summarycontent") or ""))}
 
 def tu_ngay_tro_ve(vb, tu):
     """Giữ văn bản ban hành hoặc chuyển đến từ ngày tu trở về sau (trang tập đoàn không lọc ngày theo yêu cầu)."""
@@ -106,6 +123,15 @@ def tu_ngay_tro_ve(vb, tu):
 def het_trang_moi(ds_vb, tu):
     """Cả trang không còn văn bản nào từ ngày tu: thôi đọc trang sau."""
     return bool(ds_vb) and not any(tu_ngay_tro_ve(v, tu) for v in ds_vb)
+
+def ten_tep(ten_goc, ten_ds, dau):
+    """Tên tệp lưu trong app: tên gốc khi tải (Content-Disposition) > tên trong trang (bỏ '...' bị cắt) > tep-<mã>.<đuôi>."""
+    for t in (ten_goc, ten_ds):
+        t = re.sub(r"[\\/\x00-\x1f]+", " ", (t or "")).strip()
+        if t and not t.startswith("tep-") and not re.search(r"(\.\.\.|…)$", t):
+            return t[:200]
+    t = re.sub(r"\s*(\.\.\.|…)$", "", (ten_ds or "tep").strip()) or "tep"
+    return t if re.search(r"\.[A-Za-z0-9]{2,5}$", t) else t + "." + duoi_tep("", dau)
 
 def duoi_tep(ten, dau):
     """Đuôi tệp: theo tên; tên không có đuôi thì theo mấy byte đầu."""

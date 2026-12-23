@@ -24,7 +24,7 @@ class IoGia:
     def tai_tep(self, url):
         goi["tai"].append(url)
         if "documentattachid=19" in url: raise ioffice_doc.LoiIoffice("hỏng thử")
-        return b"%PDF-1.4 ..."
+        return b"%PDF-1.4 ...", ("CV goc so " + url[-3:] + ".pdf" if "documentattachid=29" not in url else None)
 
 nhan, xong, log, len_kho = [], [], [], []
 class AppGia:
@@ -34,7 +34,7 @@ class AppGia:
         return {"moi": len(ds), "tep": [{"id": i + 1, "van_ban_den_id": "vb" + t["ma_nguon"], "ma_nguon": t["ma_nguon"], "file_ten": t["file_ten"],
                                          "ma_nguon_vb": v["ma_nguon"], "ma_nguon_ct": None} for i, v in enumerate(nhan[:3]) for t in v["tep"]
                          if not any(x[0] == i + 1 and x[1] for x in xong)]}
-    def tep_xong(self, tep, duong, kt, loi): xong.append((tep, duong, loi))
+    def tep_xong(self, tep, duong, kt, loi, ten=None): xong.append((tep, duong, loi, ten))
     def ghi_log(self, *a): log.append(a)
     def tai_len(self, duong, b, loai): len_kho.append((duong, loai))
 

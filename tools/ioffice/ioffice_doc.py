@@ -81,10 +81,44 @@ class PhienIoffice:
         return self._goi(PORTLET + "&" + urllib.parse.urlencode(q)).decode("utf-8", "replace")
 
     def tai_tep(self, url):
-        """Tải một tệp theo địa chỉ lấy trong trang (chỉ nhận địa chỉ của trang tập đoàn)."""
+        """Tải một tệp theo địa chỉ của trang tập đoàn. Trả (nội dung, tên gốc theo Content-Disposition hoặc None).
+        Trang trả về HTML (hết phiên, sai địa chỉ) thì báo lỗi, không lưu nhầm trang web thành tệp."""
         if not (url.startswith("/") or url.startswith(GOC + "/")):
             raise LoiIoffice("địa chỉ tệp lạ")
-        return self._goi(url, toi_da=TEP_TOI_DA)
+        time.sleep(NGHI)
+        r = self._mo.open(url if url.startswith("http") else GOC + url, timeout=self._tg)
+        b = r.read(TEP_TOI_DA + 1)
+        if len(b) > TEP_TOI_DA:
+            raise LoiIoffice("tệp quá %d MB" % (TEP_TOI_DA // 1048576))
+        loai = (r.headers.get("Content-Type") or "").lower()
+        if "text/html" in loai or b[:15].lstrip().lower().startswith((b"<!doctype", b"<html")):
+            raise LoiIoffice("trang trả về không phải tệp")
+        if not b:
+            raise LoiIoffice("tệp rỗng")
+        return b, ten_trong_dau(r.headers.get("Content-Disposition"))
+
+
+def ten_trong_dau(cd):
+    """Tên tệp trong Content-Disposition: ưu tiên filename*=UTF-8''…, rồi filename="…" (máy chủ Java hay gửi UTF-8 dưới dạng latin-1)."""
+    if not cd:
+        return None
+    m = re.search(r"filename\*\s*=\s*([\w-]+)''([^;]+)", cd, re.I)
+    if m:
+        try:
+            return urllib.parse.unquote(m.group(2).strip().strip('"'), encoding=m.group(1) or "utf-8") or None
+        except LookupError:
+            pass
+    m = re.search(r'filename\s*=\s*"([^"]*)"', cd, re.I) or re.search(r"filename\s*=\s*([^;]+)", cd, re.I)
+    if not m:
+        return None
+    ten = m.group(1).strip()
+    if "%" in ten:
+        ten = urllib.parse.unquote(ten)
+    try:
+        ten = ten.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        pass
+    return ten or None
 
     def ten_muc(self):
         """Tên các mục (controller, resource) có trong trang quản lý hồ sơ: để dò mục Văn bản đến. Chỉ trả tên, không nội dung."""

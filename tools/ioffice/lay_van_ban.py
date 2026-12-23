@@ -73,11 +73,12 @@ def tai_tep(io, qlhc, cho, url_biet):
                 url = url_biet.get(t["ma_nguon"])
             if not url:
                 raise ioffice_doc.LoiIoffice("không thấy địa chỉ tải")
-            b = io.tai_tep(url)
-            duoi = nghiep_vu.duoi_tep(t["file_ten"], b[:8])
+            b, ten_goc = io.tai_tep(url)
+            ten = nghiep_vu.ten_tep(ten_goc, t["file_ten"], b[:8])
+            duoi = nghiep_vu.duoi_tep(ten, b[:8])
             duong = "%s/%s.%s" % (t["van_ban_den_id"], t["id"], duoi)
             qlhc.tai_len(duong, b, nghiep_vu.loai_tep(duoi))
-            qlhc.tep_xong(t["id"], duong, len(b), None)
+            qlhc.tep_xong(t["id"], duong, len(b), None, ten)
             xong += 1
         except Exception as e:
             qlhc.tep_xong(t["id"], None, None, "%s: %s" % (type(e).__name__, str(e)[:150]))

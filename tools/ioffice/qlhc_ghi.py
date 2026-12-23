@@ -19,8 +19,8 @@ class QLHC:
     def nhan(self, nguon, ds):
         return self._ham("van_ban_den_nhan", {"p_nguon": nguon, "p_ds": ds})
 
-    def tep_xong(self, tep_id, duong_dan, kich_thuoc, loi):
-        self._ham("van_ban_den_tep_xong", {"p_tep": tep_id, "p_path": duong_dan, "p_kich_thuoc": kich_thuoc, "p_loi": loi})
+    def tep_xong(self, tep_id, duong_dan, kich_thuoc, loi, ten=None):
+        self._ham("van_ban_den_tep_xong", {"p_tep": tep_id, "p_path": duong_dan, "p_kich_thuoc": kich_thuoc, "p_loi": loi, "p_file_ten": ten})
 
     def ghi_log(self, nguon, doc, moi, tep, loi):
         self._ham("van_ban_den_ghi_log", {"p_nguon": nguon, "p_doc": doc, "p_moi": moi, "p_tep": tep, "p_loi": loi})
