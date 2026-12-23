@@ -1,0 +1,12 @@
+#!/bin/bash
+# Lưu tài khoản iOffice tập đoàn vào tệp kín (root 600). Chạy: sudo /srv/qlhc/ioffice/dat-mk-ioffice
+set -e
+[ "$(id -u)" = 0 ] || { echo "Cần sudo"; exit 1; }
+F=/srv/qlhc/ioffice/bi-mat.env
+read -r -p "Tên đăng nhập iOffice tập đoàn: " TK
+read -r -s -p "Mật khẩu: " MK; echo
+[ -n "$TK" ] && [ -n "$MK" ] || { echo "Thiếu"; exit 1; }
+umask 077
+printf 'IOFFICE_TK=%s\nIOFFICE_MK=%s\n' "$TK" "$MK" > "$F"
+chown root:root "$F"; chmod 600 "$F"
+echo "Đã lưu."
