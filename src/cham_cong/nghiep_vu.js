@@ -97,7 +97,8 @@ export function lamThemNguoi(S, nguoi) {
 // ---------- Xét ABC tháng (QĐ 440) ----------
 // Chuyên cần = điểm tối đa trừ theo ký hiệu (nghỉ ốm, thai sản, không lương); vắng chế độ/không lương từ ngưỡng thì không xếp loại.
 export function abcNguoi(S, nguoi, t = tongNguoi(S, nguoi)) {
-  const a = S.abc[nguoi.id] || {}, ch = a.ch == null ? null : +a.ch, cm = a.cm == null ? null : +a.cm;
+  // 2.17.0: chưa chấm thì để sẵn điểm tối đa (thực hiện nhiệm vụ 20, hoàn thành nhiệm vụ 50); người chấm sửa tay để trừ.
+  const a = S.abc[nguoi.id] || {}, ch = a.ch == null ? +S.ts.diem_chap_hanh : +a.ch, cm = a.cm == null ? +S.ts.diem_chuyen_mon : +a.cm;
   const chuyenCan = Math.max(0, +S.ts.diem_chuyen_can - t.tru);
   const nhom = S.nhomMa[nguoi.nhom_cong] || { so_ngay_tuan: 7 };
   const khongXep = t.vang >= +S.ts.ngay_vang_khong_xep_loai;

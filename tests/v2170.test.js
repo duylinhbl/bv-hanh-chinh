@@ -54,6 +54,8 @@ const BANG = () => ({ bang: { id: 'b1', thang: '2026-10-01', den: '2026-10-31', 
   kiem(h[0] === 'TT' && h[1] === 'HỌ TÊN' && /CHẤP HÀNH/.test(h[2]) && /CHUYÊN MÔN/.test(h[3]) && /CHUYÊN CẦN/.test(h[4]) && h[5] === 'TỔNG' && h[6] === 'HẠNG', 'trang ABC: chấp hành, chuyên môn, chuyên cần, tổng, hạng');
   kiem(loc && loc[5].v === 100 && loc[6].v === 'A', 'điểm trong trang ABC khớp màn Xét ABC (100, hạng A)');
   kiem(a.rows.some(r => r.some(c => c && c.v === 'TRƯỞNG KHOA')) && a.rows.some(r => r.some(c => c && c.v === 'LẬP BẢNG')), 'trang ABC có chỗ ký trưởng khoa, lập bảng');
+  const mac = NV.abcNguoi(thao, thao.nguoi.find(x => x.id === 'anh'));
+  kiem(mac.chapHanh === 20 && mac.chuyenMon === 50, 'chưa chấm: thực hiện nhiệm vụ để sẵn 20, hoàn thành nhiệm vụ để sẵn 50');
   console.log('Màn hình');
   const g = doc('src/cham_cong/giao_dien.js');
   kiem(/k !== 'abc' \|\| NV\.xemAbc\(S\)/.test(g) && /NV\.moLaiDuoc\(S\)/.test(g) && !/q\.xac_nhan \|\| q\.toan_vien/.test(g), 'thẻ Xét ABC chỉ hiện khi được xem; nút Mở lại chỉ trưởng khoa/phòng');

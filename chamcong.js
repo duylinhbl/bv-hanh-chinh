@@ -166,7 +166,7 @@
     return { gio: Math.round(gio * 10) / 10, cong: lam1(quyDoi / +S.ts.gio_mot_cong) };
   }
   function abcNguoi(S, nguoi, t = tongNguoi(S, nguoi)) {
-    const a = S.abc[nguoi.id] || {}, ch = a.ch == null ? null : +a.ch, cm = a.cm == null ? null : +a.cm;
+    const a = S.abc[nguoi.id] || {}, ch = a.ch == null ? +S.ts.diem_chap_hanh : +a.ch, cm = a.cm == null ? +S.ts.diem_chuyen_mon : +a.cm;
     const chuyenCan = Math.max(0, +S.ts.diem_chuyen_can - t.tru);
     const nhom = S.nhomMa[nguoi.nhom_cong] || { so_ngay_tuan: 7 };
     const khongXep = t.vang >= +S.ts.ngay_vang_khong_xep_loai;

@@ -64,7 +64,7 @@ const BANG = () => ({ bang: { id: 'b1', thang: '2026-10-01', den: '2026-10-31', 
   kiem(a2.tong === 88 && a2.hang === 'C', 'khoa có trực: 88 điểm → C (ngưỡng 6–7 ngày: B từ 89, C từ 85)');
   const a3 = NV.abcNguoi(S, n('om'));
   kiem(a3.chuyenCan === 16 && a3.hang === 'Không xếp loại', 'nghỉ ốm 14 ngày: chuyên cần trừ 14, không xếp loại; phép năm không trừ');
-  kiem(NV.abcNguoi(S, n('tx')).hang === '' && NV.abcNguoi(S, n('tx')).chuyenCan === 30, 'chưa chấm điểm: chưa xếp hạng, chuyên cần vẫn tính');
+  kiem(NV.abcNguoi(S, n('tx')).tong === 100 && NV.abcNguoi(S, n('tx')).chapHanh === 20 && NV.abcNguoi(S, n('tx')).chuyenMon === 50, 'chưa chấm điểm: để sẵn 20 và 50 (từ 2.17.0), chuyên cần vẫn tính');
   kiem(NV.kiemDiem(S, 25, 10) && NV.kiemDiem(S, 10, 60) && !NV.kiemDiem(S, '19,5', '50'), 'điểm chấp hành tối đa 20, chuyên môn 50 (đọc dấu phẩy)');
   console.log('Quyền sửa');
   kiem(NV.suaDuoc(S) && !NV.chamAbcDuoc(S), 'người chấm: sửa ô, không chấm ABC');

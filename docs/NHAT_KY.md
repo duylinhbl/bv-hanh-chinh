@@ -16,6 +16,7 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - Điểm ABC chỉ người chấm công, chấm ABC, xác nhận của chính khoa/phòng đó thấy. Quyền Chấm công toàn viện chỉ xem, xuất bảng công để đối chiếu: không thấy thẻ Xét ABC của khoa khác, máy chủ không gửi điểm.
 - Xuất Excel thêm trang "Xét ABC" (chấp hành, chuyên môn, chuyên cần, tổng, hạng, ghi chú; chỗ ký Trưởng khoa, Lập bảng) để trình ký. Xuất toàn viện không có trang ABC của khoa khác.
 - Mở lại bảng đã xác nhận: chỉ trưởng khoa/phòng (trước đây phòng TCKT cũng mở được).
+- Chưa chấm thì để sẵn điểm tối đa: thực hiện nhiệm vụ 20, hoàn thành nhiệm vụ 50; người chấm sửa tay để trừ khi vi phạm (anh Linh 23/12).
 
 **Cấp quyền ngay trong ngày (không chờ bản này):** chị Thảo chấm công phòng TCHC (11:08), chị Thu Hiền chấm công phòng TCKT (11:30), cả hai quyền Ngày lễ (11:19). Thử chấm bằng chính tài khoản hai chị: nhập ô, làm thêm giờ đạt, phần thử đã hoàn tác.
 
