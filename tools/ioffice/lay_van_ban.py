@@ -85,6 +85,7 @@ def tai_tep(io, qlhc, cho, url_biet):
 
 
 def in_mau(io):
+    print("Các mục trong trang (dò mục Văn bản đến):", ", ".join(io.ten_muc()))
     tong, dong = io.doc_trang("vrg_noi_bo", 0, 5)
     print("Tổng trên trang tập đoàn:", tong, "| đọc thử:", len(dong))
     if dong:

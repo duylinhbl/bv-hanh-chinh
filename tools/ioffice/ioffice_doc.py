@@ -85,3 +85,9 @@ class PhienIoffice:
         if not (url.startswith("/") or url.startswith(GOC + "/")):
             raise LoiIoffice("địa chỉ tệp lạ")
         return self._goi(url, toi_da=TEP_TOI_DA)
+
+    def ten_muc(self):
+        """Tên các mục (controller, resource) có trong trang quản lý hồ sơ: để dò mục Văn bản đến. Chỉ trả tên, không nội dung."""
+        t = self._goi(PORTLET).decode("utf-8", "replace")
+        return sorted(set(re.findall(r"action=(\w+Controller)", t)) | set(re.findall(r"p_p_resource_id=(\w+)", t)))
+

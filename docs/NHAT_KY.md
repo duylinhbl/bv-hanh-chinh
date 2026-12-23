@@ -18,7 +18,7 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 1. Sao lưu CSDL vào /srv/qlhc/chuyen/2180/.
 2. Chạy SQL: `psql -1 -v ON_ERROR_STOP=1 -f supabase/sql/2.18.0_trinh_van_ban.sql` (sau 2.17.0). Thấy "Phần 8: chạy thử đạt, đã hoàn tác" là được. Nếu tệp dừng ở chốt viec_mo (md5 khác 96afd308…) thì viec_mo trên máy chủ đã khác bản 2.9.0: dừng, so lại trước khi sửa.
 3. Cài công cụ, chưa bật lịch: `sudo bash tools/ioffice/cai-dat` (cần /srv/qlhc/ioffice/bi-mat.env, anh Linh đã tạo 23/12). Tệp tự tìm SERVICE_ROLE_KEY trong /srv/qlhc và thử gọi app; báo lỗi thì dừng.
-4. Xem cấu trúc (không ghi gì): `sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --mau`. Cần thấy dòng đổi "được" và "tệp có mã" > 0 (nếu 0 mà ô tệp có chữ thì công cụ sẽ mở chi tiết từng văn bản một lần để lấy tệp, vẫn chạy được).
+4. Xem cấu trúc (không ghi gì): `sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --mau`. Dòng đầu in tên các mục của trang (để dò mục Văn bản đến của tập đoàn, gửi lại luồng Văn bản đến). Cần thấy dòng đổi "được" và "tệp có mã" > 0 (nếu 0 mà ô tệp có chữ thì công cụ sẽ mở chi tiết từng văn bản một lần để lấy tệp, vẫn chạy được).
 5. Thử đếm (không ghi): `sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --thu`. Số văn bản từ 01/12/2026 phải > 0.
 6. Chạy thật một lượt: `sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py`. Mở app (anh Linh) › Chức năng › Văn bản đến, thẻ Mới có văn bản, mở một văn bản xem được tệp.
 7. Đạt thì mới bật lịch 30 phút: `sudo bash tools/ioffice/cai-dat --bat`. Kiểm `systemctl list-timers qlhc-ioffice.timer` và nhật ký `journalctl -u qlhc-ioffice -n 20`.
