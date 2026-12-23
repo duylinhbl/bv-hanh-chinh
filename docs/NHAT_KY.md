@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.18.1 (23/12/2026, vá)
+
+**Đơn nghỉ: chỉ người duyệt đúng luật mới thấy nút Duyệt.** Anh Linh 23/12: "sao chỗ k nội gửi nghỉ phép mà tui duyệt là sao? Tk duyệt mà". Kiểm trên máy chủ: 4 đơn khoa Nội đều gửi đúng trưởng khoa Nguyễn Đắc Lộc, bs Lộc đã duyệt 14:44; không đơn nào gửi anh Linh. Lỗi ở 2.14.0: người có quyền Quản trị thấy nút Duyệt và duyệt được mọi đơn.
+- Nút Duyệt và hàm duyệt dùng chung luật người duyệt của đơn: trưởng bộ phận của khoa/phòng trừ người nghỉ; không có ai mới đến Quản trị. Thông báo đơn mới đã theo luật này từ 2.14.0.
+- Quản trị vẫn xem được đơn như trước.
+
+**CSDL** (`supabase/sql/2.18.1_duyet_don_nghi.sql`): sửa `lich_truc_mo` (cờ `duyet_duoc`) và `duyet_don_nghi`; định nghĩa cũ ở `sao_luu_ham_2181`; HOÀN TÁC ở cuối tệp.
+
 ## 2.18.0 (23/12/2026; đưa lên một lượt cùng 2.17.0)
 
 **Văn bản đến, trình lãnh đạo.** Sếp giao anh Linh tự kiểm văn bản trên iOffice của Tập đoàn Công nghiệp Cao su Việt Nam (qlvbcs.vrg.vn, không có API). Anh Linh chốt (23/12): lấy tự động, đưa hết văn bản nội bộ mới, từ 01/12/2026; anh chọn văn bản liên quan bệnh viện để trình; trình sếp Quốc xử lý chính, sếp Nữ xem để biết; sếp ghi ý kiến, chọn khoa/phòng chủ trì, phối hợp, hạn, việc đứng tên sếp; hoặc Đã xem, lưu; không có Trả lại; app tự nhắc, không gửi mail; số đến cấp khi trình, cách xử lý theo iOffice VNPT của bệnh viện.
