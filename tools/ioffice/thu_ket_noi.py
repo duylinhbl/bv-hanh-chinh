@@ -31,7 +31,11 @@ def form_dang_nhap(trang):
         re.search(r'<form[^>]*action="([^"]*login[^"]*)"[^>]*>(.*?)</form>', trang, re.S)
     the = re.search(r'<form[^>]*id="_58_fm"[^>]*action="([^"]*)"', trang) or \
           re.search(r'<form[^>]*action="([^"]*_58_[^"]*)"', trang)
-    an = dict(re.findall(r'<input[^>]*type="hidden"[^>]*name="([^"]+)"[^>]*value="([^"]*)"', m.group(0) if m else trang))
+    an = {}
+    for the_in in re.findall(r'<input\b[^>]*>', m.group(0) if m else trang):
+        tt = dict(re.findall(r'(\w+)="([^"]*)"', the_in))
+        if tt.get("type", "").lower() == "hidden" and tt.get("name"):
+            an[tt["name"]] = html.unescape(tt.get("value", ""))
     return html.unescape(the.group(1)) if the else None, an
 
 # 1. Mở trang đăng nhập
@@ -40,7 +44,7 @@ trang = b.decode("utf-8", "replace")
 print(f"[1] Trang đăng nhập: HTTP {st}, {s}s, {len(b)} byte")
 if "--khong-dang-nhap" in sys.argv:
     hd, an = form_dang_nhap(trang)
-    print(f"    form: {'có' if hd else 'KHÔNG thấy'}, ô ẩn: {sorted(an)}")
+    print(f"    form: {'có' if hd else 'KHÔNG thấy'}, ô ẩn: {sorted(an)}, p_auth trong địa chỉ: {'có' if hd and 'p_auth=' in hd else 'không'}")
     sys.exit(0)
 
 # 2. Đăng nhập
