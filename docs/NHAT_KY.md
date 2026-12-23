@@ -14,7 +14,15 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
 **CSDL** (`supabase/sql/2.18.0_trinh_van_ban.sql`): bảng van_ban_den, van_ban_den_tep, van_ban_den_xu_ly, van_ban_den_khoa, van_ban_den_lay_log; kho tệp van-ban-den (riêng tư, chỉ người được xem văn bản mở được); quyền trinh_van_ban (anh Linh), phe_van_ban (sếp Quốc), xem_van_ban_den (sếp Nữ); hàm van_ban_den_ds, _mo, _trinh, _bo_qua, _phe, _cua_viec; hàm cho máy chủ van_ban_den_nhan, _tep_xong, _ghi_log (chỉ service_role); viec_mo thêm khóa vbd. Bảng có cột nguồn (nội bộ, văn bản đến của tập đoàn, nhập tay) để sau mở rộng thành sổ văn bản đến/đi đầy đủ. Chạy thử trên người thật tự lùi; HOÀN TÁC ở cuối tệp.
 
-**Máy chủ**: `tools/ioffice/cai-dat` chép công cụ vào /srv/qlhc/ioffice, tạo qlhc.env (khóa service_role, root 600), cài lịch systemd qlhc-ioffice.timer; `--bat` mới bật lịch.
+**Máy chủ, theo thứ tự** (đưa lên cùng 2.17.0, anh Linh chốt 23/12 "Ghép rồi đưa 1 lượt"):
+1. Sao lưu CSDL vào /srv/qlhc/chuyen/2180/.
+2. Chạy SQL: `psql -1 -v ON_ERROR_STOP=1 -f supabase/sql/2.18.0_trinh_van_ban.sql` (sau 2.17.0). Thấy "Phần 8: chạy thử đạt, đã hoàn tác" là được. Nếu tệp dừng ở chốt viec_mo (md5 khác 96afd308…) thì viec_mo trên máy chủ đã khác bản 2.9.0: dừng, so lại trước khi sửa.
+3. Cài công cụ, chưa bật lịch: `sudo bash tools/ioffice/cai-dat` (cần /srv/qlhc/ioffice/bi-mat.env, anh Linh đã tạo 23/12). Tệp tự tìm SERVICE_ROLE_KEY trong /srv/qlhc và thử gọi app; báo lỗi thì dừng.
+4. Xem cấu trúc (không ghi gì): `sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --mau`. Cần thấy dòng đổi "được" và "tệp có mã" > 0 (nếu 0 mà ô tệp có chữ thì công cụ sẽ mở chi tiết từng văn bản một lần để lấy tệp, vẫn chạy được).
+5. Thử đếm (không ghi): `sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --thu`. Số văn bản từ 01/12/2026 phải > 0.
+6. Chạy thật một lượt: `sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py`. Mở app (anh Linh) › Chức năng › Văn bản đến, thẻ Mới có văn bản, mở một văn bản xem được tệp.
+7. Đạt thì mới bật lịch 30 phút: `sudo bash tools/ioffice/cai-dat --bat`. Kiểm `systemctl list-timers qlhc-ioffice.timer` và nhật ký `journalctl -u qlhc-ioffice -n 20`.
+8. Theo dõi loi_app 10 phút như mọi đợt.
 
 **Còn mở**: mục "Văn bản đến" của trang tập đoàn (chỉ kiểm, báo anh Linh) chưa làm, cần dò trang đó trước.
 
