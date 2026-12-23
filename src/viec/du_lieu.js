@@ -27,7 +27,7 @@ export async function trangViec(pv, { nam, tu, tt, trang, co }) {
 // Chi tiết 1 việc: việc + cập nhật + người phối hợp + đề nghị gia hạn, 1 lượt viec_mo (lùi: 3 lượt song song).
 export async function moViec(id) {
   const r = await sb().rpc('viec_mo', { p_id: id });
-  if (!r.error && r.data) return { viec: r.data.viec || null, cn: r.data.cn || [], ph: r.data.ph || [], gh: r.data.gh || [], nhap: r.data.nhap || [] };
+  if (!r.error && r.data) return { viec: r.data.viec || null, cn: r.data.cn || [], ph: r.data.ph || [], gh: r.data.gh || [], nhap: r.data.nhap || [], vbd: r.data.vbd || null };
   if (r.error && !thieuHam(r.error)) throw r.error;
   const [v, cn, ph] = await Promise.all([
     sb().from('viec').select('*').eq('id', id).maybeSingle(),
@@ -82,6 +82,8 @@ export async function xoaViec(id) {
 // Ký link xem ảnh (1 lượt cho mọi ảnh) / link tải 1 tệp.
 export const kyAnh = paths => sb().storage.from(KHO).createSignedUrls(paths, 3600).then(r => r.data || []);
 export const kyTep = (path, ten) => sb().storage.from(KHO).createSignedUrl(path, 3600, { download: ten || true }).then(r => (r.data && r.data.signedUrl) || null);
+// 2.18.0: tệp của văn bản đến giao thành việc (kho riêng, quyền xem theo văn bản).
+export const kyTepVbd = (path, ten) => sb().storage.from('van-ban-den').createSignedUrl(path, 3600, ten === null ? undefined : { download: ten || true }).then(r => (r.data && r.data.signedUrl) || null);
 
 // Gửi cập nhật hiện trạng qua hàng đợi (mất mạng thì giữ lại, có mạng tự gửi). Trả số mục của việc này còn chờ.
 export async function guiCapNhat(o) {

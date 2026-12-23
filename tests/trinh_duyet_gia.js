@@ -35,6 +35,23 @@ const CC_MO = { bang: { id: 'bc1', thang: '2026-12-01', den: '2026-12-31', trang
     hang: [[5, 'A', 89, 1], [5, 'B', 85, 2], [5, 'C', 80, 3], [5, 'KK', 75, 4], [7, 'A', 93, 1], [7, 'B', 89, 2], [7, 'C', 85, 3], [7, 'KK', 81, 4]].map(([so_ngay_tuan, hang, diem_tu, thu_tu]) => ({ so_ngay_tuan, hang, diem_tu, thu_tu })),
     tham_so: Object.fromEntries(CC_TS.map(([m, , g]) => [m, g])), tham_so_ds: CC_TS.map(([ma, ten, gia_tri], i) => ({ ma, ten, gia_tri, thu_tu: i })) } };
 const CC_DS = { thang: '2026-12-01', khoa_toi: 'k1', quyen: CC_MO.quyen, khoa: [{ id: 'k1', ten: 'KHOA KHÁM BỆNH', so_nguoi: 6, trang_thai: 'dang_cham' }] };
+// 2.18.0: văn bản đến giả (chữ tự đặt, không phải văn bản thật) cho màn Văn bản đến và chi tiết việc.
+const VBD = [
+  { id: 'd1', hinh_thuc: 'Công văn', so_ky_hieu: '1234/CSDT-TCHC', trich_yeu: 'Triển khai kế hoạch kiểm tra công tác an toàn vệ sinh lao động cuối năm 2026', ngay_ban_hanh: '2026-12-22', don_vi_soan_thao: 'Phòng Tổ chức Hành chính', do_khan: 'khan', trang_thai: 'moi', so_tep: 2, da_mo: null },
+  { id: 'd2', hinh_thuc: 'Thông báo', so_ky_hieu: '567/TB-CSDT', trich_yeu: 'Lịch nghỉ Tết Dương lịch năm 2027', ngay_ban_hanh: '2026-12-21', don_vi_soan_thao: 'Văn phòng', do_khan: 'thuong', trang_thai: 'moi', so_tep: 1, da_mo: null },
+  { id: 'd3', hinh_thuc: 'Quyết định', so_ky_hieu: '890/QĐ-CSDT', trich_yeu: 'Ban hành quy chế quản lý tài sản, công cụ dụng cụ tại các đơn vị trực thuộc', ngay_ban_hanh: '2026-12-19', don_vi_soan_thao: 'Phòng Tài chính Kế toán', do_khan: 'thuong', trang_thai: 'moi', so_tep: 3, da_mo: null }];
+const VBD_CHO = VBD.slice(0, 2).map((v, i) => ({ ...v, trang_thai: 'cho_phe', nam: 2026, so_den: 15 - i, ngay_den: '2026-12-23', da_mo: i === 1 }));
+const vbdMo = phe => ({ vb: phe ? { ...VBD_CHO[0], han_xu_ly: '2026-12-31', don_vi_ban_hanh: 'Công ty TNHH MTV Cao su Dầu Tiếng', nguoi_ky: 'Nguyễn Văn A' } : { ...VBD[0], don_vi_ban_hanh: 'Công ty TNHH MTV Cao su Dầu Tiếng', nguoi_ky: 'Nguyễn Văn A' },
+  quyen: { trinh: !phe, phe: phe, xem: false },
+  tep: [{ id: 1, file_ten: 'CV 1234 kiem tra ATVSLD.pdf', file_path: 'd1/1.pdf', kich_thuoc: 120000 }, { id: 2, file_ten: 'Phu luc bieu mau.doc', file_path: phe ? 'd1/2.doc' : null }],
+  xu_ly: phe ? [{ id: 1, thao_tac: 'trinh', nguoi_gui: 'Bùi Lê Duy Linh', nguoi_nhan: 'Bùi Minh Quốc', vai: 'xu_ly_chinh', y_kien: 'Kính trình anh xem.', nhan_luc: '2026-12-23T01:10:00Z', mo_luc: '2026-12-23T01:30:00Z' },
+    { id: 2, thao_tac: 'trinh', nguoi_gui: 'Bùi Lê Duy Linh', nguoi_nhan: 'Trần Bích Nữ', vai: 'xem_biet', nhan_luc: '2026-12-23T01:10:00Z', mo_luc: null }] : [],
+  khoa: [], phe_duoc: phe, trinh_duoc: !phe,
+  nguoi_phe: phe ? null : [{ id: 'q', ho_ten: 'Bùi Minh Quốc', chuc_vu: 'Phó Giám đốc' }], nguoi_xem: phe ? null : [{ id: 'nu', ho_ten: 'Trần Bích Nữ', chuc_vu: 'Phó Giám đốc' }],
+  khoa_ds: phe ? [{ id: 'k1', ten: 'KHOA KHÁM BỆNH' }, { id: 'k2', ten: 'KHOA NỘI' }, { id: 'k3', ten: 'KHOA NGOẠI' }, { id: 'k4', ten: 'PHÒNG TỔ CHỨC HÀNH CHÍNH' }, { id: 'k5', ten: 'PHÒNG TÀI CHÍNH KẾ TOÁN' }] : null });
+const vbdDs = phe => ({ quyen: { trinh: !phe, phe: phe, xem: false }, the: phe ? 'cho_phe' : 'moi', trang: 1, tong: phe ? 2 : 3, ds: phe ? VBD_CHO : VBD,
+  dem: { moi: phe ? 0 : 3, cho_phe: phe ? 2 : 0, xem_biet: 0 }, lay_gan_nhat: phe ? null : { luc: '2026-12-23T07:35:00Z', so_moi: 3, loi: null } });
+const VBD_VIEC = { id: 'd1', so_ky_hieu: '1234/CSDT-TCHC', hinh_thuc: 'Công văn', trich_yeu: VBD[0].trich_yeu, nam: 2026, so_den: 15, vai: 'chu_tri', tep: [{ id: 1, file_ten: 'CV 1234 kiem tra ATVSLD.pdf', file_path: 'd1/1.pdf' }] };
 const vt = n => ({ id: 'v' + n, tieu_de: 'Việc ' + n, han: new Date(Date.now() + 864e5).toISOString(), trang_thai: 'moi', nguoi_nhan: 'u1', nguoi_giao: 'u2' });
 const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'z'};window.GOI=[];const GOP=${gop?'true':'false'};
   const KD={me:${JSON.stringify(me)},viec:${JSON.stringify(ds)},ph:[],dem:2};
@@ -49,7 +66,7 @@ const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `win
       if(GOP&&n==='lich_ct_mo')return{data:{quyen:true,ev:[],tp:[],tk:[]},error:null};
       if(GOP&&n==='lich_ct_form')return{data:{khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'}],nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử'}],lanh_dao:[]},error:null};
       if(GOP&&n==='viec_ds')return{data:{viec:${JSON.stringify(ds)},ph:[]},error:null};
-      if(GOP&&n==='viec_mo')return{data:{viec:${JSON.stringify(tuy.viecMo||ds[0])},nhap:${JSON.stringify(tuy.nhap||[])},cn:[{id:9,nguoi_id:'u2',gio_bam:'2026-12-11T01:00:00Z',ghi_chu:'Đã xem hiện trường',trang_thai:null}],ph:['u2']},error:null};
+      if(GOP&&n==='viec_mo')return{data:{viec:${JSON.stringify(tuy.viecMo||ds[0])},nhap:${JSON.stringify(tuy.nhap||[])},cn:[{id:9,nguoi_id:'u2',gio_bam:'2026-12-11T01:00:00Z',ghi_chu:'Đã xem hiện trường',trang_thai:null}],ph:['u2'],vbd:${JSON.stringify(tuy.vbdViec?VBD_VIEC:null)}},error:null};
       if(GOP&&n==='viec_form')return{data:{nguoi:[{id:'u1',ho_ten:'Nguyễn Văn Thử',khoa_phong:null},{id:'u2',ho_ten:'Sếp',khoa_phong:{ten:'KHOA NỘI'}}],loai:[{id:1,nhom:'Hành chính',ten:'Sửa chữa',buoc:[{ten:'Khảo sát'}],can_cu:null}],
         khoa:[{id:'k1',ten:'KHOA KHÁM BỆNH'},{id:'k2',ten:'KHOA NỘI'},{id:'k3',ten:'KHOA DƯỢC'},{id:'k4',ten:'PHÒNG TỔ CHỨC HÀNH CHÍNH'}],lanh_dao:[{khoa_id:'k1',ho_ten:'Trần Văn Khám'},{khoa_id:'k2',ho_ten:'Lê Thị Phượng'},{khoa_id:'k4',ho_ten:'Bùi Lê Duy Linh'}]},error:null};
       const TB1={id:'t1',tieu_de:'Họp giao ban',noi_dung:'Nội dung họp\\nĐịa điểm: Hội trường',nguoi_phat:'u2',tao_luc:'2026-12-11T01:00:00Z',trang_thai:'da_phat',khan:false,toan_vien:true};
@@ -76,6 +93,8 @@ const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `win
           {id:3,loai:'Quyết định',so_hieu:'10/QĐ-BV',ngay:'2026-02-01',co_quan:'Bệnh viện Đa khoa Cao su Dầu Tiếng',trich_yeu:'Bảng giá dịch vụ của bệnh viện',trang_thai:'Còn hiệu lực',da_tra:true}],
         nhiem_vu:[{id:1,nhom:'03. Mua sắm, đấu thầu, sửa chữa',noi_dung:'Mua sắm ... phục vụ chuyên môn năm ...',loai_vb:'Tờ trình',thu_tu:1}],
         doi_chieu:[{nhom:'03. Mua sắm, đấu thầu, sửa chữa',linh_vuc:'Mua sắm, đấu thầu',so_hieu_ds:'30/2020/NĐ-CP'}]},error:null};
+      if(GOP&&n==='van_ban_den_ds')return{data:${JSON.stringify(vbdDs(!!tuy.vbdPhe))},error:null};
+      if(GOP&&n==='van_ban_den_mo')return{data:${JSON.stringify(vbdMo(!!tuy.vbdPhe))},error:null};
       if(GOP&&n==='bang_cong_ds')return{data:${JSON.stringify(CC_DS)},error:null};
       if(GOP&&n==='bang_cong_mo')return{data:${JSON.stringify(CC_MO)},error:null};
       if(GOP&&n==='ngay_le_ds')return{data:{quyen:true,ds:[{ngay:'2026-01-01',ten:'Tết Dương lịch'},{ngay:'2026-04-30',ten:'Ngày Chiến thắng'},{ngay:'2026-05-01',ten:'Quốc tế Lao động'},{ngay:'2026-09-02',ten:'Quốc khánh'}]},error:null};

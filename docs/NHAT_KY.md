@@ -2,6 +2,24 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.18.0 (23/12/2026, chưa đưa lên; chờ anh Linh duyệt ảnh màn hình)
+
+**Văn bản đến, trình lãnh đạo.** Sếp giao anh Linh tự kiểm văn bản trên iOffice của Tập đoàn Công nghiệp Cao su Việt Nam (qlvbcs.vrg.vn, không có API). Anh Linh chốt (23/12): lấy tự động, đưa hết văn bản nội bộ mới, từ 01/12/2026; anh chọn văn bản liên quan bệnh viện để trình; trình sếp Quốc xử lý chính, sếp Nữ xem để biết; sếp ghi ý kiến, chọn khoa/phòng chủ trì, phối hợp, hạn, việc đứng tên sếp; hoặc Đã xem, lưu; không có Trả lại; app tự nhắc, không gửi mail; số đến cấp khi trình, cách xử lý theo iOffice VNPT của bệnh viện.
+- Máy chủ chạy công cụ lấy văn bản 30 phút/lần (6:05–21:35): đăng nhập tài khoản đơn vị, đọc danh sách văn bản nội bộ, tải tệp đính kèm vào kho riêng. Chỉ đọc, không thao tác gì trên trang tập đoàn. Mật khẩu ở tệp kín trên máy chủ (root 600), anh Linh tự nhập.
+- Mục Văn bản đến (Tài khoản › Chức năng): thẻ Mới, Bỏ qua (người trình), Chờ phê (lãnh đạo xử lý chính), Xem để biết, Sổ văn bản đến; tìm theo số ký hiệu, trích yếu, số đến; 20 văn bản một trang.
+- Trình: chọn lãnh đạo xử lý chính, người xem để biết, hạn, ghi chú; app cấp số đến theo năm, báo trong app cho người nhận. Bỏ qua văn bản không liên quan; Đưa lại khi cần.
+- Phê: ý kiến, khoa/phòng chủ trì, phối hợp, hạn → mỗi khoa/phòng một việc ở Giao việc, người giao là lãnh đạo phê, mô tả ghi số đến, ý kiến, chủ trì, phối hợp. Hoặc Đã xem, lưu. Người trình nhận báo kết quả.
+- Mở văn bản là đã xem; xem để biết mở ra là xong.
+- Chi tiết việc giao từ văn bản đến hiện văn bản và tệp đính kèm, xem được quá trình xử lý.
+
+**CSDL** (`supabase/sql/2.18.0_trinh_van_ban.sql`): bảng van_ban_den, van_ban_den_tep, van_ban_den_xu_ly, van_ban_den_khoa, van_ban_den_lay_log; kho tệp van-ban-den (riêng tư, chỉ người được xem văn bản mở được); quyền trinh_van_ban (anh Linh), phe_van_ban (sếp Quốc), xem_van_ban_den (sếp Nữ); hàm van_ban_den_ds, _mo, _trinh, _bo_qua, _phe, _cua_viec; hàm cho máy chủ van_ban_den_nhan, _tep_xong, _ghi_log (chỉ service_role); viec_mo thêm khóa vbd. Bảng có cột nguồn (nội bộ, văn bản đến của tập đoàn, nhập tay) để sau mở rộng thành sổ văn bản đến/đi đầy đủ. Chạy thử trên người thật tự lùi; HOÀN TÁC ở cuối tệp.
+
+**Máy chủ**: `tools/ioffice/cai-dat` chép công cụ vào /srv/qlhc/ioffice, tạo qlhc.env (khóa service_role, root 600), cài lịch systemd qlhc-ioffice.timer; `--bat` mới bật lịch.
+
+**Còn mở**: mục "Văn bản đến" của trang tập đoàn (chỉ kiểm, báo anh Linh) chưa làm, cần dò trang đó trước.
+
+**Quay lại**: tắt lịch (`systemctl disable --now qlhc-ioffice.timer`), chạy khối HOÀN TÁC của tệp SQL, đưa main về commit trước đợt này (084fe0b, bản 2.16.1).
+
 ## 2.16.1 (23/12/2026, sửa gấp)
 
 **Sửa lỗi**

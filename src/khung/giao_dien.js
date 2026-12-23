@@ -1,6 +1,6 @@
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='2.16.1';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='2.18.0';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 // v221: khung app tách 3 lớp. Tệp này là GIAO DIỆN khung; luật + máy chủ ở src/khung/nghiep_vu.js → du_lieu.js,
 // đóng gói thành biến BVNV ngay trước tệp này trong app.js (tools/thu_gon.sh). Ở đây không có kết nối máy chủ.
 const NV=BVNV;NV.ketNoi(BV);
@@ -143,7 +143,7 @@ function ban(b,on=true){ if(!b)return b; b.disabled=!!on; if(on)b.setAttribute('
    Máy chủ chặn theo đúng luật này ở hàm duoc_len_vt() trong RLS các bảng vpp_dang_ky*. */
 const thayVatTu=NV.thayVatTu;
 // Màn Soạn văn bản chỉ hiện với người có quyền (TCHC, KHTH, BGĐ, quản trị).
-const thaySoanVB=NV.thaySoanVB;window.thaySoanVB=thaySoanVB;const thayChamCong=NV.thayChamCong;
+const thaySoanVB=NV.thaySoanVB;window.thaySoanVB=thaySoanVB;const thayChamCong=NV.thayChamCong;const thayVanBanDen=NV.thayVanBanDen;
 window.thayVatTu=thayVatTu;
 function khung(){
   const lanh=NV.laLanhDao(me);
@@ -202,7 +202,7 @@ let manCon=[];                         // chồng màn con đang mở trên tab 
 // LUOT tăng mỗi lần đổi màn. Màn nào tải xong mà LUOT đã khác (người dùng đã bấm sang chỗ khác)
 // thì bỏ, không đè lên màn mới — bấm nhanh 2 việc liền là trước v209 màn nhảy qua lại.
 let LUOT=0;
-const TABS=['toi','giao','ct','lt','tc','vt','vb','cc','tb','moi','tk'];
+const TABS=['toi','giao','ct','lt','tc','vt','vb','cc','vd','tb','moi','tk'];
 const BUOC=new Map();                  // n -> {tab, chong}
 let SO_BUOC=0, HIEN=0;                 // HIEN = số của mục đang đứng (0 = mục gốc)
 function ghiBuoc(){
@@ -281,10 +281,11 @@ function ve(){
   if(tab==='vt'&&!thayVatTu(me))tab='toi';
   if(tab==='vb'&&!thaySoanVB(me))tab='toi';
   if(tab==='cc'&&!thayChamCong(me))tab='toi';
+  if(tab==='vd'&&!thayVanBanDen(me))tab='toi';
   if(tab==='giao'&&!NV.laLanhDao(me))tab='toi';
   // Rời màn Vật tư lúc còn số lượng chờ ghi thì ghi nốt rồi hãy đi.
   if(tab!=='vt'&&window.VPP&&window.VPP.ghiNot)window.VPP.ghiNot();
-  ({toi:()=>{const s=SAN;SAN=null;return viec(V=>V.dsToi(s))},giao:()=>viec(V=>V.dsGiao()),ct:()=>window.LICHCT?LICHCT.ve():mo(['ct.js'],()=>LICHCT.ve()),lt:()=>window.LICH?LICH.ve():mo(['lich.js'],()=>LICH.ve()),tc:()=>window.TRACUU?TRACUU.ve():mo(['tracuu.js'],()=>TRACUU.ve()),vt:()=>mo(['vpp.js'],()=>window.VPP.ve()),vb:()=>mo(['vanban.js'],()=>window.VANBAN.ve()),cc:()=>mo(['chamcong.js'],()=>window.CHAMCONG.ve()),tb:()=>thongBao(T=>T.ve()),moi:()=>viec(V=>V.formViec()),tk:taiKhoan})[tab]();
+  ({toi:()=>{const s=SAN;SAN=null;return viec(V=>V.dsToi(s))},giao:()=>viec(V=>V.dsGiao()),ct:()=>window.LICHCT?LICHCT.ve():mo(['ct.js'],()=>LICHCT.ve()),lt:()=>window.LICH?LICH.ve():mo(['lich.js'],()=>LICH.ve()),tc:()=>window.TRACUU?TRACUU.ve():mo(['tracuu.js'],()=>TRACUU.ve()),vt:()=>mo(['vpp.js'],()=>window.VPP.ve()),vb:()=>mo(['vanban.js'],()=>window.VANBAN.ve()),cc:()=>mo(['chamcong.js'],()=>window.CHAMCONG.ve()),vd:()=>mo(['vanbanden.js'],()=>window.VANBANDEN.ve()),tb:()=>thongBao(T=>T.ve()),moi:()=>viec(V=>V.formViec()),tk:taiKhoan})[tab]();
 }
 const qua=v=>v.han&&new Date(v.han)<new Date()&&!(['da_dong','huy'].includes(v.trang_thai));
 // Quy trình theo bước: [{ten,goi_y,nut,xong,luc,boi,ghi,bo_qua}]

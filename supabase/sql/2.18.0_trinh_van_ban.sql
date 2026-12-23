@@ -88,28 +88,28 @@ create table public.van_ban_den_xu_ly (
   thao_tac text not null check (thao_tac in ('trinh', 'giao', 'luu', 'bo_qua', 'dua_lai')),
   nguoi_gui uuid not null references public.nguoi_dung(id),
   nguoi_nhan uuid references public.nguoi_dung(id),
-  vai_tro text check (vai_tro in ('xu_ly_chinh', 'xem_biet')),
+  vai text check (vai in ('xu_ly_chinh', 'xem_biet')),
   y_kien text,
   nhan_luc timestamptz not null default now(),
   mo_luc timestamptz,
   xong_luc timestamptz,
-  check ((thao_tac = 'trinh') = (nguoi_nhan is not null and vai_tro is not null))
+  check ((thao_tac = 'trinh') = (nguoi_nhan is not null and vai is not null))
 );
 comment on table public.van_ban_den_xu_ly is 'Bước xử lý văn bản đến: người gửi, người nhận, vai trò, lúc nhận, lúc mở (mở là đã xem), lúc xong, ý kiến';
 create index van_ban_den_xu_ly_van_ban_den_id_idx on public.van_ban_den_xu_ly(van_ban_den_id);
-create index van_ban_den_xu_ly_nguoi_nhan_idx on public.van_ban_den_xu_ly(nguoi_nhan, vai_tro) where xong_luc is null;
+create index van_ban_den_xu_ly_nguoi_nhan_idx on public.van_ban_den_xu_ly(nguoi_nhan, vai) where xong_luc is null;
 create index van_ban_den_xu_ly_nguoi_gui_idx on public.van_ban_den_xu_ly(nguoi_gui);
 
 -- Khoa phòng lãnh đạo giao: chủ trì, phối hợp; mỗi khoa phòng một việc ở Giao việc.
 create table public.van_ban_den_khoa (
   van_ban_den_id uuid not null references public.van_ban_den(id) on delete cascade,
   khoa_phong_id uuid not null references public.khoa_phong(id),
-  vai_tro text not null check (vai_tro in ('chu_tri', 'phoi_hop')),
+  vai text not null check (vai in ('chu_tri', 'phoi_hop')),
   viec_id uuid references public.viec(id) on delete set null,
   primary key (van_ban_den_id, khoa_phong_id)
 );
 comment on table public.van_ban_den_khoa is 'Khoa phòng lãnh đạo giao xử lý văn bản đến và việc tạo ra ở Giao việc';
-create unique index van_ban_den_khoa_chu_tri_uq on public.van_ban_den_khoa(van_ban_den_id) where vai_tro = 'chu_tri';
+create unique index van_ban_den_khoa_chu_tri_uq on public.van_ban_den_khoa(van_ban_den_id) where vai = 'chu_tri';
 create index van_ban_den_khoa_viec_id_idx on public.van_ban_den_khoa(viec_id) where viec_id is not null;
 create index van_ban_den_khoa_khoa_phong_id_idx on public.van_ban_den_khoa(khoa_phong_id);
 
@@ -209,8 +209,8 @@ begin
      where case p_the
        when 'moi' then v.trang_thai = 'moi'
        when 'bo_qua' then v.trang_thai = 'bo_qua'
-       when 'cho_phe' then exists (select 1 from van_ban_den_xu_ly x where x.van_ban_den_id = v.id and x.nguoi_nhan = v_toi and x.vai_tro = 'xu_ly_chinh' and x.xong_luc is null)
-       when 'xem_biet' then exists (select 1 from van_ban_den_xu_ly x where x.van_ban_den_id = v.id and x.nguoi_nhan = v_toi and x.vai_tro = 'xem_biet')
+       when 'cho_phe' then exists (select 1 from van_ban_den_xu_ly x where x.van_ban_den_id = v.id and x.nguoi_nhan = v_toi and x.vai = 'xu_ly_chinh' and x.xong_luc is null)
+       when 'xem_biet' then exists (select 1 from van_ban_den_xu_ly x where x.van_ban_den_id = v.id and x.nguoi_nhan = v_toi and x.vai = 'xem_biet')
        else v.so_den is not null and ((v_q->>'trinh')::boolean or exists (select 1 from van_ban_den_xu_ly x where x.van_ban_den_id = v.id and x.nguoi_nhan = v_toi)) end
        and (v_tim = '' or lower(coalesce(v.so_ky_hieu, '') || ' ' || v.trich_yeu || ' ' || coalesce(v.don_vi_soan_thao, '') || ' ' || coalesce(v.so_den::text, '')) like '%' || v_tim || '%'))
   select count(*)::int, array(select d.id from ds d order by
@@ -225,8 +225,8 @@ begin
             from unnest(v_ids) with ordinality i(id, n) join van_ban_den v on v.id = i.id), '[]'::jsonb),
     'dem', jsonb_build_object(
       'moi', case when (v_q->>'trinh')::boolean then (select count(*) from van_ban_den where trang_thai = 'moi') else 0 end,
-      'cho_phe', (select count(*) from van_ban_den_xu_ly x where x.nguoi_nhan = v_toi and x.vai_tro = 'xu_ly_chinh' and x.xong_luc is null),
-      'xem_biet', (select count(*) from van_ban_den_xu_ly x where x.nguoi_nhan = v_toi and x.vai_tro = 'xem_biet' and x.mo_luc is null)),
+      'cho_phe', (select count(*) from van_ban_den_xu_ly x where x.nguoi_nhan = v_toi and x.vai = 'xu_ly_chinh' and x.xong_luc is null),
+      'xem_biet', (select count(*) from van_ban_den_xu_ly x where x.nguoi_nhan = v_toi and x.vai = 'xem_biet' and x.mo_luc is null)),
     'lay_gan_nhat', case when (v_q->>'trinh')::boolean then (select jsonb_build_object('luc', l.luc, 'so_moi', l.so_moi, 'loi', l.loi)
                       from van_ban_den_lay_log l order by l.luc desc limit 1) end);
 end $f$;
@@ -239,26 +239,26 @@ begin
   select * into v from van_ban_den where id = p_id;
   if not found then raise exception 'Không tìm thấy văn bản'; end if;
   if not duoc_xem_van_ban_den(p_id) then raise exception 'Văn bản không trình tới anh/chị'; end if;
-  update van_ban_den_xu_ly set mo_luc = now(), xong_luc = case when vai_tro = 'xem_biet' then now() else xong_luc end
+  update van_ban_den_xu_ly set mo_luc = now(), xong_luc = case when vai = 'xem_biet' then now() else xong_luc end
    where van_ban_den_id = p_id and nguoi_nhan = v_toi and mo_luc is null;
   return jsonb_build_object(
     'vb', van_ban_den_dong(v), 'quyen', v_q,
     'tep', coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'file_ten', t.file_ten, 'file_path', t.file_path, 'kich_thuoc', t.kich_thuoc) order by t.id)
                      from van_ban_den_tep t where t.van_ban_den_id = p_id), '[]'::jsonb),
     'xu_ly', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'thao_tac', x.thao_tac, 'nguoi_gui', g.ho_ten, 'nguoi_nhan', n.ho_ten, 'nguoi_nhan_id', x.nguoi_nhan,
-                       'vai_tro', x.vai_tro, 'y_kien', x.y_kien, 'nhan_luc', x.nhan_luc, 'mo_luc', x.mo_luc, 'xong_luc', x.xong_luc) order by x.nhan_luc, x.id)
+                       'vai', x.vai, 'y_kien', x.y_kien, 'nhan_luc', x.nhan_luc, 'mo_luc', x.mo_luc, 'xong_luc', x.xong_luc) order by x.nhan_luc, x.id)
                      from van_ban_den_xu_ly x join nguoi_dung g on g.id = x.nguoi_gui left join nguoi_dung n on n.id = x.nguoi_nhan where x.van_ban_den_id = p_id), '[]'::jsonb),
-    'khoa', coalesce((select jsonb_agg(jsonb_build_object('id', k.khoa_phong_id, 'ten', kp.ten, 'vai_tro', k.vai_tro, 'viec_id', k.viec_id, 'trang_thai', vc.trang_thai)
-                       order by k.vai_tro, kp.ten)
+    'khoa', coalesce((select jsonb_agg(jsonb_build_object('id', k.khoa_phong_id, 'ten', kp.ten, 'vai', k.vai, 'viec_id', k.viec_id, 'trang_thai', vc.trang_thai)
+                       order by k.vai, kp.ten)
                      from van_ban_den_khoa k join khoa_phong kp on kp.id = k.khoa_phong_id left join viec vc on vc.id = k.viec_id where k.van_ban_den_id = p_id), '[]'::jsonb),
-    'phe_duoc', exists (select 1 from van_ban_den_xu_ly x where x.van_ban_den_id = p_id and x.nguoi_nhan = v_toi and x.vai_tro = 'xu_ly_chinh' and x.xong_luc is null),
+    'phe_duoc', exists (select 1 from van_ban_den_xu_ly x where x.van_ban_den_id = p_id and x.nguoi_nhan = v_toi and x.vai = 'xu_ly_chinh' and x.xong_luc is null),
     'trinh_duoc', (v_q->>'trinh')::boolean and v.trang_thai in ('moi', 'bo_qua'),
     -- form trình: người có quyền phê (xử lý chính), xem để biết; form phê: khoa phòng
     'nguoi_phe', case when (v_q->>'trinh')::boolean then coalesce((select jsonb_agg(jsonb_build_object('id', n.id, 'ho_ten', n.ho_ten, 'chuc_vu', n.chuc_vu) order by n.ho_ten)
                    from nguoi_dung n where n.hoat_dong and n.auth_id is not null and co_quyen_cua(n.id, 'phe_van_ban')), '[]'::jsonb) end,
     'nguoi_xem', case when (v_q->>'trinh')::boolean then coalesce((select jsonb_agg(jsonb_build_object('id', n.id, 'ho_ten', n.ho_ten, 'chuc_vu', n.chuc_vu) order by n.ho_ten)
                    from nguoi_dung n where n.hoat_dong and n.auth_id is not null and co_quyen_cua(n.id, 'xem_van_ban_den')), '[]'::jsonb) end,
-    'khoa_ds', case when exists (select 1 from van_ban_den_xu_ly x where x.van_ban_den_id = p_id and x.nguoi_nhan = v_toi and x.vai_tro = 'xu_ly_chinh' and x.xong_luc is null)
+    'khoa_ds', case when exists (select 1 from van_ban_den_xu_ly x where x.van_ban_den_id = p_id and x.nguoi_nhan = v_toi and x.vai = 'xu_ly_chinh' and x.xong_luc is null)
                  then coalesce((select jsonb_agg(jsonb_build_object('id', k.id, 'ten', k.ten) order by k.ten) from khoa_phong k), '[]'::jsonb) end);
 end $f$;
 
@@ -285,7 +285,7 @@ begin
   select coalesce(max(so_den), 0) + 1 into v_so from van_ban_den where nam = v_nam;
   update van_ban_den set trang_thai = 'cho_phe', nam = v_nam, so_den = v_so, ngay_den = (now() at time zone 'Asia/Ho_Chi_Minh')::date,
          han_xu_ly = p_han, sua_luc = now() where id = p_id;
-  insert into van_ban_den_xu_ly(van_ban_den_id, thao_tac, nguoi_gui, nguoi_nhan, vai_tro, y_kien)
+  insert into van_ban_den_xu_ly(van_ban_den_id, thao_tac, nguoi_gui, nguoi_nhan, vai, y_kien)
   select p_id, 'trinh', v_toi.id, x.n, x.vai, nullif(btrim(coalesce(p_ghi_chu, '')), '')
     from (select p_xu_ly n, 'xu_ly_chinh' vai union all select unnest(v_xem), 'xem_biet') x;
   v_ten := coalesce(v.so_ky_hieu || ': ', '') || v.trich_yeu;
@@ -321,7 +321,7 @@ begin
   if v_toi.id is null then raise exception 'Chưa đăng nhập'; end if;
   select * into v from van_ban_den where id = p_id for update;
   if not found then raise exception 'Không tìm thấy văn bản'; end if;
-  select * into v_x from van_ban_den_xu_ly x where x.van_ban_den_id = p_id and x.nguoi_nhan = v_toi.id and x.vai_tro = 'xu_ly_chinh' and x.xong_luc is null
+  select * into v_x from van_ban_den_xu_ly x where x.van_ban_den_id = p_id and x.nguoi_nhan = v_toi.id and x.vai = 'xu_ly_chinh' and x.xong_luc is null
    order by x.id desc limit 1;
   if v_x.id is null or v.trang_thai <> 'cho_phe' then raise exception 'Văn bản không chờ anh/chị phê'; end if;
   v_ph := array(select distinct x from unnest(coalesce(p_phoi_hop, '{}')) x where x is not null and x is distinct from p_chu_tri);
@@ -349,7 +349,7 @@ begin
   v_han := case when p_han is not null then (p_han + time '16:30') at time zone 'Asia/Ho_Chi_Minh' end;
   -- Gọi giao việc như lãnh đạo tự giao (hàm kiểm quyền điều hành toàn viện, tạo mỗi khoa phòng một việc, báo khoa phòng).
   v_r := giao_viec(gen_random_uuid(), v_tieu_de, v_mo_ta, null, v_han, 1::smallint, null, null, null, null, null, '{}'::uuid[], v_khoa);
-  insert into van_ban_den_khoa(van_ban_den_id, khoa_phong_id, vai_tro, viec_id)
+  insert into van_ban_den_khoa(van_ban_den_id, khoa_phong_id, vai, viec_id)
   select p_id, vc.khoa_nhan, case when vc.khoa_nhan = p_chu_tri then 'chu_tri' else 'phoi_hop' end, vc.id
     from viec vc where vc.id in (select (jsonb_array_elements_text(v_r->'ids'))::uuid);
   update van_ban_den_xu_ly set xong_luc = now(), mo_luc = coalesce(mo_luc, now()) where id = v_x.id;
@@ -429,7 +429,7 @@ $f$;
 create or replace function public.van_ban_den_cua_viec(p_viec uuid)
 returns jsonb language sql stable security definer set search_path to 'public' as $f$
   select jsonb_build_object('id', v.id, 'so_ky_hieu', v.so_ky_hieu, 'hinh_thuc', v.hinh_thuc, 'trich_yeu', v.trich_yeu,
-      'ngay_ban_hanh', v.ngay_ban_hanh, 'nam', v.nam, 'so_den', v.so_den, 'vai_tro', k.vai_tro,
+      'ngay_ban_hanh', v.ngay_ban_hanh, 'nam', v.nam, 'so_den', v.so_den, 'vai', k.vai,
       'tep', coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'file_ten', t.file_ten, 'file_path', t.file_path) order by t.id)
                        from van_ban_den_tep t where t.van_ban_den_id = v.id and t.file_path is not null), '[]'::jsonb))
     from van_ban_den_khoa k join van_ban_den v on v.id = k.van_ban_den_id
@@ -522,7 +522,7 @@ begin
     select count(*) into v_n from van_ban_den_khoa k join viec vc on vc.id = k.viec_id where k.van_ban_den_id = v_id and vc.nguoi_giao = v_quoc.id;
     if v_n <> 2 then raise exception 'sai: % việc tạo ra (phải 2, người giao là lãnh đạo)', v_n; end if;
     if (select trang_thai from van_ban_den where id = v_id) <> 'da_giao' then raise exception 'sai: trạng thái sau giao'; end if;
-    if ((viec_mo((select viec_id from van_ban_den_khoa where van_ban_den_id = v_id and vai_tro = 'chu_tri')))->'vbd'->>'so_den')::int <> v_so then
+    if ((viec_mo((select viec_id from van_ban_den_khoa where van_ban_den_id = v_id and vai = 'chu_tri')))->'vbd'->>'so_den')::int <> v_so then
       raise exception 'sai: chi tiết việc không kèm văn bản'; end if;
     begin perform van_ban_den_phe(v_id, 'x', null, null, null); raise exception 'LỌT: phê 2 lần';
     exception when others then if sqlerrm like 'LỌT%' then raise; end if; end;

@@ -206,6 +206,13 @@ function theVanBan(v, nhap, q) {
   return `<div class="card"><label>Văn bản</label>${dong || '<p class="mut">Chưa có văn bản soạn từ công việc này.</p>'}
     ${q.soanVB ? '<button class="sec full" id="soanvb" style="margin-top:8px"><i class="ic" data-i="soan"></i> Soạn văn bản</button>' : ''}</div>`;
 }
+// 2.18.0: việc giao từ văn bản đến (trình lãnh đạo): thẻ văn bản kèm tệp.
+function theVbd(b) {
+  if (!b) return '';
+  const tep = (b.tep || []).map(t => { const n = NV.tenTepVbd(t); return `<div><a href="#" data-vtai="${esc(t.file_path)}" data-xt="${esc(n)}">${A().tep.bieuTuong(n)} ${esc(n)}</a> · <a href="#" data-vxp="${esc(t.file_path)}" data-xt="${esc(n)}"><i class="ic" data-i="xem"></i> Xem</a></div>`; }).join('');
+  return `<div class="card"><label>Văn bản đến</label><div class="mut">${esc(NV.kyHieuVbd(b))}</div><div>${esc(b.trich_yeu)}</div>${tep}
+    <a href="#" data-vbd="${b.id}"><i class="ic" data-i="xem"></i> Quá trình xử lý văn bản</a></div>`;
+}
 const chiTiet = id => A().moMan(() => veChiTiet(id));
 const tepLink = (p, t) => `<a href="#" data-tai="${esc(p)}" data-xt="${esc(t || '')}">${A().tep.bieuTuong(t)} ${esc(t || 'Tệp đính kèm')}</a> · <a href="#" data-xp="${esc(p)}" data-xt="${esc(t || '')}"><i class="ic" data-i="xem"></i> Xem</a>`;
 async function veChiTiet(id) {
@@ -214,7 +221,7 @@ async function veChiTiet(id) {
   try { d = await NV.moChiTiet(id); } catch (_) { d = null; }
   if (!conMoi(l) || !khung()) return;
   if (!d) { khung().innerHTML = '<button class="sec" id="lui">← Quay lại</button><p class="mut" style="margin-top:10px">Không mở được công việc. Kiểm tra kết nối mạng; hoặc việc đã bị xóa, không còn quyền xem.</p>'; $('#lui').onclick = A().quayLai; return; }
-  const { v, cn, PHs, GH, q, nhap } = d, m = me(), B = NV.dsBuoc(v), iB = B ? NV.buocDang(B) : -1, fmt = A().fmt, tag = A().tag;
+  const { v, cn, PHs, GH, q, nhap, vbd } = d, m = me(), B = NV.dsBuoc(v), iB = B ? NV.buocDang(B) : -1, fmt = A().fmt, tag = A().tag;
   const thanhBuoc = !B ? '' : `<div class="card bsteps">${B.map((b, i) => `<div class="bs ${b.xong ? (b.bo_qua ? 'bqua' : 'xong') : i === iB ? 'dang' : ''}" data-bs="${i}"><i>${b.xong ? (b.bo_qua ? '–' : '✓') : i + 1}</i><span>${esc(b.ten)}</span>${b.luc ? `<small>${fmt(b.luc)}${b.boi ? ' · ' + esc(ten(b.boi)) : ''}</small>` : ''}${b.ghi ? `<small>${esc(b.ghi)}</small>` : ''}</div>`).join('')}</div>`;
   const cardBuoc = !B ? '' : (iB >= B.length
     ? `<div class="card" style="border-left:4px solid #15803d"><b>Đã hoàn thành ${B.length} bước.</b> <span class="mut">${v.trang_thai === 'da_dong' ? 'Việc đã hoàn thành.' : 'Chờ người giao xác nhận hoàn thành.'}</span></div>`
@@ -227,7 +234,7 @@ async function veChiTiet(id) {
   khung().innerHTML = `<button class="sec" id="lui">← Quay lại</button>
   <div class="card" style="margin-top:10px"><h3>${esc(v.tieu_de)}</h3>${tag(v.trang_thai)}<p>${esc(v.mo_ta || '')}</p>
   <div class="mut">Người giao: ${esc(ten(v.nguoi_giao))}<br>${NV.nhanNoiNhan(v)}${esc(NV.tenNoiNhan(v, ten))}${v.han ? '<br>' + veHan(NV.moTaHan(v)) : '<br><b style="color:#b45309"><i class="ic" data-i="canh-bao"></i> Chưa có hạn hoàn thành</b>'}${q.doiHan ? ` · <a href="#" id="dhan"><i class="ic" data-i="cho"></i> ${v.han ? 'Đổi' : 'Đặt'} hạn</a><div id="hanbox" style="display:none;margin-top:6px"><input id="han2" type="datetime-local" aria-label="Hạn hoàn thành"> <button class="sec" id="luuhan">Lưu hạn</button></div>` : ''}${q.xinGiaHan ? ` · <a href="#" id="xgh"><i class="ic" data-i="cho"></i> Đề nghị gia hạn</a>` : ''}</div>${v.file_path ? `<p>${tepLink(v.file_path, v.file_ten)}</p>` : ''}</div>
-  ${thanhBuoc}${cardBuoc}${theVanBan(v, nhap, q)}
+  ${theVbd(vbd)}${thanhBuoc}${cardBuoc}${theVanBan(v, nhap, q)}
   ${q.capNhat ? `<div class="card"><label>Cập nhật tiến độ</label><select id="st" aria-label="Tình trạng"><option value="">Giữ nguyên tình trạng</option>${q.opts.map(o => `<option value="${o[0]}">${o[1]}</option>`).join('')}</select>
   <label>Ghi chú</label><textarea id="gc"></textarea><label><i class="ic" data-i="dinh-kem"></i> Ảnh hoặc tệp Word, Excel, PDF (tối đa 25 MB)</label><input id="dk" type="file" accept="image/*,.doc,.docx,.xls,.xlsx,.pdf">
   <button class="full" id="gui"><i class="ic" data-i="anh"></i> Gửi cập nhật</button><p class="mut">Vị trí chỉ ghi nhận khi báo hoàn thành.</p></div>` : ''}
@@ -320,6 +327,9 @@ async function veChiTiet(id) {
   if ($('#bxong')) $('#bxong').onclick = () => lamBuoc(false);
   if ($('#bbo')) $('#bbo').onclick = () => lamBuoc(true);
   $$('[data-xp]').forEach(a => a.onclick = e => { e.preventDefault(); A().xemTep(a.dataset.xp, a.dataset.xt, id); });
+  $$('[data-vxp]').forEach(a => a.onclick = async e => { e.preventDefault(); const u = await NV.kyTepVbd(a.dataset.vxp, null).catch(() => null); if (!u) return toast('Không mở được tệp'); A().xemTep(null, a.dataset.xt, null, u); });
+  $$('[data-vtai]').forEach(a => a.onclick = async e => { e.preventDefault(); const u = await NV.kyTepVbd(a.dataset.vtai, a.dataset.xt).catch(() => null); if (!u) return toast('Không tải được tệp'); location.href = u; });
+  $$('[data-vbd]').forEach(a => a.onclick = e => { e.preventDefault(); A().moMan(() => A().moTep(['vanbanden.js'], () => window.VANBANDEN.veChiTiet(a.dataset.vbd))); });
   $$('[data-tai]').forEach(a => a.onclick = async e => { e.preventDefault(); if (a.getAttribute('aria-busy')) return; a.setAttribute('aria-busy', 'true');
     const u = await NV.kyTep(a.dataset.tai, a.dataset.xt).catch(() => null); a.removeAttribute('aria-busy'); if (!u) return toast('Không tải được tệp, thử lại'); location.href = u; });
   // Vẽ ngay; ảnh ký link 1 lượt rồi gắn vào sau.
