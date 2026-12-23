@@ -50,6 +50,7 @@ ok(len(t4) == 2 and t4[0]["ma_nguon"] == "877044" and "documentattachid=877044" 
 import ioffice_doc as iod
 ok(iod.ten_trong_dau("attachment; filename*=UTF-8''2217%20-%20Th%C3%B4ng%20b%C3%A1o.pdf") == "2217 - Thông báo.pdf", "tên gốc theo filename*=UTF-8")
 ok(iod.ten_trong_dau('attachment; filename="' + "Thông báo.doc".encode("utf-8").decode("latin-1") + '"') == "Thông báo.doc", "tên gốc gửi UTF-8 dưới dạng latin-1")
+ok(hasattr(iod.PhienIoffice, "ten_muc") and hasattr(iod.PhienIoffice, "tai_tep"), "ten_muc, tai_tep là hàm của phiên đọc")
 ok(iod.ten_trong_dau(None) is None and iod.ten_trong_dau("inline") is None, "không có tên thì None")
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "ioffice", "nghiep_vu.py"), encoding="utf-8").read()
 ok("urllib" not in src and "http.cookiejar" not in src, "lớp nghiệp vụ không gọi mạng")

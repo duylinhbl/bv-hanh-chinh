@@ -97,6 +97,11 @@ class PhienIoffice:
             raise LoiIoffice("tệp rỗng")
         return b, ten_trong_dau(r.headers.get("Content-Disposition"))
 
+    def ten_muc(self):
+        """Tên các mục (controller, resource) có trong trang quản lý hồ sơ: để dò mục Văn bản đến. Chỉ trả tên, không nội dung."""
+        t = self._goi(PORTLET).decode("utf-8", "replace")
+        return sorted(set(re.findall(r"action=(\w+Controller)", t)) | set(re.findall(r"p_p_resource_id=(\w+)", t)))
+
 
 def ten_trong_dau(cd):
     """Tên tệp trong Content-Disposition: ưu tiên filename*=UTF-8''…, rồi filename="…" (máy chủ Java hay gửi UTF-8 dưới dạng latin-1)."""
@@ -119,9 +124,4 @@ def ten_trong_dau(cd):
     except (UnicodeEncodeError, UnicodeDecodeError):
         pass
     return ten or None
-
-    def ten_muc(self):
-        """Tên các mục (controller, resource) có trong trang quản lý hồ sơ: để dò mục Văn bản đến. Chỉ trả tên, không nội dung."""
-        t = self._goi(PORTLET).decode("utf-8", "replace")
-        return sorted(set(re.findall(r"action=(\w+Controller)", t)) | set(re.findall(r"p_p_resource_id=(\w+)", t)))
 
