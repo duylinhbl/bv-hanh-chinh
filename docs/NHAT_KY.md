@@ -19,7 +19,7 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
 **Cấp quyền ngay trong ngày (không chờ bản này):** chị Thảo chấm công phòng TCHC (11:08), chị Thu Hiền chấm công phòng TCKT (11:30), cả hai quyền Ngày lễ (11:19). Thử chấm bằng chính tài khoản hai chị: nhập ô, làm thêm giờ đạt, phần thử đã hoàn tác.
 
-**Đối chiếu bảng công với lịch trực**: `tools/doi_chieu_cong_lich.sql` (chỉ đọc, tự ROLLBACK). Dựng lại công mong đợi từ lịch trực, đơn nghỉ đã duyệt, ngày bù (không dùng hàm tính công của app), so từng ô với bảng công từng khoa/phòng; liệt kê ô lệch, ô sửa tay khác lịch, ô ghi trực mà lịch không có ca, ca của người không có bảng công.
+**Đối chiếu bảng công với lịch trực**: `tools/doi_chieu_cong_lich.sql` (chỉ đọc, tự ROLLBACK). Dựng lại công mong đợi từ lịch trực, đơn nghỉ đã duyệt, ngày bù (không dùng hàm tính công của app; ca trực ngoại viện ngày làm việc ghi XNV), so từng ô với bảng công từng khoa/phòng; liệt kê ô lệch, ô sửa tay khác lịch, ô ghi trực mà lịch không có ca, ca của người không có bảng công.
 
 **CSDL** (`supabase/sql/2.17.0_ho_ly_thue_ngoai.sql`, rồi `supabase/sql/2.17.0_quyen_abc.sql`)
 - Cột `khoa_phong.thue_ngoai` (thuộc tính đơn vị, không thêm cột vào `nguoi_dung`). `ds_khoa()` bỏ đơn vị thuê ngoài; `nguoi_dung_ds()` đọc thẳng `khoa_phong`; `viec_form`, `giao_viec`, `nguoi_nhan_thong_bao`, `bang_cong_ds`, `bang_cong_mo` lọc hoặc chặn đơn vị thuê ngoài.

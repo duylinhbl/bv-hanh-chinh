@@ -6,7 +6,9 @@
 --   1. Mỗi ca trên lịch (vị trí + ô) đổi theo danh mục dm_ca_cong ra ký hiệu và phiên. Một ngày nhiều ca: ký hiệu I > T > TC > TP > X,
 --      phiên 24 > 12 > NV.
 --   2. Ngày có đơn nghỉ đã duyệt: ký hiệu nghỉ (P, Ô, R, KL), không phiên.
---   3. Ngày làm việc (T2–T6, không lễ) ngay sau ca có bù mà không có ca, không nghỉ: B.
+--   3. Ngày làm việc (T2–T6, không lễ) ngay sau ca có bù, không nghỉ, ca hôm đó không có ký hiệu riêng: B.
+--   4. Ca chỉ có phiên (trực ngoại viện: Siêu âm ô 1, KT Ngoại, IT, trực phụ tài xế) rơi vào ngày làm việc: X kèm phiên NV
+--      (XNV; người chấm theo giờ thì không ghi X), hoặc B kèm phiên nếu hôm trước có ca bù.
 -- Rồi so với ô trên bảng công của khoa/phòng của người trực. Ô người chấm sửa tay ghi riêng (không tính là sai, nhưng liệt kê).
 -- Cuối cùng: ca trên lịch của người không thuộc khoa/phòng nào có bảng công (Ban Giám đốc, đơn vị thuê ngoài, chưa có khoa).
 \set ON_ERROR_STOP 1
@@ -57,7 +59,8 @@ select distinct on (d.nguoi_nghi, g.ngay) d.nguoi_nghi nguoi_id, g.ngay, m.ky_hi
 create temp table _mong as
 select x.nguoi_id, x.ngay, c.vi_tri,
   case when n.kh is not null then n.kh when c.kh is not null then c.kh
-       when c.nguoi_id is null and g.lam and coalesce(h.co_bu, false) then 'B' end kh,
+       when g.lam and coalesce(h.co_bu, false) then 'B'
+       when c.nguoi_id is not null and g.lam and not coalesce(cc.cham_theo_gio, false) then 'X' end kh,
   case when n.kh is null then c.phien end phien,
   case when n.kh is not null then 'nghỉ' when c.nguoi_id is not null then 'ca' else 'bù' end loai,
   coalesce(c.chua_co_danh_muc, false) chua_co_danh_muc
@@ -67,6 +70,7 @@ select x.nguoi_id, x.ngay, c.vi_tri,
   left join _nghi n on n.nguoi_id = x.nguoi_id and n.ngay = x.ngay
   left join _ca_ngay c on c.nguoi_id = x.nguoi_id and c.ngay = x.ngay
   left join _ca_ngay h on h.nguoi_id = x.nguoi_id and h.ngay = x.ngay - 1
+  left join cham_cong_nguoi cc on cc.nguoi_id = x.nguoi_id
  where x.ngay between (select tu from _th) and (select den from _th);
 delete from _mong where loai = 'bù' and kh is null;
 
