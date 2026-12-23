@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version: 22 }
       - run: npm i --no-save playwright && npx playwright install --with-deps chromium
       - run: tests/chay_tat_ca.sh
       # 2.2.1: khám màn nhỏ theo vai (tools/kham_man_nho.js), chỉ chạy khi lời commit có [kham]; không chặn kết quả kiểm thử.

@@ -48,8 +48,8 @@ kiem(!r.ok && /không có hồ sơ/i.test(r.loi || ''), 'không có hồ sơ nà
 // ---- Edge function: chỉ chuyển liên kết, và dọn kho sau khi xong ----
 console.log('Edge kh-ghi');
 const edge = doc('supabase/functions/kh-ghi/index.ts');
-kiem(/createSignedUrl\('?ho-so-chi'?|from\('ho-so-chi'\)\.createSignedUrl/.test(edge), 'tạo liên kết ký từ kho ho-so-chi');
-kiem(/createSignedUrl\(dd,\s*3600\)/.test(edge), 'liên kết sống 1 giờ');
+kiem(/kyTep\(sv,\s*'ho-so-chi',\s*dd,/.test(edge), 'tạo liên kết ký từ kho ho-so-chi (qua kyTep, địa chỉ công khai từ 2.16.1)');
+kiem(/kyTep\(sv,\s*'ho-so-chi',\s*dd,\s*3600\)/.test(edge), 'liên kết sống 1 giờ');
 kiem(/dd\.includes\('\.\.'\)/.test(edge), 'chặn đường dẫn có ".." (không cho với sang tệp khác)');
 kiem(/storage\.from\('ho-so-chi'\)\.remove\(\[dd\]\)/.test(edge), 'xong thì xóa bản trên kho, không để phình');
 kiem(edge.indexOf('remove([dd])') > edge.indexOf('if(!j.ok)return out({loi:j.loi||'), 'chỉ xóa SAU khi Apps Script báo thành công');

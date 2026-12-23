@@ -2,6 +2,22 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.16.1 (23/12/2026, sửa gấp)
+
+**Sửa lỗi**
+- Tải hồ sơ chi lên Drive báo "Lỗi DNS: http://api-gw:8000/…". Từ khi app chuyển sang máy chủ riêng (17/12), liên kết ký tệp do Edge Function tạo mang địa chỉ trong mạng docker, Apps Script và trình duyệt không mở được. Nay mọi liên kết ký trả ra ngoài dùng địa chỉ công khai của máy chủ (biến SUPABASE_PUBLIC_URL của functions).
+- Cùng lỗi ở các chỗ tải file Word do máy chủ dựng: Soạn văn bản (tải bản soạn, bản nháp, phụ lục, văn bản đã lưu), Đối chiếu bản nháp, xuất Word của trợ lý AI. Sửa cùng đợt.
+
+**Thay đổi**
+- Thêm `supabase/functions/_shared/lien_ket.ts` (hàm `kyTep`): chỗ duy nhất tạo liên kết ký tệp. kh-ghi, soan-mau, doi-chieu, ai-file đều gọi qua đây, không tự gọi createSignedUrl (tests/v2161.test.js chặn).
+- CI chạy Node 22 (Node 20 hết hỗ trợ; bài kiểm thử đọc thẳng tệp .ts của Edge Function).
+
+**CSDL**: không đổi.
+
+**Máy chủ**: chép `_shared/` và 4 hàm kh-ghi, soan-mau, doi-chieu, ai-file vào `/srv/qlhc/volumes/functions/`, khởi động lại dịch vụ functions. Sao lưu bản cũ trước khi chép.
+
+**Quay lại**: chép lại 4 hàm cũ từ bản sao lưu, khởi động lại functions; đưa main về commit trước đợt này (0dbc5fa, bản 2.16.0).
+
 ## 2.16.0 (23/12/2026, SQL lên lúc 08:39; gộp đợt với 2.15.1)
 
 **Phân hệ Chấm công cho các khoa phòng.** Căn cứ QĐ 62/QĐ-BVĐK 14/07/2026, thông báo ký hiệu chấm công từ 01/10/2026, QĐ 440/QĐ-CSDT (ABC, dùng tạm tới khi có QĐ 813). Anh Linh chốt 10 điểm (22/12) và trả lời 8 câu (23/12).

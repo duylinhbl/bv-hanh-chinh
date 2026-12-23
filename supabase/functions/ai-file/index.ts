@@ -1,6 +1,7 @@
 // Trợ lý AI trên file đính kèm (Gemini). Khóa: Edge Function Secret GEMINI_API_KEY.
 // Cấu hình tùy chọn trong bảng bi_mat: ai_model (mặc định gemini-2.5-flash), ai_code ('0' để tắt tự chạy mã tính toán), ai_tat ('1' để tắt hẳn).
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { kyTep } from '../_shared/lien_ket.ts';
 import { unzipSync } from 'npm:fflate@0.8.2';
 import * as XLSX from 'npm:xlsx@0.18.5';
 
@@ -123,8 +124,8 @@ Deno.serve(async (req) => {
       const p = `${viec_id}/ai-${crypto.randomUUID()}.docx`;
       const up = await sv.storage.from('anh').upload(p, buf, { contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
       if (up.error) return out({ loi: 'Không lưu được file Word: ' + up.error.message }, 500);
-      const sg = await sv.storage.from('anh').createSignedUrl(p, 3600, { download: tf + '.docx' });
-      return out({ ok: true, url: sg.data?.signedUrl, ten: tf + '.docx' });
+      const sg = await kyTep(sv, 'anh', p, 3600, { download: tf + '.docx' });
+      return out({ ok: true, url: sg.url, ten: tf + '.docx' });
     }
     if (action !== 'chat') return out({ loi: 'Thao tác không hợp lệ' }, 400);
 

@@ -2,6 +2,7 @@
 // Mọi PHỤ LỤC đã chốt trong chat AI thì MÁY CHỦ tự dựng thành file Word riêng. AI bị chặn/quá tải/hết giờ thì dựng thân văn bản theo mẫu.
 // Cấu hình bi_mat: kh_script_url, kh_token, ai_model, ai_model_manh. Khóa: secret GEMINI_API_KEY.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { kyTep } from '../_shared/lien_ket.ts';
 import { unzipSync, zipSync } from 'npm:fflate@0.8.2';
 
 const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info', 'Content-Type': 'application/json' };
@@ -328,8 +329,8 @@ Deno.serve(async (req) => {
     if (action === 'tai') {
       const { data: vb } = await uc.from('van_ban_viec').select('ten_file,storage_path').eq('id', b.van_ban_id).maybeSingle();
       if (!vb) return out({ loi: 'Không tìm thấy văn bản' }, 404);
-      const sg = await sv.storage.from('anh').createSignedUrl(vb.storage_path, 3600, { download: vb.ten_file });
-      return out({ ok: true, url: sg.data?.signedUrl });
+      const sg = await kyTep(sv, 'anh', vb.storage_path, 3600, { download: vb.ten_file });
+      return out({ ok: true, url: sg.url });
     }
     // 2.7.0 — màn Soạn văn bản: ghép thân văn bản người soạn tự viết vào khung Word, không qua AI
     if (action === 'ghep') {
@@ -352,14 +353,14 @@ Deno.serve(async (req) => {
       const up = await sv.storage.from('anh').upload(p, docx, { contentType: MIME });
       if (up.error) return out({ loi: 'Không lưu được file Word: ' + up.error.message }, 500);
       if (b.nhap_id) await uc.from('van_ban_nhap').update({ ten_file: tf, storage_path: p, sua_luc: new Date().toISOString() }).eq('id', b.nhap_id);
-      const sg = await sv.storage.from('anh').createSignedUrl(p, 3600, { download: tf });
-      return out({ ok: true, ten: tf, url: sg.data?.signedUrl, text: docxText(docx).slice(0, 20000) });
+      const sg = await kyTep(sv, 'anh', p, 3600, { download: tf });
+      return out({ ok: true, ten: tf, url: sg.url, text: docxText(docx).slice(0, 20000) });
     }
     if (action === 'tai_nhap') {
       const { data: n0 } = await uc.from('van_ban_nhap').select('ten_file,storage_path').eq('id', b.nhap_id).maybeSingle();
       if (!n0 || !n0.storage_path) return out({ loi: 'Bản nháp chưa dựng ra file Word' }, 404);
-      const sg = await sv.storage.from('anh').createSignedUrl(n0.storage_path, 3600, { download: n0.ten_file });
-      return out({ ok: true, url: sg.data?.signedUrl, ten: n0.ten_file });
+      const sg = await kyTep(sv, 'anh', n0.storage_path, 3600, { download: n0.ten_file });
+      return out({ ok: true, url: sg.url, ten: n0.ten_file });
     }
     if (action !== 'soan' && action !== 'goi_y') return out({ loi: 'Thao tác không hợp lệ' }, 400);
 
@@ -489,7 +490,7 @@ Deno.serve(async (req) => {
     if (up.error) return out({ loi: 'Không lưu được file Word: ' + up.error.message }, 500);
     const { data: row, error: e2 } = await sv.from('van_ban_viec').insert({ viec_id, mau_ma: m.ma, ten_file: tf, storage_path: p, yeu_cau: yc || null, nguoi_id: nd.id }).select('id').single();
     if (e2) return out({ loi: 'Không ghi được danh sách văn bản: ' + e2.message }, 500);
-    const sg = await sv.storage.from('anh').createSignedUrl(p, 3600, { download: tf });
+    const sg = await kyTep(sv, 'anh', p, 3600, { download: tf });
     const dsPhu: any[] = [];
     for (const f of dsFile) {
       try {
@@ -498,11 +499,11 @@ Deno.serve(async (req) => {
         const u2 = await sv.storage.from('anh').upload(p2, d2, { contentType: MIME });
         if (u2.error) continue;
         const { data: r2 } = await sv.from('van_ban_viec').insert({ viec_id, mau_ma: m.ma, ten_file: f.ten, storage_path: p2, yeu_cau: 'Phụ lục kèm theo', nguoi_id: nd.id }).select('id').single();
-        const s2 = await sv.storage.from('anh').createSignedUrl(p2, 3600, { download: f.ten });
-        if (r2) dsPhu.push({ id: r2.id, ten: f.ten, url: s2.data?.signedUrl, text: f.noi.slice(0, 20000) });
+        const s2 = await kyTep(sv, 'anh', p2, 3600, { download: f.ten });
+        if (r2) dsPhu.push({ id: r2.id, ten: f.ten, url: s2.url, text: f.noi.slice(0, 20000) });
       } catch (_) { /* phụ lục nào hỏng thì bỏ qua, thân văn bản vẫn có */ }
     }
-    return out({ ok: true, id: row.id, ten: tf, url: sg.data?.signedUrl, mau: m.ten, text: docxText(docx).slice(0, 20000), phu_luc: dsPhu[0] || null, phu_lucs: dsPhu, canh_bao: canhBao || undefined });
+    return out({ ok: true, id: row.id, ten: tf, url: sg.url, mau: m.ten, text: docxText(docx).slice(0, 20000), phu_luc: dsPhu[0] || null, phu_lucs: dsPhu, canh_bao: canhBao || undefined });
   } catch (e) {
     return out({ loi: String((e as Error).message || e).slice(0, 300) }, 500);
   }

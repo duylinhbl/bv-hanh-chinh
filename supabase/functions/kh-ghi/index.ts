@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { kyTep } from '../_shared/lien_ket.ts';
 const H={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, content-type, apikey, x-client-info','Content-Type':'application/json'};
 const out=(o:unknown,s=200)=>new Response(JSON.stringify(o),{status:s,headers:H});
 const sach=(t:string)=>t.replace(/[\\/:*?"<>|]/g,'').replace(/\s+/g,' ').trim();
@@ -74,9 +75,9 @@ Deno.serve(async(req)=>{
       const dd=String(b.duong_dan||'');
       if(dd){
         if(dd.includes('..')||!/^[A-Za-z0-9][\w.\-() /]{0,200}$/.test(dd))return out({loi:'Đường dẫn hồ sơ không hợp lệ'},400);
-        const {data:sg,error:esg}=await sv.storage.from('ho-so-chi').createSignedUrl(dd,3600);
-        if(esg||!sg?.signedUrl)return out({loi:'Không tạo được liên kết hồ sơ: '+(esg?.message||'')},500);
-        goiDoc.url_tep=sg.signedUrl;
+        const lk=await kyTep(sv,'ho-so-chi',dd,3600);
+        if(!lk.url)return out({loi:'Không tạo được liên kết hồ sơ: '+lk.loi},500);
+        goiDoc.url_tep=lk.url;
       }else{
         if(!b.b64||b.b64.length>14_000_000)return out({loi:'File quá lớn (tối đa ~10MB)'},400);
         goiDoc.b64=b.b64;

@@ -1,6 +1,7 @@
 // Trợ lý việc: AI gợi ý loại việc, duyệt Drive (chỉ đọc), soạn báo cáo từ mẫu kỳ trước + hồ sơ căn cứ, đối chiếu báo cáo.
 // Hồ sơ đọc qua Apps Script; mỗi file chỉ lưu bản TÓM TẮT ngắn vào bảng dc_ho_so (không lưu file) nên DB không phình.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { kyTep } from '../_shared/lien_ket.ts';
 import { chuCoDo, doanVan, dongDocx, moDocx, thayDoan, thayLui } from './docx.ts';
 
 const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info', 'Content-Type': 'application/json' };
@@ -257,10 +258,10 @@ Trả JSON: {"ten_file":"tên file kỳ mới (không đuôi)","tom_tat":"2-3 c�
       const path = `${viec_id}/nhap-bc-${nd.id}.docx`;
       const up = await sv.storage.from('anh').upload(path, dongDocx(files, r.xml), { contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', upsert: true });
       if (up.error) return out({ loi: 'Không lưu được bản nháp: ' + up.error.message }, 500);
-      const su = await sv.storage.from('anh').createSignedUrl(path, 3600);
+      const su = await kyTep(sv, 'anh', path, 3600);
       await uc.from('viec').update({ mau_file_id: mauId, mau_ten: m.ten }).eq('id', viec_id);
       if (v.loai_viec_id) await sv.from('loai_viec').update({ mau_file_id: mauId, mau_ten: m.ten, can_cu: fid || null }).eq('id', v.loai_viec_id);
-      return out({ ok: true, url: su.data?.signedUrl, ten: tenRa, mau: m.ten, tom_tat: String(kq.tom_tat || ''), thay: thay.map((t: any, i: number) => ({ ...t, ok: r.ok[i], doan: String(chuP.get(t.p) || '').slice(0, 160) })), thieu: (Array.isArray(kq.thieu) ? kq.thieu : []).slice(0, 40).map((x: any) => String(x).slice(0, 300)), so_ho_so: co.length, khong_doc: khong.length, khong_doc_ds: khong.slice(0, 25).map((x: any) => ({ ten: x.ten, ly_do: x.loi || 'chưa đọc' })), chan, cat });
+      return out({ ok: true, url: su.url, ten: tenRa, mau: m.ten, tom_tat: String(kq.tom_tat || ''), thay: thay.map((t: any, i: number) => ({ ...t, ok: r.ok[i], doan: String(chuP.get(t.p) || '').slice(0, 160) })), thieu: (Array.isArray(kq.thieu) ? kq.thieu : []).slice(0, 40).map((x: any) => String(x).slice(0, 300)), so_ho_so: co.length, khong_doc: khong.length, khong_doc_ds: khong.slice(0, 25).map((x: any) => ({ ten: x.ten, ly_do: x.loi || 'chưa đọc' })), chan, cat });
     }
 
     // 4) Đối chiếu một báo cáo có sẵn với hồ sơ căn cứ
