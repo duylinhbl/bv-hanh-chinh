@@ -67,14 +67,16 @@ def tep_trong(chuoi):
         a = re.search(r"documentattachid[=\"':\\]+(\d+)", tt)
         if not a:
             continue
-        h = re.search(r'href=["\']([^"\']*ViewPDFMozillaController[^"\']*)["\']', tt)
+        # Tệp đầu của mỗi văn bản nằm trong onclick="openViewFileMozilla2('…')", các tệp sau nằm trong href (dò 23/12/2026).
+        h = re.search(r'href=["\']([^"\']*ViewPDFMozillaController[^"\']*)["\']', tt) or \
+            re.search(r"openViewFileMozilla2?\(\s*['\"]([^'\"]*ViewPDFMozillaController[^'\"]*)['\"]", tt)
         if h:
             lien.setdefault(a.group(1), h.group(1))
         tit = re.search(r'(?:title|data-original-title)=["\']([^"\']+)["\']', tt)
         ten = (tit.group(1).strip() if tit else "") or chu
         if ten and not ten_lk.get(a.group(1)):
             ten_lk[a.group(1)] = ten
-    for m in re.finditer(r'href=["\']([^"\']*ViewPDFMozillaController[^"\']*)["\']', s):
+    for m in re.finditer(r'(?:href=["\']|openViewFileMozilla2?\(\s*[\'"])([^"\']*ViewPDFMozillaController[^"\']*)["\']', s):
         a = re.search(r"documentattachid=(\d+)", m.group(1))
         if a:
             lien.setdefault(a.group(1), m.group(1))

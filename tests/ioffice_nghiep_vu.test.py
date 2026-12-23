@@ -41,6 +41,12 @@ t3 = nv.tep_trong('<a href="javascript:xem(1)" data-x="documentattachid=5">2217 
 ok(t3[0]["file_ten"].endswith("...") and t3[0]["url"] is None, "liên kết không có địa chỉ tải: giữ tên cắt, chờ tên gốc khi tải")
 ok(nv.ten_tep("CV goc.pdf", "tep-1", b"") == "CV goc.pdf" and nv.ten_tep(None, "2217 - Thông báo v.v triển kha...", b"%PDF") == "2217 - Thông báo v.v triển kha.pdf", "ưu tiên tên gốc khi tải; tên bị cắt thì bỏ dấu ...")
 ok(nv.ten_tep(None, "tep-9", b"\xd0\xcf\x11\xe0") == "tep-9.doc" and nv.ten_tep(None, "Bao cao.docx", b"PK") == "Bao cao.docx", "không có tên gốc: dùng tên trong trang hoặc tep-mã kèm đuôi")
+P2 = "_ittdms_WAR_dmsportlet_INSTANCE_MLQtFtijB3v1_"
+fi = ("<span class='number-of-file'> 2 tệp </span> <span class='first-file'> <a class='downfile2' onclick=\"openViewFileMozilla2('https://qlvbcs.vrg.vn/group/onedoor/quan-ly-ho-so?p_p_id=x&p_p_lifecycle=2&p_p_resource_id=ViewPDFMozillaController&%sdocumentattachid=877044&%sdocumentdetailid=5284738')\"> <img src='/dms-portlet/images/pdf.16.png' /> 2217 - Thông báo v.v triển kha... </a> </span>"
+      " <div class='div-other-file'> <a class='downfile2' href=\"https://qlvbcs.vrg.vn/group/onedoor/quan-ly-ho-so?p_p_resource_id=ViewPDFMozillaController&amp;%sdocumentattachid=877045\"> Phu luc.xlsx </a></div>") % (P2, P2, P2)
+t4 = nv.tep_trong(fi)
+ok(len(t4) == 2 and t4[0]["ma_nguon"] == "877044" and "documentattachid=877044" in (t4[0]["url"] or "") and t4[0]["url"].startswith("https://qlvbcs.vrg.vn/")
+   and t4[1]["url"] and t4[1]["file_ten"] == "Phu luc.xlsx", "tệp đầu nằm trong openViewFileMozilla2, tệp sau trong href: đều có địa chỉ tải")
 import ioffice_doc as iod
 ok(iod.ten_trong_dau("attachment; filename*=UTF-8''2217%20-%20Th%C3%B4ng%20b%C3%A1o.pdf") == "2217 - Thông báo.pdf", "tên gốc theo filename*=UTF-8")
 ok(iod.ten_trong_dau('attachment; filename="' + "Thông báo.doc".encode("utf-8").decode("latin-1") + '"') == "Thông báo.doc", "tên gốc gửi UTF-8 dưới dạng latin-1")

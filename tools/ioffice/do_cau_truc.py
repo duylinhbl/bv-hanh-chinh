@@ -29,7 +29,7 @@ def che(s):
 bm = lay_van_ban.doc_env("bi-mat.env")
 io = ioffice_doc.PhienIoffice(bm["IOFFICE_TK"], bm["IOFFICE_MK"])
 io.dang_nhap()
-print("== Mục trong trang:", ", ".join(io.ten_muc()))
+print("== Mục trong trang:", ", ".join(io.ten_muc()) if hasattr(io, "ten_muc") else "-")
 tong, ds = io.doc_trang("vrg_noi_bo", 0, 75)
 print("== Danh sách: tổng", tong, "| đọc", len(ds))
 for i, x in enumerate(ds[:3]):
@@ -48,33 +48,31 @@ def ma(x, ten):
     return m.group(1) if m else None
 print("== id so với documentoutgoingId:", sum(1 for x in ds if str(x.get("id")) == ma(x, "documentoutgoingId")), "khớp /", len(ds))
 print("== isviewdocument:", sorted(set(str(x.get("isviewdocument")) for x in ds)))
-da_doc = [x for x in ds if str(x.get("isviewdocument")).lower() in ("true", "1")] or []
-if da_doc:
-    x = da_doc[0]; vb, ct = ma(x, "documentoutgoingId") or str(x.get("id")), ma(x, "documentoutgoingdetailId")
+import nghiep_vu
+# Lượt 2 (23/12): cả 75 dòng đều class-normal (đã đọc), mở chi tiết dòng đầu; tải thử tệp đầu bằng địa chỉ onclick.
+x = ds[0] if ds else None
+if x:
+    vb, ct = ma(x, "documentoutgoingId") or str(x.get("id")), ma(x, "documentoutgoingdetailId")
+    tep = nghiep_vu.tep_trong(str(x.get("fileInfo") or ""))
+    print("== Tệp trong danh sách dòng đầu:", len(tep), "| có địa chỉ:", sum(1 for t in tep if t["url"]))
+    if tep and tep[0]["url"]:
+        try:
+            b, ten = io.tai_tep(tep[0]["url"])
+            dt = nghiep_vu.duoi_tep(ten or "", b[:8])
+            print("== Tải thử tệp đầu: %d byte, đầu %r, tên gốc: %s" % (len(b), b[:4], ("có, %d ký tự, đuôi .%s, %s" % (len(ten), dt, "tiếng Việt có dấu" if re.search(r"[^\x00-\x7f]", ten) else "không dấu")) if ten else "KHÔNG có"))
+        except Exception as e:
+            print("== Tải thử tệp đầu: lỗi", type(e).__name__, str(e)[:120])
     t = io.doc_chi_tiet(vb, ct)
-    print("== Chi tiết 1 văn bản đã đọc (mã có:", bool(vb), ", mã bản gửi có:", bool(ct), "), dài", len(t))
-    nhan = re.findall(r"<(?:label|th|td|span|div|b|strong)[^>]*>\s*([^<]{2,40}?)\s*:?\s*</(?:label|th|td|span|div|b|strong)>", t)
-    nhan = [n for n in dict.fromkeys(nhan) if re.search(r"[A-Za-zÀ-ỹ]", n) and len(n) <= 40]
-    print("   Nhãn trong trang (chỉ nhãn ngắn, có thể lẫn chữ ngắn):", " | ".join(nhan[:80]))
-    for m in re.finditer(r"<a\b[^>]*>|<[^>]*(onclick|data-url|data-href)=[^>]*>", t):
-        s = m.group(0)
-        if re.search(r"attach|PDF|pdf|download|tai|file|File", s):
-            print("   Liên kết tệp:", che(s))
-    tep = re.findall(r"documentattachid=(\d+)", html.unescape(t))
-    print("   Mã tệp trong trang:", len(set(tep)))
-    if tep:
-        for ten, url in (("địa chỉ trong trang", next((html.unescape(h) for h in re.findall(r'href="([^"]*ViewPDFMozillaController[^"]*)"', t)), None)),
-                         ("địa chỉ tự ghép", ioffice_doc.TAI_NGUYEN.format("ViewPDFMozillaController") + "&" + urllib.parse.urlencode({
-                             ioffice_doc.P + "documentattachid": tep[0], ioffice_doc.P + "documentid": vb, ioffice_doc.P + "documentoutgoingId": vb}))):
-            if not url:
-                print("   Tải (%s): không có" % ten); continue
-            try:
-                r = io._mo.open(url if url.startswith("http") else ioffice_doc.GOC + url, timeout=40)
-                b = r.read(2_000_000); cd = r.headers.get("Content-Disposition") or ""
-                print("   Tải (%s): HTTP %s, %s, %d byte, đầu %r, Content-Disposition: %s" % (ten, r.status, r.headers.get("Content-Type"), len(b), b[:4],
-                      ("có tên, %d ký tự, %s" % (len(cd), "filename*" if "filename*" in cd else "filename")) if "filename" in cd else "không"))
-            except Exception as e:
-                print("   Tải (%s): lỗi %s %s" % (ten, type(e).__name__, getattr(e, "code", "")))
-else:
-    print("== Không có văn bản đã đọc trong 75 dòng đầu: không mở chi tiết")
+    print("== Chi tiết dòng đầu: dài", len(t), "| có ô đăng nhập:", "_58_password" in t)
+    nhan = re.findall(r"<(?:label|th|td|span|div|b|strong|p)[^>]*>\s*([^<]{2,45}?)\s*:?\s*</(?:label|th|td|span|div|b|strong|p)>", t)
+    nhan = [n.strip() for n in dict.fromkeys(nhan) if re.search(r"[A-Za-zÀ-ỹ]", n)]
+    nhan = [n if re.search(r"(?i)nơi|nhận|gửi|đơn vị|người|ngày|số|sổ|loại|lĩnh|độ|trích|ký|hạn|ghi chú|tệp|đính|phòng|ban|chuyển|xử lý|phối|chủ trì|văn bản", n) and len(n) <= 30 else "[%d chữ]" % len(n) for n in nhan]
+    print("   Nhãn và chữ ngắn trong trang (chữ khác đã che):", " | ".join(nhan[:150]))
+    for k in ("Nơi nhận", "nơi nhận", "Đơn vị nhận", "đơn vị nhận", "Gửi đến", "Người nhận", "Phạm vi", "Chuyển cho"):
+        if k in t:
+            j = t.index(k); print("   Quanh '%s':" % k, che(t[j:j + 700]))
+            break
+    tep2 = nghiep_vu.tep_trong(t)
+    print("   Tệp trong chi tiết:", len(tep2), "| có địa chỉ:", sum(1 for z in tep2 if z["url"]), "| tên có đuôi tệp:", sum(1 for z in tep2 if re.search(r"\.[A-Za-z0-9]{2,5}$", z["file_ten"])),
+          "| tên bị cắt '...':", sum(1 for z in tep2 if z["file_ten"].endswith("...")))
 print("Xong. Không ghi gì lên trang tập đoàn và app.")
