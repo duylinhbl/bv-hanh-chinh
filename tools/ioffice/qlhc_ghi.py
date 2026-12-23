@@ -25,5 +25,15 @@ class QLHC:
     def ghi_log(self, nguon, doc, moi, tep, loi):
         self._ham("van_ban_den_ghi_log", {"p_nguon": nguon, "p_doc": doc, "p_moi": moi, "p_tep": tep, "p_loi": loi})
 
+    def loc(self, nguon, ds):
+        return self._ham("van_ban_den_loc", {"p_nguon": nguon, "p_ds": ds})
+
+    def tai_ve(self, duong_dan):
+        """Tải lại một tệp đã lưu trong kho (để đọc Nơi nhận khi tệp tải ở lần trước)."""
+        r = urllib.request.Request(self._url + "/storage/v1/object/authenticated/van-ban-den/" + urllib.parse.quote(duong_dan),
+                                   headers={"apikey": self._khoa, "Authorization": "Bearer " + self._khoa})
+        with urllib.request.urlopen(r, timeout=self._tg) as kq:
+            return kq.read()
+
     def tai_len(self, duong_dan, du_lieu, loai):
         self._goi("/storage/v1/object/van-ban-den/" + urllib.parse.quote(duong_dan), du_lieu, loai, {"x-upsert": "true"})

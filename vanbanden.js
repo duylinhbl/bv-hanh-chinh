@@ -26,7 +26,7 @@
   var homNay = () => iso(/* @__PURE__ */ new Date());
 
   // src/van_ban_den/nghiep_vu.js
-  var THE = [["moi", "Mới", "trinh"], ["bo_qua", "Bỏ qua", "trinh"], ["cho_phe", "Chờ phê", "phe"], ["xem_biet", "Xem để biết", "xem"], ["so", "Sổ văn bản đến", ""]];
+  var THE = [["moi", "Mới", "trinh"], ["bo_qua", "Bỏ qua", "trinh"], ["khong_lq", "Không liên quan", "trinh"], ["cho_phe", "Chờ phê", "phe"], ["xem_biet", "Xem để biết", "xem"], ["so", "Sổ văn bản đến", ""]];
   var dsThe = (q, dem) => THE.filter(([, , cq]) => !cq || q && q[cq]).map(([ma, ten]) => ({ ma, ten, so: dem && dem[ma] ? +dem[ma] : 0 }));
   var theMacDinh = (q, dem) => {
     if (q && q.phe && dem && +dem.cho_phe) return "cho_phe";
@@ -37,7 +37,7 @@
   };
   var soTrang = (tong) => Math.max(1, Math.ceil((+tong || 0) / 20));
   var KHAN = { thuong: "", khan: "Khẩn", hoa_toc: "Hỏa tốc" };
-  var TRANG_THAI = { moi: "Chưa trình", bo_qua: "Bỏ qua", cho_phe: "Chờ phê", da_giao: "Đã giao việc", da_luu: "Đã xem, lưu" };
+  var TRANG_THAI = { cho_loc: "Đang lọc", khong_lq: "Không liên quan", moi: "Chưa trình", bo_qua: "Bỏ qua", cho_phe: "Chờ phê", da_giao: "Đã giao việc", da_luu: "Đã xem, lưu" };
   var VAI = { xu_ly_chinh: "Xử lý chính", xem_biet: "Xem để biết", chu_tri: "Chủ trì", phoi_hop: "Phối hợp" };
   var THAO_TAC = { trinh: "Trình", giao: "Giao việc", luu: "Đã xem, lưu", bo_qua: "Bỏ qua", dua_lai: "Đưa lại" };
   var kyHieu = (v) => [v.hinh_thuc, v.so_ky_hieu].filter(Boolean).join(" ");
@@ -128,7 +128,7 @@
     khung().innerHTML = `<div class="card vbd-dau">
     <h3 style="margin:0">Văn bản đến</h3>
     ${g ? `<div class="mut" style="margin-top:4px">${g.loi ? `<span style="color:#b91c1c">${ic("canh-bao")} Lấy văn bản iOffice lỗi lúc ${gioVN(g.luc)}</span>` : `Lấy từ iOffice tập đoàn lúc ${gioVN(g.luc)}`}</div>` : ""}
-    <div class="chon2 vbd-the" role="tablist" aria-label="Văn bản đến" style="grid-template-columns:repeat(${the.length},1fr);margin-top:8px">${the.map((t) => `<button role="tab" aria-selected="${t.ma === C.the}" class="${t.ma === C.the ? "on" : ""}" data-the="${t.ma}">${t.ten}${t.so ? ` (${t.so})` : ""}</button>`).join("")}</div>
+    <div class="chon2 vbd-the" role="tablist" aria-label="Văn bản đến" style="grid-template-columns:repeat(${the.length > 3 ? 2 : the.length},1fr);margin-top:8px">${the.map((t) => `<button role="tab" aria-selected="${t.ma === C.the}" class="${t.ma === C.the ? "on" : ""}" data-the="${t.ma}">${t.ten}${t.so ? ` (${t.so})` : ""}</button>`).join("")}</div>
     <div class="row" style="gap:6px;margin-top:8px"><input id="vbdtim" type="search" placeholder="Tìm văn bản" value="${esc(C.tim)}" style="flex:1" aria-label="Tìm văn bản"><button class="sec" id="vbdtk">${ic("tim", "Tìm")}</button></div></div>
   <div id="vbdds">${r.ds.map(dong).join("") || '<div class="card"><p class="mut">Không có văn bản.</p></div>'}</div>
   ${tt > 1 ? `<div class="row" style="justify-content:center;gap:10px;margin:10px 0"><button class="sec" id="vbdtr"${C.trang <= 1 ? " disabled" : ""} aria-label="Trang trước">‹</button><span>Trang ${C.trang}/${tt}</span><button class="sec" id="vbdsa"${C.trang >= tt ? " disabled" : ""} aria-label="Trang sau">›</button></div>` : ""}`;
@@ -179,7 +179,7 @@
     khung().innerHTML = `<button class="sec" id="lui">← Quay lại</button>
   <div class="card" style="margin-top:10px"><div class="mut">${esc(kyHieu(v))}</div><h3>${esc(v.trich_yeu)}</h3>${tagTT(v.trang_thai)} ${tagKhan(v.do_khan)}
     <table class="vbd-tt" style="margin-top:8px">${o("Ngày ban hành", ngayVN(v.ngay_ban_hanh))}${o("Đơn vị soạn thảo", esc(v.don_vi_soan_thao || ""))}${o("Đơn vị ban hành", esc(v.don_vi_ban_hanh || ""))}
-      ${o("Người ký", esc(v.nguoi_ky || ""))}${o("Số đến", soDen(v))}${o("Ngày đến", ngayVN(v.ngay_den))}${o("Hạn xử lý", ngayVN(v.han_xu_ly))}</table></div>
+      ${o("Người ký", esc(v.nguoi_ky || ""))}${o("Nơi nhận", v.noi_nhan ? `<span style="white-space:pre-line">${esc(v.noi_nhan)}</span>` : "")}${o("Số đến", soDen(v))}${o("Ngày đến", ngayVN(v.ngay_den))}${o("Hạn xử lý", ngayVN(v.han_xu_ly))}</table></div>
   <div class="card"><label>Tệp đính kèm</label>${d.tep.map((t) => `<div class="tlm">${t.file_path ? `<a href="#" data-tai="${esc(t.file_path)}" data-xt="${esc(tenTep(t))}">${app().tep.bieuTuong(tenTep(t))} ${esc(tenTep(t))}</a>${coTheXem(t) ? ` · <a href="#" data-xp="${esc(t.file_path)}" data-xt="${esc(tenTep(t))}">${ic("xem", "Xem")}</a>` : ""}` : `<span class="mut">${esc(t.file_ten)} · đang tải từ iOffice</span>`}</div>`).join("") || '<p class="mut">Không có tệp.</p>'}</div>
   ${d.khoa.length ? `<div class="card"><label>Khoa/phòng thực hiện</label>${d.khoa.map((k) => `<div class="tlm"><b>${esc(k.ten)}</b> · ${VAI[k.vai]}${k.viec_id ? ` · ${app().tag(k.trang_thai)} <a href="#" data-viec="${k.viec_id}">${ic("xem", "Xem việc")}</a>` : ""}</div>`).join("")}</div>` : ""}
   ${d.xu_ly.length ? `<div class="card"><label>Quá trình xử lý</label><div class="timeline">${d.xu_ly.map((x) => `<div class="it"><b>${esc(x.nguoi_gui)}</b> <span class="mut">${gioVN(x.nhan_luc)}</span> · ${THAO_TAC[x.thao_tac] || x.thao_tac}

@@ -1,6 +1,6 @@
 """LỚP NGHIỆP VỤ của công cụ lấy văn bản: đổi dòng thô của iOffice thành văn bản đến, lọc theo ngày, nhận dạng tệp.
 Không gọi mạng, không gọi CSDL (kiểm thử bằng tools/ioffice/kiem_thu.py)."""
-import re, html, datetime
+import re, html, datetime, unicodedata
 
 def bo_the(s):
     """Bỏ thẻ HTML, gộp khoảng trắng."""
@@ -162,3 +162,32 @@ def che_mau(dong):
         s = re.sub(r"[^\W\d_]", "x", s)
         return s[:120] + ("…" if len(s) > 120 else "")
     return {k: (che(v) if v is not None else None) for k, v in dong.items()}
+
+
+# ---------- Lọc văn bản dính bệnh viện (2.18.1, anh Linh chọn cách 1: đọc mục "Nơi nhận" trong tệp) ----------
+# Có tên bệnh viện trong Nơi nhận → dính. "Các đơn vị (trực thuộc)" gửi chung → tạm tính dính (anh chưa chốt, 23/12).
+DINH_BV = re.compile(r"bệnh\s*viện|\bbv\b|\bbvđk\b|\bbvcs\b", re.I)
+DINH_CHUNG = re.compile(r"các\s+đơn\s+vị|đơn\s+vị\s+trực\s+thuộc|đơn\s+vị\s+thành\s+viên", re.I)
+
+def doan_noi_nhan(chu):
+    """Đoạn sau chữ "Nơi nhận" cuối cùng trong văn bản (tối đa 600 ký tự), None nếu không có."""
+    if not chu:
+        return None
+    t = unicodedata.normalize("NFC", chu)
+    m = list(re.finditer(r"n\s*ơ\s*i\s+nh\s*ậ\s*n\s*:?", t, re.I))
+    if not m:
+        return None
+    doan = t[m[-1].end(): m[-1].end() + 600]
+    doan = re.split(r"\n\s*\n\s*\n", doan)[0]
+    return re.sub(r"[ \t]+", " ", doan).strip() or None
+
+def loc_van_ban(cac_chu):
+    """cac_chu: chữ của từng tệp (None = không đọc được). Trả (loc, noi_nhan):
+    dinh nếu một tệp có Nơi nhận dính bệnh viện; khong_dinh nếu có Nơi nhận mà không tệp nào dính; khong_doc nếu không đọc được Nơi nhận."""
+    doan = [d for d in (doan_noi_nhan(c) for c in cac_chu) if d]
+    if not doan:
+        return "khong_doc", None
+    for d in doan:
+        if DINH_BV.search(d) or DINH_CHUNG.search(d):
+            return "dinh", d
+    return "khong_dinh", doan[0]

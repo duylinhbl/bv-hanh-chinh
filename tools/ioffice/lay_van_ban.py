@@ -2,12 +2,12 @@
 """Tự lấy văn bản nội bộ từ iOffice tập đoàn vào app QLHC (mục Văn bản đến). Chạy trên máy chủ, mỗi 30 phút (qlhc-ioffice.timer).
 Ba lớp: ioffice_doc (đọc trang tập đoàn) → nghiep_vu (đổi, lọc) → qlhc_ghi (ghi vào app). Tệp này chỉ điều phối.
 Chạy tay:  sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py          lấy và ghi
-           sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --thu    chỉ đọc, đếm, không ghi
+           sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --thu    chỉ đọc, đếm, thử lọc 10 văn bản đầu, không ghi
            sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --mau    in cấu trúc một dòng (đã che chữ), không ghi
 Không in mật khẩu, không in nội dung văn bản."""
 import sys, os, fcntl, datetime, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import ioffice_doc, nghiep_vu, qlhc_ghi
+import ioffice_doc, nghiep_vu, qlhc_ghi, doc_tep
 
 THU_MUC = "/srv/qlhc/ioffice"
 TU_NGAY = datetime.date(2026, 12, 1)   # anh Linh chốt: lấy từ 01/12/2026
@@ -60,8 +60,9 @@ def bo_sung_tep(io, ds, tho):
             f.write("\n".join(moi) + "\n")
 
 
-def tai_tep(io, qlhc, cho, url_biet):
-    """Tải các tệp còn thiếu (tối đa TEP_MOI_LAN mỗi lần), đưa vào kho van-ban-den/<văn bản>/<tệp>.<đuôi>."""
+def tai_tep(io, qlhc, cho, url_biet, nho=None):
+    """Tải các tệp còn thiếu (tối đa TEP_MOI_LAN mỗi lần), đưa vào kho van-ban-den/<văn bản>/<tệp>.<đuôi>.
+    nho: {đường dẫn: nội dung} giữ tệp vừa tải để đọc Nơi nhận, khỏi tải lại."""
     xong = 0
     for t in cho[:TEP_MOI_LAN]:
         try:
@@ -79,6 +80,8 @@ def tai_tep(io, qlhc, cho, url_biet):
             duong = "%s/%s.%s" % (t["van_ban_den_id"], t["id"], duoi)
             qlhc.tai_len(duong, b, nghiep_vu.loai_tep(duoi))
             qlhc.tep_xong(t["id"], duong, len(b), None, ten)
+            if nho is not None:
+                nho[duong] = b
             xong += 1
         except Exception as e:
             qlhc.tep_xong(t["id"], None, None, "%s: %s" % (type(e).__name__, str(e)[:150]))
@@ -113,6 +116,19 @@ def chay(thu=False, mau=False):
     if thu:
         print("Đọc %d dòng, %d văn bản từ %s, %d tệp có mã, %d có địa chỉ." % (
             doc, len(ds), TU_NGAY.strftime("%d/%m/%Y"), sum(len(v["tep"]) for v in ds), len(url_biet)))
+        # Thử lọc 10 văn bản đầu (tải vào bộ nhớ, không lưu, không ghi app). Chỉ in số đếm, không in nội dung.
+        print("Công cụ đọc chữ:", doc_tep.co_cong_cu())
+        dem = {"dinh": 0, "khong_dinh": 0, "khong_doc": 0}
+        for v in ds[:10]:
+            cac_chu = []
+            for t in v["tep"][:3]:
+                try:
+                    b, ten = io.tai_tep(t["url"]) if t["url"] else (None, None)
+                    cac_chu.append(doc_tep.chu(b, nghiep_vu.duoi_tep(ten or t["file_ten"], b[:8])) if b else None)
+                except Exception:
+                    cac_chu.append(None)
+            dem[nghiep_vu.loc_van_ban(cac_chu)[0]] += 1
+        print("Thử lọc 10 văn bản đầu: dính bệnh viện %(dinh)d, không liên quan %(khong_dinh)d, không đọc được (vẫn vào Mới) %(khong_doc)d." % dem)
         return
     q = doc_env("qlhc.env")
     qlhc = qlhc_ghi.QLHC(q["QLHC_URL"], q["QLHC_KHOA"])
@@ -123,9 +139,30 @@ def chay(thu=False, mau=False):
         kq = qlhc.nhan("vrg_noi_bo", gui[i:i + LO_GUI])
         moi += kq["moi"]
         cho = kq["tep"]
-    so_tep = tai_tep(io, qlhc, cho, url_biet)
+    nho = {}
+    so_tep = tai_tep(io, qlhc, cho, url_biet, nho)
+    da_loc = loc(qlhc, "vrg_noi_bo", nho)
     qlhc.ghi_log("vrg_noi_bo", doc, moi, so_tep, None)
-    print("Đọc %d, mới %d, tải %d tệp." % (doc, moi, so_tep))
+    print("Đọc %d, mới %d, tải %d tệp, lọc: vào Mới %d, không liên quan %d." % (doc, moi, so_tep, da_loc["moi"], da_loc["khong_lq"]))
+
+
+def loc(qlhc, nguon, nho):
+    """Lọc văn bản đang chờ (cho_loc) đã đủ tệp: đọc Nơi nhận trong tệp, gửi kết quả. Văn bản còn tệp chưa tải thì chờ lần sau."""
+    cho = qlhc.nhan(nguon, [])["cho_loc"]
+    ds = []
+    for v in cho:
+        if not v["tep_xong"]:
+            continue
+        cac_chu = []
+        for t in v["tep"]:
+            try:
+                b = nho.get(t["file_path"]) or qlhc.tai_ve(t["file_path"])
+                cac_chu.append(doc_tep.chu(b, nghiep_vu.duoi_tep(t["file_path"], b[:8])))
+            except Exception:
+                cac_chu.append(None)
+        kq, doan = nghiep_vu.loc_van_ban(cac_chu)
+        ds.append({"id": v["id"], "loc": kq, "noi_nhan": doan})
+    return qlhc.loc(nguon, ds) if ds else {"moi": 0, "khong_lq": 0}
 
 
 def main():

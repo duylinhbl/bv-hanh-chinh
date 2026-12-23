@@ -26,16 +26,23 @@ class IoGia:
         if "documentattachid=19" in url: raise ioffice_doc.LoiIoffice("hỏng thử")
         return b"%PDF-1.4 ...", ("CV goc so " + url[-3:] + ".pdf" if "documentattachid=29" not in url else None)
 
-nhan, xong, log, len_kho = [], [], [], []
+nhan, xong, log, len_kho, da_loc = [], [], [], [], {}
 class AppGia:
     def __init__(self, url, khoa): pass
     def nhan(self, nguon, ds):
         nhan.extend(ds)
-        return {"moi": len(ds), "tep": [{"id": i + 1, "van_ban_den_id": "vb" + t["ma_nguon"], "ma_nguon": t["ma_nguon"], "file_ten": t["file_ten"],
+        cho_loc = [{"id": "vb" + v["ma_nguon"], "ma_nguon": v["ma_nguon"], "tep_xong": v["ma_nguon"] != "1",   # tệp của văn bản 1 tải lỗi
+                    "tep": [{"id": x[0], "file_path": x[1], "file_ten": "t"} for x in xong if x[1] and x[1].startswith("vb" + v["ma_nguon"] + "9/")]}
+                   for v in nhan[:3] if "vb" + v["ma_nguon"] not in da_loc]
+        return {"moi": len(ds), "cho_loc": cho_loc, "tep": [{"id": i + 1, "van_ban_den_id": "vb" + t["ma_nguon"], "ma_nguon": t["ma_nguon"], "file_ten": t["file_ten"],
                                          "ma_nguon_vb": v["ma_nguon"], "ma_nguon_ct": None} for i, v in enumerate(nhan[:3]) for t in v["tep"]
                          if not any(x[0] == i + 1 and x[1] for x in xong)]}
     def tep_xong(self, tep, duong, kt, loi, ten=None): xong.append((tep, duong, loi, ten))
     def ghi_log(self, *a): log.append(a)
+    def loc(self, nguon, ds):
+        for x in ds: da_loc[x["id"]] = x["loc"]
+        return {"moi": sum(1 for x in ds if x["loc"] != "khong_dinh"), "khong_lq": sum(1 for x in ds if x["loc"] == "khong_dinh")}
+    def tai_ve(self, p): return b"%PDF-cu"
     def tai_len(self, duong, b, loai): len_kho.append((duong, loai))
 
 loi = 0
@@ -56,6 +63,8 @@ ok(all("url" not in t for v in nhan for t in v["tep"]), "không gửi địa ch�
 ok([x[2] is None for x in xong] == [False, True] and xong[0][2].startswith("LoiIoffice"), "tệp lỗi ghi lỗi, tệp tốt ghi đường dẫn")
 ok(len_kho == [("vb29/2.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")], "tệp đưa vào kho theo văn bản/tệp.đuôi")
 ok(log and log[-1][:4] == ("vrg_noi_bo", 5, 3, 1), "ghi nhật ký lần lấy: đọc 5, mới 3, tải 1")
+ok(da_loc.get("vb2") == "khong_doc" and da_loc.get("vb3") == "khong_doc" and "vb1" not in da_loc,
+   "lọc văn bản đủ tệp (không đọc được chữ thì vẫn vào Mới); văn bản còn tệp lỗi chờ lần sau")
 goi["ct"].clear(); lv.chay()
 ok(goi["ct"] == [], "lần sau không mở lại chi tiết đã mở")
 print("ioffice_dieu_phoi: " + ("ĐẠT" if not loi else "%d LỖI" % loi))

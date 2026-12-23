@@ -8,8 +8,8 @@ const src = f => import(path.join(R, 'src', f));
   const MC = await src('chung/may_chu.js'), NV = await src('van_ban_den/nghiep_vu.js');
   console.log('Thẻ và chữ');
   const ma = q => NV.dsThe(q, {}).map(t => t.ma).join(',');
-  kiem(ma({ trinh: true }) === 'moi,bo_qua,so' && ma({ phe: true }) === 'cho_phe,so' && ma({ xem: true }) === 'xem_biet,so' && ma({}) === 'so',
-    'người trình: Mới, Bỏ qua, Sổ; lãnh đạo phê: Chờ phê, Sổ; người xem: Xem để biết, Sổ');
+  kiem(ma({ trinh: true }) === 'moi,bo_qua,khong_lq,so' && ma({ phe: true }) === 'cho_phe,so' && ma({ xem: true }) === 'xem_biet,so' && ma({}) === 'so',
+    'người trình: Mới, Bỏ qua, Không liên quan (2.18.1), Sổ; lãnh đạo phê: Chờ phê, Sổ; người xem: Xem để biết, Sổ');
   kiem(NV.dsThe({ trinh: true }, { moi: 3 })[0].so === 3, 'thẻ kèm số đếm');
   kiem(NV.theMacDinh({ phe: true, trinh: true }, { cho_phe: 2 }) === 'cho_phe' && NV.theMacDinh({ trinh: true }, {}) === 'moi' && NV.theMacDinh({ xem: true }, {}) === 'xem_biet' && NV.theMacDinh({}, {}) === 'so',
     'mở màn: có văn bản chờ phê thì vào Chờ phê trước');

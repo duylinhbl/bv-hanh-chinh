@@ -4,7 +4,7 @@ import * as DL from './du_lieu.js';
 import { homNay } from '../chung/ngay.js';
 
 // ---------- Thẻ ----------
-const THE = [['moi', 'Mới', 'trinh'], ['bo_qua', 'Bỏ qua', 'trinh'], ['cho_phe', 'Chờ phê', 'phe'], ['xem_biet', 'Xem để biết', 'xem'], ['so', 'Sổ văn bản đến', '']];
+const THE = [['moi', 'Mới', 'trinh'], ['bo_qua', 'Bỏ qua', 'trinh'], ['khong_lq', 'Không liên quan', 'trinh'], ['cho_phe', 'Chờ phê', 'phe'], ['xem_biet', 'Xem để biết', 'xem'], ['so', 'Sổ văn bản đến', '']];
 // Thẻ người này được thấy; người không có quyền nào nhưng đã được trình tới thì thấy Sổ văn bản đến.
 export const dsThe = (q, dem) => THE.filter(([, , cq]) => !cq || (q && q[cq]))
   .map(([ma, ten]) => ({ ma, ten, so: dem && dem[ma] ? +dem[ma] : 0 }));
@@ -19,7 +19,7 @@ export const soTrang = tong => Math.max(1, Math.ceil((+tong || 0) / 20));
 
 // ---------- Chữ ----------
 export const KHAN = { thuong: '', khan: 'Khẩn', hoa_toc: 'Hỏa tốc' };
-export const TRANG_THAI = { moi: 'Chưa trình', bo_qua: 'Bỏ qua', cho_phe: 'Chờ phê', da_giao: 'Đã giao việc', da_luu: 'Đã xem, lưu' };
+export const TRANG_THAI = { cho_loc: 'Đang lọc', khong_lq: 'Không liên quan', moi: 'Chưa trình', bo_qua: 'Bỏ qua', cho_phe: 'Chờ phê', da_giao: 'Đã giao việc', da_luu: 'Đã xem, lưu' };
 export const VAI = { xu_ly_chinh: 'Xử lý chính', xem_biet: 'Xem để biết', chu_tri: 'Chủ trì', phoi_hop: 'Phối hợp' };
 export const THAO_TAC = { trinh: 'Trình', giao: 'Giao việc', luu: 'Đã xem, lưu', bo_qua: 'Bỏ qua', dua_lai: 'Đưa lại' };
 export const kyHieu = v => [v.hinh_thuc, v.so_ky_hieu].filter(Boolean).join(' ');

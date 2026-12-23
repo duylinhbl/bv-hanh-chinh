@@ -52,6 +52,20 @@ ok(iod.ten_trong_dau("attachment; filename*=UTF-8''2217%20-%20Th%C3%B4ng%20b%C3%
 ok(iod.ten_trong_dau('attachment; filename="' + "Thông báo.doc".encode("utf-8").decode("latin-1") + '"') == "Thông báo.doc", "tên gốc gửi UTF-8 dưới dạng latin-1")
 ok(hasattr(iod.PhienIoffice, "ten_muc") and hasattr(iod.PhienIoffice, "tai_tep"), "ten_muc, tai_tep là hàm của phiên đọc")
 ok(iod.ten_trong_dau(None) is None and iod.ten_trong_dau("inline") is None, "không có tên thì None")
+# Lọc theo Nơi nhận (2.18.1)
+CHU = lambda nn: "CÔNG TY\nCông văn về việc thử\n" + "Nội dung dài " * 10 + "\nNơi nhận:\n" + nn + "\n- Lưu: VT.\n\n\n\nKT. TỔNG GIÁM ĐỐC"
+ok(nv.loc_van_ban([CHU("- Bệnh viện ĐK Cao su Dầu Tiếng;\n- Phòng TCKT;")])[0] == "dinh", "Nơi nhận có Bệnh viện: dính")
+ok(nv.loc_van_ban([CHU("- BV Cao su Dầu Tiếng;")])[0] == "dinh" and nv.loc_van_ban([CHU("- Các đơn vị trực thuộc;")])[0] == "dinh", "BV, các đơn vị trực thuộc (tạm tính dính)")
+k = nv.loc_van_ban([CHU("- Nông trường Long Hòa;\n- Phòng Kỹ thuật;")])
+ok(k[0] == "khong_dinh" and "Long Hòa" in k[1], "Nơi nhận không có bệnh viện: không liên quan, giữ đoạn Nơi nhận")
+ok(nv.loc_van_ban([None])[0] == "khong_doc" and nv.loc_van_ban(["Phụ lục không có nơi nhận " * 5])[0] == "khong_doc" and nv.loc_van_ban([])[0] == "khong_doc",
+   "không đọc được hoặc không có Nơi nhận: vẫn vào Mới")
+ok(nv.loc_van_ban([CHU("- Phòng KT;"), CHU("- Bệnh viện;")])[0] == "dinh", "nhiều tệp: một tệp dính là dính")
+ok(nv.loc_van_ban(["Bệnh viện được nhắc trong nội dung " * 3 + CHU("- Nông trường A;")])[0] == "khong_dinh", "chỉ xét mục Nơi nhận, không xét nội dung")
+import zipfile as _z, io as _io, doc_tep
+_b = _io.BytesIO(); _f = _z.ZipFile(_b, "w"); _f.writestr("word/document.xml", "<w:document><w:body>" + "".join("<w:p><w:r><w:t>%s</w:t></w:r></w:p>" % x for x in CHU("- Bệnh viện;").split("\n")) + "</w:body></w:document>"); _f.close()
+ok(nv.loc_van_ban([doc_tep.chu(_b.getvalue(), "docx")])[0] == "dinh", "đọc chữ tệp .docx")
+ok(doc_tep.chu(b"\x89PNG....", "png") is None, "ảnh, định dạng khác: không đọc được")
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "ioffice", "nghiep_vu.py"), encoding="utf-8").read()
 ok("urllib" not in src and "http.cookiejar" not in src, "lớp nghiệp vụ không gọi mạng")
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "ioffice", "lay_van_ban.py"), encoding="utf-8").read()

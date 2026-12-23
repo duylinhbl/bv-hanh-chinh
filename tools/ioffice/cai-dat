@@ -6,7 +6,7 @@ set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Cần sudo"; exit 1; }
 NGUON="$(cd "$(dirname "$0")" && pwd)"; D=/srv/qlhc/ioffice
 install -d -m 700 -o root -g root "$D"
-for f in lay_van_ban.py ioffice_doc.py nghiep_vu.py qlhc_ghi.py do_cau_truc.py dat-mk-ioffice; do install -m 700 -o root -g root "$NGUON/$f" "$D/$f"; done
+for f in lay_van_ban.py ioffice_doc.py nghiep_vu.py qlhc_ghi.py doc_tep.py do_cau_truc.py dat-mk-ioffice; do install -m 700 -o root -g root "$NGUON/$f" "$D/$f"; done
 [ -f "$D/bi-mat.env" ] || { echo "Chưa có tài khoản iOffice: chạy sudo $D/dat-mk-ioffice"; exit 1; }
 if [ ! -f "$D/qlhc.env" ]; then
   ENV=$(grep -l '^SERVICE_ROLE_KEY=' /srv/qlhc/.env /srv/qlhc/*/.env /srv/qlhc/*/docker/.env 2>/dev/null | head -1 || true)
@@ -20,6 +20,9 @@ U=$(grep '^QLHC_URL=' "$D/qlhc.env" | cut -d= -f2-); K=$(grep '^QLHC_KHOA=' "$D/
 MA=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$U/rest/v1/rpc/van_ban_den_ghi_log" -H "apikey: $K" -H "Authorization: Bearer $K" \
      -H 'Content-Type: application/json' -d '{"p_nguon":"vrg_noi_bo","p_doc":0,"p_moi":0,"p_tep":0,"p_loi":"cai-dat: thu ket noi"}')
 [ "$MA" = 204 ] || [ "$MA" = 200 ] || { echo "Gọi app QLHC không được (HTTP $MA). Kiểm tra SQL 2.18.0 đã chạy và QLHC_URL."; exit 1; }
+# 2.18.1: đọc mục Nơi nhận trong tệp cần pdftotext (gói poppler-utils); .doc cũ cần antiword. Thiếu thì văn bản vẫn vào Mới (không lọc được).
+command -v pdftotext >/dev/null || echo "CẢNH BÁO: thiếu pdftotext (apt-get install poppler-utils): văn bản PDF sẽ không lọc được, vẫn vào Mới."
+command -v antiword >/dev/null || command -v catdoc >/dev/null || echo "Lưu ý: thiếu antiword/catdoc: tệp .doc cũ không lọc được, vẫn vào Mới."
 install -m 644 "$NGUON/qlhc-ioffice.service" "$NGUON/qlhc-ioffice.timer" /etc/systemd/system/
 systemctl daemon-reload
 if [ "${1:-}" = "--bat" ]; then systemctl enable --now qlhc-ioffice.timer; systemctl list-timers qlhc-ioffice.timer --no-pager; else echo "Đã cài, chưa bật lịch."; fi
