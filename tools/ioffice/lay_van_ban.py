@@ -5,7 +5,7 @@ Chạy tay:  sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py          lấy và
            sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --thu    chỉ đọc, đếm, thử lọc 10 văn bản đầu, không ghi
            sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --mau    in cấu trúc một dòng (đã che chữ), không ghi
 Không in mật khẩu, không in nội dung văn bản."""
-import sys, os, re, fcntl, datetime, traceback
+import sys, os, re, fcntl, datetime, traceback, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ioffice_doc, nghiep_vu, qlhc_ghi, doc_tep
 
@@ -105,6 +105,8 @@ def in_mau(io):
 
 
 def chay(thu=False, mau=False):
+    # 2.18.3: nhận dạng chữ ảnh quét tốn thời gian; quá 10 phút thì để văn bản còn lại cho lần chạy sau (lịch chặn 15 phút).
+    het_luc = time.time() + 600
     bm = doc_env("bi-mat.env")
     io = ioffice_doc.PhienIoffice(bm["IOFFICE_TK"], bm["IOFFICE_MK"])
     io.dang_nhap()
@@ -124,7 +126,7 @@ def chay(thu=False, mau=False):
             for t in v["tep"][:3]:
                 try:
                     b, ten = io.tai_tep(t["url"]) if t["url"] else (None, None)
-                    cac_chu.append(doc_tep.chu(b, nghiep_vu.duoi_tep(ten or t["file_ten"], b[:8])) if b else None)
+                    cac_chu.append(doc_tep.chu_day_du(b, nghiep_vu.duoi_tep(ten or t["file_ten"], b[:8])) if b else None)
                 except Exception:
                     cac_chu.append(None)
             dem[nghiep_vu.loc_van_ban(cac_chu)[0]] += 1
@@ -142,7 +144,7 @@ def chay(thu=False, mau=False):
     nho = {}
     so_tep = tai_tep(io, qlhc, cho, url_biet, nho)
     doi_bu(qlhc, nho)
-    da_loc = loc(qlhc, "vrg_noi_bo", nho)
+    da_loc = loc(qlhc, "vrg_noi_bo", nho, het_luc)
     qlhc.ghi_log("vrg_noi_bo", doc, moi, so_tep, None)
     print("Đọc %d, mới %d, tải %d tệp, lọc: vào Mới %d, không liên quan %d." % (doc, moi, so_tep, da_loc["moi"], da_loc["khong_lq"]))
 
@@ -175,21 +177,26 @@ def doi_bu(qlhc, nho, so=20):
     return n
 
 
-def loc(qlhc, nguon, nho):
-    """Lọc văn bản đang chờ (cho_loc) đã đủ tệp: đọc Nơi nhận trong tệp, gửi kết quả. Văn bản còn tệp chưa tải thì chờ lần sau."""
+def loc(qlhc, nguon, nho, het_luc=None):
+    """Lọc văn bản đang chờ (cho_loc) đã đủ tệp: đọc Nơi nhận trong tệp (ảnh quét thì nhận dạng chữ), gửi kết quả.
+    Văn bản còn tệp chưa tải, hoặc hết giờ nhận dạng chữ của lượt này, thì chờ lần sau."""
     cho = qlhc.nhan(nguon, [])["cho_loc"]
     ds = []
     for v in cho:
         if not v["tep_xong"]:
             continue
-        cac_chu = []
+        cac_chu, het = [], False
         for t in v["tep"]:
             try:
                 p = t.get("xem_path") or t["file_path"]   # bản PDF đổi sẵn đọc được cả Word cũ
                 b = nho.get(p) or qlhc.tai_ve(p)
-                cac_chu.append(doc_tep.chu(b, nghiep_vu.duoi_tep(p, b[:8])))
+                cac_chu.append(doc_tep.chu_day_du(b, nghiep_vu.duoi_tep(p, b[:8]), het_luc))
+            except doc_tep.HetGio:
+                het = True; break
             except Exception:
                 cac_chu.append(None)
+        if het:
+            continue
         kq, doan = nghiep_vu.loc_van_ban(cac_chu)
         ds.append({"id": v["id"], "loc": kq, "noi_nhan": doan})
     return qlhc.loc(nguon, ds) if ds else {"moi": 0, "khong_lq": 0}

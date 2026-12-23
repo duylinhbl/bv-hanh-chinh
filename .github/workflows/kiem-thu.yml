@@ -9,6 +9,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      # 2.18.3: đọc chữ PDF, nhận dạng chữ ảnh quét (công cụ iOffice) để kiểm thử chạy thật, không bỏ qua.
+      - run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-vie
       - run: tests/chay_tat_ca.sh
       # 2.2.1: khám màn nhỏ theo vai (tools/kham_man_nho.js), chỉ chạy khi lời commit có [kham]; không chặn kết quả kiểm thử.
       - if: always() && contains(github.event.head_commit.message, '[kham]')

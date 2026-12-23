@@ -23,6 +23,9 @@ MA=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$U/rest/v1/rpc/van_ban_den_
 # 2.18.1: đọc mục Nơi nhận trong tệp cần pdftotext (gói poppler-utils); .doc cũ cần antiword. Thiếu thì văn bản vẫn vào Mới (không lọc được).
 command -v pdftotext >/dev/null || echo "CẢNH BÁO: thiếu pdftotext (apt-get install poppler-utils): văn bản PDF sẽ không lọc được, vẫn vào Mới."
 command -v antiword >/dev/null || command -v catdoc >/dev/null || echo "Lưu ý: thiếu antiword/catdoc: tệp .doc cũ không lọc được, vẫn vào Mới."
+# 2.18.3: ảnh quét cần tesseract tiếng Việt.
+{ command -v tesseract >/dev/null && tesseract --list-langs 2>/dev/null | grep -qx vie; } || echo "CẢNH BÁO: thiếu nhận dạng chữ (apt-get install tesseract-ocr tesseract-ocr-vie): văn bản ảnh quét vẫn vào Mới."
+command -v soffice >/dev/null || echo "CẢNH BÁO: thiếu LibreOffice: Word, Excel không xem được trong app."
 install -m 644 "$NGUON/qlhc-ioffice.service" "$NGUON/qlhc-ioffice.timer" /etc/systemd/system/
 systemctl daemon-reload
 if [ "${1:-}" = "--bat" ]; then systemctl enable --now qlhc-ioffice.timer; systemctl list-timers qlhc-ioffice.timer --no-pager; else echo "Đã cài, chưa bật lịch."; fi

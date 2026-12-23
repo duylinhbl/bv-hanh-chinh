@@ -170,14 +170,24 @@ def che_mau(dong):
 DINH_BV = re.compile(r"bệnh\s*viện|\bbv\b|\bbvđk\b|\bbvcs\b|bÖnh\s*viÖn|beänh\s*vieän", re.I)
 DINH_CHUNG = re.compile(r"các\s+đơn\s+vị|đơn\s+vị\s+trực\s+thuộc|đơn\s+vị\s+thành\s+viên"
                         r"|c¸c\s+®¬n\s+vÞ|®¬n\s+vÞ\s+trùc\s+thuéc|caùc\s+ñôn\s+vò|ñôn\s+vò\s+tröïc\s+thuoäc", re.I)
-NOI_NHAN = re.compile(r"n\s*ơ\s*i\s+nh\s*ậ\s*n\s*:?|n¬i\s+nhËn\s*:?|nôi\s+nhaän\s*:?", re.I)
+# 2.18.3: chữ "Nơi nhận" phải đứng đầu dòng (mục Nơi nhận), tránh câu trong bài có "nơi nhận hồ sơ".
+NOI_NHAN = re.compile(r"^[ \t]*(?:n\s*ơ\s*i\s+nh\s*ậ\s*n|n¬i\s+nhËn|nôi\s+nhaän)\s*:?", re.I | re.M)
+
+# 2.18.3: chữ nhận dạng từ ảnh quét hay sai dấu: so thêm trên chữ bỏ dấu (giữ nguyên độ dài để cắt đúng đoạn gốc).
+NOI_NHAN_KD = re.compile(r"^[ \t]*n\s*o\s*i\s+nh\s*a\s*n\b\s*:?", re.I | re.M)
+DINH_BV_KD = re.compile(r"benh\s*vien|\bbv\b|\bbvdk\b|\bbvcs\b", re.I)
+DINH_CHUNG_KD = re.compile(r"cac\s+don\s+vi|don\s+vi\s+truc\s+thuoc|don\s+vi\s+thanh\s+vien", re.I)
+
+def bo_dau(t):
+    """Bỏ dấu từng ký tự (đ → d), cùng độ dài với chuỗi NFC vào."""
+    return "".join("d" if c == "đ" else "D" if c == "Đ" else (unicodedata.normalize("NFD", c)[0] if c.isalpha() else c) for c in t)
 
 def doan_noi_nhan(chu):
     """Đoạn sau chữ "Nơi nhận" cuối cùng trong văn bản (tối đa 600 ký tự), None nếu không có."""
     if not chu:
         return None
     t = unicodedata.normalize("NFC", chu)
-    m = list(NOI_NHAN.finditer(t))
+    m = list(NOI_NHAN.finditer(t)) or list(NOI_NHAN_KD.finditer(bo_dau(t)))
     if not m:
         return None
     doan = t[m[-1].end(): m[-1].end() + 600]
@@ -191,6 +201,7 @@ def loc_van_ban(cac_chu):
     if not doan:
         return "khong_doc", None
     for d in doan:
-        if DINH_BV.search(d) or DINH_CHUNG.search(d):
+        kd = bo_dau(d)
+        if DINH_BV.search(d) or DINH_CHUNG.search(d) or DINH_BV_KD.search(kd) or DINH_CHUNG_KD.search(kd):
             return "dinh", d
     return "khong_dinh", doan[0]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DÒ VÌ SAO LỌC "không đọc được" (2.18.1), CHỈ ĐỌC: lấy tệp đã lưu trong kho van-ban-den của app, đọc chữ như công cụ lọc,
+"""DÒ VÌ SAO LỌC "không đọc được" (2.18.1; 2.18.3 thêm nhận dạng chữ ảnh quét), CHỈ ĐỌC: lấy tệp đã lưu trong kho van-ban-den của app, đọc chữ như công cụ lọc,
 in số đo từng tệp (đuôi, đầu tệp, công cụ, độ dài chữ, có thấy "Nơi nhận" kiểu Unicode/TCVN3/VNI, phông, có ảnh). Không in nội dung, không ghi gì.
 Chạy: sudo python3 -I /srv/qlhc/ioffice/do_loc.py [số tệp, mặc định 40]"""
 import sys, os, re, json, shutil, subprocess, tempfile, urllib.request, urllib.parse, unicodedata
@@ -40,9 +40,13 @@ for t in ds:
             anh = len(chay(["pdfimages", "-list", f.name]).splitlines()[2:]) if shutil.which("pdfimages") else "?"
         ten_ft = [x.split()[0] for x in ft if x.split()]
         fonts = "phông %d (%s), ảnh %s" % (len(ten_ft), ",".join(sorted(set(re.sub(r"^[A-Z]{6}\+", "", x)[:18] for x in ten_ft)))[:120], anh)
+    # 2.18.3: PDF không có chữ thì nhận dạng chữ như công cụ lọc.
+    ocr = "-"
+    if c is None and duoi == "pdf" and doc_tep.co_ocr():
+        c = doc_tep.nhan_dang(b); ocr = ("%d ký tự" % len(c)) if c else "không ra chữ"
     kq = nghiep_vu.loc_van_ban([c])[0]
     dem[kq] = dem.get(kq, 0) + 1
-    print("tệp %s: .%s %d byte đầu %r | chữ thô %s, chữ dùng lọc %s | Nơi nhận: %s | ký tự Việt %d, mã cũ %d | %s | lọc: %s" % (
-        t["id"], duoi, len(b), b[:4], len(thoi) if thoi is not None else "-", len(c) if c else "None", kieu, viet, cu, fonts, kq))
+    print("tệp %s: .%s %d byte đầu %r | chữ thô %s, chữ dùng lọc %s | Nơi nhận: %s | ký tự Việt %d, mã cũ %d | %s | nhận dạng chữ %s | lọc: %s" % (
+        t["id"], duoi, len(b), b[:4], len(thoi) if thoi is not None else "-", len(c) if c else "None", kieu, viet, cu, fonts, ocr, kq))
 print("Tổng:", dem)
 print("Xong. Không ghi gì.")

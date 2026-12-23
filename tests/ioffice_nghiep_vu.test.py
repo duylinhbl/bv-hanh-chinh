@@ -75,6 +75,20 @@ if _sh.which("soffice") and _sh.which("pdftotext"):
     ok(_pdf and _pdf[:5] == b"%PDF-" and nv.loc_van_ban([doc_tep.chu(_pdf, "pdf")])[0] == "dinh", "Word đời cũ (.doc): đổi sang PDF để xem, đọc được Nơi nhận có Bệnh viện")
 else:
     print("  (bỏ qua thử đổi Word cũ sang PDF: máy không có soffice hoặc pdftotext)")
+# 2.18.3: chữ nhận dạng từ ảnh quét sai dấu; "nơi nhận" giữa câu không phải mục Nơi nhận.
+ok(nv.loc_van_ban(["Nội dung " * 5 + "\n Noi nhân:\n- Bênh vien DK Cao su Dau Tieng;\n- Luu VT."])[0] == "dinh", "nhận dạng chữ sai dấu: vẫn đọc được Nơi nhận, Bệnh viện")
+ok(nv.loc_van_ban(["Bộ phận một cửa là nơi nhận hồ sơ của người dân " * 3])[0] == "khong_doc", "chữ nơi nhận giữa câu không tính là mục Nơi nhận")
+ok(len(nv.bo_dau("Nơi nhận Bệnh viện Đa khoa")) == len("Nơi nhận Bệnh viện Đa khoa") and nv.bo_dau("Đơn vị") == "Don vi", "bỏ dấu giữ độ dài, đ thành d")
+if doc_tep.co_ocr():
+    _q = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "mau_quet.pdf"), "rb").read()   # ảnh quét tự soạn, chữ giả, không có lớp chữ
+    ok(doc_tep.chu(_q, "pdf") is None and nv.loc_van_ban([doc_tep.chu_day_du(_q, "pdf")])[0] == "dinh", "PDF ảnh quét: nhận dạng chữ, đọc được Nơi nhận có Bệnh viện")
+    import time as _t
+    try:
+        doc_tep.chu_day_du(_q, "pdf", _t.time() - 1); ok(False, "hết giờ nhận dạng chữ: văn bản chờ lần sau")
+    except doc_tep.HetGio:
+        ok(True, "hết giờ nhận dạng chữ: văn bản chờ lần sau")
+else:
+    print("  (bỏ qua thử nhận dạng chữ: máy không có tesseract tiếng Việt)")
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "ioffice", "nghiep_vu.py"), encoding="utf-8").read()
 ok("urllib" not in src and "http.cookiejar" not in src, "lớp nghiệp vụ không gọi mạng")
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "ioffice", "lay_van_ban.py"), encoding="utf-8").read()

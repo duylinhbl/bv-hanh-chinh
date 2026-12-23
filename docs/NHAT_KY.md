@@ -2,6 +2,29 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.18.3 (23/12/2026, chưa đưa lên)
+
+**Văn bản đến: nhận dạng chữ ảnh quét để đọc Nơi nhận.** Sau 2.18.2, 40/70 tệp từ iOffice tập đoàn là ảnh quét (không có chữ), 58 văn bản lọc ra "không đọc được" nên vẫn vào Mới hết. Anh Linh 23/12 20:40 chọn "Làm nhận dạng chữ".
+- PDF không có chữ: công cụ nhận dạng chữ tiếng Việt (tesseract) 2 trang cuối, nơi có mục Nơi nhận. Chữ nhận dạng hay sai dấu nên so thêm trên chữ bỏ dấu ("Noi nhan", "Benh vien").
+- Chỉ tính "Nơi nhận" đứng đầu dòng (mục Nơi nhận), không tính câu như "nơi nhận hồ sơ" trong bài.
+- Mỗi lượt chạy nhận dạng tối đa 10 phút (lịch chặn 15 phút); văn bản còn lại chờ lượt sau, không bị xếp nhầm là không đọc được.
+- Văn bản "không đọc được" chưa ai đụng tới (chưa trình, chưa bỏ qua, chưa có số đến) lọc lại. Văn bản lọc lại không báo lần nữa (anh đã nhận thông báo trước); ra không dính thì chuyển sang thẻ Không liên quan.
+- `do_loc.py` in thêm cột nhận dạng chữ.
+- Văn bản có chữ mà không có mục Nơi nhận (20 PDF): vẫn vào Mới, chờ anh chốt.
+
+**CSDL** (`supabase/sql/2.18.3_van_ban_den_nhan_dang.sql`, sau 2.18.2): `van_ban_den_loc` chỉ báo văn bản lọc lần đầu (trả thêm `bao`); dữ liệu: văn bản `khong_doc` chưa ai đụng tới về chờ lọc, giữ `loc` cũ. Định nghĩa cũ ở `sao_luu_ham_2183_vbd`, trạng thái cũ ở `sao_luu_vbd_2183`; HOÀN TÁC ở cuối tệp.
+
+**Máy chủ, theo thứ tự**:
+1. `sudo systemctl stop qlhc-ioffice.timer`; sao lưu CSDL.
+2. `apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-vie`; kiểm `tesseract --list-langs` có `vie`.
+3. Chạy SQL `2.18.3_van_ban_den_nhan_dang.sql`, thấy "2.18.3: chạy thử đạt, đã hoàn tác".
+4. `sudo bash tools/ioffice/cai-dat`.
+5. `sudo python3 -I /srv/qlhc/ioffice/do_loc.py 100`: dòng tổng (dinh / khong_dinh / khong_doc) sau nhận dạng chữ.
+6. Chạy thật `lay_van_ban.py` tới khi hết văn bản chờ lọc (mỗi lượt tối đa 10 phút). Đếm văn bản theo trạng thái và loc; số thông báo iOffice mới phải là 0.
+7. `sudo systemctl start qlhc-ioffice.timer`; đối chiếu bảng công T12 với lịch trực; canh loi_app 15 phút. App web không đổi màn hình, chỉ đổi số phiên bản.
+
+**Quay lại**: tắt lịch, chạy HOÀN TÁC của tệp SQL, công cụ tools/ioffice về bản 2.18.2.
+
 ## 2.18.2 (23/12/2026, lên máy chủ 20:06–20:11)
 
 Đã lên: SQL chạy thật 20:06:56, LibreOffice 24.2.7.2, lịch bật lại 20:08:32, app 20:11 (sw.js 2.18.2). 70/71 tệp có bản xem (9 tệp Word, Excel đổi sang PDF), 0 lỗi đổi. Bảng công T12 khớp lịch trực, 0 lệch. loi_app 20:11–20:26: 0 lỗi. Hồ sơ, sao lưu ở /srv/qlhc/chuyen/2182/. Bộ lọc: 40/70 tệp là ảnh quét (không có chữ), 20 PDF có chữ không có mục Nơi nhận, không tệp nào phông TCVN3/VNI; 58 văn bản vẫn vào Mới.

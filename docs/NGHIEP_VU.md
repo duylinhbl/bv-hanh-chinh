@@ -2370,3 +2370,5 @@ Màn Soạn văn bản: danh mục căn cứ nạp từ file của anh Linh theo
 **2.18.0 (23/12/2026)**: Văn bản đến, trình lãnh đạo. Văn bản nội bộ trên iOffice tập đoàn tự về app (30 phút/lần, từ 01/12/2026). Người trình (anh Linh) chọn văn bản liên quan bệnh viện → Trình: lãnh đạo xử lý chính (sếp Quốc) + xem để biết (sếp Nữ), app cấp số đến theo năm khi trình. Lãnh đạo phê: ý kiến + khoa/phòng chủ trì, phối hợp, hạn → mỗi khoa/phòng một việc ở Giao việc (người giao là lãnh đạo); hoặc Đã xem, lưu. Không có Trả lại (văn bản không ổn thì lãnh đạo báo người trình bỏ qua). Mở là đã xem. Văn bản không liên quan: Bỏ qua (Đưa lại được).
 
 **2.18.2 (23/12/2026)**: Văn bản đến: bấm tệp là xem ngay trong app (PDF; Word, Excel máy chủ đổi sẵn sang PDF), có Tải bản gốc. Lọc Nơi nhận đọc trên bản PDF, đọc cả phông TCVN3, VNI; ảnh quét chưa đọc được, vẫn vào Mới.
+
+**2.18.3 (23/12/2026)**: Văn bản đến: tệp ảnh quét được nhận dạng chữ để đọc Nơi nhận. Văn bản lọc lại không báo lần nữa; ra không dính thì sang Không liên quan.
