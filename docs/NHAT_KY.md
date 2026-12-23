@@ -12,7 +12,9 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - Ô "Ca nhận lại" để trống, phải chọn: một ca của người kia (đổi chéo, B đồng ý và phòng KHTH duyệt thì hai ca đổi cùng lúc) hoặc "Không đổi lại (trực thay)". Chưa chọn thì app báo "Chọn ca nhận lại".
 - Bảng công tính lại theo lịch trực sau khi đổi như trước.
 
-**CSDL** (`supabase/sql/2.18.1_duyet_don_nghi.sql`): sửa `lich_truc_mo` (cờ `duyet_duoc`) và `duyet_don_nghi`; định nghĩa cũ ở `sao_luu_ham_2181`; HOÀN TÁC ở cuối tệp.
+**Ban Giám đốc chấm đủ công hành chính, trực không bù.** Anh Linh 23/12: "Bs Q chấm đủ công hành chính trong tháng. Ngày nào trực chấm I ( trực lãnh đạo )". Nhóm chấm công mới "Ban Giám đốc (trực không bù)": ngày làm việc sau ca trực vẫn chấm X, không B. Cột tổng hai cột riêng (anh Linh: "hai cột riêng (hành chính 23, trực 8)"): Số công là công hành chính (ngày làm việc 1 công, trực T7, CN, lễ không cộng thêm), cột 24/24 hoặc NV đếm ca trực; sếp Quốc T12: 23 công, 8 ca. Bùi Minh Quốc (bảng KHTH), Trần Bích Nữ (bảng TCKT) vào nhóm này. Bảng KHTH, TCKT tháng 12 tính lại (ô tự động). Công cụ đối chiếu theo cùng luật.
+
+**CSDL** (`supabase/sql/2.18.1_duyet_don_nghi.sql`, `2.18.1_bgd_khong_bu.sql`): `dm_nhom_cong.khong_bu`, nhóm `lanh_dao`, hàm `khong_bu`, `tinh_bang_cong` bỏ ngày bù cho nhóm này; sửa `lich_truc_mo` (cờ `duyet_duoc`) và `duyet_don_nghi`; định nghĩa cũ ở `sao_luu_ham_2181`; HOÀN TÁC ở cuối tệp.
 
 **Văn bản đến: tải được tệp, tên tệp gốc, chỉ lấy văn bản dính bệnh viện.** Anh Linh 23/12 sau khi 2.18.0 lên: tệp chưa tải được (hiện tep-877044, đang tải), tên tệp phải đúng tên gốc Văn phòng Công ty ban hành; "chỉ lấy nào dính đến bv thôi nhe, ko lùa hết". Dò trang tập đoàn 2 lượt (chỉ đọc): tệp đầu của mỗi văn bản nằm trong `openViewFileMozilla2('…')`, không trong href; trang tập đoàn gửi tên gốc khi tải; danh sách và trang chi tiết không có trường nơi nhận. Anh chọn cách 1: đọc mục "Nơi nhận" trong tệp.
 - Công cụ lấy địa chỉ tệp ở cả onclick và href; tên tệp lấy theo tên gốc khi tải (Content-Disposition); trang trả về HTML thì báo lỗi, không lưu nhầm.

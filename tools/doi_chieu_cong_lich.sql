@@ -59,13 +59,13 @@ select distinct on (d.nguoi_nghi, g.ngay) d.nguoi_nghi nguoi_id, g.ngay, m.ky_hi
 create temp table _mong as
 select x.nguoi_id, x.ngay, c.vi_tri,
   case when n.kh is not null then n.kh when c.kh is not null then c.kh
-       when g.lam and coalesce(h.co_bu, false) then 'B'
+       when g.lam and coalesce(h.co_bu, false) and not public.khong_bu(x.nguoi_id) then 'B'
        when c.nguoi_id is not null and g.lam and not coalesce(cc.cham_theo_gio, false) then 'X' end kh,
   case when n.kh is null then c.phien end phien,
   case when n.kh is not null then 'nghỉ' when c.nguoi_id is not null then 'ca' else 'bù' end loai,
   coalesce(c.chua_co_danh_muc, false) chua_co_danh_muc
   from (select nguoi_id, ngay from _ca_ngay union select nguoi_id, ngay from _nghi
-        union select h.nguoi_id, h.ngay + 1 from _ca_ngay h where h.co_bu) x
+        union select h.nguoi_id, h.ngay + 1 from _ca_ngay h where h.co_bu and not public.khong_bu(h.nguoi_id)) x
   join _ngay g on g.ngay = x.ngay
   left join _nghi n on n.nguoi_id = x.nguoi_id and n.ngay = x.ngay
   left join _ca_ngay c on c.nguoi_id = x.nguoi_id and c.ngay = x.ngay
@@ -100,8 +100,8 @@ select khoa, ho_ten, to_char(ngay, 'DD/MM') ngay, vi_tri, coalesce(kh_lich, '') 
        coalesce(kh_cong, '') || coalesce('/' || phien_cong, '') cong
   from _so where not khop and nguon = 'tay' order by khoa, ho_ten, ngay;
 
-\echo ===== 4. Ô ghi trực trên bảng công mà lịch không có ca hôm đó
-select k.ten khoa, n.ho_ten, to_char(o.ngay, 'DD/MM') ngay, o.ky_hieu_ma || coalesce('/' || o.phien, '') cong, o.nguon
+\echo ===== 4. Ô ghi trực trên bảng công mà lịch không có ca hôm đó (ô nhập tay, vd ngoại viện của sếp Nữ, viện phí ngoài giờ: chỉ liệt kê, không tính lệch)
+select k.ten khoa, n.ho_ten, to_char(o.ngay, 'DD/MM') ngay, coalesce(o.ky_hieu_ma, '(trống)') || coalesce('/' || o.phien, '') cong, o.nguon
   from bang_cong_o o join bang_cong b on b.id = o.bang_cong_id and b.thang = (select tu from _th)
   join _khoa k on k.id = b.khoa_phong_id join nguoi_dung n on n.id = o.nguoi_id
  where (o.ky_hieu_ma in ('T', 'I', 'TC', 'TP') or o.phien is not null)
