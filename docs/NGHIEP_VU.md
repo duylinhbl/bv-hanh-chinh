@@ -2363,3 +2363,5 @@ Anh Linh 21/12: nghỉ không cần có ca trực, "ko có ca nghỉ vẫn ghi n
 Màn Soạn văn bản: danh mục căn cứ nạp từ file của anh Linh theo số hiệu (căn cứ không còn trong file thì ẩn, không xóa); ô tìm loại văn bản và ô tìm căn cứ (nhiều chữ, không dấu); văn bản hết hiệu lực không hiện để chọn, không gợi ý.
 
 **2.15.1 (22/12/2026)**: thông báo của đơn nghỉ (mọi bước) và đổi trực (mọi bước) gửi thường, không đánh dấu Khẩn.
+
+**2.16.0 (23/12/2026)**: phân hệ Chấm công. Điều dưỡng trưởng khoa chấm, công tự nhảy theo lịch trực và đơn nghỉ đã duyệt, cuối tháng rà soát; trưởng khoa xác nhận, chấm chấp hành, chuyên môn; app tính số công (QĐ 62), phiên 24/24, 12/24, NV, phép, làm thêm giờ (150/200/300% ÷ 8), chuyên cần và hạng ABC (QĐ 440 tạm). Phòng TCKT xem toàn viện, xuất Excel, đánh dấu bác sĩ hợp đồng chấm theo giờ (giờ × 60.000). Phòng TCHC nhập ngày lễ. Mã cũ các khoa: T2 = T, B2 = B, BT và B2T = B kèm trực, XB = X kèm B nhỏ, em quy về BX (bù nhưng làm lại); XT trực siêu âm bs Hoàng, bs Thủy = 1 công + 1 phiên NV; XT, BT của KT Ngoại bó bột = 1 phiên NV (anh Linh 23/12).

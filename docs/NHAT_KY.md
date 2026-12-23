@@ -2,6 +2,23 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.16.0 (23/12/2026, chưa đưa lên; gộp đợt với 2.15.1)
+
+**Phân hệ Chấm công cho các khoa phòng.** Căn cứ QĐ 62/QĐ-BVĐK 14/07/2026, thông báo ký hiệu chấm công từ 01/10/2026, QĐ 440/QĐ-CSDT (ABC, dùng tạm tới khi có QĐ 813). Anh Linh chốt 10 điểm (22/12) và trả lời 8 câu (23/12).
+- Thêm mục Chấm công (Tài khoản › Chức năng): bảng tháng theo khoa/phòng, ngày 1–31 có thứ, ô T7, CN, lễ tô nền; cột Số công, Số giờ (người chấm theo giờ), 24/24, 12/24, NV, P; hàng Cộng.
+- Công tự nhảy theo lịch trực và đơn nghỉ đã duyệt: ngày làm việc X; ca trực T (lãnh đạo I, tài xế TC/TP); ngày làm việc sau ca trực có bù ghi B; trực ngoại viện (siêu âm bác sĩ, KT Ngoại bó bột, IT, trực phụ tài xế) ghi XNV hoặc kèm dấu T; đơn nghỉ ghi P, Ô, R, KL.
+- Điều dưỡng trưởng khoa (trưởng, phụ trách phòng ở các phòng; người được cấp quyền Chấm công) sửa từng ô, chép một ô cho nhiều ngày; ô sửa tay giữ nguyên khi lịch đổi, bấm Theo lịch trực để lấy lại.
+- Số công theo QĐ 62, để ở danh mục: ca trực ngày thường 1, T7 2, CN 1, lễ 3; tài xế trực chính CN 2; trực phụ tài xế ngày thường 1 công khi lăn bánh; ngày bù hưởng công, riêng nhóm trực 12/24 (ĐD Cấp cứu, hộ sinh Sản) và tài xế bù không công. Kiểm bằng bảng mẫu tháng 10: khoa Nội anh Lộc 25 công 8 phiên, khoa Ngoại chị Diệu Anh 25 công 10 phiên, khớp.
+- Bác sĩ hợp đồng: phòng TCKT đánh dấu Chấm theo giờ; ô ghi số giờ; thành tiền = số giờ × 60.000 (tham số).
+- Làm thêm giờ: số công = giờ × 150% (ngày thường), 200% (cuối tuần), 300% (lễ, tết) ÷ 8, cắt 1 số lẻ như bảng mẫu.
+- Xét ABC tháng: trưởng khoa chấm chấp hành (20), chuyên môn (50); app tính chuyên cần (30, trừ ngày nghỉ ốm, thai sản, không lương), xếp hạng theo ngưỡng 5 ngày hoặc 6–7 ngày/tuần; vắng từ 14 ngày không xếp loại.
+- Trưởng khoa/phòng xác nhận bảng tháng: bảng khóa, phòng TCKT nhận thông báo; trưởng khoa hoặc TCKT mở lại được.
+- Phòng TCKT xem mọi khoa, xuất Excel một khoa hoặc toàn viện (mỗi khoa một trang chấm công, một trang làm thêm giờ) theo mẫu chung khoa Nội; sửa nhóm chấm công, chấm theo giờ, số công, ngưỡng hạng, tham số. Phòng TCHC nhập ngày lễ. Anh Linh, chị Thảo chỉ thấy phòng mình.
+
+**CSDL**: `supabase/sql/2.16.0_cham_cong.sql`. 13 bảng mới (danh mục `dm_ky_hieu_cong`, `dm_nhom_cong`, `dm_nhom_cong_ky_hieu`, `dm_ca_cong`, `dm_loai_nghi_ky_hieu`, `dm_ngay_le`, `dm_hang_abc`, `dm_tham_so_cong`; dữ liệu `cham_cong_nguoi`, `bang_cong`, `bang_cong_o`, `bang_cong_lam_them`, `bang_cong_abc`), không thêm cột vào `nguoi_dung`. 4 quyền: Chấm công, Xác nhận bảng công (theo khoa), Chấm công toàn viện (cấp trưởng/phụ trách phòng TCKT), Ngày lễ (cấp trưởng/phụ trách phòng TCHC). Bảng khóa đọc ghi trực tiếp, chỉ qua hàm có kiểm quyền.
+**Kiểm thử**: `tests/v2160.test.js` (số công theo bảng mẫu, làm thêm, ABC, lớp dữ liệu 1 lượt hỏi, tệp Excel đọc lại được, kiểm tĩnh SQL); Phần 5 tệp SQL chạy thử trên khoa thật tháng 2099 (bù sau CN, sau lễ, không bù sau thứ Sáu, ô sửa tay giữ, xác nhận khóa, người khoa khác không mở được) rồi tự lùi.
+**Quay lại**: chạy khối HOÀN TÁC cuối tệp SQL (xóa dữ liệu chấm công đã nhập), rồi đưa main về bản 2.15.1.
+
 ## 2.15.1 (22/12/2026, chưa đưa lên)
 
 **Thông báo đơn nghỉ và đổi trực không đánh dấu Khẩn.** Anh Linh 22/12: "ghi chữ khẩn dô chi dạ? mọi thứ khi đổi ok rồi, ko cần ghi khẩn đâu"; "chỗ duyệt nghỉ phép, đâu cần ghi khẩn đâu"; sau đó bỏ luôn ở đổi trực giữa hai người.

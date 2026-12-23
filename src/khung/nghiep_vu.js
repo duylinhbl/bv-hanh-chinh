@@ -8,6 +8,8 @@ export { coQuyen, laLanhDao };
 export const thayVatTu = m => !!m && ['quan_tri', 'quan_ly_vat_tu', 'nhap_tai_chinh', 'lap_don_vat_tu'].some(q => coQuyen(q, m));
 // 2.7.0: màn Soạn văn bản — quyền soan_van_ban (TCHC, KHTH, BGĐ) hoặc quản trị.
 export const thaySoanVB = m => !!m && ['quan_tri', 'soan_van_ban'].some(q => coQuyen(q, m));
+// 2.16.0: màn Chấm công cho người chấm, trưởng khoa/phòng, phòng TCKT, người nhập ngày lễ.
+export const thayChamCong = m => !!m && ['cham_cong', 'xac_nhan_cong', 'cham_cong_toan_vien', 'ngay_le_cong'].some(q => coQuyen(q, m));
 
 export const ketNoi = DL.ketNoi;
 

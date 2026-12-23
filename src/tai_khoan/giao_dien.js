@@ -48,6 +48,7 @@ const theSucKhoe = muc => '<h3>Tình trạng hệ thống</h3>' + muc.map(m =>
 const nutChucNang = (q, xemTC) => `<div class="card tkn"><h3 class="chimay">Chức năng</h3>${xemTC ? `<button class="full" id="kh">${ic('bieu-do', 'Kế hoạch – sử dụng chi phí')}</button>` : ''}
   ${q.quanLyVatTu ? `<button class="sec full" id="vppq">${ic('thu-muc', 'Quản lý kỳ vật tư')}</button><button class="sec full" id="vppg">${ic('bang', 'Danh mục và giá vật tư')}</button>` : ''}
   ${q.soanVanBan ? `<button class="sec full" id="vbds">${ic('tai-lieu', 'Soạn văn bản')}</button>` : ''}
+  ${q.chamCong ? `<button class="sec full" id="ccds">${ic('bang', 'Chấm công')}</button>` : ''}
   ${q.loaiViec ? `<button class="sec full" id="lvds">${ic('thu-muc', 'Danh mục loại việc')}</button>` : ''}
   ${q.quanTri ? `<button class="sec full" id="ndql">${ic('nguoi', 'Người dùng và phân quyền')}</button>` : ''}
   <button class="sec full" id="ra">${ic('ra', 'Đăng xuất')}</button></div>`;
@@ -56,6 +57,7 @@ function ganChucNang() {
   if ($('#vppq')) $('#vppq').onclick = () => A().moMan(() => A().moTep(['vpp.js'], () => window.VPP.qt()));   // v224
   if ($('#vppg')) $('#vppg').onclick = () => A().moMan(() => A().moTep(['vpp.js'], () => window.VPP.gia()));
   if ($('#vbds')) $('#vbds').onclick = () => A().veTab('vb');
+  if ($('#ccds')) $('#ccds').onclick = () => A().veTab('cc');
   if ($('#lvds')) $('#lvds').onclick = veLoaiViec;
   if ($('#ndql')) $('#ndql').onclick = veNguoiDung;
   if ($('#ra')) $('#ra').onclick = () => A().dangXuat();

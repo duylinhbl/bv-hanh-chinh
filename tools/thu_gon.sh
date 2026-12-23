@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 ESB=${ESBUILD:-"npx --yes esbuild@0.24.0"}
 # v214: màn đã tách 3 lớp (src/<màn>/du_lieu.js, nghiep_vu.js, giao_dien.js) được đóng gói thành 1 tệp
 # để trình duyệt chỉ tải 1 tệp/màn. Tệp đóng gói là TỰ SINH — sửa trong src/, đừng sửa lich.js/ct.js/viec.js/thongbao.js.
-for cap in "lich_truc:lich" "lich_ct:ct" "viec:viec" "thong_bao:thongbao" "vat_tu:vpp" "tai_khoan:nd" "ke_hoach:kh" "tra_cuu:tracuu" "van_ban:vanban"; do
+for cap in "lich_truc:lich" "lich_ct:ct" "viec:viec" "thong_bao:thongbao" "vat_tu:vpp" "tai_khoan:nd" "ke_hoach:kh" "tra_cuu:tracuu" "van_ban:vanban" "cham_cong:chamcong"; do
   src=${cap%%:*}; out=${cap##*:}
   $ESB "src/$src/giao_dien.js" --bundle --format=iife --charset=utf8 --legal-comments=none --log-level=warning \
     --banner:js="// TỰ SINH từ src/$src/ bằng tools/thu_gon.sh — ĐỪNG SỬA TỆP NÀY, sửa trong src/$src/" --outfile="$out.js"
@@ -18,7 +18,7 @@ done
 $ESB src/khung/nghiep_vu.js --bundle --format=iife --global-name=BVNV --charset=utf8 --legal-comments=none --log-level=warning --outfile=.khung_nv.tmp.js
 { echo "// TỰ SINH từ src/khung/ bằng tools/thu_gon.sh — ĐỪNG SỬA TỆP NÀY, sửa trong src/khung/"; cat .khung_nv.tmp.js src/khung/hieu_ung.js src/khung/giao_dien.js; } > app.js
 rm -f .khung_nv.tmp.js
-for f in app lich ct viec thongbao kh tracuu vpp nd vanban; do
+for f in app lich ct viec thongbao kh tracuu vpp nd vanban chamcong; do
   $ESB "$f.js" --minify-whitespace --minify-syntax --legal-comments=none --charset=utf8 --sourcemap --log-level=warning --outfile="$f.min.js"
 done
 $ESB style.css --minify --charset=utf8 --log-level=warning --outfile=style.min.css

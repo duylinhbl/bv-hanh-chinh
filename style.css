@@ -817,3 +817,19 @@ label.o-tick:has(input:checked){border-color:var(--pri);background:var(--soft)}
 label.o-tv{margin-top:4px;font-weight:600}
 #kwrap[hidden],#rtgc[hidden],#khbox[hidden],#nnbox[hidden],#phbox[hidden]{display:none}
 @media (min-width:700px){.ds-tick{grid-template-columns:repeat(3,1fr)}}
+/* 2.16.0 Chấm công: bảng ngày cuộn ngang, cột họ tên và hàng tiêu đề đứng yên */
+.cct{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:var(--rad-nho);background:var(--card)}
+.ccb{border-collapse:separate;border-spacing:0;font-size:13px}
+.ccb th,.ccb td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 5px;text-align:center;min-width:30px;white-space:nowrap}
+.ccb thead th{position:sticky;top:0;background:var(--soft);z-index:2;font-weight:600}
+.ccb .cn{position:sticky;left:0;background:var(--card);text-align:left;min-width:150px;max-width:190px;white-space:normal;z-index:1}
+.ccb thead th.cn{z-index:3;background:var(--soft)}
+.ccb .nn{background:var(--soft)}
+.ccb td[data-o],.ccb td[data-lt]{cursor:pointer}
+.ccb td.tay{font-weight:700;color:var(--pri2)}
+.ccb td.chon{outline:2px solid var(--pri);outline-offset:-2px}
+.ccb tfoot td{font-weight:600;background:var(--soft)}
+.ccb.abc td{min-width:70px}
+.cc-the{margin-top:12px}
+.cc-kh-nut{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cc-kh-nut button{min-width:46px;padding:7px 10px}

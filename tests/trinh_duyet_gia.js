@@ -7,6 +7,34 @@ const BAN = fs.readFileSync(path.join(root, 'app.js'), 'utf8').match(/const BAN=
 const idx = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const defers = [...idx.matchAll(/<script defer src="([^"?]+)/g)].map(m => m[1]).filter(f => !/supabase|config/.test(f));
 const LOAI = { js: 'application/javascript; charset=utf-8', css: 'text/css; charset=utf-8', html: 'text/html; charset=utf-8', json: 'application/json', png: 'image/png', svg: 'image/svg+xml' };
+
+// 2.16.0: bảng chấm công giả tháng 12/2026 của khoa Khám bệnh (công tự nhảy theo lịch trực, có phép, trực ngoại viện).
+const CC_NGUOI = [['n1', 'Nguyễn Hữu Danh', 'Trưởng khoa', 'hanh_chinh'], ['n2', 'Lại Thị Kim Hoàng', 'Điều dưỡng trưởng khoa', 'hanh_chinh'], ['n3', 'Lê Thị Mỹ Hạnh', 'Nhân viên', 'hanh_chinh'],
+  ['n4', 'Phan Trần Thông', 'Nhân viên', 'truc_24'], ['n5', 'Võ Minh Hoàng', 'Nhân viên', 'hanh_chinh'], ['n6', 'Bác sĩ Hợp Đồng', 'Nhân viên', 'hanh_chinh', true]]
+  .map(([id, ho_ten, chuc_danh, nhom_cong, gio]) => ({ id, ho_ten, chuc_danh, nhom_cong, cham_theo_gio: !!gio, trong_khoa: true }));
+const ccO = () => { const o = []; for (let d = 1; d <= 31; d++) { const ng = '2026-12-' + String(d).padStart(2, '0'), t = new Date(2026, 11, d).getDay(), lam = t > 0 && t < 6;
+  CC_NGUOI.forEach((n, i) => {
+    if (n.id === 'n1' && d % 4 === 1) o.push({ n: n.id, d: ng, k: 'I', p: '24' });
+    else if (n.id === 'n1' && d % 4 === 2 && lam) o.push({ n: n.id, d: ng, k: 'B' });
+    else if (n.id === 'n4' && d % 3 === 0) o.push({ n: n.id, d: ng, k: 'T', p: '24' });
+    else if (n.id === 'n4' && d % 3 === 1 && lam && d > 1) o.push({ n: n.id, d: ng, k: 'B' });
+    else if (n.id === 'n3' && d >= 15 && d <= 19) { if (lam) o.push({ n: n.id, d: ng, k: 'P', t: true }); }
+    else if (n.id === 'n5' && d % 7 === 2) o.push({ n: n.id, d: ng, k: lam ? 'X' : null, p: 'nv' });
+    else if (n.id === 'n6') { if (lam) o.push({ n: n.id, d: ng, k: 'X', g: 7.5 }); }
+    else if (lam) o.push({ n: n.id, d: ng, k: 'X' });
+  }); } return o; };
+const CC_KH = [['X','Làm việc ban ngày','lam',1,1,1,1,0,false,0,false],['T','Trực','truc',1,2,1,3,0,false,0,false],['I','Trực viện kiêm lãnh đạo','truc',1,2,1,3,0,false,0,false],['TC','Trực chính (tài xế)','truc',1,2,2,3,0,false,0,false],['TP','Trực phụ (tài xế)','truc',0,1,1,1,1,false,0,false],['B','Nghỉ bù','bu',1,0,0,0,0,false,0,false],['B1/2','Bù buổi chiều, làm buổi sáng','bu',1,0,0,0,0,false,0,false],['BX','Bù nhưng làm lại','lam',1,1,1,1,0,false,0,false],['H','Đi học','lam',1,0,0,0,0,false,0,false],['P','Nghỉ phép năm','nghi',0,0,0,0,0,true,0,false],['Ô','Nghỉ ốm (có giấy)','nghi',0,0,0,0,0,false,1,true],['TS','Nghỉ thai sản','nghi',0,0,0,0,0,false,1,true],['PT','Nghỉ việc riêng có tang','nghi',0,0,0,0,0,false,0,false],['R','Nghỉ việc riêng hưởng lương','nghi',0,0,0,0,0,false,0,false],['KL','Nghỉ không lương','nghi',0,0,0,0,0,false,1,true],['L','Nghỉ lễ','nghi',0,0,0,0,0,false,0,false]]
+  .map(([ma, ten, loai, a, b, c, d, lb, pn, tru, vang], i) => ({ ma, ten, loai, cong_thuong: a, cong_t7: b, cong_cn: c, cong_le: d, cong_lan_banh: lb, la_phep_nam: pn, tru_chuyen_can: tru, tinh_vang: vang, thu_tu: i, hoat_dong: true }));
+const CC_TS = [['gio_mot_cong','Số giờ một công',8],['he_so_lam_them_thuong','Hệ số làm thêm ngày thường',1.5],['he_so_lam_them_cuoi_tuan','Hệ số làm thêm ngày cuối tuần',2],['he_so_lam_them_le','Hệ số làm thêm ngày lễ, tết',3],['don_gia_gio_hop_dong','Đơn giá một giờ bác sĩ hợp đồng (đồng)',60000],['diem_chap_hanh','Điểm chấp hành tối đa',20],['diem_chuyen_mon','Điểm chuyên môn tối đa',50],['diem_chuyen_can','Điểm chuyên cần tối đa',30],['ngay_vang_khong_xep_loai','Số ngày vắng chế độ, không lương thì không xếp loại',14]];
+const CC_MO = { bang: { id: 'bc1', thang: '2026-12-01', den: '2026-12-31', trang_thai: 'dang_cham', xac_nhan_luc: null, nguoi_xac_nhan: null }, khoa: { id: 'k1', ten: 'KHOA KHÁM BỆNH', loai: 'khoa' },
+  quyen: { cham: true, xac_nhan: true, toan_vien: false, ngay_le: true }, nguoi: CC_NGUOI, o: ccO(),
+  lam_them: [{ n: 'n4', d: '2026-12-05', g: 8 }, { n: 'n4', d: '2026-12-09', g: 3.5 }, { n: 'n2', d: '2026-12-10', g: 4 }],
+  abc: [{ n: 'n1', ch: 20, cm: 50 }, { n: 'n2', ch: 20, cm: 50 }, { n: 'n3', ch: 18, cm: 45 }], ngay_le: [],
+  dm: { ky_hieu: CC_KH, nhom: [{ ma: 'hanh_chinh', ten: 'Hành chính (5 ngày/tuần)', so_ngay_tuan: 5 }, { ma: 'truc_24', ten: 'Trực 24/24 (ngày bù hưởng công)', so_ngay_tuan: 7 }, { ma: 'truc_12', ten: 'Trực 12/24 (ngày bù không hưởng công)', so_ngay_tuan: 7 }, { ma: 'tai_xe', ten: 'Tài xế', so_ngay_tuan: 7 }],
+    nhom_ky_hieu: [{ nhom_cong_ma: 'truc_12', ky_hieu_ma: 'B', cong_thuong: 0, cong_t7: 0, cong_cn: 0, cong_le: 0 }],
+    hang: [[5, 'A', 89, 1], [5, 'B', 85, 2], [5, 'C', 80, 3], [5, 'KK', 75, 4], [7, 'A', 93, 1], [7, 'B', 89, 2], [7, 'C', 85, 3], [7, 'KK', 81, 4]].map(([so_ngay_tuan, hang, diem_tu, thu_tu]) => ({ so_ngay_tuan, hang, diem_tu, thu_tu })),
+    tham_so: Object.fromEntries(CC_TS.map(([m, , g]) => [m, g])), tham_so_ds: CC_TS.map(([ma, ten, gia_tri], i) => ({ ma, ten, gia_tri, thu_tu: i })) } };
+const CC_DS = { thang: '2026-12-01', khoa_toi: 'k1', quyen: CC_MO.quyen, khoa: [{ id: 'k1', ten: 'KHOA KHÁM BỆNH', so_nguoi: 6, trang_thai: 'dang_cham' }] };
 const vt = n => ({ id: 'v' + n, tieu_de: 'Việc ' + n, han: new Date(Date.now() + 864e5).toISOString(), trang_thai: 'moi', nguoi_nhan: 'u1', nguoi_giao: 'u2' });
 const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'z'};window.GOI=[];const GOP=${gop?'true':'false'};
   const KD={me:${JSON.stringify(me)},viec:${JSON.stringify(ds)},ph:[],dem:2};
@@ -48,6 +76,9 @@ const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `win
           {id:3,loai:'Quyết định',so_hieu:'10/QĐ-BV',ngay:'2026-02-01',co_quan:'Bệnh viện Đa khoa Cao su Dầu Tiếng',trich_yeu:'Bảng giá dịch vụ của bệnh viện',trang_thai:'Còn hiệu lực',da_tra:true}],
         nhiem_vu:[{id:1,nhom:'03. Mua sắm, đấu thầu, sửa chữa',noi_dung:'Mua sắm ... phục vụ chuyên môn năm ...',loai_vb:'Tờ trình',thu_tu:1}],
         doi_chieu:[{nhom:'03. Mua sắm, đấu thầu, sửa chữa',linh_vuc:'Mua sắm, đấu thầu',so_hieu_ds:'30/2020/NĐ-CP'}]},error:null};
+      if(GOP&&n==='bang_cong_ds')return{data:${JSON.stringify(CC_DS)},error:null};
+      if(GOP&&n==='bang_cong_mo')return{data:${JSON.stringify(CC_MO)},error:null};
+      if(GOP&&n==='ngay_le_ds')return{data:{quyen:true,ds:[{ngay:'2026-01-01',ten:'Tết Dương lịch'},{ngay:'2026-04-30',ten:'Ngày Chiến thắng'},{ngay:'2026-05-01',ten:'Quốc tế Lao động'},{ngay:'2026-09-02',ten:'Quốc khánh'}]},error:null};
       if(GOP&&n==='tra_thuoc_mo')return{data:{quyen:true,tong:307,co_icd:true},error:null};
       if(GOP&&n==='tra_icd')return{data:{ma:[{ma:'I10',ten:'Tăng huyết áp vô căn (nguyên phát)',k_chinh:false}],huy:[]},error:null};
       if(GOP&&n==='doc_thong_bao')return{data:{da_doc_luc:'2026-12-12T03:00:00Z',chua_doc:0},error:null};

@@ -15,7 +15,7 @@ const VIEC = [
 ];
 const VAI = {
   quan_tri: { id: 'u1', ho_ten: 'Bùi Lê Duy Linh', chuc_vu: 'Trưởng phòng Tổ chức Hành chính', auth_id: 'a1', vai_tro: 'tchc', la_quan_tri: true, quyen: ['quan_tri', 'toan_vien', 'quan_ly_vat_tu'], hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null },
-  truong_khoa: { id: 'u1', ho_ten: 'Trần Văn Khám', chuc_vu: 'Trưởng khoa Khám bệnh', chuc_danh_ma: 'truong_khoa', auth_id: 'a1', vai_tro: 'nhan_vien', la_quan_tri: false, quyen: ['quan_ly_khoa', 'soan_vb_viec'], hoat_dong: true, khoa_phong_id: 'k1', vat_tu: false, khoa_phong: { ten: 'KHOA KHÁM BỆNH' } },
+  truong_khoa: { id: 'u1', ho_ten: 'Trần Văn Khám', chuc_vu: 'Trưởng khoa Khám bệnh', chuc_danh_ma: 'truong_khoa', auth_id: 'a1', vai_tro: 'nhan_vien', la_quan_tri: false, quyen: ['quan_ly_khoa', 'soan_vb_viec', 'xac_nhan_cong', 'cham_cong', 'ngay_le_cong'], hoat_dong: true, khoa_phong_id: 'k1', vat_tu: false, khoa_phong: { ten: 'KHOA KHÁM BỆNH' } },
   nhan_vien: { id: 'u1', ho_ten: 'Nguyễn Thị Kim Hằng', chuc_vu: 'Điều dưỡng', auth_id: 'a1', vai_tro: 'nhan_vien', la_quan_tri: false, quyen: [], hoat_dong: true, khoa_phong_id: null, vat_tu: false, khoa_phong: null },
 };
 // 2.9.0: việc giao cho cả khoa (không có người chủ trì) và một bản văn bản đã soạn cho việc đó, để chụp màn của trưởng khoa.
@@ -28,7 +28,7 @@ const VIEC_THEM = Array.from({ length: 20 }, (_, i) => ({ id: 'p' + i, tieu_de: 
 const TUY_VAI = { truong_khoa: { viec: [VIEC_KHOA, ...VIEC], viecMo: VIEC_KHOA, nhap: NHAP_KHOA, mo: 'v6' }, quan_tri: { viec: [...VIEC, ...VIEC_THEM] } };
 const MAN = [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 1280, height: 800 }];
 // 2.7.5: thêm cỡ máy tính 1280px, chỉ chụp màn đăng nhập và màn chính của quản trị để so giao diện trên máy tính.
-const MAN_HINH = { toi: 'Việc của tôi', giao: 'Tôi giao', moi: 'Giao việc', chitiet: 'Chi tiết việc', soanvb: 'Soạn văn bản từ việc', ct: 'Lịch công tác', lt: 'Lịch trực', np: 'Nghỉ phép', lx: 'Xem lịch trực', ls: 'Sửa lịch trực', li: 'In lịch trực', vbs: 'Soạn văn bản (tìm căn cứ)', tc: 'Tra cứu', vt: 'Vật tư', tb: 'Tin', tk: 'Tôi' };
+const MAN_HINH = { toi: 'Việc của tôi', giao: 'Tôi giao', moi: 'Giao việc', chitiet: 'Chi tiết việc', soanvb: 'Soạn văn bản từ việc', ct: 'Lịch công tác', lt: 'Lịch trực', np: 'Nghỉ phép', lx: 'Xem lịch trực', ls: 'Sửa lịch trực', li: 'In lịch trực', vbs: 'Soạn văn bản (tìm căn cứ)', cc: 'Chấm công', cco: 'Chấm công (sửa ô)', cclt: 'Làm thêm giờ', ccabc: 'Xét ABC', ccdm: 'Danh mục chấm công', tc: 'Tra cứu', vt: 'Vật tư', tb: 'Tin', tk: 'Tôi' };
 
 // Khám một màn: chạy trong trang.
 const kham = () => {
@@ -74,7 +74,7 @@ const inAnh = async (p, ten) => {
       const tv = TUY_VAI[vai] || {};
       const { p, loi } = await moTab(b, VAI[vai], 'toi', true, { man, viec: tv.viec || VIEC, viecMo: tv.viecMo, nhap: tv.nhap, khoaToi: vai === 'quan_tri' ? 'PHÒNG TCHC' : undefined, coKy: vai === 'quan_tri' });
       await p.waitForTimeout(1800);
-      const cac = vai === 'truong_khoa' ? ['toi', 'chitiet', 'soanvb'] : man.width >= 1000 ? ['toi', 'moi', 'chitiet'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'np', 'lx', 'ls', 'li', 'vbs', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
+      const cac = vai === 'truong_khoa' ? ['toi', 'chitiet', 'soanvb', 'cc', 'cco', 'cclt', 'ccabc', 'ccdm'] : man.width >= 1000 ? ['toi', 'moi', 'chitiet'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'np', 'lx', 'ls', 'li', 'vbs', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
       for (const t of cac) {
         if (t === 'chitiet') { await p.evaluate(() => window.BVAPP.veTab('toi')); await p.waitForTimeout(500); await p.evaluate(id => window.BVAPP.chiTiet(id), tv.mo || 'v1'); await p.waitForSelector('#lui', { timeout: 3000 }).catch(() => {}); }
         // 2.14.0: màn Nghỉ phép của quản trị (phòng TCHC), chọn tài xế Thực để hiện ca phải xếp lại.
@@ -97,6 +97,13 @@ const inAnh = async (p, ten) => {
           if (!(await p.$('#vbmoi'))) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có màn Soạn văn bản' })); continue; }
           await p.click('#vbmoi'); await p.waitForSelector('#vbtimmau', { timeout: 3000 }).catch(() => {});
           await p.fill('#vbtimmau', 'to trinh').catch(() => {}); await p.fill('#vbtim', 'nd 30').catch(() => {}); await p.dispatchEvent('#vbtim', 'input').catch(() => {});
+        }
+        // 2.16.0: màn Chấm công: bảng tháng, sửa một ô, làm thêm giờ, xét ABC, danh mục (ngày lễ).
+        else if (t.startsWith('cc')) {
+          await p.evaluate(() => window.BVAPP.veTab('cc')); await p.waitForSelector('.ccb', { timeout: 4000 }).catch(() => {});
+          if (!(await p.$('.ccb'))) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có màn Chấm công' })); continue; }
+          if (t === 'cco') { await p.click('[data-o$="|2026-12-08"]').catch(() => {}); await p.waitForTimeout(400); }
+          if (t === 'cclt' || t === 'ccabc' || t === 'ccdm') { await p.click(`[data-the="${t === 'cclt' ? 'lt' : t === 'ccabc' ? 'abc' : 'dm'}"]`).catch(() => {}); await p.waitForTimeout(600); }
         }
         else if (t === 'soanvb') { const co = await p.$('#soanvb'); if (!co) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có nút Soạn văn bản' })); continue; } await co.click(); await p.waitForTimeout(1500); }
         else await p.evaluate(x => window.BVAPP.veTab(x), t);

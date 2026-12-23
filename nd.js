@@ -125,7 +125,8 @@
       toanVien: q("toan_vien"),
       quanLyVatTu: q("quan_tri") || q("quan_ly_vat_tu") || q("nhap_tai_chinh"),
       loaiViec: q("toan_vien") || q("quan_tri"),
-      soanVanBan: q("soan_van_ban") || q("quan_tri")
+      soanVanBan: q("soan_van_ban") || q("quan_tri"),
+      chamCong: ["cham_cong", "xac_nhan_cong", "cham_cong_toan_vien", "ngay_le_cong"].some(q)
     };
   };
   var chiaChuaBat = (ds) => ({ daDN: ds.filter((x) => x.da_dang_nhap), chuaDN: ds.filter((x) => !x.da_dang_nhap).length });
@@ -411,6 +412,7 @@
   var nutChucNang = (q, xemTC) => `<div class="card tkn"><h3 class="chimay">Chức năng</h3>${xemTC ? `<button class="full" id="kh">${ic("bieu-do", "Kế hoạch – sử dụng chi phí")}</button>` : ""}
   ${q.quanLyVatTu ? `<button class="sec full" id="vppq">${ic("thu-muc", "Quản lý kỳ vật tư")}</button><button class="sec full" id="vppg">${ic("bang", "Danh mục và giá vật tư")}</button>` : ""}
   ${q.soanVanBan ? `<button class="sec full" id="vbds">${ic("tai-lieu", "Soạn văn bản")}</button>` : ""}
+  ${q.chamCong ? `<button class="sec full" id="ccds">${ic("bang", "Chấm công")}</button>` : ""}
   ${q.loaiViec ? `<button class="sec full" id="lvds">${ic("thu-muc", "Danh mục loại việc")}</button>` : ""}
   ${q.quanTri ? `<button class="sec full" id="ndql">${ic("nguoi", "Người dùng và phân quyền")}</button>` : ""}
   <button class="sec full" id="ra">${ic("ra", "Đăng xuất")}</button></div>`;
@@ -419,6 +421,7 @@
     if ($("#vppq")) $("#vppq").onclick = () => app().moMan(() => app().moTep(["vpp.js"], () => window.VPP.qt()));
     if ($("#vppg")) $("#vppg").onclick = () => app().moMan(() => app().moTep(["vpp.js"], () => window.VPP.gia()));
     if ($("#vbds")) $("#vbds").onclick = () => app().veTab("vb");
+    if ($("#ccds")) $("#ccds").onclick = () => app().veTab("cc");
     if ($("#lvds")) $("#lvds").onclick = veLoaiViec;
     if ($("#ndql")) $("#ndql").onclick = veNguoiDung;
     if ($("#ra")) $("#ra").onclick = () => app().dangXuat();
