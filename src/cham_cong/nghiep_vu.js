@@ -36,7 +36,10 @@ export const dsBang = thang => DL.dsBang(dauThang(thang));
 
 export const daKhoa = S => S.bang.trang_thai === 'da_xac_nhan';
 export const suaDuoc = S => !daKhoa(S) && (S.quyen.cham || S.quyen.xac_nhan);
-export const chamAbcDuoc = S => !daKhoa(S) && S.quyen.xac_nhan;
+// 2.17.0: chấm ABC theo quyền riêng (trưởng khoa/phòng hoặc người được giao); điểm ABC chỉ người của khoa/phòng thấy.
+export const chamAbcDuoc = S => !daKhoa(S) && !!(S.quyen.abc ?? S.quyen.xac_nhan);
+export const xemAbc = S => !!(S.quyen.xem_abc ?? true);
+export const moLaiDuoc = S => daKhoa(S) && !!S.quyen.xac_nhan;
 export const kyHieuChon = S => S.dm.ky_hieu.filter(k => k.hoat_dong);
 
 // ---------- Công một ô ----------
@@ -235,11 +238,35 @@ export function trangLamThem(S) {
   const ky = dong(); ky[1] = { v: 'TRƯỞNG KHOA', s: 9 }; ky[cTong] = { v: 'LẬP BẢNG', s: 9 }; r.push(ky);
   return { ten: 'Làm thêm ' + S.khoa.ten, rows: r, merges, cols: [5, 26, ...S.ngay.map(() => 4.6), 10, 8, 10] };
 }
+// Trang "Xét ABC" một khoa/phòng để trình ký.
+export function trangAbc(S) {
+  const w = 8, r = [], merges = [], dong = () => Array.from({ length: w }, () => null), t = pd(S.bang.thang), ts = S.ts;
+  [['CÔNG TY TNHH MTV CAO SU DẦU TIẾNG', 4], ['BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG', 4], ['BẢNG XÉT ABC', 6],
+    [`Tháng ${p2(t.getMonth() + 1)} Năm ${t.getFullYear()}`, 7], ['Khoa/Phòng: ' + S.khoa.ten, 4]].forEach(([v, s], i) => {
+    const d = dong(); d[0] = { v, s }; r.push(d); if (s !== 4) merges.push(`A${i + 1}:${tenCot(w - 1)}${i + 1}`);
+  });
+  const h = dong();
+  ['TT', 'HỌ TÊN', `CHẤP HÀNH (${so(+ts.diem_chap_hanh)})`, `CHUYÊN MÔN (${so(+ts.diem_chuyen_mon)})`, `CHUYÊN CẦN (${so(+ts.diem_chuyen_can)})`, 'TỔNG', 'HẠNG', 'GHI CHÚ']
+    .forEach((v, i) => { h[i] = { v, s: 1 }; });
+  r.push(h);
+  S.nguoi.forEach((n, i) => {
+    const a = abcNguoi(S, n), d = dong();
+    [i + 1, n.ho_ten, a.chapHanh ?? '', a.chuyenMon ?? '', a.chuyenCan, a.tong ?? '', a.hang, a.ghiChu].forEach((v, k) => { d[k] = { v, s: k === 1 || k === 7 ? 3 : 2 }; });
+    r.push(d);
+  });
+  r.push(dong());
+  const ky = dong(); ky[1] = { v: 'TRƯỞNG KHOA', s: 9 }; ky[6] = { v: 'LẬP BẢNG', s: 9 }; r.push(ky);
+  return { ten: 'ABC ' + S.khoa.ten, rows: r, merges, cols: [5, 26, 13, 13, 13, 8, 14, 24] };
+}
 export const tenTep = (S, toanVien) => `Bang cham cong ${toanVien ? 'toan vien' : S.khoa.ten} ${tenThang(S.bang.thang).replace('/', '-')}.xlsx`;
-// Một khoa: trang chấm công + trang làm thêm giờ (nếu có). Toàn viện: mỗi khoa các trang như vậy.
+// Một khoa: trang chấm công + trang làm thêm giờ (nếu có) + trang xét ABC (nếu được thấy). Toàn viện: mỗi khoa các trang như vậy.
 export function xuatExcel(dsS) {
   const trang = [];
-  dsS.forEach(S => { trang.push(trangChamCong(S)); if (S.nguoi.some(n => lamThemNguoi(S, n).gio)) trang.push(trangLamThem(S)); });
+  dsS.forEach(S => {
+    trang.push(trangChamCong(S));
+    if (S.nguoi.some(n => lamThemNguoi(S, n).gio)) trang.push(trangLamThem(S));
+    if (S.quyen.xem_abc === true && S.nguoi.length) trang.push(trangAbc(S));
+  });
   return dungXlsx(trang);
 }
 // Toàn viện: mở lần lượt từng khoa (mỗi khoa 1 lượt hỏi) rồi dựng 1 tệp.

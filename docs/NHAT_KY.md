@@ -2,6 +2,35 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.17.0 (23/12/2026)
+
+**Tách đội hộ lý thuê ngoài khỏi phòng TCHC.** Anh Linh 23/12: "tui ko quản nhân viên hộ lý, tui thuê ngoài cái team đó"; chốt 5 điểm.
+- Đơn vị mới HỘ LÝ THUÊ NGOÀI. Chuyển 5 người của đội (công ty Nano, có từ 2.4.0, không tài khoản) sang: Bùi Thị Diễm Hương, Huỳnh Thị Thu Sương, Lâm Phước Hậu, Nguyễn Ngọc Thảo Trang, Nguyễn Thị Ngọc Lan.
+- Không chấm công trên app: đơn vị không có trong danh sách Chấm công; các dòng của đội trên bảng công phòng TCHC đang chấm bỏ đi (đã lưu lại).
+- Lịch trực giữ nguyên: đội vẫn có tên ở Giặt đồ (Hấp sấy).
+- Không có trong giao việc và phát tin: không có trong danh sách người nhận việc, danh sách khoa/phòng của giao việc, thông báo, lịch công tác; máy chủ chặn giao việc cho đơn vị thuê ngoài. Màn Người dùng & phân quyền vẫn thấy đơn vị để chuyển người.
+- Đơn nghỉ, đổi trực: đơn vị không có trưởng bộ phận nên app không lập, không duyệt cho đội; bên thầu tự lo.
+
+**Chấm điểm ABC theo khoa/phòng.** Anh Linh 23/12: "ABC chỉ chấm đc cho phòng mình, in file excel trình ký sếp"; "trưởng khoa phòng xác nhận là khóa luôn, cần mở ra chỉ trưởng khoa phòng mở ra đc".
+- Quyền mới Chấm điểm ABC (theo khoa/phòng). Cấp chị Lê Thanh Thảo (phòng TCHC), chị Đinh Thị Thu Hiền (phòng TCKT). Trưởng khoa/phòng vẫn chấm như trước.
+- Điểm ABC chỉ người chấm công, chấm ABC, xác nhận của chính khoa/phòng đó thấy. Quyền Chấm công toàn viện chỉ xem, xuất bảng công để đối chiếu: không thấy thẻ Xét ABC của khoa khác, máy chủ không gửi điểm.
+- Xuất Excel thêm trang "Xét ABC" (chấp hành, chuyên môn, chuyên cần, tổng, hạng, ghi chú; chỗ ký Trưởng khoa, Lập bảng) để trình ký. Xuất toàn viện không có trang ABC của khoa khác.
+- Mở lại bảng đã xác nhận: chỉ trưởng khoa/phòng (trước đây phòng TCKT cũng mở được).
+
+**Cấp quyền ngay trong ngày (không chờ bản này):** chị Thảo chấm công phòng TCHC (11:08), chị Thu Hiền chấm công phòng TCKT (11:30), cả hai quyền Ngày lễ (11:19). Thử chấm bằng chính tài khoản hai chị: nhập ô, làm thêm giờ đạt, phần thử đã hoàn tác.
+
+**Đối chiếu bảng công với lịch trực**: `tools/doi_chieu_cong_lich.sql` (chỉ đọc, tự ROLLBACK). Dựng lại công mong đợi từ lịch trực, đơn nghỉ đã duyệt, ngày bù (không dùng hàm tính công của app), so từng ô với bảng công từng khoa/phòng; liệt kê ô lệch, ô sửa tay khác lịch, ô ghi trực mà lịch không có ca, ca của người không có bảng công.
+
+**CSDL** (`supabase/sql/2.17.0_ho_ly_thue_ngoai.sql`, rồi `supabase/sql/2.17.0_quyen_abc.sql`)
+- Cột `khoa_phong.thue_ngoai` (thuộc tính đơn vị, không thêm cột vào `nguoi_dung`). `ds_khoa()` bỏ đơn vị thuê ngoài; `nguoi_dung_ds()` đọc thẳng `khoa_phong`; `viec_form`, `giao_viec`, `nguoi_nhan_thong_bao`, `bang_cong_ds`, `bang_cong_mo` lọc hoặc chặn đơn vị thuê ngoài.
+- Quyền `cham_abc`; `quyen_bang_cong` thêm `abc`, `xem_abc`; `kiem_sua_bang_cong` thêm vai `abc`; `bang_cong_ghi_abc` theo vai `abc`; `bang_cong_mo` chỉ gửi điểm ABC khi `xem_abc`; `bang_cong_mo_lai` chỉ trưởng khoa/phòng.
+- Sửa hàm bằng cách lấy định nghĩa đang chạy rồi thay đúng đoạn, Phần 0 đếm từng đoạn phải đúng 1 chỗ, sai thì dừng. Định nghĩa cũ ở `sao_luu_ham_2170`, `sao_luu_ham_2170b`; khoa cũ của 5 người ở `sao_luu_ho_ly_2170`; dòng bảng công bỏ đi ở `sao_luu_cong_2170`.
+- Chạy thử trên CSDL thử dựng theo 2.16.1: hai tệp đạt; HOÀN TÁC đưa định nghĩa hàm, khoa của 5 người, danh mục quyền về đúng như trước (so md5).
+
+**Kiểm thử**: `tests/v2170.test.js` (25 mục).
+
+**Quay lại**: HOÀN TÁC ở cuối `2.17.0_quyen_abc.sql` rồi `2.17.0_ho_ly_thue_ngoai.sql`; đưa main về 084fe0b (2.16.1).
+
 ## 2.16.1 (23/12/2026, sửa gấp)
 
 **Sửa lỗi**
@@ -18,7 +47,7 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
 **Quay lại**: chép lại 4 hàm cũ từ bản sao lưu, khởi động lại functions; đưa main về commit trước đợt này (0dbc5fa, bản 2.16.0).
 
-## 2.16.0 (23/12/2026, SQL lên lúc 08:39; gộp đợt với 2.15.1)
+## 2.16.0 (23/12/2026, SQL lên lúc 08:39, app 08:45, 2.16.0b 08:53; gộp đợt với 2.15.1)
 
 **Phân hệ Chấm công cho các khoa phòng.** Căn cứ QĐ 62/QĐ-BVĐK 14/07/2026, thông báo ký hiệu chấm công từ 01/10/2026, QĐ 440/QĐ-CSDT (ABC, dùng tạm tới khi có QĐ 813). Anh Linh chốt 10 điểm (22/12) và trả lời 8 câu (23/12).
 - Thêm mục Chấm công (Tài khoản › Chức năng): bảng tháng theo khoa/phòng, ngày 1–31 có thứ, ô T7, CN, lễ tô nền; cột Số công, Số giờ (người chấm theo giờ), 24/24, 12/24, NV, P; hàng Cộng.

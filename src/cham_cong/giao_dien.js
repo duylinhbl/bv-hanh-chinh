@@ -33,8 +33,9 @@ async function napLai(giuO) {
 }
 
 function veMan() {
-  const S = C.S, q = S.quyen, the = C.the === 'dm' && !(q.toan_vien || q.ngay_le) ? (C.the = 'cong') : C.the;
-  const ks = C.ds.khoa, the4 = TEN_THE.filter(([k]) => k !== 'dm' || q.toan_vien || C.ds.quyen.ngay_le);
+  const S = C.S, q = S.quyen;
+  const ks = C.ds.khoa, the4 = TEN_THE.filter(([k]) => (k !== 'dm' || q.toan_vien || C.ds.quyen.ngay_le) && (k !== 'abc' || NV.xemAbc(S)));
+  const the = the4.some(([k]) => k === C.the) ? C.the : (C.the = 'cong');
   khung().innerHTML = `<div class="card cc-dau">
     <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
       <h3 style="margin:0">Bảng chấm công</h3>
@@ -46,7 +47,7 @@ function veMan() {
   </div><div id="cco"></div><div id="ccnd"></div>
   <div class="row cc-nut" style="gap:8px;flex-wrap:wrap;margin:10px 0">
     ${q.xac_nhan && !NV.daKhoa(S) ? `<button id="ccxn">${ic('xong', 'Xác nhận bảng công')}</button>` : ''}
-    ${NV.daKhoa(S) && (q.xac_nhan || q.toan_vien) ? `<button class="sec" id="ccml">${ic('hoan-tac', 'Mở lại')}</button>` : ''}
+    ${NV.moLaiDuoc(S) ? `<button class="sec" id="ccml">${ic('hoan-tac', 'Mở lại')}</button>` : ''}
     <button class="sec" id="ccx">${ic('tai-ve', 'Xuất Excel')}</button>
     ${q.toan_vien && ks.length > 1 ? `<button class="sec" id="ccxt">${ic('tai-ve', 'Xuất toàn viện')}</button>` : ''}</div>`;
   $('#cctr').onclick = () => { C.thang = NV.thangTruoc(C.thang); ve(); };
