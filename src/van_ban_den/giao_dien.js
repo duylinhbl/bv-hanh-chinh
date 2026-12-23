@@ -27,7 +27,7 @@ function veMan() {
     ${g ? `<div class="mut" style="margin-top:4px">${g.loi ? `<span style="color:#b91c1c">${ic('canh-bao')} Lấy văn bản iOffice lỗi lúc ${gioVN(g.luc)}</span>` : `Lấy từ iOffice tập đoàn lúc ${gioVN(g.luc)}`}</div>` : ''}
     <div class="chon2 vbd-the" role="tablist" aria-label="Văn bản đến" style="grid-template-columns:repeat(${the.length},1fr);margin-top:8px">${the.map(t =>
       `<button role="tab" aria-selected="${t.ma === C.the}" class="${t.ma === C.the ? 'on' : ''}" data-the="${t.ma}">${t.ten}${t.so ? ` (${t.so})` : ''}</button>`).join('')}</div>
-    <div class="row" style="gap:6px;margin-top:8px"><input id="vbdtim" type="search" placeholder="Số ký hiệu, trích yếu, số đến" value="${esc(C.tim)}" style="flex:1" aria-label="Tìm văn bản"><button class="sec" id="vbdtk">${ic('tim', 'Tìm')}</button></div></div>
+    <div class="row" style="gap:6px;margin-top:8px"><input id="vbdtim" type="search" placeholder="Tìm văn bản" value="${esc(C.tim)}" style="flex:1" aria-label="Tìm văn bản"><button class="sec" id="vbdtk">${ic('tim', 'Tìm')}</button></div></div>
   <div id="vbdds">${r.ds.map(dong).join('') || '<div class="card"><p class="mut">Không có văn bản.</p></div>'}</div>
   ${tt > 1 ? `<div class="row" style="justify-content:center;gap:10px;margin:10px 0"><button class="sec" id="vbdtr"${C.trang <= 1 ? ' disabled' : ''} aria-label="Trang trước">‹</button><span>Trang ${C.trang}/${tt}</span><button class="sec" id="vbdsa"${C.trang >= tt ? ' disabled' : ''} aria-label="Trang sau">›</button></div>` : ''}`;
   $$('[data-the]').forEach(b => b.onclick = () => { C.the = b.dataset.the; C.trang = 1; ve(); });
