@@ -115,6 +115,8 @@ const BANG = () => ({ bang: { id: 'b1', thang: '2026-10-01', den: '2026-10-31', 
   kiem(/if p_vai = 'xac_nhan' and not/.test(sql) && /Bảng công đã xác nhận, muốn sửa thì mở lại/.test(sql), 'chỉ trưởng khoa xác nhận, chấm ABC; bảng xác nhận thì khóa');
   kiem(/-- HOÀN TÁC/.test(sql) && /drop table public\.bang_cong_abc/.test(sql) && /Phần 5: chạy thử đạt/.test(sql), 'có chạy thử tự lùi và HOÀN TÁC');
   kiem(!/khan|, true\);\s*$/m.test(sql.split('bang_cong_xac_nhan')[1].split('end $f$')[0]), 'thông báo xác nhận bảng công gửi thường, không Khẩn');
+  const b = doc('supabase/sql/2.16.0b_index_dm_ca_cong.sql');
+  kiem(/create index dm_ca_cong_ky_hieu_ma_idx on public\.dm_ca_cong\(ky_hieu_ma\)/.test(sql) && /create index if not exists dm_ca_cong_ky_hieu_ma_idx/.test(b) && /HOÀN TÁC/.test(b), 'khóa ngoại dm_ca_cong.ky_hieu_ma có index (kiem_thu A7), 2.16.0b chạy lại không lỗi');
   console.log('Màn hình');
   const g = doc('src/cham_cong/giao_dien.js'), tk = doc('src/tai_khoan/giao_dien.js'), kg = doc('src/khung/giao_dien.js');
   kiem(/'Chấm công'/.test(tk) && /veTab\('cc'\)/.test(tk) && /cc:\(\)=>mo\(\['chamcong\.js'\]/.test(kg) && /tab==='cc'&&!thayChamCong\(me\)/.test(kg), 'mở từ Chức năng, chặn người không có quyền');

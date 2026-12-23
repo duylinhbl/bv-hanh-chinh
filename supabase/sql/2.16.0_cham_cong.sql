@@ -111,6 +111,7 @@ create table public.dm_ca_cong (
 );
 comment on table public.dm_ca_cong is 'Ca trực trên lịch đổi thành ô chấm công: ký hiệu (trống = trực ngoại viện, ngày làm việc ghi X), phiên 24/24, 12/24, NV, ngày bù hôm sau';
 create unique index dm_ca_cong_vi_tri_uq on public.dm_ca_cong(vi_tri_id, coalesce(thu_tu, -1));
+create index dm_ca_cong_ky_hieu_ma_idx on public.dm_ca_cong(ky_hieu_ma);   -- 2.16.0b: kiem_thu A7 (khóa ngoại có index)
 insert into public.dm_ca_cong(vi_tri_id, thu_tu, ky_hieu_ma, phien, co_bu, cong_rieng_t7, cong_rieng_cn)
 select v.id, m.thu_tu, m.kh, m.phien, m.bu, m.t7, m.cn from (values
   ('lanh_dao', null::smallint, 'I', '24', true, null::numeric, null::numeric),

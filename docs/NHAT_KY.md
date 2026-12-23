@@ -2,7 +2,7 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 2.16.0 (23/12/2026, chưa đưa lên; gộp đợt với 2.15.1)
+## 2.16.0 (23/12/2026, SQL lên lúc 08:39; gộp đợt với 2.15.1)
 
 **Phân hệ Chấm công cho các khoa phòng.** Căn cứ QĐ 62/QĐ-BVĐK 14/07/2026, thông báo ký hiệu chấm công từ 01/10/2026, QĐ 440/QĐ-CSDT (ABC, dùng tạm tới khi có QĐ 813). Anh Linh chốt 10 điểm (22/12) và trả lời 8 câu (23/12).
 - Thêm mục Chấm công (Tài khoản › Chức năng): bảng tháng theo khoa/phòng, ngày 1–31 có thứ, ô T7, CN, lễ tô nền; cột Số công, Số giờ (người chấm theo giờ), 24/24, 12/24, NV, P; hàng Cộng.
@@ -15,11 +15,11 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - Trưởng khoa/phòng xác nhận bảng tháng: bảng khóa, phòng TCKT nhận thông báo; trưởng khoa hoặc TCKT mở lại được.
 - Phòng TCKT xem mọi khoa, xuất Excel một khoa hoặc toàn viện (mỗi khoa một trang chấm công, một trang làm thêm giờ) theo mẫu chung khoa Nội; sửa nhóm chấm công, chấm theo giờ, số công, ngưỡng hạng, tham số. Phòng TCHC nhập ngày lễ. Anh Linh, chị Thảo chỉ thấy phòng mình.
 
-**CSDL**: `supabase/sql/2.16.0_cham_cong.sql`. 13 bảng mới (danh mục `dm_ky_hieu_cong`, `dm_nhom_cong`, `dm_nhom_cong_ky_hieu`, `dm_ca_cong`, `dm_loai_nghi_ky_hieu`, `dm_ngay_le`, `dm_hang_abc`, `dm_tham_so_cong`; dữ liệu `cham_cong_nguoi`, `bang_cong`, `bang_cong_o`, `bang_cong_lam_them`, `bang_cong_abc`), không thêm cột vào `nguoi_dung`. 4 quyền: Chấm công, Xác nhận bảng công (theo khoa), Chấm công toàn viện (cấp trưởng/phụ trách phòng TCKT), Ngày lễ (cấp trưởng/phụ trách phòng TCHC). Bảng khóa đọc ghi trực tiếp, chỉ qua hàm có kiểm quyền.
+**CSDL**: `supabase/sql/2.16.0_cham_cong.sql` (sao lưu trước khi chạy: /srv/qlhc/chuyen/2160/), `supabase/sql/2.16.0b_index_dm_ca_cong.sql` (index khóa ngoại dm_ca_cong.ky_hieu_ma; kiem_thu A7 báo thiếu sau khi chạy 2.16.0). 13 bảng mới (danh mục `dm_ky_hieu_cong`, `dm_nhom_cong`, `dm_nhom_cong_ky_hieu`, `dm_ca_cong`, `dm_loai_nghi_ky_hieu`, `dm_ngay_le`, `dm_hang_abc`, `dm_tham_so_cong`; dữ liệu `cham_cong_nguoi`, `bang_cong`, `bang_cong_o`, `bang_cong_lam_them`, `bang_cong_abc`), không thêm cột vào `nguoi_dung`. 4 quyền: Chấm công, Xác nhận bảng công (theo khoa), Chấm công toàn viện (cấp trưởng/phụ trách phòng TCKT), Ngày lễ (cấp trưởng/phụ trách phòng TCHC). Bảng khóa đọc ghi trực tiếp, chỉ qua hàm có kiểm quyền.
 **Kiểm thử**: `tests/v2160.test.js` (số công theo bảng mẫu, làm thêm, ABC, lớp dữ liệu 1 lượt hỏi, tệp Excel đọc lại được, kiểm tĩnh SQL); Phần 5 tệp SQL chạy thử trên khoa thật tháng 2099 (bù sau CN, sau lễ, không bù sau thứ Sáu, ô sửa tay giữ, xác nhận khóa, người khoa khác không mở được) rồi tự lùi.
 **Quay lại**: chạy khối HOÀN TÁC cuối tệp SQL (xóa dữ liệu chấm công đã nhập), rồi đưa main về bản 2.15.1.
 
-## 2.15.1 (22/12/2026, chưa đưa lên)
+## 2.15.1 (23/12/2026, SQL lên lúc 08:39 cùng 2.16.0)
 
 **Thông báo đơn nghỉ và đổi trực không đánh dấu Khẩn.** Anh Linh 22/12: "ghi chữ khẩn dô chi dạ? mọi thứ khi đổi ok rồi, ko cần ghi khẩn đâu"; "chỗ duyệt nghỉ phép, đâu cần ghi khẩn đâu"; sau đó bỏ luôn ở đổi trực giữa hai người.
 - 6 thông báo của đơn nghỉ (chờ duyệt, chờ KHTH xác nhận, không được duyệt, KHTH không đồng ý, lịch trực đã điều chỉnh) gửi thường, không Khẩn. Luồng duyệt, xác nhận giữ nguyên.
