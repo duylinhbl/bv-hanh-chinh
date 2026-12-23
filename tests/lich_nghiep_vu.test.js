@@ -92,9 +92,15 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   let loiD = ''; try { await NV.xuLyDoi('d1', 'd1'); } catch (e) { loiD = e.message; }
   kiem(sb.goi.length === 1 && sb.goi[0].ten === 'khth_duyet_doi' && sb.goi[0].p.p_dong_y === true && /không hợp lệ/.test(loiD), '2.5.0: KHTH duyệt gọi khth_duyet_doi; bước duyệt cũ của trưởng khoa không còn');
   sb = sbGia({ 'rpc:tao_doi_truc': { data: 'x', error: null } }); MC.datMayChu(sb);
-  await NV.guiDoi(`${N}|2|0`, 'binh', '', 'việc nhà');
+  await NV.guiDoi(`${N}|2|0`, 'binh', NV.CA_TRUC_THAY, 'việc nhà');
   const td2 = sb.goi[0].p;
-  kiem(td2.p_vt_a === 2 && td2.p_tt_a === 0 && td2.p_ngay_b === null && td2.p_ly_do === 'việc nhà', 'gửi đổi trực không trả ca: ca nhận lại để trống');
+  kiem(td2.p_vt_a === 2 && td2.p_tt_a === 0 && td2.p_ngay_b === null && td2.p_ly_do === 'việc nhà', 'gửi đổi trực chọn "trực thay": không trả ca');
+  sb = sbGia({ 'rpc:tao_doi_truc': { data: 'x', error: null } }); MC.datMayChu(sb);
+  let loiC = ''; try { await NV.guiDoi(`${N}|2|0`, 'binh', '', ''); } catch (e) { loiC = e.message; }
+  kiem(loiC === 'Chọn ca nhận lại' && sb.goi.length === 0, '2.18.1: chưa chọn ca nhận lại thì không gửi (không mặc định trực thay)');
+  await NV.guiDoi(`${N}|2|0`, 'binh', '2026-12-25|2|1', '');
+  const td3 = sb.goi[0].p;
+  kiem(td3.p_ngay_b === '2026-12-25' && td3.p_vt_b === 2 && td3.p_tt_b === 1, '2.18.1: đổi chéo một đề nghị, gửi kèm ca của người kia');
 
   console.log('Lịch công tác — tách chữ dán nhanh');
   const r = CT.phanTich('Họp giao ban 8h-9h30 ngày 12/11 tại phòng họp A. Thành phần: BS Quốc, DS Thành, KHTH', '2026-11-01');

@@ -366,9 +366,13 @@ export async function chepTuKyTruoc(ky) {
   return chepLich(await moKy(truoc), truoc.tu_ngay, ky.tu_ngay, ky.den_ngay);
 }
 export const caSapToi = nguoiId => DL.caSapToi(nguoiId, homNay());
+// 2.18.1: đổi chéo là mặc định (anh Linh 23/12: "a trực 24 đổi b trực 25 thì 2 bạn này đổi cho nhau"): phải chọn ca nhận lại,
+// hoặc chọn rõ "trực thay" (CA_TRUC_THAY). Một đề nghị đổi cả hai ca; không gửi đề nghị ngược lại.
+export const CA_TRUC_THAY = 'thay';
 export function guiDoi(caA, nguoiB, caB, lyDo) {
   if (!nguoiB) throw new Error('Chọn người đổi');
-  const [ng, vt, tt] = caA.split('|'), c = caB ? caB.split('|') : [null, null, null];
+  if (!caB) throw new Error('Chọn ca nhận lại');
+  const [ng, vt, tt] = caA.split('|'), c = caB !== CA_TRUC_THAY ? caB.split('|') : [null, null, null];
   return DL.taoDoi({ p_ngay_a: ng, p_vt_a: +vt, p_tt_a: +tt, p_nguoi_b: nguoiB, p_ngay_b: c[0], p_vt_b: c[1] ? +c[1] : null, p_tt_b: c[2] ? +c[2] : null, p_ly_do: lyDo });
 }
 // ma: b1/b0 d1/d0 k1/k0 h (xem hanhDongDoi).

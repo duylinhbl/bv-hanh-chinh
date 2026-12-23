@@ -520,9 +520,11 @@
     return chepLich(await moKy(truoc), truoc.tu_ngay, ky.tu_ngay, ky.den_ngay);
   }
   var caSapToi2 = (nguoiId) => caSapToi(nguoiId, homNay());
+  var CA_TRUC_THAY = "thay";
   function guiDoi(caA, nguoiB, caB, lyDo) {
     if (!nguoiB) throw new Error("Chọn người đổi");
-    const [ng, vt, tt] = caA.split("|"), c = caB ? caB.split("|") : [null, null, null];
+    if (!caB) throw new Error("Chọn ca nhận lại");
+    const [ng, vt, tt] = caA.split("|"), c = caB !== CA_TRUC_THAY ? caB.split("|") : [null, null, null];
     return taoDoi({ p_ngay_a: ng, p_vt_a: +vt, p_tt_a: +tt, p_nguoi_b: nguoiB, p_ngay_b: c[0], p_vt_b: c[1] ? +c[1] : null, p_tt_b: c[2] ? +c[2] : null, p_ly_do: lyDo });
   }
   var xuLyDoi2 = (ma, id, yKien) => xuLyDoi(ma[0], id, ma[1] === "1", yKien);
@@ -685,7 +687,8 @@
     let luot = 0;
     const caB = async () => {
       const b = $("#nb").value, l = ++luot;
-      $("#cb").innerHTML = '<option value="">Không trả ca (nhờ trực thay)</option>';
+      const thay = `<option value="${CA_TRUC_THAY}">Không đổi lại (trực thay)</option>`;
+      $("#cb").innerHTML = '<option value="">— Chọn —</option>' + thay;
       if (!b) return;
       let ds = [];
       try {
@@ -694,7 +697,7 @@
         return toast("Lỗi: " + e.message);
       }
       if (l !== luot || !$("#cb")) return;
-      $("#cb").innerHTML += ds.map((r) => `<option value="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}">${thuNgay(r.ngay)} · ${esc(moTaCa(r.vi_tri_id, r.thu_tu))}</option>`).join("");
+      $("#cb").innerHTML = '<option value="">— Chọn —</option>' + ds.map((r) => `<option value="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}">${thuNgay(r.ngay)} · ${esc(moTaCa(r.vi_tri_id, r.thu_tu))}</option>`).join("") + thay;
     };
     const dien = (q) => {
       const l = nguoiDoiDuoc(q, me);
@@ -709,6 +712,7 @@
     $("#gd").onclick = async () => {
       const nguoiB = $("#nb").value, caNhan = $("#cb").value, lyDo = $("#ld").value;
       if (!nguoiB) return $("#loi").textContent = "Chọn người đổi";
+      if (!caNhan) return $("#loi").textContent = "Chọn ca nhận lại";
       $("#gd").disabled = true;
       try {
         await guiDoi(key, nguoiB, caNhan, lyDo);

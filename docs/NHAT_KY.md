@@ -8,6 +8,10 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - Nút Duyệt và hàm duyệt dùng chung luật người duyệt của đơn: trưởng bộ phận của khoa/phòng trừ người nghỉ; không có ai mới đến Quản trị. Thông báo đơn mới đã theo luật này từ 2.14.0.
 - Quản trị vẫn xem được đơn như trước.
 
+**Đổi trực: một đề nghị là hai ca đổi cho nhau.** Anh Linh 23/12: "a trực 24 đổi b trực 25 thì 2 bạn này đổi cho nhau chứ nhỉ? Chứ sao a bấm đổi b rồi b đồng ý xong lại phải đổi ngược lại". Máy chủ đã đổi cả hai ca trong một đề nghị từ 2.5.0, nhưng ô "Ca nhận lại" để sẵn "Không trả ca (nhờ trực thay)", nên bấm gửi luôn là thành nhờ trực thay, phải gửi thêm một đề nghị ngược lại.
+- Ô "Ca nhận lại" để trống, phải chọn: một ca của người kia (đổi chéo, B đồng ý và phòng KHTH duyệt thì hai ca đổi cùng lúc) hoặc "Không đổi lại (trực thay)". Chưa chọn thì app báo "Chọn ca nhận lại".
+- Bảng công tính lại theo lịch trực sau khi đổi như trước.
+
 **CSDL** (`supabase/sql/2.18.1_duyet_don_nghi.sql`): sửa `lich_truc_mo` (cờ `duyet_duoc`) và `duyet_don_nghi`; định nghĩa cũ ở `sao_luu_ham_2181`; HOÀN TÁC ở cuối tệp.
 
 ## 2.18.0 (23/12/2026; đưa lên một lượt cùng 2.17.0)

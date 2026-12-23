@@ -123,12 +123,13 @@ function formDoi(key) {
   let luot = 0;
   const caB = async () => {
     const b = $('#nb').value, l = ++luot;
-    $('#cb').innerHTML = '<option value="">Không trả ca (nhờ trực thay)</option>';
+    const thay = `<option value="${NV.CA_TRUC_THAY}">Không đổi lại (trực thay)</option>`;
+    $('#cb').innerHTML = '<option value="">— Chọn —</option>' + thay;
     if (!b) return;
     let ds = [];
     try { ds = await NV.caSapToi(b); } catch (e) { return toast('Lỗi: ' + e.message); }
     if (l !== luot || !$('#cb')) return;   // đã chọn người khác / đã rời màn
-    $('#cb').innerHTML += ds.map(r => `<option value="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}">${thuNgay(r.ngay)} · ${esc(NV.moTaCa(r.vi_tri_id, r.thu_tu))}</option>`).join('');
+    $('#cb').innerHTML = '<option value="">— Chọn —</option>' + ds.map(r => `<option value="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}">${thuNgay(r.ngay)} · ${esc(NV.moTaCa(r.vi_tri_id, r.thu_tu))}</option>`).join('') + thay;
   };
   const dien = q => {
     const l = NV.nguoiDoiDuoc(q, me);
@@ -141,6 +142,7 @@ function formDoi(key) {
   $('#gd').onclick = async () => {
     const nguoiB = $('#nb').value, caNhan = $('#cb').value, lyDo = $('#ld').value;   // đọc hết ô trước khi chờ máy chủ
     if (!nguoiB) return $('#loi').textContent = 'Chọn người đổi';
+    if (!caNhan) return $('#loi').textContent = 'Chọn ca nhận lại';
     $('#gd').disabled = true;
     try { await NV.guiDoi(key, nguoiB, caNhan, lyDo); }
     catch (e) { if ($('#gd')) { $('#gd').disabled = false; $('#loi').textContent = e.message; } return; }
