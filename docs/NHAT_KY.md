@@ -2,7 +2,9 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 2.18.2 (23/12/2026, chưa đưa lên)
+## 2.18.2 (23/12/2026, lên máy chủ 20:06–20:11)
+
+Đã lên: SQL chạy thật 20:06:56, LibreOffice 24.2.7.2, lịch bật lại 20:08:32, app 20:11 (sw.js 2.18.2). 70/71 tệp có bản xem (9 tệp Word, Excel đổi sang PDF), 0 lỗi đổi. Bảng công T12 khớp lịch trực, 0 lệch. loi_app 20:11–20:26: 0 lỗi. Hồ sơ, sao lưu ở /srv/qlhc/chuyen/2182/. Bộ lọc: 40/70 tệp là ảnh quét (không có chữ), 20 PDF có chữ không có mục Nơi nhận, không tệp nào phông TCVN3/VNI; 58 văn bản vẫn vào Mới.
 
 **Văn bản đến: bấm tệp là xem ngay trong app; sửa bộ lọc Nơi nhận.** Anh Linh 23/12 19:23 đồng ý: bấm vào tệp là mở xem ngay trong app, giống iOffice công ty; PDF hiện thẳng, Word, Excel đời cũ máy chủ đổi sẵn sang PDF để xem, vẫn có nút tải bản gốc. Bản 2.18.1 lên 19:21 thì 27/28 văn bản lọc ra "không đọc được" (vào Mới hết).
 - Bấm tên tệp: mở bộ xem trong app, vẽ từng trang PDF (pdf.js), xem được trên Android, iPhone và máy tính; mở lại trong phiên không tải lại. Nút Tải bản gốc riêng. Chi tiết việc giao từ văn bản đến dùng cùng bộ xem.
