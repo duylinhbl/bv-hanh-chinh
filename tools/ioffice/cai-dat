@@ -6,7 +6,7 @@ set -euo pipefail
 [ "$(id -u)" = 0 ] || { echo "Cần sudo"; exit 1; }
 NGUON="$(cd "$(dirname "$0")" && pwd)"; D=/srv/qlhc/ioffice
 install -d -m 700 -o root -g root "$D"
-for f in lay_van_ban.py ioffice_doc.py nghiep_vu.py qlhc_ghi.py dat-mk-ioffice; do install -m 700 -o root -g root "$NGUON/$f" "$D/$f"; done
+for f in lay_van_ban.py ioffice_doc.py nghiep_vu.py qlhc_ghi.py do_cau_truc.py dat-mk-ioffice; do install -m 700 -o root -g root "$NGUON/$f" "$D/$f"; done
 [ -f "$D/bi-mat.env" ] || { echo "Chưa có tài khoản iOffice: chạy sudo $D/dat-mk-ioffice"; exit 1; }
 if [ ! -f "$D/qlhc.env" ]; then
   ENV=$(grep -l '^SERVICE_ROLE_KEY=' /srv/qlhc/.env /srv/qlhc/*/.env /srv/qlhc/*/docker/.env 2>/dev/null | head -1 || true)
