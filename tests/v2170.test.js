@@ -48,12 +48,18 @@ const BANG = () => ({ bang: { id: 'b1', thang: '2026-10-01', den: '2026-10-31', 
   console.log('Tệp Excel');
   const txt = x => new TextDecoder().decode(x);
   const t1 = txt(NV.xuatExcel([thao])), t2 = txt(NV.xuatExcel([mo({ cham: false, xac_nhan: false, abc: false, xem_abc: false, toan_vien: true })]));
-  kiem(/<sheet name="ABC KHOA NỘI"/.test(t1) && /BẢNG XÉT ABC/.test(t1), 'người của khoa/phòng: có trang Xét ABC để trình ký');
-  kiem(!/<sheet name="ABC /.test(t2) && !/BẢNG XÉT ABC/.test(t2), 'xuất toàn viện: không có trang ABC khoa khác');
-  const a = NV.trangAbc(thao), h = a.rows[5].map(c => c && c.v), loc = a.rows.find(r => r[1] && r[1].v === 'Nguyễn Đắc Lộc');
-  kiem(h[0] === 'TT' && h[1] === 'HỌ TÊN' && /CHẤP HÀNH/.test(h[2]) && /CHUYÊN MÔN/.test(h[3]) && /CHUYÊN CẦN/.test(h[4]) && h[5] === 'TỔNG' && h[6] === 'HẠNG', 'trang ABC: chấp hành, chuyên môn, chuyên cần, tổng, hạng');
-  kiem(loc && loc[5].v === 100 && loc[6].v === 'A', 'điểm trong trang ABC khớp màn Xét ABC (100, hạng A)');
-  kiem(a.rows.some(r => r.some(c => c && c.v === 'TRƯỞNG KHOA')) && a.rows.some(r => r.some(c => c && c.v === 'LẬP BẢNG')), 'trang ABC có chỗ ký trưởng khoa, lập bảng');
+  kiem(/<sheet name="ABC KHOA NỘI"/.test(t1) && /BẢNG CHẤM ĐIỂM THI ĐUA VÀ XẾP HẠNG A, B, C, K THÁNG/.test(t1), 'người của khoa/phòng: có trang Xét ABC để trình ký');
+  kiem(!/<sheet name="ABC /.test(t2) && !/BẢNG CHẤM ĐIỂM THI ĐUA/.test(t2), 'xuất toàn viện: không có trang ABC khoa khác');
+  // Theo mẫu "Bảng chấm điểm thi đua và xếp hạng A, B, C, K" (QĐ 440): nhóm 6–7 ngày / 5 ngày, Điều 4, 6, 5 (5 mức), Điều 12, 13, tổng, hạng, ký tên.
+  const a = NV.trangAbc(thao), cot = a.rows.flat().filter(Boolean).map(c => String(c.v)), loc = a.rows.find(r => r[1] && r[1].v === 'Nguyễn Đắc Lộc');
+  kiem(['TT', 'HỌ VÀ TÊN', 'Mã số nhân viên', 'Tổng số điểm', 'XẾP HẠNG', 'Cá nhân ký tên'].every(x => cot.includes(x))
+    && cot.some(x => /^Điều 4/.test(x)) && cot.some(x => /^Điều 6/.test(x)) && cot.some(x => /^Điều 5/.test(x)) && cot.some(x => /^Điều 12/.test(x)) && cot.some(x => /^Điều 13/.test(x)),
+    'trang ABC đủ cột như mẫu: mã số, Điều 4, 6, 5, 12, 13, tổng, hạng, ký tên');
+  kiem(cot.some(x => /^I\/$/.test(x)) && cot.some(x => /6-7 ngày/.test(x)) && cot.some(x => /A từ 93 điểm trở lên/.test(x)), 'nhóm 6–7 ngày/tuần với ngưỡng hạng của nhóm');
+  const aL = NV.abcNguoi(thao, thao.nguoi.find(x => x.id === 'loc'));
+  kiem(loc && loc[3].v === aL.chapHanh && loc[4].v === aL.chuyenCan && loc[5].v === 50 && loc[15].v === aL.tong && loc.slice(16, 21).some(c => c && c.v === aL.hang),
+    'điểm trong trang ABC khớp màn Xét ABC (chuyên môn 50 đánh vào cột 100%)');
+  kiem(cot.includes('GIÁM ĐỐC') && cot.includes('NGƯỜI LẬP BẢNG') && cot.includes('KHOA NỘI'), 'trang ABC có chỗ ký giám đốc, khoa/phòng, người lập bảng');
   const mac = NV.abcNguoi(thao, thao.nguoi.find(x => x.id === 'anh'));
   kiem(mac.chapHanh === 20 && mac.chuyenMon === 50, 'chưa chấm: thực hiện nhiệm vụ để sẵn 20, hoàn thành nhiệm vụ để sẵn 50');
   console.log('Màn hình');
@@ -76,6 +82,21 @@ const BANG = () => ({ bang: { id: 'b1', thang: '2026-10-01', den: '2026-10-31', 
   kiem(/kiem_sua_bang_cong\(p_bang, 'abc'\)/.test(q) && /'xem_abc'/.test(q) && /then '\[\]'::jsonb else coalesce/.test(q), 'chấm ABC theo quyền mới; không được xem thì máy chủ không gửi điểm');
   kiem(/if not \(v_q->>'xac_nhan'\)::boolean then raise exception 'Chỉ trưởng khoa\/phòng mở lại bảng công'/.test(q), 'mở lại: chỉ trưởng khoa/phòng');
   kiem(!/xac_nhan_cong', true/.test(q) && /-- HOÀN TÁC/.test(q) && /Phần 4: chạy thử đạt/.test(q), 'không cấp quyền xác nhận; chạy thử tự lùi; HOÀN TÁC');
+  console.log('Máy chủ: ký hiệu 1/2, mẫu ABC');
+  const m = doc('supabase/sql/2.17.0_abc_mau.sql');
+  kiem(/values \('1\/2', 'Nửa công', 'lam', 0\.5, 0\.5, 0\.5, 0\.5,/.test(m), 'ký hiệu 1/2: nửa công mọi loại ngày');
+  kiem(/'ma_nv', n\.ma_nv\)/.test(m) && /not in \(50, 40, 30, 20, 0\)/.test(m), 'bảng công gửi mã số nhân viên; điểm chuyên môn chỉ 5 mức');
+  kiem(/Chưa chạy 2\.17\.0_quyen_abc\.sql/.test(m) && /-- HOÀN TÁC/.test(m) && /sao_luu_ham_2170c/.test(m), 'đối chiếu trước khi chạy, sao lưu hàm, HOÀN TÁC');
+  kiem(NV.kiemDiem(thao, 20, 40) === null && NV.kiemDiem(thao, 20, 45) !== null && NV.kiemDiem(thao, 21, 50) !== null, 'nghiệp vụ: chuyên môn chỉ 50, 40, 30, 20, 0; chấp hành tối đa 20');
+  kiem(/data-abc="\$\{id\}\|cm"/.test(g) && /NV\.MUC_CM\.map/.test(g) && !/Trừ chuyên cần/.test(g), 'màn Xét ABC: chuyên môn chọn 5 mức; danh mục ký hiệu bỏ cột trừ chuyên cần');
+  console.log('Máy chủ: Ban Giám đốc chấm công ở phòng khác');
+  const b = doc('supabase/sql/2.17.0_khoa_cham_cong.sql');
+  kiem(/add column khoa_cham_cong_id uuid references public\.khoa_phong\(id\)/.test(b) && /create function public\.khoa_cham_cong\(p_nguoi uuid\)/.test(b), 'cột khoa chấm công, hàm khoa_cham_cong');
+  kiem(/\('Bùi Minh Quốc', 'PHÒNG KHTH'\), \('Trần Bích Nữ', 'PHÒNG TCKT'\)/.test(b), 'sếp Quốc ở bảng KHTH, sếp Nữ ở bảng TCKT');
+  kiem(['tinh_bang_cong(uuid)', 'bang_cong_mo(uuid,date)', 'bang_cong_ghi(uuid,jsonb)', 'bang_cong_ghi_lam_them(uuid,jsonb)', 'bang_cong_ghi_abc(uuid,jsonb)', 'bang_cong_ds(date)']
+    .every(f => b.includes("'public." + f + "'")), 'tính, mở, ghi ô, ghi làm thêm, ghi ABC, danh sách bảng đều theo khoa chấm công');
+  kiem(/lịch trực T12 có ca của Bùi Minh Quốc mà bảng KHTH không có ô/.test(b) && /-- HOÀN TÁC/.test(b), 'tự kiểm ca trực lãnh đạo lên công ở bảng KHTH; HOÀN TÁC');
+  kiem(/public\.khoa_cham_cong\(n\.id\)/.test(doc('tools/doi_chieu_cong_lich.sql')), 'đối chiếu công với lịch theo khoa chấm công');
   { const [x, y] = (doc('sw.js').match(/const VS='(\d+)\.(\d+)\.\d+'/) || []).slice(1).map(Number); kiem(x > 2 || (x === 2 && y >= 17), 'phiên bản từ 2.17.0'); }
   ket('v2170 tách hộ lý, quyền ABC');
 })().catch(e => { console.error(e); process.exit(1); });

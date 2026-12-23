@@ -79,7 +79,7 @@ select k.ten khoa, n.ho_ten, m.ngay, m.vi_tri, m.loai, m.kh kh_lich, m.phien phi
        o.ky_hieu_ma kh_cong, o.phien phien_cong, o.nguon,
        (o.ky_hieu_ma is not distinct from m.kh and o.phien is not distinct from m.phien) khop
   from _mong m join nguoi_dung n on n.id = m.nguoi_id
-  join _khoa k on k.id = n.khoa_phong_id
+  join _khoa k on k.id = public.khoa_cham_cong(n.id)
   join bang_cong b on b.khoa_phong_id = k.id and b.thang = (select tu from _th)
   left join bang_cong_o o on o.bang_cong_id = b.id and o.nguoi_id = m.nguoi_id and o.ngay = m.ngay;
 
@@ -110,9 +110,9 @@ select k.ten khoa, n.ho_ten, to_char(o.ngay, 'DD/MM') ngay, o.ky_hieu_ma || coal
 
 \echo ===== 5. Ca trên lịch của người không có bảng công (Ban Giám đốc, đơn vị thuê ngoài, chưa có khoa/phòng)
 select coalesce(k.ten, '(chưa có khoa/phòng)') don_vi, n.ho_ten, count(*) so_ca, string_agg(distinct c.vi_tri, ', ') vi_tri
-  from _ca_ngay c join nguoi_dung n on n.id = c.nguoi_id left join khoa_phong k on k.id = n.khoa_phong_id
+  from _ca_ngay c join nguoi_dung n on n.id = c.nguoi_id left join khoa_phong k on k.id = public.khoa_cham_cong(n.id)
  where c.ngay between (select tu from _th) and (select den from _th)
-   and (n.khoa_phong_id is null or n.khoa_phong_id not in (select id from _khoa))
+   and (public.khoa_cham_cong(n.id) is null or public.khoa_cham_cong(n.id) not in (select id from _khoa))
  group by 1, 2 order by 1, 2;
 
 \echo ===== 6. Đơn nghỉ đã duyệt trong tháng

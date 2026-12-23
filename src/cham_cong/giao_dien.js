@@ -128,9 +128,10 @@ function veOLamThem() {
 function veAbc() {
   const S = C.S, sua = NV.chamAbcDuoc(S), ts = S.ts;
   const o = (id, cot, v, max) => sua ? `<input data-abc="${id}|${cot}" inputmode="decimal" style="width:64px" value="${v == null ? '' : NV.so(v)}" aria-label="${cot} tối đa ${max}">` : NV.so(v);
-  $('#ccnd').innerHTML = `<div class="cct"><table class="ccb abc"><thead><tr><th class="cn">Họ tên</th><th>Chấp hành<br><small>${NV.so(+ts.diem_chap_hanh)}</small></th><th>Chuyên môn<br><small>${NV.so(+ts.diem_chuyen_mon)}</small></th><th>Chuyên cần<br><small>${NV.so(+ts.diem_chuyen_can)}</small></th><th>Tổng</th><th>Hạng</th></tr></thead><tbody>
+  const cm = (id, v) => sua ? `<select data-abc="${id}|cm" aria-label="Chuyên môn">${NV.MUC_CM.map((m, k) => `<option value="${m}"${m === v ? ' selected' : ''} title="${NV.TEN_MUC_CM[k]}">${m}</option>`).join('')}</select>` : NV.so(v);
+  $('#ccnd').innerHTML = `<div class="cct"><table class="ccb abc"><thead><tr><th class="cn">Họ tên</th><th>Điều 4<br><small>${NV.so(+ts.diem_chap_hanh)}</small></th><th>Điều 5<br><small>${NV.so(+ts.diem_chuyen_mon)}</small></th><th>Điều 6<br><small>${NV.so(+ts.diem_chuyen_can)}</small></th><th>Tổng</th><th>Hạng</th></tr></thead><tbody>
     ${S.nguoi.map(n => { const a = NV.abcNguoi(S, n); return `<tr><td class="cn">${esc(n.ho_ten)}<br><small class="mut">${a.soNgayTuan === 5 ? '5 ngày/tuần' : '6–7 ngày/tuần'}</small></td>
-      <td>${o(n.id, 'ch', a.chapHanh, ts.diem_chap_hanh)}</td><td>${o(n.id, 'cm', a.chuyenMon, ts.diem_chuyen_mon)}</td><td>${NV.so(a.chuyenCan)}</td><td><b>${NV.so(a.tong)}</b></td><td><b>${esc(a.hang)}</b></td></tr>`; }).join('')}
+      <td>${o(n.id, 'ch', a.chapHanh, ts.diem_chap_hanh)}</td><td>${cm(n.id, a.chuyenMon)}</td><td>${NV.so(a.chuyenCan)}</td><td><b>${NV.so(a.tong)}</b></td><td><b>${esc(a.hang)}</b></td></tr>`; }).join('')}
     </tbody></table></div>${sua ? `<button id="ccabl" style="margin-top:10px">${ic('luu', 'Lưu điểm')}</button>` : ''}`;
   if ($('#ccabl')) $('#ccabl').onclick = async e => {
     const b = e.currentTarget, ds = {};
@@ -154,8 +155,8 @@ async function veDanhMuc() {
     ${q.toan_vien ? `<div class="card"><h3>Nhóm chấm công: ${esc(S.khoa.ten)}</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Họ tên</th><th>Nhóm</th><th>Chấm theo giờ</th><th></th></tr></thead><tbody>
       ${S.nguoi.map(n => `<tr><td class="cn">${esc(n.ho_ten)}</td><td><select data-nh="${n.id}">${S.dm.nhom.map(x => `<option value="${x.ma}"${x.ma === n.nhom_cong ? ' selected' : ''}>${esc(x.ten)}</option>`).join('')}</select></td>
         <td><input type="checkbox" data-tg="${n.id}"${n.cham_theo_gio ? ' checked' : ''}></td><td><button class="sec" data-ln="${n.id}">${ic('luu', 'Lưu')}</button></td></tr>`).join('')}</tbody></table></div></div>
-    <div class="card"><h3>Ký hiệu và số công</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Ký hiệu</th><th>Ngày thường</th><th>Thứ 7</th><th>Chủ nhật</th><th>Lễ</th><th>Lăn bánh</th><th>Trừ chuyên cần</th></tr></thead><tbody>
-      ${S.dm.ky_hieu.map(k => `<tr data-dmk="${esc(k.ma)}"><td class="cn"><b>${esc(k.ma)}</b> ${esc(k.ten)}</td>${['cong_thuong', 'cong_t7', 'cong_cn', 'cong_le', 'cong_lan_banh', 'tru_chuyen_can'].map(c => `<td>${so(k[c])} data-c="${c}"></td>`).join('')}</tr>`).join('')}
+    <div class="card"><h3>Ký hiệu và số công</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Ký hiệu</th><th>Ngày thường</th><th>Thứ 7</th><th>Chủ nhật</th><th>Lễ</th><th>Lăn bánh</th></tr></thead><tbody>
+      ${S.dm.ky_hieu.map(k => `<tr data-dmk="${esc(k.ma)}"><td class="cn"><b>${esc(k.ma)}</b> ${esc(k.ten)}</td>${['cong_thuong', 'cong_t7', 'cong_cn', 'cong_le', 'cong_lan_banh'].map(c => `<td>${so(k[c])} data-c="${c}"></td>`).join('')}</tr>`).join('')}
       </tbody></table></div><button class="sec" id="ccdmk" style="margin-top:8px">${ic('luu', 'Lưu số công')}</button></div>
     <div class="card"><h3>Ngưỡng xếp hạng ABC</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Hạng</th><th>5 ngày/tuần</th><th>6–7 ngày/tuần</th></tr></thead><tbody>
       ${['A', 'B', 'C', 'KK'].map(h => `<tr><td class="cn"><b>${h}</b> từ</td>${[5, 7].map(s => { const x = S.dm.hang.find(y => y.hang === h && y.so_ngay_tuan === s); return `<td>${x ? `${so(x.diem_tu)} data-hg="${s}|${h}">` : ''}</td>`; }).join('')}</tr>`).join('')}

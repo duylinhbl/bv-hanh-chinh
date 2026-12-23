@@ -59,11 +59,16 @@ const BANG = () => ({ bang: { id: 'b1', thang: '2026-10-01', den: '2026-10-31', 
   kiem(S2.ngay[4].loai === 'le' && S2.ngay[2].loai === 't7' && S2.ngay[3].loai === 'cn' && S2.ngay[0].loai === 'thuong', 'loại ngày: thường, T7, CN tự tính; lễ theo danh mục');
   kiem(NV.tongNguoi(S2, S2.nguoi.find(x => x.id === 'tx')).cong === 2 + 2 + 1 + 1, 'trực phụ tài xế ngày lễ: 1 công, lăn bánh +1 (ngày 6 vẫn ngày thường)');
   console.log('Xét ABC');
-  kiem(NV.abcNguoi(S, n('loc')).hang === 'A' && NV.abcNguoi(S, n('loc')).tong === 100, 'đủ điểm: 100, hạng A (6–7 ngày/tuần ≥ 93)');
-  const a2 = NV.abcNguoi(S, n('anh'));
-  kiem(a2.tong === 88 && a2.hang === 'C', 'khoa có trực: 88 điểm → C (ngưỡng 6–7 ngày: B từ 89, C từ 85)');
+  // 2.17.0: chuyên cần = số công tháng, tối đa 30 (QĐ 440, "23 công là 23 điểm"); tài xế luôn 30; tổng tối đa 100.
+  const a1 = NV.abcNguoi(S, n('loc')), c1 = NV.tongNguoi(S, n('loc')).cong;
+  kiem(a1.chuyenCan === Math.min(30, c1) && a1.tong === 70 + a1.chuyenCan && a1.hang === 'A', 'chuyên cần = số công tháng (' + c1 + '), 20 + 50 + công, hạng A (6–7 ngày/tuần ≥ 93)');
+  const a2 = NV.abcNguoi(S, n('anh')), c2 = NV.tongNguoi(S, n('anh')).cong;
+  kiem(a2.tong === 58 + Math.min(30, c2) && a2.hang === (a2.tong >= 93 ? 'A' : a2.tong >= 89 ? 'B' : a2.tong >= 85 ? 'C' : a2.tong >= 81 ? 'KK' : 'Không xét'), 'khoa có trực: hạng theo ngưỡng 6–7 ngày (A 93, B 89, C 85, KK 81)');
   const a3 = NV.abcNguoi(S, n('om'));
-  kiem(a3.chuyenCan === 16 && a3.hang === 'Không xếp loại', 'nghỉ ốm 14 ngày: chuyên cần trừ 14, không xếp loại; phép năm không trừ');
+  kiem(a3.chuyenCan === 0 && a3.hang === 'Không xét', 'nghỉ ốm 14 ngày: không công thì chuyên cần 0, không xét');
+  kiem(NV.abcNguoi(S, n('tx')).chuyenCan === 30, 'tài xế: chuyên cần luôn 30');
+  const Sx = NV.dungBang(Object.assign(BANG(), { o: Array.from({ length: 31 }, (_, i) => ({ n: 'om', d: ngay(i + 1), k: 'X' })), abc: [] }));
+  kiem(NV.abcNguoi(Sx, Sx.nguoi.find(x => x.id === 'om')).chuyenCan === 30, 'quá 30 công: chuyên cần tối đa 30');
   kiem(NV.abcNguoi(S, n('tx')).tong === 100 && NV.abcNguoi(S, n('tx')).chapHanh === 20 && NV.abcNguoi(S, n('tx')).chuyenMon === 50, 'chưa chấm điểm: để sẵn 20 và 50 (từ 2.17.0), chuyên cần vẫn tính');
   kiem(NV.kiemDiem(S, 25, 10) && NV.kiemDiem(S, 10, 60) && !NV.kiemDiem(S, '19,5', '50'), 'điểm chấp hành tối đa 20, chuyên môn 50 (đọc dấu phẩy)');
   console.log('Quyền sửa');

@@ -18,15 +18,27 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - Mở lại bảng đã xác nhận: chỉ trưởng khoa/phòng (trước đây phòng TCKT cũng mở được).
 - Chưa chấm thì để sẵn điểm tối đa: thực hiện nhiệm vụ 20, hoàn thành nhiệm vụ 50; người chấm sửa tay để trừ khi vi phạm (anh Linh 23/12).
 
+**Bảng chấm điểm ABC theo mẫu của bệnh viện** ("Bảng chấm điểm thi đua và xếp hạng A, B, C, K", QĐ 440). Anh Linh 23/12: "công 1 tháng bao nhiêu thì nó hiện bấy nhiêu điểm"; "riêng tài xế ô điều 6 luôn 30đ"; "theo 440, 23 công là 23 điểm đúng nhé; mẫu abc trong folder".
+- Điều 6 (chuyên cần) = số công trên bảng công của tháng, tối đa 30; tài xế luôn 30. Thôi trừ chuyên cần theo ký hiệu. Tổng tối đa 100.
+- Điều 4 để sẵn 20, sửa tay; Điều 5 chọn 1 trong 5 mức 50, 40, 30, 20, 0 (hoàn thành 100%, 95–99%, 90–94%, 85–89%, dưới 85%).
+- Hạng A, B, C, KK theo ngưỡng của QĐ 440 (6–7 ngày/tuần: A từ 93, B 89, C 85, KK 81; 5 ngày/tuần: A từ 89, B 85, C 80, KK 75); dưới KK hoặc vắng chế độ từ ngưỡng: Không xét.
+- Trang Excel theo đúng mẫu: I/ người làm 6–7 ngày, II/ người làm 5 ngày; cột TT, họ và tên, mã số nhân viên, Điều 4, Điều 6, Điều 5 (5 cột mức), điểm trừ Điều 12, 13 (để trống, người lập ghi tay), tổng, xếp hạng (5 cột), cá nhân ký tên; dòng Tổng đếm từng hạng; chỗ ký Giám đốc, khoa/phòng, người lập bảng.
+
+**Ký hiệu 1/2** (nửa công, mọi loại ngày). Anh Linh 23/12: "thêm 1/2 nửa nhé"; "ko cân X1 nhé; 1/2 là đủ". Viện phí ngoài giờ người chấm tự nhập ký hiệu.
+
+**Ban Giám đốc chấm công ở phòng khác.** Anh Linh 23/12: "sếp Nữ ở phòng TCKT chấm, sếp Quốc ở KHTH chấm đó nhé". Bà Trần Bích Nữ ở bảng công phòng TCKT, ông Bùi Minh Quốc ở bảng công phòng KHTH; ca Trực lãnh đạo trên lịch tự lên công (I, phiên 24, bù ngày làm việc kế tiếp) ở bảng KHTH.
+
 **Cấp quyền ngay trong ngày (không chờ bản này):** chị Thảo chấm công phòng TCHC (11:08), chị Thu Hiền chấm công phòng TCKT (11:30), cả hai quyền Ngày lễ (11:19). Thử chấm bằng chính tài khoản hai chị: nhập ô, làm thêm giờ đạt, phần thử đã hoàn tác.
 
 **Đối chiếu bảng công với lịch trực**: `tools/doi_chieu_cong_lich.sql` (chỉ đọc, tự ROLLBACK). Dựng lại công mong đợi từ lịch trực, đơn nghỉ đã duyệt, ngày bù (không dùng hàm tính công của app; ca trực ngoại viện ngày làm việc ghi XNV), so từng ô với bảng công từng khoa/phòng; liệt kê ô lệch, ô sửa tay khác lịch, ô ghi trực mà lịch không có ca, ca của người không có bảng công.
 
-**CSDL** (`supabase/sql/2.17.0_ho_ly_thue_ngoai.sql`, rồi `supabase/sql/2.17.0_quyen_abc.sql`)
+**CSDL** (chạy lần lượt `supabase/sql/2.17.0_ho_ly_thue_ngoai.sql`, `2.17.0_quyen_abc.sql`, `2.17.0_abc_mau.sql`, `2.17.0_khoa_cham_cong.sql`; hoàn tác theo thứ tự ngược lại)
 - Cột `khoa_phong.thue_ngoai` (thuộc tính đơn vị, không thêm cột vào `nguoi_dung`). `ds_khoa()` bỏ đơn vị thuê ngoài; `nguoi_dung_ds()` đọc thẳng `khoa_phong`; `viec_form`, `giao_viec`, `nguoi_nhan_thong_bao`, `bang_cong_ds`, `bang_cong_mo` lọc hoặc chặn đơn vị thuê ngoài.
 - Quyền `cham_abc`; `quyen_bang_cong` thêm `abc`, `xem_abc`; `kiem_sua_bang_cong` thêm vai `abc`; `bang_cong_ghi_abc` theo vai `abc`; `bang_cong_mo` chỉ gửi điểm ABC khi `xem_abc`; `bang_cong_mo_lai` chỉ trưởng khoa/phòng.
 - Sửa hàm bằng cách lấy định nghĩa đang chạy rồi thay đúng đoạn, Phần 0 đếm từng đoạn phải đúng 1 chỗ, sai thì dừng. Định nghĩa cũ ở `sao_luu_ham_2170`, `sao_luu_ham_2170b`; khoa cũ của 5 người ở `sao_luu_ho_ly_2170`; dòng bảng công bỏ đi ở `sao_luu_cong_2170`.
-- Chạy thử trên CSDL thử dựng theo 2.16.1: hai tệp đạt; HOÀN TÁC đưa định nghĩa hàm, khoa của 5 người, danh mục quyền về đúng như trước (so md5).
+- Ký hiệu `1/2`; `bang_cong_mo` gửi `ma_nv`; `bang_cong_ghi_abc` chỉ nhận 5 mức chuyên môn.
+- Cột `cham_cong_nguoi.khoa_cham_cong_id` và hàm `khoa_cham_cong(người)`: `tinh_bang_cong`, `bang_cong_mo`, `bang_cong_ghi`, `bang_cong_ghi_lam_them`, `bang_cong_ghi_abc`, `bang_cong_ds` theo khoa chấm công. Định nghĩa cũ ở `sao_luu_ham_2170c`, `sao_luu_ham_2170d`.
+- Chạy thử trên CSDL thử dựng theo 2.16.1: bốn tệp đạt; HOÀN TÁC đưa định nghĩa hàm, khoa của 5 người, danh mục quyền về đúng như trước (so md5).
 
 **Kiểm thử**: `tests/v2170.test.js` (25 mục).
 

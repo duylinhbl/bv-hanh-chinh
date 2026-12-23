@@ -167,23 +167,25 @@
   }
   function abcNguoi(S, nguoi, t = tongNguoi(S, nguoi)) {
     const a = S.abc[nguoi.id] || {}, ch = a.ch == null ? +S.ts.diem_chap_hanh : +a.ch, cm = a.cm == null ? +S.ts.diem_chuyen_mon : +a.cm;
-    const chuyenCan = Math.max(0, +S.ts.diem_chuyen_can - t.tru);
+    const maxCC = +S.ts.diem_chuyen_can, chuyenCan = nguoi.nhom_cong === "tai_xe" ? maxCC : Math.min(maxCC, Math.round(t.cong * 10) / 10);
     const nhom = S.nhomMa[nguoi.nhom_cong] || { so_ngay_tuan: 7 };
     const khongXep = t.vang >= +S.ts.ngay_vang_khong_xep_loai;
-    const tong = ch == null || cm == null ? null : Math.round((ch + cm + chuyenCan) * 10) / 10;
+    const tong = ch == null || cm == null ? null : Math.min(100, Math.round((ch + cm + chuyenCan) * 10) / 10);
     let hang = "";
-    if (khongXep) hang = "Không xếp loại";
+    if (khongXep) hang = "Không xét";
     else if (tong != null) {
       const h = S.dm.hang.filter((x) => x.so_ngay_tuan === nhom.so_ngay_tuan).sort((x, y) => y.diem_tu - x.diem_tu).find((x) => tong >= +x.diem_tu);
-      hang = h ? h.hang : "Không xếp loại";
+      hang = h ? h.hang : "Không xét";
     }
     return { chapHanh: ch, chuyenMon: cm, chuyenCan, tong, hang, soNgayTuan: nhom.so_ngay_tuan, ghiChu: a.gc || "" };
   }
+  var MUC_CM = [50, 40, 30, 20, 0];
+  var TEN_MUC_CM = ["Hoàn thành nhiệm vụ 100%", "Hoàn thành nhiệm vụ từ 95 - 99%", "Hoàn thành nhiệm vụ từ 90 - 94%", "Hoàn thành nhiệm vụ từ 85 - 89%", "Hoàn thành nhiệm vụ dưới 85%"];
   function kiemDiem(S, ch, cm) {
     const n = (v) => v === "" || v == null ? null : Number(String(v).replace(",", "."));
     const a = n(ch), b = n(cm);
     if (a != null && (isNaN(a) || a < 0 || a > +S.ts.diem_chap_hanh)) return "Điểm chấp hành từ 0 đến " + so(+S.ts.diem_chap_hanh);
-    if (b != null && (isNaN(b) || b < 0 || b > +S.ts.diem_chuyen_mon)) return "Điểm chuyên môn từ 0 đến " + so(+S.ts.diem_chuyen_mon);
+    if (b != null && !MUC_CM.includes(b)) return "Điểm chuyên môn chỉ 50, 40, 30, 20 hoặc 0";
     return null;
   }
   var docSo = (v) => v === "" || v == null ? null : Number(String(v).replace(",", "."));
@@ -382,37 +384,97 @@
     return { ten: "Làm thêm " + S.khoa.ten, rows: r, merges, cols: [5, 26, ...S.ngay.map(() => 4.6), 10, 8, 10] };
   }
   function trangAbc(S) {
-    const w = 8, r = [], merges = [], dong = () => Array.from({ length: w }, () => null), t = pd(S.bang.thang), ts = S.ts;
-    [
-      ["CÔNG TY TNHH MTV CAO SU DẦU TIẾNG", 4],
-      ["BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG", 4],
-      ["BẢNG XÉT ABC", 6],
-      [`Tháng ${p2(t.getMonth() + 1)} Năm ${t.getFullYear()}`, 7],
-      ["Khoa/Phòng: " + S.khoa.ten, 4]
-    ].forEach(([v, s], i) => {
+    const w = 22, r = [], merges = [], dong = () => Array.from({ length: w }, () => null), t = pd(S.bang.thang), ts = S.ts;
+    const o = (v, s = 2) => ({ v, s });
+    const tieu = (v, s) => {
       const d = dong();
-      d[0] = { v, s };
+      d[0] = o(v, s);
       r.push(d);
-      if (s !== 4) merges.push(`A${i + 1}:${tenCot(w - 1)}${i + 1}`);
+      merges.push(`A${r.length}:${tenCot(w - 1)}${r.length}`);
+    };
+    [["BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG", 4], [(S.khoa.ten_vb || S.khoa.ten).toUpperCase(), 4]].forEach(([v, s]) => {
+      const d = dong();
+      d[0] = o(v, s);
+      r.push(d);
     });
-    const h = dong();
-    ["TT", "HỌ TÊN", `CHẤP HÀNH (${so(+ts.diem_chap_hanh)})`, `CHUYÊN MÔN (${so(+ts.diem_chuyen_mon)})`, `CHUYÊN CẦN (${so(+ts.diem_chuyen_can)})`, "TỔNG", "HẠNG", "GHI CHÚ"].forEach((v, i) => {
-      h[i] = { v, s: 1 };
-    });
-    r.push(h);
-    S.nguoi.forEach((n, i) => {
-      const a = abcNguoi(S, n), d = dong();
-      [i + 1, n.ho_ten, a.chapHanh ?? "", a.chuyenMon ?? "", a.chuyenCan, a.tong ?? "", a.hang, a.ghiChu].forEach((v, k) => {
-        d[k] = { v, s: k === 1 || k === 7 ? 3 : 2 };
+    tieu(`BẢNG CHẤM ĐIỂM THI ĐUA VÀ XẾP HẠNG A, B, C, K THÁNG ${p2(t.getMonth() + 1)} NĂM ${t.getFullYear()}`, 6);
+    tieu("(Căn cứ Quyết định số 440/QĐ-CSDT ngày 04/10/2023 của Tổng Giám đốc Công ty)", 7);
+    const nhom = [[7, "I/", "Đối với Người lao động làm việc từ 6-7 ngày trong tuần"], [5, "II/", "Đối với Người lao động làm việc từ 5 ngày trong tuần"]];
+    nhom.forEach(([sn, so_, ten]) => {
+      const ds = S.nguoi.filter((n) => (S.nhomMa[n.nhom_cong] || { so_ngay_tuan: 7 }).so_ngay_tuan === sn);
+      if (!ds.length) return;
+      const h = S.dm.hang.filter((x) => x.so_ngay_tuan === sn).sort((x, y) => y.diem_tu - x.diem_tu);
+      const nguong = h.map((x, i) => `${x.hang} từ ${so(+x.diem_tu)}${i ? " - " + so(+h[i - 1].diem_tu - 1) : ""} điểm${i ? "" : " trở lên"}`);
+      const r0 = dong();
+      r0[0] = o(so_, 4);
+      r0[1] = o(ten, 4);
+      r.push(r0);
+      const h1 = dong(), h2 = dong(), i1 = r.length + 1, i2 = i1 + 1;
+      [
+        ["TT", 0],
+        ["HỌ VÀ TÊN", 1],
+        ["Mã số nhân viên", 2],
+        [`Điều 4: Thực hiện 5 nhiệm vụ (${so(+ts.diem_chap_hanh)} điểm)`, 3],
+        [`Điều 6: Thực hiện chuyên cần (tối đa ${so(+ts.diem_chuyen_can)} điểm)`, 4]
+      ].forEach(([v, c]) => {
+        h1[c] = o(v, 1);
+        h2[c] = o("", 1);
+        merges.push(`${tenCot(c)}${i1}:${tenCot(c)}${i2}`);
       });
-      r.push(d);
+      h1[5] = o(`Điều 5: Thực hiện nhiệm vụ chuyên môn (${so(+ts.diem_chuyen_mon)} điểm)`, 1);
+      merges.push(`F${i1}:J${i1}`);
+      TEN_MUC_CM.forEach((v, k) => {
+        h2[5 + k] = o(`${v} (${MUC_CM[k]} điểm)`, 1);
+        if (k) h1[5 + k] = o("", 1);
+      });
+      h1[10] = o("Điều 12: Nghỉ vượt chế độ", 1);
+      h1[12] = o("Điều 13: Nghỉ không lý do", 1);
+      merges.push(`K${i1}:L${i1}`, `M${i1}:O${i1}`);
+      ["Nghỉ 1 ngày/năm (-2 điểm)", "Nghỉ 2 ngày/năm (-4 điểm)", "Nghỉ 1 ngày (-30 điểm)", "Nghỉ 2 ngày (-60 điểm)", "Nghỉ từ 3 - 4 ngày không xếp hạng cả năm"].forEach((v, k) => {
+        h2[10 + k] = o(v, 1);
+        if (![0, 2].includes(k)) h1[10 + k] = o("", 1);
+      });
+      h1[15] = o("Tổng số điểm", 1);
+      h2[15] = o("", 1);
+      merges.push(`P${i1}:P${i2}`);
+      h1[16] = o("XẾP HẠNG", 1);
+      merges.push(`Q${i1}:U${i1}`);
+      [...nguong, `Không xét dưới ${so(+h[h.length - 1].diem_tu)} điểm`].forEach((v, k) => {
+        h2[16 + k] = o(v, 1);
+        if (k) h1[16 + k] = o("", 1);
+      });
+      h1[21] = o("Cá nhân ký tên", 1);
+      h2[21] = o("", 1);
+      merges.push(`V${i1}:V${i2}`);
+      r.push(h1, h2);
+      const dem = {};
+      ds.forEach((n, i) => {
+        const a = abcNguoi(S, n), d = dong();
+        [i + 1, n.ho_ten, n.ma_nv || "", a.chapHanh, a.chuyenCan].forEach((v, k) => {
+          d[k] = o(v, k === 1 ? 3 : 2);
+        });
+        MUC_CM.forEach((m, k) => {
+          d[5 + k] = o(a.chuyenMon === m ? m : "", 2);
+        });
+        for (let k = 10; k < 15; k++) d[k] = o("", 2);
+        d[15] = o(a.tong ?? "", 2);
+        const vt = h.findIndex((x) => x.hang === a.hang), cot = vt >= 0 ? vt : h.length;
+        for (let k = 0; k <= h.length; k++) d[16 + k] = o(k === cot ? vt >= 0 ? a.hang : "x" : "", 2);
+        dem[cot] = (dem[cot] || 0) + 1;
+        d[21] = o("", 2);
+        r.push(d);
+      });
+      const tg = dong();
+      tg[1] = o("Tổng", 1);
+      for (let k = 0; k <= h.length; k++) tg[16 + k] = o(dem[k] ? String(dem[k]).padStart(2, "0") : "", 1);
+      r.push(tg, dong());
     });
-    r.push(dong());
     const ky = dong();
-    ky[1] = { v: "TRƯỞNG KHOA", s: 9 };
-    ky[6] = { v: "LẬP BẢNG", s: 9 };
+    ky[1] = o("GIÁM ĐỐC", 9);
+    ky[8] = o(S.khoa.ten, 9);
+    ky[16] = o("NGƯỜI LẬP BẢNG", 9);
     r.push(ky);
-    return { ten: "ABC " + S.khoa.ten, rows: r, merges, cols: [5, 26, 13, 13, 13, 8, 14, 24] };
+    return { ten: "ABC " + S.khoa.ten, rows: r, merges, cols: [5, 26, 10, 12, 12, 11, 11, 11, 11, 11, 9, 9, 9, 9, 11, 8, 8, 8, 8, 8, 8, 12] };
   }
   var tenTep = (S, toanVien) => `Bang cham cong ${toanVien ? "toan vien" : S.khoa.ten} ${tenThang(S.bang.thang).replace("/", "-")}.xlsx`;
   function xuatExcel(dsS) {
@@ -730,11 +792,12 @@
   function veAbc() {
     const S = C.S, sua = chamAbcDuoc(S), ts = S.ts;
     const o = (id, cot, v, max) => sua ? `<input data-abc="${id}|${cot}" inputmode="decimal" style="width:64px" value="${v == null ? "" : so(v)}" aria-label="${cot} tối đa ${max}">` : so(v);
-    $("#ccnd").innerHTML = `<div class="cct"><table class="ccb abc"><thead><tr><th class="cn">Họ tên</th><th>Chấp hành<br><small>${so(+ts.diem_chap_hanh)}</small></th><th>Chuyên môn<br><small>${so(+ts.diem_chuyen_mon)}</small></th><th>Chuyên cần<br><small>${so(+ts.diem_chuyen_can)}</small></th><th>Tổng</th><th>Hạng</th></tr></thead><tbody>
+    const cm = (id, v) => sua ? `<select data-abc="${id}|cm" aria-label="Chuyên môn">${MUC_CM.map((m, k) => `<option value="${m}"${m === v ? " selected" : ""} title="${TEN_MUC_CM[k]}">${m}</option>`).join("")}</select>` : so(v);
+    $("#ccnd").innerHTML = `<div class="cct"><table class="ccb abc"><thead><tr><th class="cn">Họ tên</th><th>Điều 4<br><small>${so(+ts.diem_chap_hanh)}</small></th><th>Điều 5<br><small>${so(+ts.diem_chuyen_mon)}</small></th><th>Điều 6<br><small>${so(+ts.diem_chuyen_can)}</small></th><th>Tổng</th><th>Hạng</th></tr></thead><tbody>
     ${S.nguoi.map((n) => {
       const a = abcNguoi(S, n);
       return `<tr><td class="cn">${esc(n.ho_ten)}<br><small class="mut">${a.soNgayTuan === 5 ? "5 ngày/tuần" : "6–7 ngày/tuần"}</small></td>
-      <td>${o(n.id, "ch", a.chapHanh, ts.diem_chap_hanh)}</td><td>${o(n.id, "cm", a.chuyenMon, ts.diem_chuyen_mon)}</td><td>${so(a.chuyenCan)}</td><td><b>${so(a.tong)}</b></td><td><b>${esc(a.hang)}</b></td></tr>`;
+      <td>${o(n.id, "ch", a.chapHanh, ts.diem_chap_hanh)}</td><td>${cm(n.id, a.chuyenMon)}</td><td>${so(a.chuyenCan)}</td><td><b>${so(a.tong)}</b></td><td><b>${esc(a.hang)}</b></td></tr>`;
     }).join("")}
     </tbody></table></div>${sua ? `<button id="ccabl" style="margin-top:10px">${ic("luu", "Lưu điểm")}</button>` : ""}`;
     if ($("#ccabl")) $("#ccabl").onclick = async (e) => {
@@ -775,8 +838,8 @@
     ${q.toan_vien ? `<div class="card"><h3>Nhóm chấm công: ${esc(S.khoa.ten)}</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Họ tên</th><th>Nhóm</th><th>Chấm theo giờ</th><th></th></tr></thead><tbody>
       ${S.nguoi.map((n) => `<tr><td class="cn">${esc(n.ho_ten)}</td><td><select data-nh="${n.id}">${S.dm.nhom.map((x) => `<option value="${x.ma}"${x.ma === n.nhom_cong ? " selected" : ""}>${esc(x.ten)}</option>`).join("")}</select></td>
         <td><input type="checkbox" data-tg="${n.id}"${n.cham_theo_gio ? " checked" : ""}></td><td><button class="sec" data-ln="${n.id}">${ic("luu", "Lưu")}</button></td></tr>`).join("")}</tbody></table></div></div>
-    <div class="card"><h3>Ký hiệu và số công</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Ký hiệu</th><th>Ngày thường</th><th>Thứ 7</th><th>Chủ nhật</th><th>Lễ</th><th>Lăn bánh</th><th>Trừ chuyên cần</th></tr></thead><tbody>
-      ${S.dm.ky_hieu.map((k) => `<tr data-dmk="${esc(k.ma)}"><td class="cn"><b>${esc(k.ma)}</b> ${esc(k.ten)}</td>${["cong_thuong", "cong_t7", "cong_cn", "cong_le", "cong_lan_banh", "tru_chuyen_can"].map((c) => `<td>${so2(k[c])} data-c="${c}"></td>`).join("")}</tr>`).join("")}
+    <div class="card"><h3>Ký hiệu và số công</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Ký hiệu</th><th>Ngày thường</th><th>Thứ 7</th><th>Chủ nhật</th><th>Lễ</th><th>Lăn bánh</th></tr></thead><tbody>
+      ${S.dm.ky_hieu.map((k) => `<tr data-dmk="${esc(k.ma)}"><td class="cn"><b>${esc(k.ma)}</b> ${esc(k.ten)}</td>${["cong_thuong", "cong_t7", "cong_cn", "cong_le", "cong_lan_banh"].map((c) => `<td>${so2(k[c])} data-c="${c}"></td>`).join("")}</tr>`).join("")}
       </tbody></table></div><button class="sec" id="ccdmk" style="margin-top:8px">${ic("luu", "Lưu số công")}</button></div>
     <div class="card"><h3>Ngưỡng xếp hạng ABC</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Hạng</th><th>5 ngày/tuần</th><th>6–7 ngày/tuần</th></tr></thead><tbody>
       ${["A", "B", "C", "KK"].map((h) => `<tr><td class="cn"><b>${h}</b> từ</td>${[5, 7].map((s) => {
