@@ -1,0 +1,9 @@
+[Unit]
+Description=QLHC: lấy văn bản iOffice tập đoàn mỗi 30 phút, 6:00–21:00
+
+[Timer]
+OnCalendar=*-*-* 06..21:05,35:00 Asia/Ho_Chi_Minh
+Persistent=true
+
+[Install]
+WantedBy=timers.target
