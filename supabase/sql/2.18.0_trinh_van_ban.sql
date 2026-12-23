@@ -478,8 +478,8 @@ begin
   select n.id, n.auth_id a into v_quoc from nguoi_dung n where n.hoat_dong and n.auth_id is not null and co_quyen_cua(n.id, 'phe_van_ban') and co_quyen_cua(n.id, 'toan_vien') limit 1;
   select n.id, n.auth_id a into v_nu from nguoi_dung n where n.hoat_dong and n.auth_id is not null and co_quyen_cua(n.id, 'xem_van_ban_den') and n.id is distinct from v_quoc.id limit 1;
   if v_linh.id is null or v_quoc.id is null or v_nu.id is null then raise notice 'Phần 8 bỏ qua: chưa đủ người trình, phê, xem có tài khoản'; return; end if;
-  select id into v_k1 from khoa_phong order by ten limit 1;
-  select id into v_k2 from khoa_phong where id <> v_k1 order by ten limit 1;
+  select id into v_k1 from ds_khoa() order by ten limit 1;   -- ds_khoa: bỏ đơn vị thuê ngoài (2.17.0), giao việc chặn đơn vị đó
+  select id into v_k2 from ds_khoa() where id <> v_k1 order by ten limit 1;
   begin
     -- công cụ lấy văn bản: 2 văn bản, 1 trùng mã → chỉ thêm 1; tệp chờ tải
     v_r := van_ban_den_nhan('vrg_noi_bo', jsonb_build_array(

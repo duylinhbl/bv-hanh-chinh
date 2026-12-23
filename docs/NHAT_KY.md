@@ -14,6 +14,8 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
 **CSDL** (`supabase/sql/2.18.0_trinh_van_ban.sql`): bảng van_ban_den, van_ban_den_tep, van_ban_den_xu_ly, van_ban_den_khoa, van_ban_den_lay_log; kho tệp van-ban-den (riêng tư, chỉ người được xem văn bản mở được); quyền trinh_van_ban (anh Linh), phe_van_ban (sếp Quốc), xem_van_ban_den (sếp Nữ); hàm van_ban_den_ds, _mo, _trinh, _bo_qua, _phe, _cua_viec; hàm cho máy chủ van_ban_den_nhan, _tep_xong, _ghi_log (chỉ service_role); viec_mo thêm khóa vbd. Bảng có cột nguồn (nội bộ, văn bản đến của tập đoàn, nhập tay) để sau mở rộng thành sổ văn bản đến/đi đầy đủ. Chạy thử trên người thật tự lùi; HOÀN TÁC ở cuối tệp.
 
+Chạy thử trên máy chủ 14:27 (cùng 2.17.0) dừng ở Phần 8: phần chạy thử chọn 2 khoa/phòng đầu theo tên, trúng HỘ LÝ THUÊ NGOÀI mới tạo, `giao_viec` chặn đúng. Sửa: Phần 8 chọn khoa từ `ds_khoa()` (bỏ đơn vị thuê ngoài). CSDL không đổi.
+
 **Máy chủ, theo thứ tự** (đưa lên cùng 2.17.0, anh Linh chốt 23/12 "Ghép rồi đưa 1 lượt"):
 1. Sao lưu CSDL vào /srv/qlhc/chuyen/2180/.
 2. Chạy SQL: `psql -1 -v ON_ERROR_STOP=1 -f supabase/sql/2.18.0_trinh_van_ban.sql` (sau 2.17.0). Thấy "Phần 8: chạy thử đạt, đã hoàn tác" là được. Nếu tệp dừng ở chốt viec_mo (md5 khác 96afd308…) thì viec_mo trên máy chủ đã khác bản 2.9.0: dừng, so lại trước khi sửa.
