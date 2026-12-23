@@ -833,3 +833,11 @@ label.o-tv{margin-top:4px;font-weight:600}
 .cc-the{margin-top:12px}
 .cc-kh-nut{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .cc-kh-nut button{min-width:46px;padding:7px 10px}
+/* 2.18.0 Văn bản đến */
+.vbd-dong{cursor:pointer;border-left:4px solid transparent}
+.vbd-dong.chua-doc{border-left-color:var(--pri)}
+.vbd-dong.chua-doc b{font-weight:700}
+.vbd-tt td{padding:3px 10px 3px 0;vertical-align:top}
+.vbd-tt td:first-child{white-space:nowrap}
+#vbdf label.row{min-height:44px;margin:0}
+.vbd-ph{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px 8px}

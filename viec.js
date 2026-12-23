@@ -30,7 +30,7 @@
   }
   async function moViec(id) {
     const r = await mayChu().rpc("viec_mo", { p_id: id });
-    if (!r.error && r.data) return { viec: r.data.viec || null, cn: r.data.cn || [], ph: r.data.ph || [], gh: r.data.gh || [], nhap: r.data.nhap || [] };
+    if (!r.error && r.data) return { viec: r.data.viec || null, cn: r.data.cn || [], ph: r.data.ph || [], gh: r.data.gh || [], nhap: r.data.nhap || [], vbd: r.data.vbd || null };
     if (r.error && !thieuHam(r.error)) throw r.error;
     const [v, cn, ph] = await Promise.all([
       mayChu().from("viec").select("*").eq("id", id).maybeSingle(),
@@ -79,6 +79,7 @@
   }
   var kyAnh = (paths) => mayChu().storage.from(KHO).createSignedUrls(paths, 3600).then((r) => r.data || []);
   var kyTep = (path, ten2) => mayChu().storage.from(KHO).createSignedUrl(path, 3600, { download: ten2 || true }).then((r) => r.data && r.data.signedUrl || null);
+  var kyTepVbd = (path, ten2) => mayChu().storage.from("van-ban-den").createSignedUrl(path, 3600, ten2 === null ? void 0 : { download: ten2 || true }).then((r) => r.data && r.data.signedUrl || null);
   async function guiCapNhat(o) {
     const h = hangDoi();
     await h.them(o);
@@ -348,7 +349,7 @@
     const d = await moViec(id);
     if (!d.viec) return null;
     const GH = d.gh || [];
-    return { v: d.viec, cn: d.cn, PHs: d.ph, GH, nhap: d.nhap || [], q: quyen(d.viec, toi(), d.ph, GH) };
+    return { v: d.viec, cn: d.cn, PHs: d.ph, GH, nhap: d.nhap || [], vbd: d.vbd || null, q: quyen(d.viec, toi(), d.ph, GH) };
   }
   var FORM = null;
   async function moForm(bay = Date.now()) {
@@ -468,6 +469,9 @@
   }
   var kyAnh2 = (paths) => kyAnh(paths);
   var kyTep2 = (p, t) => kyTep(p, t);
+  var kyTepVbd2 = (p, t) => kyTepVbd(p, t);
+  var tenTepVbd = (t) => /\.[a-z0-9]{2,5}$/i.test(t.file_ten || "") ? t.file_ten : (t.file_ten || "tep") + ((t.file_path || "").match(/\.[a-z0-9]{2,5}$/i) || [""])[0];
+  var kyHieuVbd = (b) => [b.hinh_thuc, b.so_ky_hieu].filter(Boolean).join(" ") + (b.so_den ? " · Số đến " + b.so_den + "/" + b.nam : "");
 
   // src/chung/khung.js
   var B = () => window.BVAPP;
@@ -753,6 +757,15 @@
     return `<div class="card"><label>Văn bản</label>${dong || '<p class="mut">Chưa có văn bản soạn từ công việc này.</p>'}
     ${q.soanVB ? '<button class="sec full" id="soanvb" style="margin-top:8px"><i class="ic" data-i="soan"></i> Soạn văn bản</button>' : ""}</div>`;
   }
+  function theVbd(b) {
+    if (!b) return "";
+    const tep = (b.tep || []).map((t) => {
+      const n = tenTepVbd(t);
+      return `<div><a href="#" data-vtai="${esc(t.file_path)}" data-xt="${esc(n)}">${app().tep.bieuTuong(n)} ${esc(n)}</a> · <a href="#" data-vxp="${esc(t.file_path)}" data-xt="${esc(n)}"><i class="ic" data-i="xem"></i> Xem</a></div>`;
+    }).join("");
+    return `<div class="card"><label>Văn bản đến</label><div class="mut">${esc(kyHieuVbd(b))}</div><div>${esc(b.trich_yeu)}</div>${tep}
+    <a href="#" data-vbd="${b.id}"><i class="ic" data-i="xem"></i> Quá trình xử lý văn bản</a></div>`;
+  }
   var chiTiet = (id) => app().moMan(() => veChiTiet(id));
   var tepLink = (p, t) => `<a href="#" data-tai="${esc(p)}" data-xt="${esc(t || "")}">${app().tep.bieuTuong(t)} ${esc(t || "Tệp đính kèm")}</a> · <a href="#" data-xp="${esc(p)}" data-xt="${esc(t || "")}"><i class="ic" data-i="xem"></i> Xem</a>`;
   async function veChiTiet(id) {
@@ -769,7 +782,7 @@
       $("#lui").onclick = app().quayLai;
       return;
     }
-    const { v, cn, PHs, GH, q, nhap } = d, m = me(), B2 = dsBuoc(v), iB = B2 ? buocDang(B2) : -1, fmt = app().fmt, tag = app().tag;
+    const { v, cn, PHs, GH, q, nhap, vbd } = d, m = me(), B2 = dsBuoc(v), iB = B2 ? buocDang(B2) : -1, fmt = app().fmt, tag = app().tag;
     const thanhBuoc = !B2 ? "" : `<div class="card bsteps">${B2.map((b, i) => `<div class="bs ${b.xong ? b.bo_qua ? "bqua" : "xong" : i === iB ? "dang" : ""}" data-bs="${i}"><i>${b.xong ? b.bo_qua ? "–" : "✓" : i + 1}</i><span>${esc(b.ten)}</span>${b.luc ? `<small>${fmt(b.luc)}${b.boi ? " · " + esc(ten(b.boi)) : ""}</small>` : ""}${b.ghi ? `<small>${esc(b.ghi)}</small>` : ""}</div>`).join("")}</div>`;
     const cardBuoc = !B2 ? "" : iB >= B2.length ? `<div class="card" style="border-left:4px solid #15803d"><b>Đã hoàn thành ${B2.length} bước.</b> <span class="mut">${v.trang_thai === "da_dong" ? "Việc đã hoàn thành." : "Chờ người giao xác nhận hoàn thành."}</span></div>` : `<div class="card bnow"><div class="mut">Bước ${iB + 1}/${B2.length}</div><h3>${esc(B2[iB].ten)}</h3>${B2[iB].goi_y ? `<p class="mut">${esc(B2[iB].goi_y)}</p>` : ""}
       ${q.duocLam ? `
@@ -780,7 +793,7 @@
     khung().innerHTML = `<button class="sec" id="lui">← Quay lại</button>
   <div class="card" style="margin-top:10px"><h3>${esc(v.tieu_de)}</h3>${tag(v.trang_thai)}<p>${esc(v.mo_ta || "")}</p>
   <div class="mut">Người giao: ${esc(ten(v.nguoi_giao))}<br>${nhanNoiNhan(v)}${esc(tenNoiNhan(v, ten))}${v.han ? "<br>" + veHan(moTaHan(v)) : '<br><b style="color:#b45309"><i class="ic" data-i="canh-bao"></i> Chưa có hạn hoàn thành</b>'}${q.doiHan ? ` · <a href="#" id="dhan"><i class="ic" data-i="cho"></i> ${v.han ? "Đổi" : "Đặt"} hạn</a><div id="hanbox" style="display:none;margin-top:6px"><input id="han2" type="datetime-local" aria-label="Hạn hoàn thành"> <button class="sec" id="luuhan">Lưu hạn</button></div>` : ""}${q.xinGiaHan ? ` · <a href="#" id="xgh"><i class="ic" data-i="cho"></i> Đề nghị gia hạn</a>` : ""}</div>${v.file_path ? `<p>${tepLink(v.file_path, v.file_ten)}</p>` : ""}</div>
-  ${thanhBuoc}${cardBuoc}${theVanBan(v, nhap, q)}
+  ${theVbd(vbd)}${thanhBuoc}${cardBuoc}${theVanBan(v, nhap, q)}
   ${q.capNhat ? `<div class="card"><label>Cập nhật tiến độ</label><select id="st" aria-label="Tình trạng"><option value="">Giữ nguyên tình trạng</option>${q.opts.map((o) => `<option value="${o[0]}">${o[1]}</option>`).join("")}</select>
   <label>Ghi chú</label><textarea id="gc"></textarea><label><i class="ic" data-i="dinh-kem"></i> Ảnh hoặc tệp Word, Excel, PDF (tối đa 25 MB)</label><input id="dk" type="file" accept="image/*,.doc,.docx,.xls,.xlsx,.pdf">
   <button class="full" id="gui"><i class="ic" data-i="anh"></i> Gửi cập nhật</button><p class="mut">Vị trí chỉ ghi nhận khi báo hoàn thành.</p></div>` : ""}
@@ -952,6 +965,22 @@
     $$("[data-xp]").forEach((a) => a.onclick = (e) => {
       e.preventDefault();
       app().xemTep(a.dataset.xp, a.dataset.xt, id);
+    });
+    $$("[data-vxp]").forEach((a) => a.onclick = async (e) => {
+      e.preventDefault();
+      const u = await kyTepVbd2(a.dataset.vxp, null).catch(() => null);
+      if (!u) return toast("Không mở được tệp");
+      app().xemTep(null, a.dataset.xt, null, u);
+    });
+    $$("[data-vtai]").forEach((a) => a.onclick = async (e) => {
+      e.preventDefault();
+      const u = await kyTepVbd2(a.dataset.vtai, a.dataset.xt).catch(() => null);
+      if (!u) return toast("Không tải được tệp");
+      location.href = u;
+    });
+    $$("[data-vbd]").forEach((a) => a.onclick = (e) => {
+      e.preventDefault();
+      app().moMan(() => app().moTep(["vanbanden.js"], () => window.VANBANDEN.veChiTiet(a.dataset.vbd)));
     });
     $$("[data-tai]").forEach((a) => a.onclick = async (e) => {
       e.preventDefault();

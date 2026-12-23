@@ -201,7 +201,7 @@ export async function moChiTiet(id) {
   const d = await DL.moViec(id);
   if (!d.viec) return null;
   const GH = d.gh || [];
-  return { v: d.viec, cn: d.cn, PHs: d.ph, GH, nhap: d.nhap || [], q: quyen(d.viec, toi(), d.ph, GH) };
+  return { v: d.viec, cn: d.cn, PHs: d.ph, GH, nhap: d.nhap || [], vbd: d.vbd || null, q: quyen(d.viec, toi(), d.ph, GH) };
 }
 let FORM = null;   // người nhận + loại việc đổi ít: giữ 10 phút
 export async function moForm(bay = Date.now()) {
@@ -299,3 +299,7 @@ export const boPH = (id, nguoiId) => DL.boPhoiHop(id, nguoiId);
 export async function xoa(id) { if (!(await DL.xoaViec(id))) throw new Error('Không xóa được: chỉ người giao việc được xóa'); }
 export const kyAnh = paths => DL.kyAnh(paths);
 export const kyTep = (p, t) => DL.kyTep(p, t);
+// 2.18.0: văn bản đến của việc. Xem: link không tải về (null); Tải: link tải theo tên.
+export const kyTepVbd = (p, t) => DL.kyTepVbd(p, t);
+export const tenTepVbd = t => /\.[a-z0-9]{2,5}$/i.test(t.file_ten || '') ? t.file_ten : (t.file_ten || 'tep') + ((t.file_path || '').match(/\.[a-z0-9]{2,5}$/i) || [''])[0];
+export const kyHieuVbd = b => [b.hinh_thuc, b.so_ky_hieu].filter(Boolean).join(' ') + (b.so_den ? ' · Số đến ' + b.so_den + '/' + b.nam : '');

@@ -2,7 +2,33 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 2.17.0 (23/12/2026)
+## 2.18.0 (23/12/2026; đưa lên một lượt cùng 2.17.0)
+
+**Văn bản đến, trình lãnh đạo.** Sếp giao anh Linh tự kiểm văn bản trên iOffice của Tập đoàn Công nghiệp Cao su Việt Nam (qlvbcs.vrg.vn, không có API). Anh Linh chốt (23/12): lấy tự động, đưa hết văn bản nội bộ mới, từ 01/12/2026; anh chọn văn bản liên quan bệnh viện để trình; trình sếp Quốc xử lý chính, sếp Nữ xem để biết; sếp ghi ý kiến, chọn khoa/phòng chủ trì, phối hợp, hạn, việc đứng tên sếp; hoặc Đã xem, lưu; không có Trả lại; app tự nhắc, không gửi mail; số đến cấp khi trình, cách xử lý theo iOffice VNPT của bệnh viện.
+- Máy chủ chạy công cụ lấy văn bản 30 phút/lần (6:05–21:35): đăng nhập tài khoản đơn vị, đọc danh sách văn bản nội bộ, tải tệp đính kèm vào kho riêng. Chỉ đọc, không thao tác gì trên trang tập đoàn. Mật khẩu ở tệp kín trên máy chủ (root 600), anh Linh tự nhập.
+- Mục Văn bản đến (Tài khoản › Chức năng): thẻ Mới, Bỏ qua (người trình), Chờ phê (lãnh đạo xử lý chính), Xem để biết, Sổ văn bản đến; tìm theo số ký hiệu, trích yếu, số đến; 20 văn bản một trang.
+- Trình: chọn lãnh đạo xử lý chính, người xem để biết, hạn, ghi chú; app cấp số đến theo năm, báo trong app cho người nhận. Bỏ qua văn bản không liên quan; Đưa lại khi cần.
+- Phê: ý kiến, khoa/phòng chủ trì, phối hợp, hạn → mỗi khoa/phòng một việc ở Giao việc, người giao là lãnh đạo phê, mô tả ghi số đến, ý kiến, chủ trì, phối hợp. Hoặc Đã xem, lưu. Người trình nhận báo kết quả.
+- Mở văn bản là đã xem; xem để biết mở ra là xong.
+- Chi tiết việc giao từ văn bản đến hiện văn bản và tệp đính kèm, xem được quá trình xử lý.
+
+**CSDL** (`supabase/sql/2.18.0_trinh_van_ban.sql`): bảng van_ban_den, van_ban_den_tep, van_ban_den_xu_ly, van_ban_den_khoa, van_ban_den_lay_log; kho tệp van-ban-den (riêng tư, chỉ người được xem văn bản mở được); quyền trinh_van_ban (anh Linh), phe_van_ban (sếp Quốc), xem_van_ban_den (sếp Nữ); hàm van_ban_den_ds, _mo, _trinh, _bo_qua, _phe, _cua_viec; hàm cho máy chủ van_ban_den_nhan, _tep_xong, _ghi_log (chỉ service_role); viec_mo thêm khóa vbd. Bảng có cột nguồn (nội bộ, văn bản đến của tập đoàn, nhập tay) để sau mở rộng thành sổ văn bản đến/đi đầy đủ. Chạy thử trên người thật tự lùi; HOÀN TÁC ở cuối tệp.
+
+**Máy chủ, theo thứ tự** (đưa lên cùng 2.17.0, anh Linh chốt 23/12 "Ghép rồi đưa 1 lượt"):
+1. Sao lưu CSDL vào /srv/qlhc/chuyen/2180/.
+2. Chạy SQL: `psql -1 -v ON_ERROR_STOP=1 -f supabase/sql/2.18.0_trinh_van_ban.sql` (sau 2.17.0). Thấy "Phần 8: chạy thử đạt, đã hoàn tác" là được. Nếu tệp dừng ở chốt viec_mo (md5 khác 96afd308…) thì viec_mo trên máy chủ đã khác bản 2.9.0: dừng, so lại trước khi sửa.
+3. Cài công cụ, chưa bật lịch: `sudo bash tools/ioffice/cai-dat` (cần /srv/qlhc/ioffice/bi-mat.env, anh Linh đã tạo 23/12). Tệp tự tìm SERVICE_ROLE_KEY trong /srv/qlhc và thử gọi app; báo lỗi thì dừng.
+4. Xem cấu trúc (không ghi gì): `sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --mau`. Cần thấy dòng đổi "được" và "tệp có mã" > 0 (nếu 0 mà ô tệp có chữ thì công cụ sẽ mở chi tiết từng văn bản một lần để lấy tệp, vẫn chạy được).
+5. Thử đếm (không ghi): `sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py --thu`. Số văn bản từ 01/12/2026 phải > 0.
+6. Chạy thật một lượt: `sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py`. Mở app (anh Linh) › Chức năng › Văn bản đến, thẻ Mới có văn bản, mở một văn bản xem được tệp.
+7. Đạt thì mới bật lịch 30 phút: `sudo bash tools/ioffice/cai-dat --bat`. Kiểm `systemctl list-timers qlhc-ioffice.timer` và nhật ký `journalctl -u qlhc-ioffice -n 20`.
+8. Theo dõi loi_app 10 phút như mọi đợt.
+
+**Còn mở**: mục "Văn bản đến" của trang tập đoàn (chỉ kiểm, báo anh Linh) chưa làm, cần dò trang đó trước.
+
+**Quay lại**: tắt lịch (`systemctl disable --now qlhc-ioffice.timer`), chạy khối HOÀN TÁC của tệp SQL, đưa main về commit trước đợt này (084fe0b, bản 2.16.1).
+
+## 2.17.0 (23/12/2026; đưa lên một lượt trong 2.18.0)
 
 **Tách đội hộ lý thuê ngoài khỏi phòng TCHC.** Anh Linh 23/12: "tui ko quản nhân viên hộ lý, tui thuê ngoài cái team đó"; chốt 5 điểm.
 - Đơn vị mới HỘ LÝ THUÊ NGOÀI. Chuyển 5 người của đội (công ty Nano, có từ 2.4.0, không tài khoản) sang: Bùi Thị Diễm Hương, Huỳnh Thị Thu Sương, Lâm Phước Hậu, Nguyễn Ngọc Thảo Trang, Nguyễn Thị Ngọc Lan.

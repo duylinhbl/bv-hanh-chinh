@@ -1,0 +1,9 @@
+[Unit]
+Description=QLHC: lấy văn bản nội bộ từ iOffice tập đoàn
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /srv/qlhc/ioffice/lay_van_ban.py
+TimeoutStartSec=900
+Nice=10
