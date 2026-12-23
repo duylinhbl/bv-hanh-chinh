@@ -100,8 +100,8 @@ select khoa, ho_ten, to_char(ngay, 'DD/MM') ngay, vi_tri, coalesce(kh_lich, '') 
        coalesce(kh_cong, '') || coalesce('/' || phien_cong, '') cong
   from _so where not khop and nguon = 'tay' order by khoa, ho_ten, ngay;
 
-\echo ===== 4. Ô ghi trực trên bảng công mà lịch không có ca hôm đó
-select k.ten khoa, n.ho_ten, to_char(o.ngay, 'DD/MM') ngay, o.ky_hieu_ma || coalesce('/' || o.phien, '') cong, o.nguon
+\echo ===== 4. Ô ghi trực trên bảng công mà lịch không có ca hôm đó (ô nhập tay, vd ngoại viện của sếp Nữ, viện phí ngoài giờ: chỉ liệt kê, không tính lệch)
+select k.ten khoa, n.ho_ten, to_char(o.ngay, 'DD/MM') ngay, coalesce(o.ky_hieu_ma, '(trống)') || coalesce('/' || o.phien, '') cong, o.nguon
   from bang_cong_o o join bang_cong b on b.id = o.bang_cong_id and b.thang = (select tu from _th)
   join _khoa k on k.id = b.khoa_phong_id join nguoi_dung n on n.id = o.nguoi_id
  where (o.ky_hieu_ma in ('T', 'I', 'TC', 'TP') or o.phien is not null)
