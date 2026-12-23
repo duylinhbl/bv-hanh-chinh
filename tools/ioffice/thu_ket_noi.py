@@ -77,6 +77,44 @@ if not ids:
     for m in sorted(set(re.findall(r'p_p_resource_id=([A-Za-z]+)', trang)))[:20]:
         print("    resource:", m)
 
+# 3b. Danh sách nạp bằng AJAX: thử 2 resource tìm thấy trong trang (tối đa 4 yêu cầu, chỉ đọc)
+import json
+loc = {P+"search": "1", P+"searchnew": "1", P+"filterDateBy": "all", P+"dateFrom": "01/12/2026",
+       P+"dateTo": "", P+"info": "", P+"bookid": "0", P+"signerid": "0", P+"documenttypeid": "0", P+"fieldid": "0",
+       "draw": "1", "start": "0", "length": "75", P+"dtStart": "0", P+"dtLength": "75"}
+for ten in ("getListDocumentoutgoingForInnerOrgController", "GetMyDocumentoutgoingsForInnerOrg"):
+    thay = re.findall(r'["\']([^"\'\s]*' + ten + r'[^"\'\s]*)["\']', trang)
+    url = html.unescape(thay[0]) if thay and "http" in thay[0] else \
+        "/group/onedoor/quan-ly-ho-so?p_p_id=ittdms_WAR_dmsportlet_INSTANCE_MLQtFtijB3v1&p_p_lifecycle=2&p_p_state=normal&p_p_mode=view&p_p_resource_id=" + ten + "&p_p_cacheability=cacheLevelPage"
+    print(f"[3b] {ten}: {'thấy địa chỉ đầy đủ trong trang' if thay and 'http' in thay[0] else 'tự ghép địa chỉ'} ({len(thay)} chỗ)")
+    for kieu in ("POST", "GET"):
+        try:
+            if kieu == "POST":
+                u2, st2, b2, s2 = lay(url, loc)
+            else:
+                u2, st2, b2, s2 = lay(url + ("&" if "?" in url else "?") + urllib.parse.urlencode(loc))
+        except Exception as e:
+            print(f"    {kieu}: lỗi {type(e).__name__} {getattr(e, 'code', '')}"); continue
+        t2 = b2.decode("utf-8", "replace").strip()
+        so_id = len(set(re.findall(r'documentoutgoingId[=":\\]+(\d+)', t2)))
+        mo_ta = ""
+        try:
+            j = json.loads(t2)
+            if isinstance(j, dict):
+                ds = next((v for v in j.values() if isinstance(v, list)), [])
+                mo_ta = f"JSON khoá {sorted(j)[:12]}, tổng {j.get('recordsTotal', j.get('iTotalRecords', '?'))}, {len(ds)} dòng"
+                if ds and isinstance(ds[0], dict):
+                    mo_ta += f", trường dòng đầu {sorted(ds[0])[:30]}"
+                elif ds:
+                    mo_ta += f", dòng đầu là {type(ds[0]).__name__} {len(ds[0]) if hasattr(ds[0], '__len__') else ''} phần tử"
+            else:
+                mo_ta = f"JSON {type(j).__name__} {len(j)} phần tử"
+        except Exception:
+            mo_ta = f"không phải JSON, ký tự đầu {t2[:1]!r}"
+        print(f"    {kieu}: HTTP {st2}, {s2}s, {len(b2)} byte, {so_id} mã văn bản; {mo_ta}")
+        if so_id:
+            break
+
 # 4. Tải thử 1 tệp của VB đã đọc
 dt = dict(ids).get(VB_THU)
 url_ct = PORTLET + "&" + urllib.parse.urlencode({P+"action": "ViewDocumentoutgoingPopupController", P+"isPage": "1",
