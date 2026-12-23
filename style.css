@@ -846,3 +846,4 @@ label.o-tv{margin-top:4px;font-weight:600}
 .vbd-tep a{min-height:44px;display:inline-flex;align-items:center;gap:4px}
 .vbd-trang{background:#fff;margin:0 auto 10px;max-width:900px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .vbd-trang canvas{display:block}
+.vbd-xem .vwh a{min-height:44px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
