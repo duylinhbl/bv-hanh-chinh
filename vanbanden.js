@@ -29,9 +29,28 @@
   var iso = (d) => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
   var homNay = () => iso(/* @__PURE__ */ new Date());
 
+  // src/chung/phien.js
+  var _toi = null;
+  var toi = () => _toi || typeof window !== "undefined" && window.BVAPP && window.BVAPP.me || {};
+  var QUYEN_CU = {
+    quan_tri: (m) => m.la_quan_tri,
+    toan_vien: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    quan_ly_khoa: (m) => m.vai_tro === "truong_khoa",
+    xep_lich_truc: (m) => m.duoc_xep_lich,
+    quan_ly_vat_tu: (m) => m.vai_tro === "tchc",
+    lap_don_vat_tu: (m) => m.duoc_nop_don,
+    nhap_tai_chinh: (m) => m.nhap_tc,
+    xem_tai_chinh: (m) => ["tchc", "bgd"].includes(m.vai_tro),
+    gan_icd: (m) => m.vai_tro === "bgd"
+  };
+  var coQuyen = (ma, me = toi()) => !!me && (Array.isArray(me.quyen) ? me.quyen.includes(ma) : !!(QUYEN_CU[ma] && QUYEN_CU[ma](me)));
+
   // src/van_ban_den/nghiep_vu.js
   var THE = [["moi", "Mới", "trinh"], ["bo_qua", "Bỏ qua", "trinh"], ["khong_lq", "Không liên quan", "trinh"], ["cho_phe", "Chờ phê", "phe"], ["xem_biet", "Xem để biết", "xem"], ["so", "Sổ văn bản đến", ""]];
-  var dsThe = (q, dem) => THE.filter(([, , cq]) => !cq || q && q[cq]).map(([ma, ten]) => ({ ma, ten, so: dem && dem[ma] ? +dem[ma] : 0 }));
+  var THE_LICH = "lich";
+  var thayLich = () => coQuyen("xem_lich_cong_ty");
+  var dsThe = (q, dem, lich) => THE.filter(([, , cq]) => !cq || q && q[cq]).map(([ma, ten]) => ({ ma, ten, so: dem && dem[ma] ? +dem[ma] : 0 })).concat(lich ? [{ ma: THE_LICH, ten: "Lịch công ty", so: 0 }] : []);
+  var laThe = (ma) => ma === THE_LICH || THE.some(([m]) => m === ma);
   var theMacDinh = (q, dem) => {
     if (q && q.phe && dem && +dem.cho_phe) return "cho_phe";
     if (q && q.trinh) return "moi";
@@ -94,6 +113,7 @@
   }
   var linkTai2 = (p, ten) => linkTai(p, ten);
   var tenTep = (t) => /\.[a-z0-9]{2,5}$/i.test(t.file_ten || "") ? t.file_ten : (t.file_ten || "tep") + ((t.file_path || "").match(/\.[a-z0-9]{2,5}$/i) || [""])[0];
+  var tepDau = (ds3) => (ds3 || []).find((t) => t.file_path && banXem(t)) || null;
 
   // src/chung/khung.js
   var B = () => window.BVAPP;
@@ -118,10 +138,20 @@
   var tagKhan = (k) => KHAN[k] ? `<span class="tag red">${KHAN[k]}</span>` : "";
   var tagTT = (s) => `<span class="tag ${s === "da_giao" || s === "da_luu" ? "grn" : s === "cho_phe" ? "amb" : ""}">${TRANG_THAI[s] || s}</span>`;
   var gioVN = (s) => s ? app().fmt(s) : "";
-  async function ve() {
+  async function ve(the) {
+    if (the && laThe(the)) {
+      C.the = the;
+      C.trang = 1;
+      C.tim = "";
+    }
     const l = app().luot();
     khung().innerHTML = "Đang tải…";
     try {
+      if (C.the === THE_LICH) {
+        if (!C.r) C.r = await ds2("so", "", 1);
+        if (!conMoi(l)) return;
+        return veMan();
+      }
       if (!C.the) {
         const r0 = await ds2("so", "", 1);
         if (!conMoi(l)) return;
@@ -135,19 +165,23 @@
     }
   }
   function veMan() {
-    const r = C.r, the = dsThe(r.quyen, r.dem), tt = soTrang(r.tong), g = ganNhat(r.lay_gan_nhat);
+    const r = C.r, the = dsThe(r.quyen, r.dem, thayLich()), tt = soTrang(r.tong), g = ganNhat(r.lay_gan_nhat);
     khung().innerHTML = `<div class="card vbd-dau">
     <h3 style="margin:0">Văn bản đến</h3>
     ${g ? `<div class="mut" style="margin-top:4px">${g.loi ? `<span style="color:#b91c1c">${ic("canh-bao")} Lấy văn bản iOffice lỗi lúc ${gioVN(g.luc)}</span>` : `Lấy từ iOffice tập đoàn lúc ${gioVN(g.luc)}`}</div>` : ""}
     <div class="chon2 vbd-the" role="tablist" aria-label="Văn bản đến" style="grid-template-columns:repeat(${the.length > 3 ? 2 : the.length},1fr);margin-top:8px">${the.map((t) => `<button role="tab" aria-selected="${t.ma === C.the}" class="${t.ma === C.the ? "on" : ""}" data-the="${t.ma}">${t.ten}${t.so ? ` (${t.so})` : ""}</button>`).join("")}</div>
-    <div class="row" style="gap:6px;margin-top:8px"><input id="vbdtim" type="search" placeholder="Tìm văn bản" value="${esc(C.tim)}" style="flex:1" aria-label="Tìm văn bản"><button class="sec" id="vbdtk">${ic("tim", "Tìm")}</button></div></div>
-  <div id="vbdds">${r.ds.map(dong).join("") || '<div class="card"><p class="mut">Không có văn bản.</p></div>'}</div>
-  ${tt > 1 ? `<div class="row" style="justify-content:center;gap:10px;margin:10px 0"><button class="sec" id="vbdtr"${C.trang <= 1 ? " disabled" : ""} aria-label="Trang trước">‹</button><span>Trang ${C.trang}/${tt}</span><button class="sec" id="vbdsa"${C.trang >= tt ? " disabled" : ""} aria-label="Trang sau">›</button></div>` : ""}`;
+    ${C.the === THE_LICH ? "" : `<div class="row" style="gap:6px;margin-top:8px"><input id="vbdtim" type="search" placeholder="Tìm văn bản" value="${esc(C.tim)}" style="flex:1" aria-label="Tìm văn bản"><button class="sec" id="vbdtk">${ic("tim", "Tìm")}</button></div>`}</div>
+  ${C.the === THE_LICH ? '<div id="vbdlich"></div>' : `<div id="vbdds">${r.ds.map(dong).join("") || '<div class="card"><p class="mut">Không có văn bản.</p></div>'}</div>
+  ${tt > 1 ? `<div class="row" style="justify-content:center;gap:10px;margin:10px 0"><button class="sec" id="vbdtr"${C.trang <= 1 ? " disabled" : ""} aria-label="Trang trước">‹</button><span>Trang ${C.trang}/${tt}</span><button class="sec" id="vbdsa"${C.trang >= tt ? " disabled" : ""} aria-label="Trang sau">›</button></div>` : ""}`}`;
     $$("[data-the]").forEach((b) => b.onclick = () => {
       C.the = b.dataset.the;
       C.trang = 1;
       ve();
     });
+    if (C.the === THE_LICH) {
+      const o = $("#vbdlich");
+      return app().moTep(["lichcongty.js"], () => window.LICHCONGTY.ve(o));
+    }
     const tim = () => {
       C.tim = $("#vbdtim").value;
       C.trang = 1;
@@ -165,7 +199,15 @@
       C.trang++;
       ve();
     };
-    $$("[data-vbd]").forEach((x) => x.onclick = () => chiTiet(x.dataset.vbd));
+    $$("[data-vbd]").forEach((x) => {
+      x.onclick = () => moNhanh(x.dataset.vbd);
+      x.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          moNhanh(x.dataset.vbd);
+        }
+      };
+    });
   }
   var dong = (v) => `<div class="card vbd-dong${v.da_mo === false ? " chua-doc" : ""}" data-vbd="${v.id}" role="button" tabindex="0">
   <div class="row" style="justify-content:space-between;gap:8px"><b>${esc(kyHieu(v) || "Văn bản")}</b><span class="mut">${ngayVN(v.ngay_ban_hanh)}</span></div>
@@ -173,7 +215,24 @@
   <div class="mut" style="margin-top:4px">${[v.don_vi_soan_thao && esc(v.don_vi_soan_thao), v.so_den && "Số đến " + soDen(v), v.so_tep ? v.so_tep + " tệp" : ""].filter(Boolean).join(" · ")}
     ${tagKhan(v.do_khan)} ${C.the === "so" || C.the === "xem_biet" ? tagTT(v.trang_thai) : ""}</div></div>`;
   var chiTiet = (id) => moMan(() => veChiTiet(id));
-  async function veChiTiet(id) {
+  var moNhanh = (id) => moMan(() => veChiTiet(id, { xem: true }));
+  var viTri = (id) => C.r && C.the !== THE_LICH ? C.r.ds.findIndex((v) => String(v.id) === String(id)) : -1;
+  var coSau = (id) => {
+    const i = viTri(id);
+    return i >= 0 && (i + 1 < C.r.ds.length || C.trang < soTrang(C.r.tong));
+  };
+  async function idSau(id) {
+    const i = viTri(id);
+    if (i < 0) return null;
+    if (i + 1 < C.r.ds.length) return C.r.ds[i + 1].id;
+    if (C.trang >= soTrang(C.r.tong)) return null;
+    const r2 = await ds2(C.the, C.tim, C.trang + 1);
+    if (!r2.ds.length) return null;
+    C.trang++;
+    C.r = r2;
+    return r2.ds[0].id;
+  }
+  async function veChiTiet(id, cach = {}) {
     const l = app().luot();
     let d;
     try {
@@ -205,6 +264,17 @@
     ganTep(d.tep);
     if (d.trinh_duoc) formTrinh(d);
     else if (d.phe_duoc) formPhe(d);
+    const t0 = cach.xem && tepDau(d.tep);
+    if (t0) xemTep(t0, {
+      thongTin: true,
+      viec: d.trinh_duoc ? "Trình" : d.phe_duoc ? "Phê" : "",
+      sau: coSau(id) ? async () => {
+        const n = await idSau(id).catch(() => null);
+        if (n) moNhanh(n);
+        else toast("Hết văn bản");
+      } : null,
+      dong: () => app().veTab("vd")
+    });
   }
   var dongTep = (t) => !t.file_path ? `<div class="tlm"><span class="mut">${esc(t.file_ten)} · đang tải từ iOffice</span></div>` : `<div class="tlm vbd-tep"><a href="#" data-xem="${t.id}">${app().tep.bieuTuong(tenTep(t))} ${esc(tenTep(t))}</a>
      <a href="#" class="mut" data-tai="${t.id}">${ic("tai-ve", "Tải bản gốc")}</a></div>`;
@@ -242,13 +312,13 @@
     pdfP = null;
     throw e;
   }));
-  async function xemTep(t) {
+  async function xemTep(t, o = {}) {
     if (!t) return;
     const p = banXem(t);
     if (!p) return taiGoc(t);
     const ov = document.createElement("div");
     ov.className = "vw vbd-xem";
-    ov.innerHTML = `<div class="vwh"><b>${esc(tenTep(t))}</b><span><a href="#" id="vbdxtai">${ic("tai-ve", "Tải bản gốc")}</a> <button class="sec" id="vbdxd">Đóng</button></span></div><div class="vwb" id="vbdxb">Đang mở…</div>`;
+    ov.innerHTML = `<div class="vwh"><b>${esc(tenTep(t))}</b><span>${o.thongTin ? '<button class="sec" id="vbdxtt">Thông tin</button>' : ""}${o.viec ? `<button id="vbdxtr">${esc(o.viec)}</button>` : ""}${o.sau ? '<button class="sec" id="vbdxsa">Văn bản sau ›</button>' : ""}<a href="#" id="vbdxtai">${ic("tai-ve", "Tải bản gốc")}</a> <button class="sec" id="vbdxd">Đóng</button></span></div><div class="vwb" id="vbdxb">Đang mở…</div>`;
     document.body.appendChild(ov);
     let dong2 = false, tl = null;
     const phim = (e) => {
@@ -260,8 +330,23 @@
       ov.parentNode && ov.parentNode.removeChild(ov);
       document.removeEventListener("keydown", phim);
     };
+    ov._dong = thoat;
     document.addEventListener("keydown", phim);
-    ov.querySelector("#vbdxd").onclick = thoat;
+    ov.querySelector("#vbdxd").onclick = () => {
+      thoat();
+      if (o.dong) o.dong();
+    };
+    if (o.thongTin) ov.querySelector("#vbdxtt").onclick = thoat;
+    if (o.viec) ov.querySelector("#vbdxtr").onclick = () => {
+      thoat();
+      const f = $("#vbdf");
+      if (f) f.scrollIntoView({ block: "start" });
+    };
+    if (o.sau) ov.querySelector("#vbdxsa").onclick = (e) => {
+      e.currentTarget.disabled = true;
+      thoat();
+      o.sau();
+    };
     ov.querySelector("#vbdxtai").onclick = (e) => {
       e.preventDefault();
       taiGoc(t, e.currentTarget);
@@ -277,32 +362,32 @@
       const rong = () => Math.max(280, b.clientWidth - 20);
       const trang = [];
       for (let i = 1; i <= pdf.numPages; i++) {
-        const o = document.createElement("div");
-        o.className = "vbd-trang";
-        o.dataset.so = i;
-        o.style.aspectRatio = "1 / 1.414";
-        b.appendChild(o);
-        trang.push(o);
+        const o2 = document.createElement("div");
+        o2.className = "vbd-trang";
+        o2.dataset.so = i;
+        o2.style.aspectRatio = "1 / 1.414";
+        b.appendChild(o2);
+        trang.push(o2);
       }
-      const veTrang = async (o) => {
-        if (o.dataset.ve) return;
-        o.dataset.ve = "1";
-        const pg = await pdf.getPage(+o.dataset.so), v0 = pg.getViewport({ scale: 1 });
+      const veTrang = async (o2) => {
+        if (o2.dataset.ve) return;
+        o2.dataset.ve = "1";
+        const pg = await pdf.getPage(+o2.dataset.so), v0 = pg.getViewport({ scale: 1 });
         const dpr = Math.min(2, window.devicePixelRatio || 1), vp = pg.getViewport({ scale: rong() / v0.width * dpr });
         const c = document.createElement("canvas");
         c.width = Math.round(vp.width);
         c.height = Math.round(vp.height);
         c.style.width = "100%";
-        c.setAttribute("aria-label", "Trang " + o.dataset.so);
-        o.style.aspectRatio = v0.width + " / " + v0.height;
-        o.appendChild(c);
+        c.setAttribute("aria-label", "Trang " + o2.dataset.so);
+        o2.style.aspectRatio = v0.width + " / " + v0.height;
+        o2.appendChild(c);
         await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
       };
       tl = new IntersectionObserver((es) => es.forEach((x) => {
         if (x.isIntersecting) veTrang(x.target).catch(() => {
         });
       }), { root: b, rootMargin: "600px 0px" });
-      trang.forEach((o) => tl.observe(o));
+      trang.forEach((o2) => tl.observe(o2));
     } catch (e) {
       if (dong2) return;
       b.innerHTML = `<p style="color:#b91c1c">Không mở được tệp: ${esc(e.message || String(e))}</p><p><a href="#" id="vbdxtai2">${ic("tai-ve", "Tải bản gốc")}</a></p>`;

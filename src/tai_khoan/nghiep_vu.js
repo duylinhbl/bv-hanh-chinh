@@ -33,7 +33,7 @@ export const quyenTK = (me = toi()) => {
     loaiViec: q('toan_vien') || q('quan_tri'),
     soanVanBan: q('soan_van_ban') || q('quan_tri'),
     chamCong: ['cham_cong', 'xac_nhan_cong', 'cham_cong_toan_vien', 'ngay_le_cong'].some(q),
-    vanBanDen: ['trinh_van_ban', 'phe_van_ban', 'xem_van_ban_den'].some(q) };
+    vanBanDen: ['trinh_van_ban', 'phe_van_ban', 'xem_van_ban_den', 'xem_lich_cong_ty'].some(q) };
 };
 
 // Ai chưa bật thông báo: chia người đã đăng nhập (nhắc được ngay) và người chưa đăng nhập lần nào (chỉ đếm).

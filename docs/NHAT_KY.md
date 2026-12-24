@@ -2,7 +2,35 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 2.18.3 (23/12/2026, chưa đưa lên)
+## 2.19.0 (24/12/2026, chưa đưa lên)
+
+**Lịch công ty, xem văn bản đến một chạm, siết phân quyền.** Anh Linh 24/12 06:44 ("có cách nào tách phần lịch công ty cho tui nhìn trực quan hơn"), 10:41–10:45 chốt phân quyền và cách xem văn bản đến ("nhấn 2-3 thao tác mất thì h ghê").
+- Thẻ **Lịch công ty** trong Văn bản đến (màn riêng `src/lich_cong_ty/`, tệp `lichcongty.js`): lịch làm việc tuần của Công ty dạng bảng theo ngày, Tuần trước/Tuần sau, dòng có Bệnh viện, BVĐK, Bí thư các chi bộ, Công đoàn bộ phận, Các đơn vị tô nổi. Chỉ anh Linh, chị Thảo (quyền mới `xem_lich_cong_ty`). Không đụng lịch công tác bệnh viện.
+- Công cụ máy chủ (`tools/ioffice/lich_cong_ty.py`, gọi từ `lay_van_ban.py`, tối đa 10 văn bản mỗi lượt): văn bản lịch tuần (trích yếu "Lịch làm việc", "Lịch công tác", "Chương trình công tác") đọc PDF theo đường kẻ bảng (`pdftotext -bbox-layout`, `pdftocairo -svg`), tách ô ngày gộp nhiều dòng, ô bổ sung (BS), lịch qua nhiều trang. `do_lich.py --tach`: thử tách từng lịch, chỉ in số đếm.
+- **Văn bản đến một chạm**: bấm dòng là mở ngay tệp đầu tiên; trên khung xem có Thông tin (về chi tiết), Trình (lãnh đạo: Phê, tới mẫu trình/phê), Văn bản sau (văn bản kế tiếp trong danh sách, hết trang lấy trang sau). Nút Quay lại của máy: về chi tiết; Đóng: về danh sách. Văn bản chưa có tệp xem được thì mở chi tiết như cũ.
+- **Thông báo "Có văn bản mới"** mở thẳng thẻ Mới (bấm tin trong mục Tin hoặc thông báo đẩy: ghi đã đọc rồi đi thẳng). Cột mới `thong_bao.di_den`, chỉ nhận chỗ đến trong app.
+- **Phân quyền**: hàm `nhac_qua_han_tong_hop`, `nhac_vat_tu`, các hàm `kiem_thu_pq_p*` chỉ máy chủ gọi; năm sinh trong `ds_nguoi_truc` chỉ người xếp lịch, điều chỉnh trực thấy; gỡ Soạn văn bản của Võ Thành Thực, Trần Nhật Nam, Nguyễn Văn Lộc, Tô Ngọc Ẩn, Nguyễn Thị Kim Ngọc (anh Trung, 2 PGĐ giữ; sếp Quốc giữ như cũ là đã thu lại).
+- **Vật tư**: bảng giá (`vpp_bao_gia`) chỉ TCHC, người xem tài chính, người lập đơn vật tư; định mức (`vpp_han_muc`) người lập đơn chỉ thấy khoa mình; cột giá mua trong danh mục khóa với người đăng nhập (tên, nhóm, đơn vị tính vẫn xem được).
+
+**CSDL** (chạy theo thứ tự, mỗi tệp `psql -1 -v ON_ERROR_STOP=1 -f`, sau 2.18.3):
+1. `2.19.0_siet_quyen.sql`: sao lưu `sao_luu_ham_2190` (định nghĩa `ds_nguoi_truc`), `sao_luu_ndq_2190` (dòng quyền gỡ); dừng nếu còn hàm chạy quyền người gọi đọc giá danh mục. Thấy "2.19.0 siết quyền: chạy thử đạt, đã hoàn tác".
+2. `2.19.0_lich_cong_ty.sql`: bảng `lich_cong_ty`, `lich_cong_ty_muc`, `dm_lich_cong_ty_to`; quyền `xem_lich_cong_ty` cấp anh Linh, chị Thảo (phải thấy 2 dòng "Cấp …"); hàm `lich_cong_ty_can_doc`, `lich_cong_ty_ghi` (service_role), `lich_cong_ty_xem`. Thấy "2.19.0 lịch công ty: chạy thử đạt, đã hoàn tác".
+3. `2.19.0_van_ban_den_mot_cham.sql`: cột `thong_bao.di_den`; `van_ban_den_loc` sửa đúng 2 chỗ (định nghĩa cũ ở `sao_luu_ham_2190_vbd`). Thấy "2.19.0 văn bản đến một chạm: chạy thử đạt".
+HOÀN TÁC ở cuối từng tệp (chạy ngược thứ tự 3 → 1).
+
+**Máy chủ, theo thứ tự**:
+1. `sudo systemctl stop qlhc-ioffice.timer`; sao lưu CSDL.
+2. Chạy 3 tệp SQL như trên.
+3. `sudo bash tools/ioffice/cai-dat`.
+4. `sudo python3 -I /srv/qlhc/ioffice/do_lich.py --tach`: mỗi lịch một dòng số đếm (tuần, số mục theo ngày, mục thiếu giờ/ngày, ngoài tuần). Không in nội dung.
+5. Chạy thật `lay_van_ban.py` một lượt: dòng tổng có "lịch công ty n". Đếm `lich_cong_ty`, `lich_cong_ty_muc`.
+6. `sudo systemctl start qlhc-ioffice.timer`; đưa app (main); kiểm sw.js 2.19.0; đối chiếu bảng công T12 với lịch trực; canh loi_app 15 phút.
+
+**Quay lại**: tắt lịch, HOÀN TÁC 3 tệp SQL (3 → 1), công cụ tools/ioffice và app về 2.18.3.
+
+## 2.18.3 (23/12/2026, lên máy chủ 24/12 06:12–06:41)
+
+Đã lên: SQL chạy thật 06:12:19, tesseract 5.3.4 (vie), 1 lượt lọc 55 văn bản, 0 thông báo mới, lịch bật lại 06:22, app khoảng 06:41. Ảnh quét nhận dạng 40/40. Văn bản: Mới 42, Không liên quan 15, Chờ phê 3, Bỏ qua 1. Bảng công T12 khớp lịch trực, 0 lệch.
 
 **Văn bản đến: nhận dạng chữ ảnh quét để đọc Nơi nhận.** Sau 2.18.2, 40/70 tệp từ iOffice tập đoàn là ảnh quét (không có chữ), 58 văn bản lọc ra "không đọc được" nên vẫn vào Mới hết. Anh Linh 23/12 20:40 chọn "Làm nhận dạng chữ".
 - PDF không có chữ: công cụ nhận dạng chữ tiếng Việt (tesseract) 2 trang cuối, nơi có mục Nơi nhận. Chữ nhận dạng hay sai dấu nên so thêm trên chữ bỏ dấu ("Noi nhan", "Benh vien").

@@ -127,7 +127,7 @@
       loaiViec: q("toan_vien") || q("quan_tri"),
       soanVanBan: q("soan_van_ban") || q("quan_tri"),
       chamCong: ["cham_cong", "xac_nhan_cong", "cham_cong_toan_vien", "ngay_le_cong"].some(q),
-      vanBanDen: ["trinh_van_ban", "phe_van_ban", "xem_van_ban_den"].some(q)
+      vanBanDen: ["trinh_van_ban", "phe_van_ban", "xem_van_ban_den", "xem_lich_cong_ty"].some(q)
     };
   };
   var chiaChuaBat = (ds) => ({ daDN: ds.filter((x) => x.da_dang_nhap), chuaDN: ds.filter((x) => !x.da_dang_nhap).length });

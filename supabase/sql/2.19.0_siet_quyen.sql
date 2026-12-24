@@ -69,6 +69,16 @@ end $g$;
 alter policy vpp_bao_gia_xem on public.vpp_bao_gia using (la_tchc() or xem_tai_chinh() or co_quyen('lap_don_vat_tu'));
 alter policy vpp_han_muc_xem on public.vpp_han_muc using (la_tchc() or xem_tai_chinh() or co_quyen('lap_don_vat_tu', khoa_phong_id));
 -- Cột giá trong danh mục: chỉ hàm máy chủ (đã kiểm quyền) đọc; người đăng nhập đọc các cột còn lại.
+-- Chặn trước: hàm chạy quyền người gọi (security invoker) hoặc khung nhìn nào còn đọc giá danh mục thì dừng, không để màn hình lỗi.
+do $k$ declare d text; begin
+  select string_agg(p.proname, ', ') into d from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and not p.prosecdef and p.prosrc ~* 'vpp_danh_muc'
+     and (p.prosrc ~* 'gia_mua' or p.prosrc ~* 'to_jsonb\s*\(\s*dm\s*\)' or p.prosrc ~* 'dm\.\*' or p.prosrc ~* 'select\s+\*\s+from\s+vpp_danh_muc');
+  if d is not null then raise exception 'Hàm % (chạy quyền người gọi) đọc giá danh mục vật tư. Dừng lại', d; end if;
+  select string_agg(table_name, ', ') into d from information_schema.view_column_usage
+   where table_schema = 'public' and view_schema = 'public' and table_name = 'vpp_danh_muc' and column_name = 'gia_mua';
+  if d is not null then raise exception 'Khung nhìn đọc giá danh mục vật tư. Dừng lại'; end if;
+end $k$;
 revoke select on public.vpp_danh_muc from authenticated, anon;
 do $c$ declare c text; begin
   select string_agg(quote_ident(column_name), ', ' order by ordinal_position) into c from information_schema.columns

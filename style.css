@@ -846,4 +846,13 @@ label.o-tv{margin-top:4px;font-weight:600}
 .vbd-tep a{min-height:44px;display:inline-flex;align-items:center;gap:4px}
 .vbd-trang{background:#fff;margin:0 auto 10px;max-width:900px;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .vbd-trang canvas{display:block}
+.vbd-xem .vwh{flex-wrap:wrap;gap:6px}
+.vbd-xem .vwh span{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lct-bang{width:100%;border-collapse:collapse;margin-top:8px}
+.lct-bang th,.lct-bang td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+.lct-bang td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.lct-ngay td{background:var(--soft)}
+.lct-to td{background:#fff4d6}
+.lct-to td:first-child{box-shadow:inset 4px 0 0 #d97706}
+@media (prefers-color-scheme:dark){.lct-to td{background:#3a2e12}}
 .vbd-xem .vwh a{min-height:44px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}

@@ -14,7 +14,7 @@ const VIEC = [
   { id: 'v5', tieu_de: 'Kiểm kê tài sản cố định cuối năm', han: ngay(20), trang_thai: 'dang_lam', nguoi_nhan: 'u1', nguoi_giao: 'u2' },
 ];
 const VAI = {
-  quan_tri: { id: 'u1', ho_ten: 'Bùi Lê Duy Linh', chuc_vu: 'Trưởng phòng Tổ chức Hành chính', auth_id: 'a1', vai_tro: 'tchc', la_quan_tri: true, quyen: ['quan_tri', 'toan_vien', 'quan_ly_vat_tu', 'trinh_van_ban'], hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null },
+  quan_tri: { id: 'u1', ho_ten: 'Bùi Lê Duy Linh', chuc_vu: 'Trưởng phòng Tổ chức Hành chính', auth_id: 'a1', vai_tro: 'tchc', la_quan_tri: true, quyen: ['quan_tri', 'toan_vien', 'quan_ly_vat_tu', 'trinh_van_ban', 'xem_lich_cong_ty'], hoat_dong: true, khoa_phong_id: null, vat_tu: true, khoa_phong: null },
   truong_khoa: { id: 'u1', ho_ten: 'Trần Văn Khám', chuc_vu: 'Trưởng khoa Khám bệnh', chuc_danh_ma: 'truong_khoa', auth_id: 'a1', vai_tro: 'nhan_vien', la_quan_tri: false, quyen: ['quan_ly_khoa', 'soan_vb_viec', 'xac_nhan_cong', 'cham_cong', 'ngay_le_cong'], hoat_dong: true, khoa_phong_id: 'k1', vat_tu: false, khoa_phong: { ten: 'KHOA KHÁM BỆNH' } },
   // 2.18.0: lãnh đạo phê văn bản đến.
   sep: { id: 'u2', ho_ten: 'Bùi Minh Quốc', chuc_vu: 'Phó Giám đốc', chuc_danh_ma: 'pho_giam_doc', auth_id: 'a1', vai_tro: 'nhan_vien', la_quan_tri: false, quyen: ['toan_vien', 'phe_van_ban'], hoat_dong: true, khoa_phong_id: null, vat_tu: false, khoa_phong: null },
@@ -76,7 +76,7 @@ const inAnh = async (p, ten) => {
       const tv = TUY_VAI[vai] || {};
       const { p, loi } = await moTab(b, VAI[vai], 'toi', true, { man, viec: tv.viec || VIEC, viecMo: tv.viecMo, nhap: tv.nhap, vbdPhe: tv.vbdPhe, vbdViec: tv.vbdViec, khoaToi: vai === 'quan_tri' ? 'PHÒNG TCHC' : undefined, coKy: vai === 'quan_tri' });
       await p.waitForTimeout(1800);
-      const cac = vai === 'sep' ? ['vd', 'vdct', 'vdxem'] : vai === 'truong_khoa' ? ['toi', 'chitiet', 'soanvb', 'cc', 'cco', 'cclt', 'ccabc', 'ccdm'] : man.width >= 1000 ? ['toi', 'moi', 'chitiet', 'vd', 'vdct'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'np', 'lx', 'ls', 'li', 'vbs', 'vd', 'vdct', 'vdxem', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
+      const cac = vai === 'sep' ? ['vd', 'vdct', 'vdxem'] : vai === 'truong_khoa' ? ['toi', 'chitiet', 'soanvb', 'cc', 'cco', 'cclt', 'ccabc', 'ccdm'] : man.width >= 1000 ? ['toi', 'moi', 'chitiet', 'vd', 'vdct'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'np', 'lx', 'ls', 'li', 'vbs', 'vd', 'vdct', 'vdxem', 'vdlich', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
       for (const t of cac) {
         if (t === 'chitiet') { await p.evaluate(() => window.BVAPP.veTab('toi')); await p.waitForTimeout(500); await p.evaluate(id => window.BVAPP.chiTiet(id), tv.mo || 'v1'); await p.waitForSelector('#lui', { timeout: 3000 }).catch(() => {}); }
         // 2.14.0: màn Nghỉ phép của quản trị (phòng TCHC), chọn tài xế Thực để hiện ca phải xếp lại.
@@ -108,12 +108,14 @@ const inAnh = async (p, ten) => {
           if (t === 'cclt' || t === 'ccabc' || t === 'ccdm') { await p.click(`[data-the="${t === 'cclt' ? 'lt' : t === 'ccabc' ? 'abc' : 'dm'}"]`).catch(() => {}); await p.waitForTimeout(600); }
         }
         // 2.18.0: màn Văn bản đến (người trình: Mới; lãnh đạo: Chờ phê) và chi tiết kèm form trình / phê.
-        else if (t === 'vd' || t === 'vdct' || t === 'vdxem') {
+        else if (t === 'vd' || t === 'vdct' || t === 'vdxem' || t === 'vdlich') {
           await p.evaluate(() => window.BVAPP.veTab('vd')); await p.waitForSelector('.vbd-the', { timeout: 4000 }).catch(() => {});
           if (!(await p.$('.vbd-the'))) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có màn Văn bản đến' })); continue; }
+          // 2.19.0: bấm dòng là mở ngay tệp (khung xem có Thông tin, Trình/Phê, Văn bản sau); vdct bấm Thông tin để chụp chi tiết.
           if (t === 'vdct' || t === 'vdxem') { await p.click('[data-vbd]').catch(() => {}); await p.waitForSelector('#vbdf .card', { timeout: 3000 }).catch(() => {}); }
-          // 2.18.2: bấm tệp là xem trong app (pdf.js vẽ trang).
-          if (t === 'vdxem') { await p.click('[data-xem]').catch(() => {}); await p.waitForSelector('.vbd-trang canvas', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(800); }
+          if (t === 'vdct') { await p.click('#vbdxtt').catch(() => {}); await p.waitForTimeout(300); }
+          if (t === 'vdxem') { await p.waitForSelector('.vbd-trang canvas', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(800); }
+          if (t === 'vdlich') { await p.click('[data-the="lich"]').catch(() => {}); await p.waitForSelector('.lct-bang', { timeout: 6000 }).catch(() => {}); }
         }
         else if (t === 'soanvb') { const co = await p.$('#soanvb'); if (!co) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có nút Soạn văn bản' })); continue; } await co.click(); await p.waitForTimeout(1500); }
         else await p.evaluate(x => window.BVAPP.veTab(x), t);

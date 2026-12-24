@@ -53,6 +53,13 @@ const vbdMo = phe => ({ vb: phe ? { ...VBD_CHO[0], han_xu_ly: '2026-12-31', don_
   khoa_ds: phe ? [{ id: 'k1', ten: 'KHOA KHÁM BỆNH' }, { id: 'k2', ten: 'KHOA NỘI' }, { id: 'k3', ten: 'KHOA NGOẠI' }, { id: 'k4', ten: 'PHÒNG TỔ CHỨC HÀNH CHÍNH' }, { id: 'k5', ten: 'PHÒNG TÀI CHÍNH KẾ TOÁN' }] : null });
 const vbdDs = phe => ({ quyen: { trinh: !phe, phe: phe, xem: false }, the: phe ? 'cho_phe' : 'moi', trang: 1, tong: phe ? 2 : 3, ds: phe ? VBD_CHO : VBD,
   dem: { moi: phe ? 0 : 3, cho_phe: phe ? 2 : 0, xem_biet: 0 }, lay_gan_nhat: phe ? null : { luc: '2026-12-23T07:35:00Z', so_moi: 3, loi: null } });
+// 2.19.0: lịch tuần giả (chữ tự đặt) cho thẻ Lịch công ty.
+const LCT = { tuan: { tu_ngay: '2026-12-21', den_ngay: '2026-12-26', ngay_ban_hanh: '2026-12-19', van_ban_den_id: 'd3', so_ky_hieu: '1001/LLV-CSDT', cach: 'ke_bang', so_ban: 1 }, truoc: '2026-12-14', sau: null,
+  to: ['Bệnh viện', 'BVĐK', 'BV', 'Bí thư các chi bộ', 'Công đoàn bộ phận', 'Các đơn vị'],
+  muc: [{ ngay: '2026-12-21', thu: 'Thứ hai', gio: '07:30', noi_dung: 'Giao ban Ban Tổng giám đốc', thanh_phan: 'Ban TGĐ, Trưởng các phòng', dia_diem: 'Phòng họp số 1' },
+    { ngay: '2026-12-21', thu: 'Thứ hai', gio: '13:30', noi_dung: 'Kiểm tra công tác phòng cháy chữa cháy', thanh_phan: 'Ô. Hải, Giám đốc BVĐK', dia_diem: 'Bệnh viện đa khoa' },
+    { ngay: '2026-12-22', thu: 'Thứ ba', gio: '08:00', noi_dung: 'Họp sơ kết công tác Đảng', thanh_phan: 'Bí thư các chi bộ, Chủ tịch công đoàn bộ phận', dia_diem: 'Hội trường Công ty' },
+    { ngay: '2026-12-23', thu: 'Thứ tư', gio: '09:00', noi_dung: 'Làm việc với Nông trường', thanh_phan: 'Ô. Tâm', dia_diem: 'Nông trường' }] };
 const VBD_VIEC = { id: 'd1', so_ky_hieu: '1234/CSDT-TCHC', hinh_thuc: 'Công văn', trich_yeu: VBD[0].trich_yeu, nam: 2026, so_den: 15, vai: 'chu_tri', tep: [{ id: 1, file_ten: 'CV 1234 kiem tra ATVSLD.pdf', file_path: 'd1/1.pdf' }] };
 const vt = n => ({ id: 'v' + n, tieu_de: 'Việc ' + n, han: new Date(Date.now() + 864e5).toISOString(), trang_thai: 'moi', nguoi_nhan: 'u1', nguoi_giao: 'u2' });
 const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `window.BV={URL:'https://x.supabase.co',KEY:'k',VAPID:'z'};window.GOI=[];const GOP=${gop?'true':'false'};
@@ -97,6 +104,7 @@ const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `win
         doi_chieu:[{nhom:'03. Mua sắm, đấu thầu, sửa chữa',linh_vuc:'Mua sắm, đấu thầu',so_hieu_ds:'30/2020/NĐ-CP'}]},error:null};
       if(GOP&&n==='van_ban_den_ds')return{data:${JSON.stringify(vbdDs(!!tuy.vbdPhe))},error:null};
       if(GOP&&n==='van_ban_den_mo')return{data:${JSON.stringify(vbdMo(!!tuy.vbdPhe))},error:null};
+      if(GOP&&n==='lich_cong_ty_xem')return{data:${JSON.stringify(LCT)},error:null};
       if(GOP&&n==='bang_cong_ds')return{data:${JSON.stringify(CC_DS)},error:null};
       if(GOP&&n==='bang_cong_mo')return{data:${JSON.stringify(CC_MO)},error:null};
       if(GOP&&n==='ngay_le_ds')return{data:{quyen:true,ds:[{ngay:'2026-01-01',ten:'Tết Dương lịch'},{ngay:'2026-04-30',ten:'Ngày Chiến thắng'},{ngay:'2026-05-01',ten:'Quốc tế Lao động'},{ngay:'2026-09-02',ten:'Quốc khánh'}]},error:null};

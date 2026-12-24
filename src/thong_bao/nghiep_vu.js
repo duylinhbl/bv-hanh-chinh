@@ -52,6 +52,8 @@ export const moDanhSach = () => DL.dsTB(toi().id);
 
 // ---- chi tiết ----
 export const moChiTiet = id => DL.moTB(id, toi().id);
+// 2.19.0: chỗ đến trong app của tin máy gửi (vd: '?t=vd&the=moi'). Chỉ nhận dạng ?t=, ?v=, ?tb=, ?ct= nội bộ.
+export const diDen = t => (t && typeof t.di_den === 'string' && /^\?(t|v|tb|ct)=[\w-]+(&[\w]+=[\w-]+)*$/.test(t.di_den)) ? t.di_den : null;
 // Việc của tôi với tin đang chờ: 'duyet' (tôi duyệt được) | 'sua' (tin tôi bị trả lại) | 'cho' (tin tôi đang chờ) | null.
 export function vaiDuyet(ct, me = toi()) {
   const t = ct.tb; if (daPhat(t)) return null;

@@ -123,6 +123,7 @@
   var chiaDS = (ds) => ({ cho: ds.filter((t) => !daPhat(t)), daPhat: ds.filter(daPhat) });
   var moDanhSach = () => dsTB(toi().id);
   var moChiTiet = (id) => moTB(id, toi().id);
+  var diDen = (t) => t && typeof t.di_den === "string" && /^\?(t|v|tb|ct)=[\w-]+(&[\w]+=[\w-]+)*$/.test(t.di_den) ? t.di_den : null;
   function vaiDuyet(ct, me = toi()) {
     const t = ct.tb;
     if (daPhat(t)) return null;
@@ -237,6 +238,11 @@
       return;
     }
     const t = ct.tb;
+    if (diDen(t) && ct.laNguoiNhan) {
+      if (tuGhiDaDoc(ct)) docTin(id).then((r) => app().datDem(r.chuaDoc), () => {
+      });
+      return app().diDen(diDen(t));
+    }
     khung().innerHTML = `<button class="sec" id="lui">← Quay lại</button><div class="card tb-ct" style="margin-top:10px"><h3>${t.khan ? ic("cham") + " " : ""}${esc(tieuGon(t.tieu_de, t.noi_dung))}</h3><div class="mut">${esc(ten(t.nguoi_phat))} · ${fmt(t.tao_luc)}</div>${veNoiDung(t.noi_dung)}
   ${ct.laNguoiNhan ? `<div id="docbox">${ct.daDocLuc ? docLuc(ct.daDocLuc) : '<div class="mut">Đang ghi đã đọc…</div>'}</div>` : ""}</div><div id="th"></div>`;
     $("#lui").onclick = quayVe;

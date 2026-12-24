@@ -166,7 +166,7 @@ var BVNV = (() => {
   var thayVatTu = (m) => !!m && ["quan_tri", "quan_ly_vat_tu", "nhap_tai_chinh", "lap_don_vat_tu"].some((q) => coQuyen(q, m));
   var thaySoanVB = (m) => !!m && ["quan_tri", "soan_van_ban"].some((q) => coQuyen(q, m));
   var thayChamCong = (m) => !!m && ["cham_cong", "xac_nhan_cong", "cham_cong_toan_vien", "ngay_le_cong"].some((q) => coQuyen(q, m));
-  var thayVanBanDen = (m) => !!m && ["trinh_van_ban", "phe_van_ban", "xem_van_ban_den"].some((q) => coQuyen(q, m));
+  var thayVanBanDen = (m) => !!m && ["trinh_van_ban", "phe_van_ban", "xem_van_ban_den", "xem_lich_cong_ty"].some((q) => coQuyen(q, m));
   var ketNoi3 = ketNoi2;
   var TEP_DUOI = ["doc", "docx", "xls", "xlsx", "pdf"];
   var TEP_MAX = 25 * 1024 * 1024;
@@ -502,7 +502,7 @@ const HIEU_UNG=(()=>{
 })();
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='2.18.3';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='2.19.0';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 // v221: khung app tách 3 lớp. Tệp này là GIAO DIỆN khung; luật + máy chủ ở src/khung/nghiep_vu.js → du_lieu.js,
 // đóng gói thành biến BVNV ngay trước tệp này trong app.js (tools/thu_gon.sh). Ở đây không có kết nối máy chủ.
 const NV=BVNV;NV.ketNoi(BV);
@@ -519,6 +519,7 @@ function danhBaNhanh(){const c=NV.docDanhBaMay();
 // đăng xuất thì xoá (máy dùng chung ở khoa).
 const {docKhoi,luuKhoi,xoaKhoi}=NV;
 let SAN=null;   // dữ liệu có sẵn cho lần vẽ màn Việc kế tiếp {viec,ph,dem}; dùng một lần rồi bỏ
+let VD_THE=null; // 2.19.0: thẻ Văn bản đến mở sẵn khi đi từ thông báo (?t=vd&the=moi); dùng một lần rồi bỏ
 const TT={moi:'Mới',dang_lam:'Đang thực hiện',cho_xac_nhan:'Chờ xác nhận',da_dong:'Hoàn thành',huy:'Đã hủy'};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=d=>d?new Date(d).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';
@@ -787,7 +788,7 @@ function ve(){
   if(tab==='giao'&&!NV.laLanhDao(me))tab='toi';
   // Rời màn Vật tư lúc còn số lượng chờ ghi thì ghi nốt rồi hãy đi.
   if(tab!=='vt'&&window.VPP&&window.VPP.ghiNot)window.VPP.ghiNot();
-  ({toi:()=>{const s=SAN;SAN=null;return viec(V=>V.dsToi(s))},giao:()=>viec(V=>V.dsGiao()),ct:()=>window.LICHCT?LICHCT.ve():mo(['ct.js'],()=>LICHCT.ve()),lt:()=>window.LICH?LICH.ve():mo(['lich.js'],()=>LICH.ve()),tc:()=>window.TRACUU?TRACUU.ve():mo(['tracuu.js'],()=>TRACUU.ve()),vt:()=>mo(['vpp.js'],()=>window.VPP.ve()),vb:()=>mo(['vanban.js'],()=>window.VANBAN.ve()),cc:()=>mo(['chamcong.js'],()=>window.CHAMCONG.ve()),vd:()=>mo(['vanbanden.js'],()=>window.VANBANDEN.ve()),tb:()=>thongBao(T=>T.ve()),moi:()=>viec(V=>V.formViec()),tk:taiKhoan})[tab]();
+  ({toi:()=>{const s=SAN;SAN=null;return viec(V=>V.dsToi(s))},giao:()=>viec(V=>V.dsGiao()),ct:()=>window.LICHCT?LICHCT.ve():mo(['ct.js'],()=>LICHCT.ve()),lt:()=>window.LICH?LICH.ve():mo(['lich.js'],()=>LICH.ve()),tc:()=>window.TRACUU?TRACUU.ve():mo(['tracuu.js'],()=>TRACUU.ve()),vt:()=>mo(['vpp.js'],()=>window.VPP.ve()),vb:()=>mo(['vanban.js'],()=>window.VANBAN.ve()),cc:()=>mo(['chamcong.js'],()=>window.CHAMCONG.ve()),vd:()=>mo(['vanbanden.js'],()=>{const t=VD_THE;VD_THE=null;window.VANBANDEN.ve(t)}),tb:()=>thongBao(T=>T.ve()),moi:()=>viec(V=>V.formViec()),tk:taiKhoan})[tab]();
 }
 const qua=v=>v.han&&new Date(v.han)<new Date()&&!(['da_dong','huy'].includes(v.trang_thai));
 // Quy trình theo bước: [{ten,goi_y,nut,xong,luc,boi,ghi,bo_qua}]
@@ -970,6 +971,7 @@ function diDen(u){
     if(q.get('tb')){sang('tb');thongBao(T=>T.chiTiet(q.get('tb')))}
     else if(q.get('v')||q.get('viec')){sang('toi');chiTiet(q.get('v')||q.get('viec'))} // v223: thông báo nhắc hạn cũ dùng ?viec=
     else if(['lt','giao','vt'].includes(q.get('t'))){sang(q.get('t'))} // v224c: nhắc quá hạn tổng hợp (giao), nhắc/tự khoá vật tư (vt); ve() tự chặn tab không có quyền
+    else if(q.get('t')==='vd'){VD_THE=q.get('the')||null;if(tab!=='vd'||manCon.length)doiTab('vd');else ve()} // 2.19.0: văn bản mới → thẳng thẻ Mới
     else if(q.get('ct')){sang('ct')}
   }catch(_){}
 }
@@ -1056,7 +1058,7 @@ if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(
 }
 // v215: dịch vụ của khung app cho các màn đã tách 3 lớp (src/chung/ung_dung.js). Đặt ở cuối vì các hằng
 // (tag, the, nen…) khai báo sau dòng window.BVAPP đầu tệp. Hàng đợi gửi cập nhật vẫn nằm ở đây (dùng chung).
-Object.assign(window.BVAPP,{lichSu:()=>({tab,sau:manCon.length,hien:HIEN}),moTep:mo,dangXuat:async()=>{await NV.dangXuat();me=null;manHinhDangNhap()},luot:()=>LUOT,datDem,ve,quayLai,luuKhoi,ten,the,tag,dmy,nhanGon,uid,viTri,nen,bando,xemTep,taiVe,
+Object.assign(window.BVAPP,{lichSu:()=>({tab,sau:manCon.length,hien:HIEN}),moTep:mo,dangXuat:async()=>{await NV.dangXuat();me=null;manHinhDangNhap()},luot:()=>LUOT,datDem,ve,diDen,quayLai,luuKhoi,ten,the,tag,dmy,nhanGon,uid,viTri,nen,bando,xemTep,taiVe,
   get DB(){return DB},push:{trangThai:pushTrangThai,bat:batPush,tat:tatPush,the:theBatPush,gan:ganNutPush},
   tep:{kiem:kiemTep,MIME:TEP_MIME,duoi:duoiTep,bieuTuong:bieuTuongTep},hangDoi:{them:qAdd,day,tatCa:qAll}});
 // v212: chờ các tệp defer (lich, ct) chạy xong rồi mới mở app — v211 vẽ từ bản lưu quá sớm, mở thẳng tab Lịch thì LICHCT chưa có.

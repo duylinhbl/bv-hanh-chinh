@@ -2,12 +2,18 @@
 // Không đụng màn hình, không gọi máy chủ trực tiếp (chỉ qua du_lieu.js).
 import * as DL from './du_lieu.js';
 import { homNay } from '../chung/ngay.js';
+import { coQuyen } from '../chung/phien.js';
 
 // ---------- Thẻ ----------
 const THE = [['moi', 'Mới', 'trinh'], ['bo_qua', 'Bỏ qua', 'trinh'], ['khong_lq', 'Không liên quan', 'trinh'], ['cho_phe', 'Chờ phê', 'phe'], ['xem_biet', 'Xem để biết', 'xem'], ['so', 'Sổ văn bản đến', '']];
 // Thẻ người này được thấy; người không có quyền nào nhưng đã được trình tới thì thấy Sổ văn bản đến.
-export const dsThe = (q, dem) => THE.filter(([, , cq]) => !cq || (q && q[cq]))
-  .map(([ma, ten]) => ({ ma, ten, so: dem && dem[ma] ? +dem[ma] : 0 }));
+// 2.19.0: thẻ Lịch công ty (lịch làm việc tuần của Công ty) cho người có quyền xem_lich_cong_ty, đứng cuối.
+export const THE_LICH = 'lich';
+export const thayLich = () => coQuyen('xem_lich_cong_ty');
+export const dsThe = (q, dem, lich) => THE.filter(([, , cq]) => !cq || (q && q[cq]))
+  .map(([ma, ten]) => ({ ma, ten, so: dem && dem[ma] ? +dem[ma] : 0 }))
+  .concat(lich ? [{ ma: THE_LICH, ten: 'Lịch công ty', so: 0 }] : []);
+export const laThe = ma => ma === THE_LICH || THE.some(([m]) => m === ma);
 export const theMacDinh = (q, dem) => {
   if (q && q.phe && dem && +dem.cho_phe) return 'cho_phe';
   if (q && q.trinh) return 'moi';
@@ -78,5 +84,7 @@ export const linkXem = p => DL.linkXem(p);
 export const linkTai = (p, ten) => DL.linkTai(p, ten);
 // Tên tệp để xem/tải: tên bên tập đoàn không có đuôi thì lấy đuôi của tệp đã lưu.
 export const tenTep = t => /\.[a-z0-9]{2,5}$/i.test(t.file_ten || '') ? t.file_ten : (t.file_ten || 'tep') + ((t.file_path || '').match(/\.[a-z0-9]{2,5}$/i) || [''])[0];
+// 2.19.0: tệp đầu tiên xem được trong app (để bấm dòng là mở ngay).
+export const tepDau = ds => (ds || []).find(t => t.file_path && banXem(t)) || null;
 export const coTheXem = t => /\.(pdf|docx|xlsx?|jpe?g|png)$/i.test(tenTep(t));
 

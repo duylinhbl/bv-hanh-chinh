@@ -53,7 +53,7 @@ const src = f => import(path.join(R, 'src', f));
   console.log('Gắn vào app');
   const kh = doc('src/khung/giao_dien.js'), kn = doc('src/khung/nghiep_vu.js'), tk = doc('src/tai_khoan/giao_dien.js'), vg = doc('src/viec/giao_dien.js');
   kiem(/TABS=\[[^\]]*'vd'/.test(kh) && kh.includes("vd:()=>mo(['vanbanden.js']") && kh.includes("tab==='vd'&&!thayVanBanDen(me)"), 'tab vd: mở vanbanden.js, chặn người không có quyền');
-  kiem(kn.includes("['trinh_van_ban', 'phe_van_ban', 'xem_van_ban_den']") && tk.includes("veTab('vd')") && tk.includes("'Văn bản đến'"), 'nút Văn bản đến ở Chức năng cho người trình, phê, xem');
+  kiem(kn.includes("['trinh_van_ban', 'phe_van_ban', 'xem_van_ban_den', 'xem_lich_cong_ty']") && tk.includes("veTab('vd')") && tk.includes("'Văn bản đến'"), 'nút Văn bản đến ở Chức năng cho người trình, phê, xem');
   kiem(vg.includes('theVbd(vbd)') && vg.includes('data-vxem') && doc('src/viec/du_lieu.js').includes("from('van-ban-den')"), 'chi tiết việc giao từ văn bản đến hiện văn bản kèm tệp');
   kiem(doc('sw.js').includes("'vanbanden.min.js'") && doc('tools/thu_gon.sh').includes('van_ban_den:vanbanden'), 'đóng gói và lưu ngoại tuyến vanbanden');
   const gd = doc('src/van_ban_den/giao_dien.js');

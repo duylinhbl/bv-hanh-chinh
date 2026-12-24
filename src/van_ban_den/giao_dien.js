@@ -11,9 +11,12 @@ const tagTT = s => `<span class="tag ${s === 'da_giao' || s === 'da_luu' ? 'grn'
 const gioVN = s => s ? A().fmt(s) : '';
 
 // ---------- Màn chính ----------
-async function ve() {
+// the: thẻ mở sẵn (đi từ thông báo, vd 'moi'); không truyền thì giữ thẻ đang xem.
+async function ve(the) {
+  if (the && NV.laThe(the)) { C.the = the; C.trang = 1; C.tim = ''; }
   const l = A().luot(); khung().innerHTML = 'Đang tải…';
   try {
+    if (C.the === NV.THE_LICH) { if (!C.r) C.r = await NV.ds('so', '', 1); if (!conMoi(l)) return; return veMan(); }
     if (!C.the) { const r0 = await NV.ds('so', '', 1); if (!conMoi(l)) return; C.the = NV.theMacDinh(r0.quyen, r0.dem); }
     C.r = await NV.ds(C.the, C.tim, C.trang);
     if (!conMoi(l)) return;
@@ -21,22 +24,28 @@ async function ve() {
   } catch (e) { if (conMoi(l)) khung().innerHTML = baoLoi(e); }
 }
 function veMan() {
-  const r = C.r, the = NV.dsThe(r.quyen, r.dem), tt = NV.soTrang(r.tong), g = NV.ganNhat(r.lay_gan_nhat);
+  const r = C.r, the = NV.dsThe(r.quyen, r.dem, NV.thayLich()), tt = NV.soTrang(r.tong), g = NV.ganNhat(r.lay_gan_nhat);
   khung().innerHTML = `<div class="card vbd-dau">
     <h3 style="margin:0">Văn bản đến</h3>
     ${g ? `<div class="mut" style="margin-top:4px">${g.loi ? `<span style="color:#b91c1c">${ic('canh-bao')} Lấy văn bản iOffice lỗi lúc ${gioVN(g.luc)}</span>` : `Lấy từ iOffice tập đoàn lúc ${gioVN(g.luc)}`}</div>` : ''}
     <div class="chon2 vbd-the" role="tablist" aria-label="Văn bản đến" style="grid-template-columns:repeat(${the.length > 3 ? 2 : the.length},1fr);margin-top:8px">${the.map(t =>
       `<button role="tab" aria-selected="${t.ma === C.the}" class="${t.ma === C.the ? 'on' : ''}" data-the="${t.ma}">${t.ten}${t.so ? ` (${t.so})` : ''}</button>`).join('')}</div>
-    <div class="row" style="gap:6px;margin-top:8px"><input id="vbdtim" type="search" placeholder="Tìm văn bản" value="${esc(C.tim)}" style="flex:1" aria-label="Tìm văn bản"><button class="sec" id="vbdtk">${ic('tim', 'Tìm')}</button></div></div>
-  <div id="vbdds">${r.ds.map(dong).join('') || '<div class="card"><p class="mut">Không có văn bản.</p></div>'}</div>
-  ${tt > 1 ? `<div class="row" style="justify-content:center;gap:10px;margin:10px 0"><button class="sec" id="vbdtr"${C.trang <= 1 ? ' disabled' : ''} aria-label="Trang trước">‹</button><span>Trang ${C.trang}/${tt}</span><button class="sec" id="vbdsa"${C.trang >= tt ? ' disabled' : ''} aria-label="Trang sau">›</button></div>` : ''}`;
+    ${C.the === NV.THE_LICH ? '' : `<div class="row" style="gap:6px;margin-top:8px"><input id="vbdtim" type="search" placeholder="Tìm văn bản" value="${esc(C.tim)}" style="flex:1" aria-label="Tìm văn bản"><button class="sec" id="vbdtk">${ic('tim', 'Tìm')}</button></div>`}</div>
+  ${C.the === NV.THE_LICH ? '<div id="vbdlich"></div>' : `<div id="vbdds">${r.ds.map(dong).join('') || '<div class="card"><p class="mut">Không có văn bản.</p></div>'}</div>
+  ${tt > 1 ? `<div class="row" style="justify-content:center;gap:10px;margin:10px 0"><button class="sec" id="vbdtr"${C.trang <= 1 ? ' disabled' : ''} aria-label="Trang trước">‹</button><span>Trang ${C.trang}/${tt}</span><button class="sec" id="vbdsa"${C.trang >= tt ? ' disabled' : ''} aria-label="Trang sau">›</button></div>` : ''}`}`;
   $$('[data-the]').forEach(b => b.onclick = () => { C.the = b.dataset.the; C.trang = 1; ve(); });
+  // 2.19.0: thẻ Lịch công ty là màn riêng (src/lich_cong_ty), nạp khi bấm.
+  if (C.the === NV.THE_LICH) { const o = $('#vbdlich'); return A().moTep(['lichcongty.js'], () => window.LICHCONGTY.ve(o)); }
   const tim = () => { C.tim = $('#vbdtim').value; C.trang = 1; ve(); };
   $('#vbdtk').onclick = tim;
   $('#vbdtim').onkeydown = e => { if (e.key === 'Enter') tim(); };
   if ($('#vbdtr')) $('#vbdtr').onclick = () => { C.trang--; ve(); };
   if ($('#vbdsa')) $('#vbdsa').onclick = () => { C.trang++; ve(); };
-  $$('[data-vbd]').forEach(x => x.onclick = () => chiTiet(x.dataset.vbd));
+  // 2.19.0: bấm dòng là mở ngay tệp để đọc; trên khung xem có Thông tin, Trình (Phê), Văn bản sau.
+  $$('[data-vbd]').forEach(x => {
+    x.onclick = () => moNhanh(x.dataset.vbd);
+    x.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moNhanh(x.dataset.vbd); } };
+  });
 }
 const dong = v => `<div class="card vbd-dong${v.da_mo === false ? ' chua-doc' : ''}" data-vbd="${v.id}" role="button" tabindex="0">
   <div class="row" style="justify-content:space-between;gap:8px"><b>${esc(NV.kyHieu(v) || 'Văn bản')}</b><span class="mut">${NV.ngayVN(v.ngay_ban_hanh)}</span></div>
@@ -46,7 +55,20 @@ const dong = v => `<div class="card vbd-dong${v.da_mo === false ? ' chua-doc' : 
 
 // ---------- Chi tiết ----------
 const chiTiet = id => moMan(() => veChiTiet(id));
-async function veChiTiet(id) {
+const moNhanh = id => moMan(() => veChiTiet(id, { xem: true }));
+// Văn bản kế tiếp trong danh sách đang xem (hết trang thì lấy trang sau). Không có thì null.
+const viTri = id => C.r && C.the !== NV.THE_LICH ? C.r.ds.findIndex(v => String(v.id) === String(id)) : -1;
+const coSau = id => { const i = viTri(id); return i >= 0 && (i + 1 < C.r.ds.length || C.trang < NV.soTrang(C.r.tong)); };
+async function idSau(id) {
+  const i = viTri(id); if (i < 0) return null;
+  if (i + 1 < C.r.ds.length) return C.r.ds[i + 1].id;
+  if (C.trang >= NV.soTrang(C.r.tong)) return null;
+  const r2 = await NV.ds(C.the, C.tim, C.trang + 1);
+  if (!r2.ds.length) return null;
+  C.trang++; C.r = r2;
+  return r2.ds[0].id;
+}
+async function veChiTiet(id, cach = {}) {
   const l = A().luot();
   let d;
   try { d = await NV.mo(id); } catch (e) { if (conMoi(l)) { khung().innerHTML = '<button class="sec" id="lui">← Quay lại</button>' + baoLoi(e); $('#lui').onclick = A().quayLai; } return; }
@@ -67,6 +89,13 @@ async function veChiTiet(id) {
   ganTep(d.tep);
   if (d.trinh_duoc) formTrinh(d);
   else if (d.phe_duoc) formPhe(d);
+  // 2.19.0: mở từ danh sách thì vào thẳng tệp đầu tiên xem được.
+  const t0 = cach.xem && NV.tepDau(d.tep);
+  if (t0) xemTep(t0, {
+    thongTin: true,
+    viec: d.trinh_duoc ? 'Trình' : d.phe_duoc ? 'Phê' : '',
+    sau: coSau(id) ? async () => { const n = await idSau(id).catch(() => null); if (n) moNhanh(n); else toast('Hết văn bản'); } : null,
+    dong: () => A().veTab('vd') });
 }
 
 // ---------- Tệp: bấm là xem ngay trong app (2.18.2) ----------
@@ -91,19 +120,25 @@ let pdfP = null;
 const napJs = src => new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = () => no(new Error('Không tải được bộ xem tệp, kiểm tra mạng')); document.head.appendChild(t); });
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const taiPdfJs = () => pdfP || (pdfP = napJs(PDFJS + 'pdf.min.js').then(() => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; }).catch(e => { pdfP = null; throw e; }));
-async function xemTep(t) {
+// o (2.19.0, khi mở từ danh sách): thongTin — nút Thông tin (đóng khung xem, về màn chi tiết); viec — nhãn nút Trình/Phê
+// (đóng khung xem, tới mẫu trình/phê); sau — hàm mở văn bản kế tiếp; dong — nút Đóng về danh sách. Nút Quay lại của máy: về chi tiết.
+async function xemTep(t, o = {}) {
   if (!t) return;
   const p = NV.banXem(t);
   if (!p) return taiGoc(t);   // chưa có bản xem (Word, Excel đổi không được): tải bản gốc
   const ov = document.createElement('div');
   ov.className = 'vw vbd-xem';
-  ov.innerHTML = `<div class="vwh"><b>${esc(NV.tenTep(t))}</b><span><a href="#" id="vbdxtai">${ic('tai-ve', 'Tải bản gốc')}</a> <button class="sec" id="vbdxd">Đóng</button></span></div><div class="vwb" id="vbdxb">Đang mở…</div>`;
+  ov.innerHTML = `<div class="vwh"><b>${esc(NV.tenTep(t))}</b><span>${o.thongTin ? '<button class="sec" id="vbdxtt">Thông tin</button>' : ''}${o.viec ? `<button id="vbdxtr">${esc(o.viec)}</button>` : ''}${o.sau ? '<button class="sec" id="vbdxsa">Văn bản sau ›</button>' : ''}<a href="#" id="vbdxtai">${ic('tai-ve', 'Tải bản gốc')}</a> <button class="sec" id="vbdxd">Đóng</button></span></div><div class="vwb" id="vbdxb">Đang mở…</div>`;
   document.body.appendChild(ov);
   let dong = false, tl = null;
   const phim = e => { if (e.key === 'Escape') thoat(); };
   const thoat = () => { dong = true; if (tl) tl.disconnect(); ov.parentNode && ov.parentNode.removeChild(ov); document.removeEventListener('keydown', phim); };
+  ov._dong = thoat;   // nút Quay lại của máy chỉ đóng khung xem
   document.addEventListener('keydown', phim);
-  ov.querySelector('#vbdxd').onclick = thoat;
+  ov.querySelector('#vbdxd').onclick = () => { thoat(); if (o.dong) o.dong(); };
+  if (o.thongTin) ov.querySelector('#vbdxtt').onclick = thoat;
+  if (o.viec) ov.querySelector('#vbdxtr').onclick = () => { thoat(); const f = $('#vbdf'); if (f) f.scrollIntoView({ block: 'start' }); };
+  if (o.sau) ov.querySelector('#vbdxsa').onclick = e => { e.currentTarget.disabled = true; thoat(); o.sau(); };
   ov.querySelector('#vbdxtai').onclick = e => { e.preventDefault(); taiGoc(t, e.currentTarget); };
   const b = ov.querySelector('#vbdxb');
   try {

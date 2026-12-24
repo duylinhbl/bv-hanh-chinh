@@ -56,6 +56,11 @@ async function veChiTiet(id) {
     $('#lui').onclick = quayVe; return;
   }
   const t = ct.tb;
+  // 2.19.0: tin có chỗ đến trong app (văn bản mới → thẻ Mới) thì ghi đã đọc rồi đi thẳng tới đó.
+  if (NV.diDen(t) && ct.laNguoiNhan) {
+    if (NV.tuGhiDaDoc(ct)) NV.docTin(id).then(r => A().datDem(r.chuaDoc), () => {});
+    return A().diDen(NV.diDen(t));
+  }
   khung().innerHTML = `<button class="sec" id="lui">← Quay lại</button><div class="card tb-ct" style="margin-top:10px"><h3>${t.khan ? ic('cham') + ' ' : ''}${esc(NV.tieuGon(t.tieu_de, t.noi_dung))}</h3><div class="mut">${esc(ten(t.nguoi_phat))} · ${fmt(t.tao_luc)}</div>${veNoiDung(t.noi_dung)}
   ${ct.laNguoiNhan ? `<div id="docbox">${ct.daDocLuc ? docLuc(ct.daDocLuc) : '<div class="mut">Đang ghi đã đọc…</div>'}</div>` : ''}</div><div id="th"></div>`;
   $('#lui').onclick = quayVe;
