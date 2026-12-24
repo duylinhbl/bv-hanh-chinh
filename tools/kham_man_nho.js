@@ -116,8 +116,7 @@ const inAnh = async (p, ten) => {
           if (t === 'vdct' || t === 'vdxem') { await p.click('[data-vbd]').catch(() => {}); await p.waitForSelector('#vbdf .card', { timeout: 3000 }).catch(() => {}); }
           if (t === 'vdct') { await p.click('#vbdxtt').catch(() => {}); await p.waitForTimeout(300); }
           if (t === 'vdxem') { await p.waitForSelector('.vbd-trang canvas', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(800); }
-          if (t === 'vdlich') { await p.click('[data-the="lich"]').catch(() => {}); await p.waitForSelector('.lct-tep canvas', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1200);
-            console.log('KMN_TT ' + JSON.stringify(await p.evaluate(() => { const k = document.querySelector('.vbd-the'), on = k && k.querySelector(':scope > .on'), tt = k && k.querySelector(':scope > .tt'); return k && { on: on && [on.offsetLeft, on.offsetTop, on.offsetWidth, on.offsetHeight, on.offsetParent && on.offsetParent.className], tt: tt && tt.getAttribute('style'), k: [k.offsetWidth, k.offsetHeight, getComputedStyle(k).position], nut: [...k.querySelectorAll('button')].map(b => b.offsetTop) }; }))); }
+          if (t === 'vdlich') { await p.click('[data-the="lich"]').catch(() => {}); await p.waitForSelector('.lct-tep canvas', { timeout: 15000 }).catch(() => {}); await p.waitForTimeout(1200); }
         }
         else if (t === 'soanvb') { const co = await p.$('#soanvb'); if (!co) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có nút Soạn văn bản' })); continue; } await co.click(); await p.waitForTimeout(1500); }
         else await p.evaluate(x => window.BVAPP.veTab(x), t);
