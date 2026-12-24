@@ -73,11 +73,9 @@
     if (l !== app().luot() || !o.isConnected) return;
     const t = r.tuan, mau = mauTo(r.to), nhom = t ? theoNgay(r.muc, mau) : [];
     o.innerHTML = `<div class="card lct">
-    <div class="row" style="justify-content:space-between;gap:8px;align-items:center">
-      <button class="sec" id="lcttr"${r.truoc ? "" : " disabled"} aria-label="Tuần trước">‹ Tuần trước</button>
-      <b style="text-align:center">${t ? esc(nhanTuan(t)) : "Lịch công ty"}</b>
-      <button class="sec" id="lctsa"${r.sau ? "" : " disabled"} aria-label="Tuần sau">Tuần sau ›</button></div>
+    <h3 style="margin:0">${t ? esc(nhanTuan(t)) : "Lịch công ty"}</h3>
     ${t ? `<div class="mut" style="margin-top:4px">${esc(t.so_ky_hieu || "")}${t.so_ky_hieu ? " · " : ""}Ban hành ${ngayVN(t.ngay_ban_hanh)}${t.so_ban > 1 ? " · bản bổ sung" : ""} · <a href="#" id="lctvb">Xem văn bản</a></div>` : ""}
+    <div class="lct-nut"><button class="sec" id="lcttr"${r.truoc ? "" : " disabled"}>‹ Tuần trước</button><button class="sec" id="lctsa"${r.sau ? "" : " disabled"}>Tuần sau ›</button></div>
     ${!t ? '<p class="mut">Chưa có lịch.</p>' : !nhom.length ? '<p class="mut">Không đọc được bảng lịch, xem văn bản gốc.</p>' : `<table class="lct-bang">
       <thead><tr><th style="width:56px">Giờ</th><th>Nội dung</th></tr></thead>
       <tbody>${nhom.map((g) => `<tr class="lct-ngay"><td colspan="2"><b>${esc(g.nhan || "Chưa rõ ngày")}</b></td></tr>${g.muc.map(dong).join("")}`).join("")}</tbody></table>`}

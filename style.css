@@ -853,6 +853,7 @@ label.o-tv{margin-top:4px;font-weight:600}
 .vbd-xem .vwh.mot-cham span{flex-wrap:wrap;gap:6px}
 .vbd-xem .vwh.mot-cham button{padding:6px 10px;min-height:40px;white-space:nowrap;flex:1 1 auto;font-size:14px}
 .vbd-xem .vwh.mot-cham a{margin:0;min-height:40px;padding:0 6px}
+.lct-nut{display:flex;gap:8px;margin-top:8px}.lct-nut button{flex:1;padding:8px 10px}
 .lct-bang{width:100%;border-collapse:collapse;margin-top:8px}
 .lct-bang th,.lct-bang td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
 .lct-bang td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
