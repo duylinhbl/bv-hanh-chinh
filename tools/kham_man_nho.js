@@ -76,7 +76,7 @@ const inAnh = async (p, ten) => {
       const tv = TUY_VAI[vai] || {};
       const { p, loi } = await moTab(b, VAI[vai], 'toi', true, { man, viec: tv.viec || VIEC, viecMo: tv.viecMo, nhap: tv.nhap, vbdPhe: tv.vbdPhe, vbdViec: tv.vbdViec, khoaToi: vai === 'quan_tri' ? 'PHÒNG TCHC' : undefined, coKy: vai === 'quan_tri' });
       await p.waitForTimeout(1800);
-      const cac = vai === 'sep' ? ['vd', 'vdct', 'vdxem'] : vai === 'truong_khoa' ? ['toi', 'chitiet', 'soanvb', 'cc', 'cco', 'cclt', 'ccabc', 'ccdm'] : man.width >= 1000 ? ['toi', 'moi', 'chitiet', 'vd', 'vdct'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'np', 'lx', 'ls', 'li', 'vbs', 'vd', 'vdct', 'vdxem', 'vdlich', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
+      const cac = vai === 'sep' ? ['vd', 'vdct', 'vdxem'] : vai === 'truong_khoa' ? ['toi', 'chitiet', 'soanvb', 'cc', 'cco', 'cclt', 'ccabc', 'ccdm'] : man.width >= 1000 ? ['toi', 'moi', 'chitiet', 'vd', 'vdct', 'vdxem', 'vdlich'] : vai === 'quan_tri' ? ['toi', 'giao', 'moi', 'chitiet', 'ct', 'lt', 'np', 'lx', 'ls', 'li', 'vbs', 'vd', 'vdct', 'vdxem', 'vdlich', 'tc', 'vt', 'tb', 'tk'] : ['toi', 'moi', 'chitiet', 'ct', 'lt', 'tc', 'tb', 'tk'];
       for (const t of cac) {
         if (t === 'chitiet') { await p.evaluate(() => window.BVAPP.veTab('toi')); await p.waitForTimeout(500); await p.evaluate(id => window.BVAPP.chiTiet(id), tv.mo || 'v1'); await p.waitForSelector('#lui', { timeout: 3000 }).catch(() => {}); }
         // 2.14.0: màn Nghỉ phép của quản trị (phòng TCHC), chọn tài xế Thực để hiện ca phải xếp lại.
@@ -109,6 +109,7 @@ const inAnh = async (p, ten) => {
         }
         // 2.18.0: màn Văn bản đến (người trình: Mới; lãnh đạo: Chờ phê) và chi tiết kèm form trình / phê.
         else if (t === 'vd' || t === 'vdct' || t === 'vdxem' || t === 'vdlich') {
+          await p.evaluate(() => document.querySelectorAll('body > .vw').forEach(x => (x._dong ? x._dong() : x.remove())));
           await p.evaluate(() => window.BVAPP.veTab('vd')); await p.waitForSelector('.vbd-the', { timeout: 4000 }).catch(() => {});
           if (!(await p.$('.vbd-the'))) { console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, khong_co: 'Chưa có màn Văn bản đến' })); continue; }
           // 2.19.0: bấm dòng là mở ngay tệp (khung xem có Thông tin, Trình/Phê, Văn bản sau); vdct bấm Thông tin để chụp chi tiết.

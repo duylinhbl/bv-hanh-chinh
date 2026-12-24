@@ -128,7 +128,9 @@ async function xemTep(t, o = {}) {
   if (!p) return taiGoc(t);   // chưa có bản xem (Word, Excel đổi không được): tải bản gốc
   const ov = document.createElement('div');
   ov.className = 'vw vbd-xem';
-  ov.innerHTML = `<div class="vwh"><b>${esc(NV.tenTep(t))}</b><span>${o.thongTin ? '<button class="sec" id="vbdxtt">Thông tin</button>' : ''}${o.viec ? `<button id="vbdxtr">${esc(o.viec)}</button>` : ''}${o.sau ? '<button class="sec" id="vbdxsa">Văn bản sau ›</button>' : ''}<a href="#" id="vbdxtai">${ic('tai-ve', 'Tải bản gốc')}</a> <button class="sec" id="vbdxd">Đóng</button></span></div><div class="vwb" id="vbdxb">Đang mở…</div>`;
+  ov.innerHTML = o.thongTin
+    ? `<div class="vwh mot-cham"><b>${esc(NV.tenTep(t))}</b><span><button class="sec" id="vbdxtt">Thông tin</button>${o.viec ? `<button id="vbdxtr">${esc(o.viec)}</button>` : ''}${o.sau ? '<button class="sec" id="vbdxsa">Văn bản sau ›</button>' : ''}<button class="sec" id="vbdxd">Đóng</button><a href="#" id="vbdxtai" aria-label="Tải bản gốc" title="Tải bản gốc">${ic('tai-ve')}</a></span></div><div class="vwb" id="vbdxb">Đang mở…</div>`
+    : `<div class="vwh"><b>${esc(NV.tenTep(t))}</b><span><a href="#" id="vbdxtai">${ic('tai-ve', 'Tải bản gốc')}</a> <button class="sec" id="vbdxd">Đóng</button></span></div><div class="vwb" id="vbdxb">Đang mở…</div>`;
   document.body.appendChild(ov);
   let dong = false, tl = null;
   const phim = e => { if (e.key === 'Escape') thoat(); };
