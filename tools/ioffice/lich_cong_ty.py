@@ -366,3 +366,10 @@ def doc_lich(b):
     """PDF lịch tuần -> dict như dung_lich, hoặc None nếu không đọc được."""
     r = doc_pdf(b)
     return dung_lich(*r) if r else None
+
+
+def sang_json(kq):
+    """Kết quả tách -> dict gửi máy chủ (ngày dạng YYYY-MM-DD)."""
+    d = lambda x: x.isoformat() if x else None
+    return {"tu_ngay": d(kq["tu_ngay"]), "den_ngay": d(kq["den_ngay"]), "cach": kq["cach"],
+            "muc": [dict(m, ngay=d(m["ngay"])) for m in kq["muc"]]}

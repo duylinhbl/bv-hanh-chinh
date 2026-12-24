@@ -7,7 +7,7 @@ Chạy tay:  sudo python3 -I /srv/qlhc/ioffice/lay_van_ban.py          lấy và
 Không in mật khẩu, không in nội dung văn bản."""
 import sys, os, re, fcntl, datetime, traceback, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import ioffice_doc, nghiep_vu, qlhc_ghi, doc_tep
+import ioffice_doc, nghiep_vu, qlhc_ghi, doc_tep, lich_cong_ty
 
 THU_MUC = "/srv/qlhc/ioffice"
 TU_NGAY = datetime.date(2026, 12, 1)   # anh Linh chốt: lấy từ 01/12/2026
@@ -145,8 +145,9 @@ def chay(thu=False, mau=False):
     so_tep = tai_tep(io, qlhc, cho, url_biet, nho)
     doi_bu(qlhc, nho)
     da_loc = loc(qlhc, "vrg_noi_bo", nho, het_luc)
+    so_lich = tach_lich(qlhc, nho)
     qlhc.ghi_log("vrg_noi_bo", doc, moi, so_tep, None)
-    print("Đọc %d, mới %d, tải %d tệp, lọc: vào Mới %d, không liên quan %d." % (doc, moi, so_tep, da_loc["moi"], da_loc["khong_lq"]))
+    print("Đọc %d, mới %d, tải %d tệp, lọc: vào Mới %d, không liên quan %d, lịch công ty %d." % (doc, moi, so_tep, da_loc["moi"], da_loc["khong_lq"], so_lich))
 
 
 def ban_xem(qlhc, duong, b, duoi, nho):
@@ -200,6 +201,29 @@ def loc(qlhc, nguon, nho, het_luc=None):
         kq, doan = nghiep_vu.loc_van_ban(cac_chu)
         ds.append({"id": v["id"], "loc": kq, "noi_nhan": doan})
     return qlhc.loc(nguon, ds) if ds else {"moi": 0, "khong_lq": 0}
+
+
+def tach_lich(qlhc, nho, so=10):
+    """2.19.0: văn bản lịch làm việc tuần của Công ty chưa tách thì tách thành mục (đọc bản PDF), ghi vào Lịch công ty.
+    Không tách được (không phải bảng lịch tuần) thì bỏ qua, lần sau thử lại (tối đa `so` văn bản mỗi lần)."""
+    n = 0
+    for v in qlhc.lich_can_doc(so):
+        kq = None
+        for t in v["tep"]:
+            p = t.get("xem_path") or t.get("file_path")
+            if not p or not p.lower().endswith(".pdf"):
+                continue
+            try:
+                kq = lich_cong_ty.doc_lich(nho.get(p) or qlhc.tai_ve(p))
+            except Exception:
+                kq = None
+            if kq and kq["muc"]:
+                break
+        if not kq:
+            continue
+        qlhc.lich_ghi(v["id"], lich_cong_ty.sang_json(kq))
+        n += 1
+    return n
 
 
 def main():

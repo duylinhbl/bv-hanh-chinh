@@ -34,6 +34,13 @@ class QLHC:
     def loc(self, nguon, ds):
         return self._ham("van_ban_den_loc", {"p_nguon": nguon, "p_ds": ds})
 
+    # 2.19.0: lịch công ty
+    def lich_can_doc(self, so):
+        return self._ham("lich_cong_ty_can_doc", {"p_so": so})
+
+    def lich_ghi(self, vbd_id, lich):
+        return self._ham("lich_cong_ty_ghi", {"p_vbd": vbd_id, "p": lich})
+
     def tai_ve(self, duong_dan):
         """Tải lại một tệp đã lưu trong kho (để đọc Nơi nhận khi tệp tải ở lần trước)."""
         r = urllib.request.Request(self._url + "/storage/v1/object/authenticated/van-ban-den/" + urllib.parse.quote(duong_dan),

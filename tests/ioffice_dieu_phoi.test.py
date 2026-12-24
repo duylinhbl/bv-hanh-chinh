@@ -39,6 +39,8 @@ class AppGia:
                          if not any(x[0] == i + 1 and x[1] for x in xong)]}
     def tep_xong(self, tep, duong, kt, loi, ten=None, xem=None): xong.append((tep, duong, loi, ten, xem))
     def tep_can_xem(self, so): return []
+    def lich_can_doc(self, so): return []
+    def lich_ghi(self, vbd, lich): self.lich = (vbd, lich)
     def tep_xem(self, *a): pass
     def ghi_log(self, *a): log.append(a)
     def loc(self, nguon, ds):
