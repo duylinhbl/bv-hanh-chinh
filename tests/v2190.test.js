@@ -50,6 +50,7 @@ const src = f => import(path.join(R, 'src', f));
   kiem(/nhac_qua_han_tong_hop\(\)/.test(s2) && /nhac_vat_tu\(\)/.test(s2) && /kiem_thu_pq_p/.test(s2) && /to service_role/.test(s2), 'hàm nhắc, hàm kiểm thử quyền chỉ máy chủ gọi');
   kiem(/case when q\.xem_ns/.test(s2) && /duoc_xep\(\)/.test(s2) && /dieu_chinh_truc/.test(s2), 'năm sinh trong danh sách trực chỉ người xếp lịch, điều chỉnh trực thấy');
   kiem(['Võ Thành Thực', 'Trần Nhật Nam', 'Nguyễn Văn Lộc', 'Tô Ngọc Ẩn', 'Nguyễn Thị Kim Ngọc'].every(n => s2.includes("'" + n + "'")) && !s2.includes("'Nguyễn Văn Trung'"), 'gỡ Soạn văn bản đúng 5 người anh chốt, anh Trung giữ');
+  kiem(/ho_ten = 'Bùi Minh Quốc'/.test(s2) && /and not duoc_cap;/.test(s2) && /sao_luu_ndq_2190_quoc enable row level security/.test(s2) && /sao_luu_ndq_2190_quoc', c, c\)/.test(s2), 'mở lại Soạn văn bản cho sếp Quốc, có sao lưu và hoàn tác');
   kiem(/vpp_bao_gia_xem on public\.vpp_bao_gia using \(la_tchc\(\) or xem_tai_chinh\(\) or co_quyen\('lap_don_vat_tu'\)\)/.test(s2) && /vpp_han_muc_xem on public\.vpp_han_muc using \(la_tchc\(\) or xem_tai_chinh\(\) or co_quyen\('lap_don_vat_tu', khoa_phong_id\)\)/.test(s2),
     'giá: TCHC, tài chính, người lập đơn; định mức: người lập đơn chỉ khoa mình');
   kiem(/revoke select on public\.vpp_danh_muc from authenticated, anon/.test(s2) && /column_name <> 'gia_mua'/.test(s2) && /chạy quyền người gọi\) đọc giá danh mục/.test(s2), 'cột giá danh mục khóa với người đăng nhập; có chặn hàm, khung nhìn còn đọc giá');

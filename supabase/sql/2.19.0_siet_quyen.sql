@@ -2,6 +2,7 @@
 -- Rà: người chưa đăng nhập không thấy dòng dữ liệu nào; vẫn gọi được vài hàm chạy nền. Anh Linh chốt 24/12 10:41:
 --   * Hàm chạy nền (nhắc việc quá hạn, nhắc/khóa kỳ vật tư) và hàm kiểm thử phân quyền: chỉ máy chủ gọi.
 --   * Năm sinh trong danh sách người trực (ds_nguoi_truc): chỉ người xếp lịch, người lập đơn nghỉ thấy (để phân biệt người trùng tên).
+--   * Mở lại quyền Soạn văn bản cho sếp Quốc (anh Linh 24/12 11:04).
 --   * Gỡ quyền Soạn văn bản của tài xế (Võ Thành Thực, Trần Nhật Nam, Nguyễn Văn Lộc), Tô Ngọc Ẩn, Nguyễn Thị Kim Ngọc.
 --   * Giá, định mức vật tư (anh Linh 10:45): nhân viên thường không thấy; người lập đơn vật tư thấy giá và định mức khoa mình
 --     để lên đơn đúng; người quản lý vật tư, nhập/xem tài chính thấy hết. Danh mục vật tư vẫn ai cũng xem được tên, đơn vị (không có giá).
@@ -25,6 +26,9 @@ select p.oid::regprocedure::text, pg_get_functiondef(p.oid) from pg_proc p join 
 create table public.sao_luu_ndq_2190 as select *, now() as luu_luc from public.nguoi_dung_quyen where false;
 alter table public.sao_luu_ndq_2190 enable row level security;
 revoke all on public.sao_luu_ndq_2190 from public, anon, authenticated;
+create table public.sao_luu_ndq_2190_quoc as select *, now() as luu_luc from public.nguoi_dung_quyen where false;
+alter table public.sao_luu_ndq_2190_quoc enable row level security;
+revoke all on public.sao_luu_ndq_2190_quoc from public, anon, authenticated;
 
 -- ===== 1. Hàm chạy nền, hàm kiểm thử: chỉ máy chủ (lịch pg_cron chạy bằng vai postgres) =====
 do $r$ declare f regprocedure; begin
@@ -65,6 +69,20 @@ begin
   end loop;
 end $g$;
 
+-- Mở lại Soạn văn bản cho sếp Quốc (anh Linh 24/12 11:04 "Mở lại"): bỏ dòng thu lại; chức danh không có sẵn thì cấp riêng.
+do $q$ declare v_id uuid; v_n int;
+begin
+  select count(*), min(n.id::text)::uuid into v_n, v_id from nguoi_dung n where n.ho_ten = 'Bùi Minh Quốc' and n.hoat_dong;
+  if v_n <> 1 then raise exception 'Tìm "Bùi Minh Quốc" ra % người (cần đúng 1). Dừng lại', v_n; end if;
+  insert into sao_luu_ndq_2190_quoc select x.*, now() from nguoi_dung_quyen x where x.nguoi_dung_id = v_id and x.quyen_ma = 'soan_van_ban';
+  delete from nguoi_dung_quyen where nguoi_dung_id = v_id and quyen_ma = 'soan_van_ban' and not duoc_cap;
+  if not co_quyen_cua(v_id, 'soan_van_ban') then
+    insert into nguoi_dung_quyen(nguoi_dung_id, quyen_ma, duoc_cap) values (v_id, 'soan_van_ban', true);
+  end if;
+  if not co_quyen_cua(v_id, 'soan_van_ban') then raise exception 'Sếp Quốc chưa có lại quyền Soạn văn bản. Dừng lại'; end if;
+  raise notice 'Mở lại Soạn văn bản cho Bùi Minh Quốc';
+end $q$;
+
 -- ===== 4. Giá, định mức vật tư =====
 alter policy vpp_bao_gia_xem on public.vpp_bao_gia using (la_tchc() or xem_tai_chinh() or co_quyen('lap_don_vat_tu'));
 alter policy vpp_han_muc_xem on public.vpp_han_muc using (la_tchc() or xem_tai_chinh() or co_quyen('lap_don_vat_tu', khoa_phong_id));
@@ -98,6 +116,7 @@ begin
               and has_function_privilege('anon', p.oid, 'execute')) then raise exception 'LỌT: hàm kiểm thử vẫn gọi được từ ngoài'; end if;
   select count(*) into v_kq from sao_luu_ndq_2190;
   if v_kq <> 5 then raise exception 'LỌT: phải gỡ đúng 5 quyền Soạn văn bản, gỡ %', v_kq; end if;
+  if not co_quyen_cua((select id from nguoi_dung where ho_ten = 'Bùi Minh Quốc' and hoat_dong), 'soan_van_ban') then raise exception 'LỖI: sếp Quốc chưa có quyền Soạn văn bản'; end if;
   if (select count(*) from ds_nguoi_truc() where nam_sinh is not null) > 0 then raise exception 'LỌT: người không xếp lịch vẫn thấy năm sinh'; end if;
   if has_column_privilege('authenticated', 'public.vpp_danh_muc', 'gia_mua', 'select') or not has_column_privilege('authenticated', 'public.vpp_danh_muc', 'ten', 'select') then
     raise exception 'LỌT: cột giá trong danh mục vật tư'; end if;
@@ -118,9 +137,15 @@ end $t$;
 --    where table_schema = 'public' and table_name = 'nguoi_dung_quyen' and column_name <> 'id';
 --   execute format('insert into public.nguoi_dung_quyen(%s) select %s from public.sao_luu_ndq_2190', c, c);
 -- end $h$;
+-- do $h$ declare c text; begin
+--   delete from public.nguoi_dung_quyen where quyen_ma = 'soan_van_ban' and nguoi_dung_id = (select id from public.nguoi_dung where ho_ten = 'Bùi Minh Quốc' and hoat_dong);
+--   select string_agg(quote_ident(column_name), ', ' order by ordinal_position) into c from information_schema.columns
+--    where table_schema = 'public' and table_name = 'nguoi_dung_quyen' and column_name <> 'id';
+--   execute format('insert into public.nguoi_dung_quyen(%s) select %s from public.sao_luu_ndq_2190_quoc', c, c);
+-- end $h$;
 -- alter policy vpp_bao_gia_xem on public.vpp_bao_gia using (true);
 -- alter policy vpp_han_muc_xem on public.vpp_han_muc using (true);
 -- grant select on public.vpp_danh_muc to authenticated;
--- drop table public.sao_luu_ham_2190, public.sao_luu_ndq_2190;
+-- drop table public.sao_luu_ham_2190, public.sao_luu_ndq_2190, public.sao_luu_ndq_2190_quoc;
 -- notify pgrst, 'reload schema';
 -- commit;
