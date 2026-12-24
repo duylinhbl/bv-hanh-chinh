@@ -179,8 +179,9 @@
       ve();
     });
     if (C.the === THE_LICH) {
-      const o = $("#vbdlich");
-      return app().moTep(["lichcongty.js"], () => window.LICHCONGTY.ve(o));
+      if (window.LICHCONGTY) window.LICHCONGTY.ve($("#vbdlich"));
+      else app().moTep(["lichcongty.js"], veMan);
+      return;
     }
     const tim = () => {
       C.tim = $("#vbdtim").value;

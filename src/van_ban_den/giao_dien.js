@@ -35,7 +35,8 @@ function veMan() {
   ${tt > 1 ? `<div class="row" style="justify-content:center;gap:10px;margin:10px 0"><button class="sec" id="vbdtr"${C.trang <= 1 ? ' disabled' : ''} aria-label="Trang trước">‹</button><span>Trang ${C.trang}/${tt}</span><button class="sec" id="vbdsa"${C.trang >= tt ? ' disabled' : ''} aria-label="Trang sau">›</button></div>` : ''}`}`;
   $$('[data-the]').forEach(b => b.onclick = () => { C.the = b.dataset.the; C.trang = 1; ve(); });
   // 2.19.0: thẻ Lịch công ty là màn riêng (src/lich_cong_ty), nạp khi bấm.
-  if (C.the === NV.THE_LICH) { const o = $('#vbdlich'); return A().moTep(['lichcongty.js'], () => window.LICHCONGTY.ve(o)); }
+  // Lần đầu: nạp tệp (khung tạm xóa màn khi nạp) rồi vẽ lại màn này.
+  if (C.the === NV.THE_LICH) { if (window.LICHCONGTY) window.LICHCONGTY.ve($('#vbdlich')); else A().moTep(['lichcongty.js'], veMan); return; }
   const tim = () => { C.tim = $('#vbdtim').value; C.trang = 1; ve(); };
   $('#vbdtk').onclick = tim;
   $('#vbdtim').onkeydown = e => { if (e.key === 'Enter') tim(); };

@@ -37,7 +37,7 @@ const src = f => import(path.join(R, 'src', f));
   kiem(/if \(NV\.diDen\(t\) && ct\.laNguoiNhan\)/.test(tb) && /NV\.docTin\(id\)/.test(tb) && /return A\(\)\.diDen\(NV\.diDen\(t\)\)/.test(tb), 'mở tin có chỗ đến: ghi đã đọc rồi đi thẳng');
   kiem(/x\.onclick = \(\) => moNhanh\(x\.dataset\.vbd\)/.test(gd) && /id="vbdxtt">Thông tin/.test(gd) && /id="vbdxsa">Văn bản sau/.test(gd) && /viec: d\.trinh_duoc \? 'Trình' : d\.phe_duoc \? 'Phê'/.test(gd), 'bấm dòng mở thẳng tệp; khung xem có Thông tin, Trình/Phê, Văn bản sau');
   kiem(/ov\._dong = thoat/.test(gd) && /dong: \(\) => A\(\)\.veTab\('vd'\)/.test(gd), 'nút Quay lại của máy về chi tiết; Đóng về danh sách');
-  kiem(/A\(\)\.moTep\(\['lichcongty\.js'\], \(\) => window\.LICHCONGTY\.ve\(o\)\)/.test(gd) && doc('sw.js').includes("'lichcongty.min.js'") && doc('tools/thu_gon.sh').includes('lich_cong_ty:lichcongty'), 'Lịch công ty là màn riêng, nạp khi bấm thẻ, lưu ngoại tuyến');
+  kiem(/window\.LICHCONGTY\.ve\(\$\('#vbdlich'\)\); else A\(\)\.moTep\(\['lichcongty\.js'\], veMan\)/.test(gd) && doc('sw.js').includes("'lichcongty.min.js'") && doc('tools/thu_gon.sh').includes('lich_cong_ty:lichcongty'), 'Lịch công ty là màn riêng, nạp khi bấm thẻ, lưu ngoại tuyến');
   kiem(doc('src/khung/nghiep_vu.js').includes("'xem_lich_cong_ty'].some(q => coQuyen(q, m))"), 'người chỉ có quyền xem lịch công ty vẫn vào được Văn bản đến');
 
   console.log('Máy chủ: Lịch công ty');
