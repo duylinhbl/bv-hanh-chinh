@@ -13,7 +13,7 @@ for (const [m, out] of MAN) {
   const g = doc(`src/${m}/giao_dien.js`), n = doc(`src/${m}/nghiep_vu.js`), d = doc(`src/${m}/du_lieu.js`);
   const imp = t => [...t.matchAll(/from '([^']+)'/g)].map(x => x[1]);
   kiem(!goiMay.test(boChu(g)) && !/mayChu|hangDoi|\.sb\b/.test(boChu(g)), 'giao diện không gọi máy chủ trực tiếp');
-  kiem(imp(g).every(x => /nghiep_vu|chung\/(khung|ngay|ung_dung)\.js/.test(x)), 'giao diện chỉ dùng nghiệp vụ + khung + ngày + dịch vụ app (' + imp(g).join(', ') + ')');
+  kiem(imp(g).every(x => /nghiep_vu|chung\/(khung|ngay|ung_dung|xem_pdf)\.js/.test(x)), 'giao diện chỉ dùng nghiệp vụ + khung + ngày + dịch vụ app (' + imp(g).join(', ') + ')');
   kiem(!/\bdocument\b|\bwindow\b|innerHTML|\$\(/.test(boChu(n)) && !goiMay.test(boChu(n)), 'nghiệp vụ không đụng màn hình, không gọi máy chủ');
   kiem(imp(n).every(x => /du_lieu|chung\/(ngay|phien)\.js/.test(x)), 'nghiệp vụ chỉ dùng lớp dữ liệu + ngày + phiên');
   kiem(!/\bdocument\b|innerHTML/.test(boChu(d)) && imp(d).every(x => /chung\/may_chu\.js/.test(x)), 'dữ liệu không đụng màn hình, không gọi ngược lên trên');

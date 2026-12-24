@@ -2,6 +2,7 @@
 import * as NV from './nghiep_vu.js';
 import { $, $$, esc, toast, khung, baoLoi, moMan } from '../chung/khung.js';
 import { app as A } from '../chung/ung_dung.js';
+import { vePdf, taiPdfJs } from '../chung/xem_pdf.js';
 
 const ic = (i, chu = '') => `<i class="ic" data-i="${i}"></i>${chu ? ' ' + chu : ''}`;
 const conMoi = l => l === A().luot();
@@ -117,10 +118,6 @@ async function taiGoc(t, a) {
   if (!u) return toast('Không tải được tệp');
   location.href = u;
 }
-let pdfP = null;
-const napJs = src => new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = () => no(new Error('Không tải được bộ xem tệp, kiểm tra mạng')); document.head.appendChild(t); });
-const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-const taiPdfJs = () => pdfP || (pdfP = napJs(PDFJS + 'pdf.min.js').then(() => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; }).catch(e => { pdfP = null; throw e; }));
 // o (2.19.0, khi mở từ danh sách): thongTin — nút Thông tin (đóng khung xem, về màn chi tiết); viec — nhãn nút Trình/Phê
 // (đóng khung xem, tới mẫu trình/phê); sau — hàm mở văn bản kế tiếp; dong — nút Đóng về danh sách. Nút Quay lại của máy: về chi tiết.
 async function xemTep(t, o = {}) {
@@ -147,29 +144,9 @@ async function xemTep(t, o = {}) {
   try {
     const [buf] = await Promise.all([NV.noiDungXem(p), taiPdfJs()]);
     if (dong) return;
-    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-    if (dong) return;
-    b.innerHTML = ''; b.style.background = 'var(--soft)';
-    const rong = () => Math.max(280, b.clientWidth - 20);
-    const trang = [];
-    for (let i = 1; i <= pdf.numPages; i++) {
-      const o = document.createElement('div');
-      o.className = 'vbd-trang'; o.dataset.so = i; o.style.aspectRatio = '1 / 1.414';
-      b.appendChild(o); trang.push(o);
-    }
-    const veTrang = async o => {
-      if (o.dataset.ve) return;
-      o.dataset.ve = '1';
-      const pg = await pdf.getPage(+o.dataset.so), v0 = pg.getViewport({ scale: 1 });
-      const dpr = Math.min(2, window.devicePixelRatio || 1), vp = pg.getViewport({ scale: rong() / v0.width * dpr });
-      const c = document.createElement('canvas');
-      c.width = Math.round(vp.width); c.height = Math.round(vp.height); c.style.width = '100%';
-      c.setAttribute('aria-label', 'Trang ' + o.dataset.so);
-      o.style.aspectRatio = v0.width + ' / ' + v0.height; o.appendChild(c);
-      await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
-    };
-    tl = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) veTrang(x.target).catch(() => {}); }), { root: b, rootMargin: '600px 0px' });
-    trang.forEach(o => tl.observe(o));
+    b.style.background = 'var(--soft)';
+    const dung = await vePdf(b, buf, { cuon: b });
+    if (dong) dung(); else tl = { disconnect: dung };
   } catch (e) {
     if (dong) return;
     b.innerHTML = `<p style="color:#b91c1c">Không mở được tệp: ${esc(e.message || String(e))}</p><p><a href="#" id="vbdxtai2">${ic('tai-ve', 'Tải bản gốc')}</a></p>`;

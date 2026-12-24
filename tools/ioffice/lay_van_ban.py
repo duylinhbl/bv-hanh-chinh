@@ -204,11 +204,10 @@ def loc(qlhc, nguon, nho, het_luc=None):
 
 
 def tach_lich(qlhc, nho, so=10):
-    """2.19.0: văn bản lịch làm việc tuần của Công ty chưa tách thì tách thành mục (đọc bản PDF), ghi vào Lịch công ty.
-    Không tách được (không phải bảng lịch tuần) thì bỏ qua, lần sau thử lại (tối đa `so` văn bản mỗi lần)."""
+    """2.19.1: văn bản lịch làm việc tuần của Công ty chưa ghi thì đọc tuần (đầu tệp PDF), ghi vào Lịch công ty
+    cùng tệp để app hiện. Không đọc được tuần thì bỏ qua, lần sau thử lại (tối đa `so` văn bản mỗi lần)."""
     n = 0
     for v in qlhc.lich_can_doc(so):
-        kq = None
         for t in v["tep"]:
             p = t.get("xem_path") or t.get("file_path")
             if not p or not p.lower().endswith(".pdf"):
@@ -217,12 +216,10 @@ def tach_lich(qlhc, nho, so=10):
                 kq = lich_cong_ty.doc_lich(nho.get(p) or qlhc.tai_ve(p))
             except Exception:
                 kq = None
-            if kq and kq["muc"]:
+            if kq:
+                qlhc.lich_ghi(v["id"], dict(kq, tep_id=t["id"]))
+                n += 1
                 break
-        if not kq:
-            continue
-        qlhc.lich_ghi(v["id"], lich_cong_ty.sang_json(kq))
-        n += 1
     return n
 
 

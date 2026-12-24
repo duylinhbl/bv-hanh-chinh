@@ -2,7 +2,29 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 2.19.0 (24/12/2026, chưa đưa lên)
+## 2.19.1 (24/12/2026, chưa đưa lên)
+
+**Lịch công ty hiện nguyên tệp lịch tuần, tô vàng dòng liên quan; bỏ tách bảng.** Bản 2.19.0 tách bảng trên 21 lịch thật còn thiếu mục (vd 11 mục trong khi bài có 20 giờ), mỗi lịch dư 1 dòng không ngày. Anh Linh 24/12 12:00: "tui chỉ muốn nó show ra lịch tuần và đc note theo cách bồ nói, lịch có sau sẽ ghi đè lịch trước, cần đối chiếu tui vào eoffice cty"; 12:01 "Đúng, làm vậy".
+- Thẻ Lịch công ty: đầu thẻ là tuần ("Từ 21/12 đến 25/12/2026"), số ký hiệu, ngày ban hành, Xem văn bản, Tuần trước, Tuần sau; dưới là chính tệp lịch (vẽ từng trang như bộ xem văn bản đến). Dòng chữ có Bệnh viện, BVĐK, Bí thư các chi bộ, Công đoàn bộ phận, Các đơn vị tô vàng ngay trên tệp (cụm từ vắt qua 2 dòng tô cả 2 dòng). Tuần có bản bổ sung: hiện bản ban hành sau cùng.
+- Công cụ máy chủ chỉ đọc dòng "(Từ ngày … đến ngày …)" ở đầu tệp PDF lịch; ghi tuần và tệp để hiện. Gỡ phần tách bảng (đường kẻ, ô ngày, mục). `do_lich.py --tach`: đọc tuần từng lịch, đếm cụm từ tô vàng.
+- Bộ vẽ PDF chuyển sang `src/chung/xem_pdf.js`, Văn bản đến và Lịch công ty dùng chung.
+
+**CSDL** (`supabase/sql/2.19.1_lich_cong_ty_tep.sql`, sau 2.19.0): bỏ bảng `lich_cong_ty_muc`, cột `cach`, `so_muc`; thêm `lich_cong_ty.tep_id`; xóa lịch đã ghi ở 2.19.0 để đọc lại; `lich_cong_ty_ghi` nhận `tep_id`; `lich_cong_ty_xem` trả tệp thay cho mục; `duoc_xem_van_ban_den` thêm: người có quyền `xem_lich_cong_ty` xem được tệp văn bản lịch (sửa đúng 1 chỗ). Định nghĩa cũ ở `sao_luu_ham_2191`; HOÀN TÁC ở cuối tệp.
+
+**Máy chủ, theo thứ tự**:
+1. `sudo systemctl stop qlhc-ioffice.timer`; sao lưu CSDL.
+2. Chạy `2.19.1_lich_cong_ty_tep.sql`, thấy "2.19.1 lịch công ty theo tệp: chạy thử đạt, đã hoàn tác".
+3. `sudo bash tools/ioffice/cai-dat`.
+4. `sudo python3 -I /srv/qlhc/ioffice/do_lich.py --tach`: mỗi lịch một dòng (đọc được tuần hay không, số cụm từ). Không in nội dung.
+5. Chạy thật `lay_van_ban.py` tới khi hết lịch chờ đọc (10 lịch mỗi lượt); đếm `lich_cong_ty` theo tuần.
+6. `sudo systemctl start qlhc-ioffice.timer`; gộp nhánh vào main (app 2.19.0 + 2.19.1 lên cùng lúc); kiểm sw.js 2.19.1; đối chiếu bảng công T12 với lịch trực; canh loi_app 15 phút.
+
+**Quay lại**: tắt lịch, HOÀN TÁC 2.19.1 (các lượt sau công cụ bản 2.19.0 tách lại), công cụ tools/ioffice về 2.19.0; app về 2.18.3 (main chưa đổi).
+
+## 2.19.0 (24/12/2026, máy chủ lên 11:43; app lên cùng 2.19.1)
+
+Máy chủ đã lên: SQL thật 11:43:27, lịch bật lại 11:44:40, bảng công T12 0 lệch, sao lưu /srv/qlhc/chuyen/2190/. Tách lịch trên 21 lịch thật: 148 mục, còn thiếu mục, nên 2.19.1 đổi sang hiện nguyên tệp. App chưa lên.
+
 
 **Lịch công ty, xem văn bản đến một chạm, siết phân quyền.** Anh Linh 24/12 06:44 ("có cách nào tách phần lịch công ty cho tui nhìn trực quan hơn"), 10:41–10:45 chốt phân quyền và cách xem văn bản đến ("nhấn 2-3 thao tác mất thì h ghê").
 - Thẻ **Lịch công ty** trong Văn bản đến (màn riêng `src/lich_cong_ty/`, tệp `lichcongty.js`): lịch làm việc tuần của Công ty dạng bảng theo ngày, Tuần trước/Tuần sau, dòng có Bệnh viện, BVĐK, Bí thư các chi bộ, Công đoàn bộ phận, Các đơn vị tô nổi. Chỉ anh Linh, chị Thảo (quyền mới `xem_lich_cong_ty`). Không đụng lịch công tác bệnh viện.

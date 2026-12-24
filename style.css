@@ -854,11 +854,5 @@ label.o-tv{margin-top:4px;font-weight:600}
 .vbd-xem .vwh.mot-cham button{padding:6px 10px;min-height:40px;white-space:nowrap;flex:1 1 auto;font-size:14px}
 .vbd-xem .vwh.mot-cham a{margin:0;min-height:40px;padding:0 6px}
 .lct-nut{display:flex;gap:8px;margin-top:8px}.lct-nut button{flex:1;padding:8px 6px;white-space:nowrap;font-size:14px}
-.lct-bang{width:100%;border-collapse:collapse;margin-top:8px}
-.lct-bang th,.lct-bang td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
-.lct-bang td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
-.lct-ngay td{background:var(--soft)}
-.lct-to td{background:#fff4d6}
-.lct-to td:first-child{box-shadow:inset 4px 0 0 #d97706}
-@media (prefers-color-scheme:dark){.lct-to td{background:#3a2e12}}
+.lct-tep{margin-top:10px;background:var(--soft);padding:8px 0;border-radius:var(--rad-nho)}
 .vbd-xem .vwh a{min-height:44px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}

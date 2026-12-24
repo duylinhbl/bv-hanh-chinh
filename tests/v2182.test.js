@@ -15,7 +15,8 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
   kiem(lan === 1 && b1.byteLength === 4 && b2.byteLength === 4 && b1 !== b2, 'mở lại tệp không tải lại; mỗi lần trả bản sao (pdf.js giữ bộ đệm)');
   console.log('Màn hình');
   const gd = doc('src/van_ban_den/giao_dien.js'), vg = doc('src/viec/giao_dien.js');
-  kiem(gd.includes('pdf.js/3.11.174') && gd.includes('IntersectionObserver') && gd.includes("'Tải bản gốc'"), 'bộ xem PDF trong app (vẽ trang khi cuộn tới), nút Tải bản gốc');
+  const xp = fs.readFileSync(path.join(R, 'src/chung/xem_pdf.js'), 'utf8');   // 2.19.1: bộ vẽ PDF dùng chung
+  kiem(xp.includes('pdf.js/3.11.174') && xp.includes('IntersectionObserver') && gd.includes('vePdf(b, buf') && gd.includes("'Tải bản gốc'"), 'bộ xem PDF trong app (vẽ trang khi cuộn tới), nút Tải bản gốc');
   kiem(gd.includes('window.VANBANDEN = { ve, chiTiet, veChiTiet, xemTep }') && vg.includes("window.VANBANDEN.xemTep(t)"), 'chi tiết việc dùng cùng bộ xem');
   kiem(!/data-xp=/.test(gd) && !/A\(\)\.xemTep/.test(gd), 'văn bản đến không còn mở tệp bằng iframe');
   console.log('Máy chủ (tệp SQL)');

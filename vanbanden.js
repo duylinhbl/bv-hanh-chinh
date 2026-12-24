@@ -131,6 +131,93 @@
   // src/chung/ung_dung.js
   var app = () => window.BVAPP;
 
+  // src/chung/xem_pdf.js
+  var pdfP = null;
+  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+  var napJs = (src) => new Promise((ok, no) => {
+    const t = document.createElement("script");
+    t.src = src;
+    t.onload = ok;
+    t.onerror = () => no(new Error("Không tải được bộ xem tệp, kiểm tra mạng"));
+    document.head.appendChild(t);
+  });
+  var taiPdfJs = () => pdfP || (pdfP = napJs(PDFJS + "pdf.min.js").then(() => {
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+  }).catch((e) => {
+    pdfP = null;
+    throw e;
+  }));
+  function dongChu(items) {
+    const ds3 = items.filter((i) => i.str && i.str.trim()).map((i) => ({ s: i.str, x: i.transform[4], y: i.transform[5], w: i.width, h: i.height || Math.abs(i.transform[3]) || 10 }));
+    ds3.sort((a, b) => b.y - a.y || a.x - b.x);
+    const dong2 = [];
+    for (const i of ds3) {
+      const d = dong2.find((x) => Math.abs(x.y - i.y) <= Math.max(2, i.h * 0.35));
+      if (d) {
+        d.ds.push(i);
+      } else dong2.push({ y: i.y, ds: [i] });
+    }
+    return dong2.map((d) => {
+      d.ds.sort((a, b) => a.x - b.x);
+      const x0 = Math.min(...d.ds.map((i) => i.x)), x1 = Math.max(...d.ds.map((i) => i.x + i.w)), h = Math.max(...d.ds.map((i) => i.h));
+      return { chu: d.ds.map((i) => i.s).join(" "), hop: [x0, d.y - h * 0.25, x1, d.y + h * 0.95] };
+    });
+  }
+  async function vePdf(o, buf, tuyChon = {}) {
+    await taiPdfJs();
+    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    o.innerHTML = "";
+    const rong = () => Math.max(280, (o.clientWidth || 320) - (tuyChon.cuon ? 20 : 0));
+    const trang = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const k = document.createElement("div");
+      k.className = "vbd-trang";
+      k.dataset.so = i;
+      k.style.aspectRatio = "1 / 1.414";
+      o.appendChild(k);
+      trang.push(k);
+    }
+    const ve2 = async (k) => {
+      if (k.dataset.ve) return;
+      k.dataset.ve = "1";
+      const pg = await pdf.getPage(+k.dataset.so), v0 = pg.getViewport({ scale: 1 });
+      const dpr = Math.min(2, window.devicePixelRatio || 1), vp = pg.getViewport({ scale: rong() / v0.width * dpr });
+      const c = document.createElement("canvas");
+      c.width = Math.round(vp.width);
+      c.height = Math.round(vp.height);
+      c.style.width = "100%";
+      c.setAttribute("aria-label", "Trang " + k.dataset.so);
+      k.style.aspectRatio = v0.width + " / " + v0.height;
+      k.appendChild(c);
+      const g = c.getContext("2d");
+      await pg.render({ canvasContext: g, viewport: vp }).promise;
+      if (!tuyChon.to) return;
+      const L = dongChu((await pg.getTextContent()).items), danh = /* @__PURE__ */ new Set();
+      L.forEach((d, i) => {
+        if (tuyChon.to(d.chu)) danh.add(i);
+        else if (L[i + 1] && !tuyChon.to(L[i + 1].chu) && tuyChon.to(d.chu + " " + L[i + 1].chu)) {
+          danh.add(i);
+          danh.add(i + 1);
+        }
+      });
+      g.save();
+      g.globalCompositeOperation = "multiply";
+      g.fillStyle = "rgba(255, 213, 0, 0.55)";
+      danh.forEach((i) => {
+        const [a, b, x, y] = vp.convertToViewportRectangle(L[i].hop);
+        g.fillRect(Math.min(a, x) - 2 * dpr, Math.min(b, y), Math.abs(x - a) + 4 * dpr, Math.abs(y - b));
+      });
+      g.restore();
+      k.dataset.to = danh.size;
+    };
+    const tl = new IntersectionObserver((es) => es.forEach((x) => {
+      if (x.isIntersecting) ve2(x.target).catch(() => {
+      });
+    }), { root: tuyChon.cuon || null, rootMargin: "600px 0px" });
+    trang.forEach((k) => tl.observe(k));
+    return () => tl.disconnect();
+  }
+
   // src/van_ban_den/giao_dien.js
   var ic = (i, chu = "") => `<i class="ic" data-i="${i}"></i>${chu ? " " + chu : ""}`;
   var conMoi = (l) => l === app().luot();
@@ -298,21 +385,6 @@
     if (!u) return toast("Không tải được tệp");
     location.href = u;
   }
-  var pdfP = null;
-  var napJs = (src) => new Promise((ok, no) => {
-    const t = document.createElement("script");
-    t.src = src;
-    t.onload = ok;
-    t.onerror = () => no(new Error("Không tải được bộ xem tệp, kiểm tra mạng"));
-    document.head.appendChild(t);
-  });
-  var PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
-  var taiPdfJs = () => pdfP || (pdfP = napJs(PDFJS + "pdf.min.js").then(() => {
-    window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
-  }).catch((e) => {
-    pdfP = null;
-    throw e;
-  }));
   async function xemTep(t, o = {}) {
     if (!t) return;
     const p = banXem(t);
@@ -356,39 +428,10 @@
     try {
       const [buf] = await Promise.all([noiDungXem(p), taiPdfJs()]);
       if (dong2) return;
-      const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
-      if (dong2) return;
-      b.innerHTML = "";
       b.style.background = "var(--soft)";
-      const rong = () => Math.max(280, b.clientWidth - 20);
-      const trang = [];
-      for (let i = 1; i <= pdf.numPages; i++) {
-        const o2 = document.createElement("div");
-        o2.className = "vbd-trang";
-        o2.dataset.so = i;
-        o2.style.aspectRatio = "1 / 1.414";
-        b.appendChild(o2);
-        trang.push(o2);
-      }
-      const veTrang = async (o2) => {
-        if (o2.dataset.ve) return;
-        o2.dataset.ve = "1";
-        const pg = await pdf.getPage(+o2.dataset.so), v0 = pg.getViewport({ scale: 1 });
-        const dpr = Math.min(2, window.devicePixelRatio || 1), vp = pg.getViewport({ scale: rong() / v0.width * dpr });
-        const c = document.createElement("canvas");
-        c.width = Math.round(vp.width);
-        c.height = Math.round(vp.height);
-        c.style.width = "100%";
-        c.setAttribute("aria-label", "Trang " + o2.dataset.so);
-        o2.style.aspectRatio = v0.width + " / " + v0.height;
-        o2.appendChild(c);
-        await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
-      };
-      tl = new IntersectionObserver((es) => es.forEach((x) => {
-        if (x.isIntersecting) veTrang(x.target).catch(() => {
-        });
-      }), { root: b, rootMargin: "600px 0px" });
-      trang.forEach((o2) => tl.observe(o2));
+      const dung = await vePdf(b, buf, { cuon: b });
+      if (dong2) dung();
+      else tl = { disconnect: dung };
     } catch (e) {
       if (dong2) return;
       b.innerHTML = `<p style="color:#b91c1c">Không mở được tệp: ${esc(e.message || String(e))}</p><p><a href="#" id="vbdxtai2">${ic("tai-ve", "Tải bản gốc")}</a></p>`;

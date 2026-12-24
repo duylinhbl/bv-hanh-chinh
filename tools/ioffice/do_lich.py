@@ -2,7 +2,7 @@
 """DÒ CẤU TRÚC LỊCH TUẦN CÔNG TY (2.19.0), CHỈ ĐỌC: tìm văn bản lịch làm việc/lịch công tác đã lấy về, in định dạng tệp
 và khung bảng của tệp mới nhất với mọi chữ cái thay bằng x (giữ số, dấu, khoảng trắng) để thấy cột, dòng. Không in nội dung, không ghi gì.
 Chạy: sudo python3 -I /srv/qlhc/ioffice/do_lich.py [số dòng khung, mặc định 140]
-      sudo python3 -I /srv/qlhc/ioffice/do_lich.py --tach   (2.19.0: thử tách từng lịch, in số đếm)"""
+      sudo python3 -I /srv/qlhc/ioffice/do_lich.py --tach   (2.19.1: đọc tuần từng lịch, đếm cụm từ tô vàng)"""
 import sys, os, re, json, shutil, subprocess, tempfile, urllib.request, unicodedata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lay_van_ban, nghiep_vu, qlhc_ghi, doc_tep
@@ -17,35 +17,23 @@ vb = [v for v in lay("van_ban_den?select=id,trich_yeu,ngay_ban_hanh,trang_thai&o
       if LICH.search(unicodedata.normalize("NFC", v["trich_yeu"] or ""))]
 print("Văn bản lịch: %d" % len(vb))
 if "--tach" in sys.argv:
-    # 2.19.0: thử tách từng lịch, chỉ in số đếm (không in nội dung)
+    # 2.19.1: đọc tuần ở đầu từng lịch; đếm cụm từ tô vàng trên chữ tệp. Chỉ in số đếm, không in nội dung.
     import collections, lich_cong_ty
-    CUM = ["bệnh viện", "bv", "bvđk", "bí thư các chi bộ", "bí thư chi bộ", "công đoàn bộ phận", "các đơn vị", "đơn vị trực thuộc", "ban giám đốc", "trung tâm y tế", "y tế"]
+    CUM = ["bệnh viện", "bv", "bvđk", "bí thư các chi bộ", "bí thư chi bộ", "công đoàn bộ phận", "các đơn vị", "đơn vị trực thuộc"]
     tong = collections.Counter()
     for v in vb:
-        tep = lay("van_ban_den_tep?select=file_path,xem_path&van_ban_den_id=eq.%s&order=id" % v["id"])
-        p = next((t.get("xem_path") or t["file_path"] for t in tep if (t.get("xem_path") or t.get("file_path") or "").lower().endswith(".pdf")), None)
-        if not p:
-            print("  %s | không có PDF" % v["ngay_ban_hanh"]); continue
-        b = app.tai_ve(p)
-        try:
-            kq = lich_cong_ty.doc_lich(b)
-        except Exception as e:
-            print("  %s | LỖI %s" % (v["ngay_ban_hanh"], type(e).__name__)); tong["loi"] += 1; continue
-        c = doc_tep.chu(b, "pdf") or ""
-        so_gio = len(re.findall(r"(?m)(?:^|\s)\d{1,2}[:h]\d{2}(?:\s|$)", c))
-        if not kq:
-            print("  %s | không đọc được tuần | giờ trong chữ %d" % (v["ngay_ban_hanh"], so_gio)); tong["khong"] += 1; continue
-        m = kq["muc"]
-        ngay = collections.Counter(x["ngay"].strftime("%d/%m") if x["ngay"] else "?" for x in m)
-        thieu = sum(1 for x in m if not x["gio"]), sum(1 for x in m if not x["noi_dung"]), sum(1 for x in m if not x["ngay"])
-        ngoai = sum(1 for x in m if x["ngay"] and not (kq["tu_ngay"] <= x["ngay"] <= kq["den_ngay"]))
-        print("  %s | tuần %s–%s | %s | %d mục, giờ trong chữ %d | theo ngày %s | thiếu giờ %d, nội dung %d, ngày %d | ngoài tuần %d | có TP %d, ĐĐ %d" % (
-            v["ngay_ban_hanh"], kq["tu_ngay"].strftime("%d/%m"), kq["den_ngay"].strftime("%d/%m"), kq["cach"], len(m), so_gio,
-            dict(sorted(ngay.items())), thieu[0], thieu[1], thieu[2], ngoai, sum(1 for x in m if x["thanh_phan"]), sum(1 for x in m if x["dia_diem"])))
-        nfc = unicodedata.normalize("NFC", " ".join(x["noi_dung"] + " " + x["thanh_phan"] + " " + x["dia_diem"] for x in m).lower())
-        for k in CUM:
-            tong["cụm '%s'" % k] += len(re.findall(r"(?<!\w)" + re.escape(k) + r"(?!\w)", nfc))
-        tong["mục"] += len(m)
+        tep = lay("van_ban_den_tep?select=id,file_path,xem_path&van_ban_den_id=eq.%s&order=id" % v["id"])
+        pdf = [t.get("xem_path") or t["file_path"] for t in tep if (t.get("xem_path") or t.get("file_path") or "").lower().endswith(".pdf")]
+        if not pdf:
+            print("  %s | không có PDF" % v["ngay_ban_hanh"]); tong["khong_pdf"] += 1; continue
+        b = app.tai_ve(pdf[0])
+        kq = lich_cong_ty.doc_lich(b)
+        c = unicodedata.normalize("NFC", (doc_tep.chu(b, "pdf") or "").lower())
+        dem = {k: len(re.findall(r"(?<!\w)" + re.escape(k) + r"(?!\w)", c)) for k in CUM}
+        for k, n in dem.items(): tong["cụm '%s'" % k] += n
+        print("  %s | %s | %d tệp PDF | độ dài chữ %d | cụm %s" % (v["ngay_ban_hanh"], ("tuần %s–%s" % (kq["tu_ngay"][8:] + "/" + kq["tu_ngay"][5:7], kq["den_ngay"][8:] + "/" + kq["den_ngay"][5:7])) if kq else "KHÔNG đọc được tuần",
+              len(pdf), len(c), {k: n for k, n in dem.items() if n}))
+        tong["doc_duoc" if kq else "khong_doc"] += 1
     print("Tổng:", dict(tong))
     print("Xong. Không ghi gì."); sys.exit(0)
 KHUNG = re.compile(r"[^\W\d_]", re.U)

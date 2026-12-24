@@ -7,18 +7,8 @@ const src = f => import(path.join(R, 'src', f));
 (async () => {
   const MC = await src('chung/may_chu.js'), PH = await src('chung/phien.js');
   const L = await src('lich_cong_ty/nghiep_vu.js'), V = await src('van_ban_den/nghiep_vu.js'), T = await src('thong_bao/nghiep_vu.js');
-  console.log('Lịch công ty: nghiệp vụ');
-  const mau = L.mauTo(['Bệnh viện', 'BVĐK', 'BV', 'Bí thư các chi bộ', 'Công đoàn bộ phận', 'Các đơn vị']);
-  kiem(L.laTo({ thanh_phan: 'Ban TGĐ, Bí thư các Chi bộ, Chủ tịch CĐBP' }, mau) && L.laTo({ dia_diem: 'Hội trường BVĐK' }, mau)
-    && L.laTo({ noi_dung: 'Làm việc với bệnh viện đa khoa' }, mau) && L.laTo({ thanh_phan: 'Đại diện các đơn vị trực thuộc' }, mau),
-    'tô nổi dòng có Bệnh viện, BVĐK, Bí thư các chi bộ, các đơn vị (không phân biệt hoa thường, dấu)');
-  kiem(!L.laTo({ noi_dung: 'Họp BVTV, kiểm tra vườn cây', thanh_phan: 'Phòng QLKT' }, mau) && !L.laTo({ noi_dung: 'abc' }, null), 'chữ BV nằm trong từ khác (BVTV) không tô');
-  const g = L.theoNgay([{ ngay: '2026-12-21', thu: 'Thứ hai', gio: '07:30', noi_dung: 'A' }, { ngay: '2026-12-21', thu: 'Thứ hai', gio: '13:30', noi_dung: 'B', thanh_phan: 'Bệnh viện' },
-    { ngay: '2026-12-22', thu: '', ghi_chu_ngay: 'BS', gio: '08:00', noi_dung: 'C' }, { ngay: '2026-12-27', gio: '', noi_dung: 'D' }], mau);
-  kiem(g.length === 3 && g[0].muc.length === 2 && g[0].muc[1].to && !g[0].muc[0].to && g[0].nhan === 'Thứ hai 21/12', 'gom mục theo ngày, giữ thứ tự, đánh dấu dòng tô');
-  kiem(g[1].nhan === 'Thứ ba 22/12 (BS)' && g[2].nhan === 'Chủ nhật 27/12' && L.nhanTuan({ tu_ngay: '2026-12-21', den_ngay: '2026-12-27' }) === 'Từ 21/12 đến 27/12/2026', 'nhãn ngày (bổ sung, Chủ nhật), nhãn tuần');
   console.log('Lịch công ty: dữ liệu');
-  let sb = sbGia({ 'rpc:lich_cong_ty_xem': { data: { tuan: null, muc: [], to: [] }, error: null } }); MC.datMayChu(sb);
+  let sb = sbGia({ 'rpc:lich_cong_ty_xem': { data: { tuan: null, to: [] }, error: null } }); MC.datMayChu(sb);
   await L.xem('2026-12-14'); await L.xem();
   kiem(sb.goi.length === 2 && sb.goi.every(x => x.ten === 'lich_cong_ty_xem') && sb.goi[0].p.p_tu_ngay === '2026-12-14' && sb.goi[1].p.p_tu_ngay === null, '1 lượt lich_cong_ty_xem mỗi tuần; không truyền ngày thì máy chủ chọn tuần');
   console.log('Văn bản đến: thẻ, một chạm');
