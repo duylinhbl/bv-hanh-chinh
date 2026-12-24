@@ -1,12 +1,15 @@
 -- RÀ PHÂN QUYỀN THEO VAI (2.19.0), CHỈ ĐỌC: đóng vai khách (không đăng nhập) và vài người thật để đếm mỗi bảng thấy bao nhiêu dòng.
 -- In thêm mã các hàm mà khách gọi được hoặc không thấy kiểm quyền (mã nguồn, không phải dữ liệu). Không in nội dung dòng nào.
--- Chạy: psql -X -v ON_ERROR_STOP=1 -f tools/do_quyen_vai.sql
+-- Chạy: psql -X -v ON_ERROR_STOP=1 [-v bo_ma=1] -f tools/do_quyen_vai.sql  (bo_ma: không in mã hàm)
 set default_transaction_read_only = on;
 begin read only;
 \pset pager off
 \pset tuples_only off
 \echo ===== A. Cột của view danh_ba (chạy quyền chủ, mọi người đăng nhập đọc được)
 select attname as cot from pg_attribute where attrelid = to_regclass('public.danh_ba') and attnum > 0 and not attisdropped order by attnum;
+\if :{?bo_ma}
+\echo ===== B. (bỏ qua)
+\else
 \echo ===== B. Mã hàm security definer khách gọi được, hoặc không thấy kiểm quyền
 select '----- ' || p.oid::regprocedure || E'\n' || pg_get_functiondef(p.oid) as ma
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -15,13 +18,18 @@ select '----- ' || p.oid::regprocedure || E'\n' || pg_get_functiondef(p.oid) as 
         or (has_function_privilege('authenticated', p.oid, 'execute')
             and pg_get_functiondef(p.oid) !~* '(co_quyen|nd_hien_tai|auth\.uid|duoc_xem|la_lanh_dao|quyen_)'))
  order by 1;
+\endif
 \pset tuples_only on
-\echo ===== C. Khách (không đăng nhập): số dòng thấy được ở từng bảng có quyền đọc
+\echo ===== C. Khách (không đăng nhập): số dòng thấy được ở từng bảng có quyền đọc (CHẶN = bị từ chối)
 set local role anon;
-select format('select %L || '': '' || count(*) from public.%I;', c.relname, c.relname)
-  from pg_class c join pg_namespace n on n.oid = c.relnamespace
- where n.nspname = 'public' and c.relkind in ('r', 'v') and has_table_privilege('anon', c.oid, 'select') order by c.relname
-\gexec
+do $d$ declare r record; n bigint; ra text := ''; begin
+  for r in select c.relname from pg_class c join pg_namespace s on s.oid = c.relnamespace
+            where s.nspname = 'public' and c.relkind in ('r', 'v') and c.relname !~ '^sao_luu' and has_table_privilege(current_user, c.oid, 'select') order by 1 loop
+    begin execute format('select count(*) from public.%I', r.relname) into n; ra := ra || r.relname || '=' || n || ', ';
+    exception when others then ra := ra || r.relname || '=CHẶN, '; end;
+  end loop;
+  raise notice '%', ra;
+end $d$;
 reset role;
 \echo ===== D1. Người thử
 select n.ho_ten || ' | ' || coalesce(n.chuc_danh_ma, '-') || ' | ' || coalesce(k.ten, '-')
@@ -43,9 +51,14 @@ select x.lenh from (
       format('select set_config(''request.jwt.claims'', %L, true)', json_build_object('sub', n.auth_id, 'role', 'authenticated')::text),
       'set local role authenticated',
       format('select %L', '>> ' || n.ho_ten || ' | ' || coalesce(n.chuc_danh_ma, '-')),
-      (select 'select string_agg(x, '', '' order by x) from (' || string_agg(format('select %L || ''='' || (select count(*) from public.%I)', c.relname, c.relname), ' union all ' order by c.relname) || ') t(x)'
-         from pg_class c join pg_namespace s on s.oid = c.relnamespace
-        where s.nspname = 'public' and c.relkind in ('r', 'v') and c.relname !~ '^sao_luu' and has_table_privilege('authenticated', c.oid, 'select')),
+      $x$do $e$ declare r record; n bigint; ra text := ''; begin
+  for r in select c.relname from pg_class c join pg_namespace s on s.oid = c.relnamespace
+            where s.nspname = 'public' and c.relkind in ('r', 'v') and c.relname !~ '^sao_luu' and has_table_privilege(current_user, c.oid, 'select') order by 1 loop
+    begin execute format('select count(*) from public.%I', r.relname) into n; ra := ra || r.relname || '=' || n || ', ';
+    exception when others then ra := ra || r.relname || '=CHẶN, '; end;
+  end loop;
+  raise notice '%', ra;
+end $e$;$x$,
       'reset role']) with ordinality u(lenh, thu)
    where n.hoat_dong and n.auth_id is not null and n.id in (
    (select n2.id from nguoi_dung n2 join khoa_phong k2 on k2.id = n2.khoa_phong_id where n2.chuc_danh_ma = 'nhan_vien' and n2.hoat_dong and n2.auth_id is not null
