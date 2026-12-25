@@ -762,6 +762,13 @@ header .ten .chev{width:15px;height:15px;margin-left:3px;vertical-align:-2px;fil
 header .ten[data-t]:active .chev,header .ten.on .chev{transform:translateX(3px)}
 header .ten[data-t]:focus-visible{outline:2px solid #fff;outline-offset:3px}
 header .hdr-top>small{background:rgba(21,61,27,.55);border-radius:99px;padding:2px 8px;margin-top:2px}
+/* 2.20.0: nút Văn bản đến ở đầu trang (điện thoại); máy tính dùng mục Văn bản ở thanh bên */
+header .hd-vbd{position:absolute;right:0;top:30px;width:44px;height:40px;padding:0;border-radius:10px;background:#fff;color:var(--pri);border:2px solid var(--pri);box-shadow:var(--sh);display:flex;align-items:center;justify-content:center}
+header .hd-vbd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+header .hd-vbd.on{background:var(--pri);color:#fff}
+header .hd-vbd #vbddem{position:absolute;top:-8px;right:-8px;min-width:18px;padding:0 5px;font-size:10.5px;line-height:18px;border-radius:99px}
+nav button.may-tinh{display:none}
+@media (min-width:900px){header .hd-vbd{display:none}nav button.may-tinh{display:flex}nav button #vbddem2{position:absolute;top:2px;left:50%;margin-left:4px;min-width:16px;font-size:10px;line-height:16px}}
 /* Đăng nhập: một câu nói app để làm gì + lối khi quên mật khẩu */
 .login .gioi-thieu{margin:10px auto 4px;max-width:320px;font-size:14px;line-height:1.45;color:var(--mut)}
 .login .quen{margin-top:14px;font-size:13px}

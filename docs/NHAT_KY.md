@@ -2,7 +2,23 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 2.19.1 (24/12/2026, chưa đưa lên)
+## 2.20.0 (25/12/2026, chưa đưa lên)
+
+**Văn bản đến vào 1 chạm từ đầu trang; chị Thảo được Trình.** Anh Linh 25/12 09:23: "cho thảo coi đc văn bản đến nhé, mà văn bản đến có thể nào làm ra ngoài đc ko? nhấn dô tên mệt thế"; 09:24 "Cho trình luôn"; 09:39 chốt nút ở đầu trang (thanh dưới đã đủ 7 nút, thêm nữa thì mất chữ).
+- Điện thoại: nút Văn bản đến ở đầu trang (dưới số phiên bản), kèm số văn bản đang chờ: Mới (người trình) + Chờ phê + Xem để biết chưa mở; quá 99 hiện 99+. Bấm là vào thẳng danh sách. Thanh dưới giữ nguyên.
+- Máy tính: mục Văn bản ở thanh bên trái (kèm số); nút đầu trang ẩn.
+- Chỉ người có quyền Văn bản đến (trình, phê, xem) thấy nút; nhân viên khác không đổi.
+- Chị Lê Thanh Thảo có quyền Trình văn bản: xem, trình như anh Linh, nhận thông báo "Có văn bản mới".
+
+**CSDL** (`supabase/sql/2.20.0_van_ban_den_nut.sql`, sau 2.19.1): hàm `van_ban_den_dem()` (người đăng nhập); cấp `trinh_van_ban` cho chị Thảo (ghi chú "2.20.0: anh Linh 25/12"). HOÀN TÁC ở cuối tệp.
+
+**Máy chủ, theo thứ tự**: sao lưu CSDL; chạy SQL, thấy "Cấp Trình văn bản cho Lê Thanh Thảo" và "chạy thử đạt"; đưa app (main); kiểm sw.js 2.20.0; đối chiếu bảng công T12 với lịch trực; canh loi_app 15 phút. Công cụ tools/ioffice không đổi, không cần dừng lịch.
+
+**Quay lại**: HOÀN TÁC tệp SQL, app về 2.19.1.
+
+## 2.19.1 (24/12/2026, máy chủ 13:05, app khoảng 13:07)
+
+Đã lên: SQL thật 13:05:51, lịch bật lại 13:06:44, sao lưu /srv/qlhc/chuyen/2191/. Đọc tuần 21/21 lịch thật (4 tuần, 30/11 đến 25/12). Bảng công T12 0 lệch.
 
 **Lịch công ty hiện nguyên tệp lịch tuần, tô vàng dòng liên quan; bỏ tách bảng.** Bản 2.19.0 tách bảng trên 21 lịch thật còn thiếu mục (vd 11 mục trong khi bài có 20 giờ), mỗi lịch dư 1 dòng không ngày. Anh Linh 24/12 12:00: "tui chỉ muốn nó show ra lịch tuần và đc note theo cách bồ nói, lịch có sau sẽ ghi đè lịch trước, cần đối chiếu tui vào eoffice cty"; 12:01 "Đúng, làm vậy".
 - Thẻ Lịch công ty: đầu thẻ là tuần ("Từ 21/12 đến 25/12/2026"), số ký hiệu, ngày ban hành, Xem văn bản, Tuần trước, Tuần sau; dưới là chính tệp lịch (vẽ từng trang như bộ xem văn bản đến). Dòng chữ có Bệnh viện, BVĐK, Bí thư các chi bộ, Công đoàn bộ phận, Các đơn vị tô vàng ngay trên tệp (cụm từ vắt qua 2 dòng tô cả 2 dòng). Tuần có bản bổ sung: hiện bản ban hành sau cùng.

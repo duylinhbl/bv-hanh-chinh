@@ -101,6 +101,7 @@ const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `win
         doi_chieu:[{nhom:'03. Mua sắm, đấu thầu, sửa chữa',linh_vuc:'Mua sắm, đấu thầu',so_hieu_ds:'30/2020/NĐ-CP'}]},error:null};
       if(GOP&&n==='van_ban_den_ds')return{data:${JSON.stringify(vbdDs(!!tuy.vbdPhe))},error:null};
       if(GOP&&n==='van_ban_den_mo')return{data:${JSON.stringify(vbdMo(!!tuy.vbdPhe))},error:null};
+      if(n==='van_ban_den_dem')return{data:43,error:null};
       if(GOP&&n==='lich_cong_ty_xem')return{data:${JSON.stringify(LCT)},error:null};
       if(GOP&&n==='bang_cong_ds')return{data:${JSON.stringify(CC_DS)},error:null};
       if(GOP&&n==='bang_cong_mo')return{data:${JSON.stringify(CC_MO)},error:null};

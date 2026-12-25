@@ -21,6 +21,7 @@ async function ve(the) {
     if (!C.the) { const r0 = await NV.ds('so', '', 1); if (!conMoi(l)) return; C.the = NV.theMacDinh(r0.quyen, r0.dem); }
     C.r = await NV.ds(C.the, C.tim, C.trang);
     if (!conMoi(l)) return;
+    if (A().demVbd) A().demVbd();   // 2.20.0: số trên nút Văn bản đến ở đầu trang
     veMan();
   } catch (e) { if (conMoi(l)) khung().innerHTML = baoLoi(e); }
 }

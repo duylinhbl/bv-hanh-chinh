@@ -246,6 +246,7 @@
       }
       C.r = await ds2(C.the, C.tim, C.trang);
       if (!conMoi(l)) return;
+      if (app().demVbd) app().demVbd();
       veMan();
     } catch (e) {
       if (conMoi(l)) khung().innerHTML = baoLoi(e);

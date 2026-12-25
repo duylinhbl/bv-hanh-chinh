@@ -47,6 +47,9 @@ export async function taiKhoiDong(authId) {
   return { k, loiMang };
 }
 export const demChuaDoc = () => DL.demChuaDoc(toi().id);
+// 2.20.0: số trên nút Văn bản đến ở đầu trang; quá 99 hiện 99+.
+export const demVanBanDen = async () => +(await DL.demVanBanDen()) || 0;
+export const chuSoVbd = n => !n ? '' : n > 99 ? '99+' : String(n);
 // Đăng xuất: bỏ phiên + xoá bản lưu (máy dùng chung ở khoa).
 export async function dangXuat() { await DL.dangXuat(); xoaKhoi(); }
 

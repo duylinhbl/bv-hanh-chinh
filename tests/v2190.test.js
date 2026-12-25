@@ -23,7 +23,7 @@ const src = f => import(path.join(R, 'src', f));
   kiem(T.diDen({ di_den: '?t=vd&the=moi' }) === '?t=vd&the=moi' && T.diDen({ di_den: null }) === null, 'tin có chỗ đến thì đi thẳng, tin thường mở màn nội dung');
   kiem(['https://x.vn', 'javascript:alert(1)', '?t=vd&the=<b>', '//x.vn/?t=vd', '?t=vd&the=moi#x'].every(x => T.diDen({ di_den: x }) === null), 'chỉ nhận chỗ đến trong app, không nhận địa chỉ ngoài');
   const kh = doc('src/khung/giao_dien.js'), tb = doc('src/thong_bao/giao_dien.js'), gd = doc('src/van_ban_den/giao_dien.js');
-  kiem(kh.includes("else if(q.get('t')==='vd'){VD_THE=q.get('the')||null;") && kh.includes("()=>{const t=VD_THE;VD_THE=null;window.VANBANDEN.ve(t)}") && /luot:\(\)=>LUOT,datDem,ve,diDen,/.test(kh), 'khung: ?t=vd&the=moi mở tab Văn bản đến, thẻ Mới');
+  kiem(kh.includes("else if(q.get('t')==='vd'){VD_THE=q.get('the')||null;") && kh.includes("()=>{const t=VD_THE;VD_THE=null;window.VANBANDEN.ve(t)}") && /luot:\(\)=>LUOT,datDem,(demVbd,)?ve,diDen,/.test(kh), 'khung: ?t=vd&the=moi mở tab Văn bản đến, thẻ Mới');
   kiem(/if \(NV\.diDen\(t\) && ct\.laNguoiNhan\)/.test(tb) && /NV\.docTin\(id\)/.test(tb) && /return A\(\)\.diDen\(NV\.diDen\(t\)\)/.test(tb), 'mở tin có chỗ đến: ghi đã đọc rồi đi thẳng');
   kiem(/x\.onclick = \(\) => moNhanh\(x\.dataset\.vbd\)/.test(gd) && /id="vbdxtt">Thông tin/.test(gd) && /id="vbdxsa">Văn bản sau/.test(gd) && /viec: d\.trinh_duoc \? 'Trình' : d\.phe_duoc \? 'Phê'/.test(gd), 'bấm dòng mở thẳng tệp; khung xem có Thông tin, Trình/Phê, Văn bản sau');
   kiem(/ov\._dong = thoat/.test(gd) && /dong: \(\) => A\(\)\.veTab\('vd'\)/.test(gd), 'nút Quay lại của máy về chi tiết; Đóng về danh sách');
