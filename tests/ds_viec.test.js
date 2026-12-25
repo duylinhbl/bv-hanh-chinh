@@ -71,7 +71,9 @@ const SO_NAM = [ngay(-2), ngay(1), ngay(10), xa(40), ngay(-20), ngay(-1)].filter
   await p.evaluate(() => window.BVAPP.veTab('giao'));
   await p.waitForSelector('.tb tbody tr', { timeout: 5000 });
   trai = await p.textContent('.hai>div');
-  kiem(!/Hạn 10 ngày nữa/.test(trai) && !/Hạn 40 ngày nữa/.test(trai) && /Hạn ngày mai/.test(trai), 'màn Giao: chỉ hiện việc tới hạn trong 7 ngày');
+  // Cuối năm việc "40 ngày nữa" bị kẹp về 31/12, có khi còn dưới 7 ngày (vd ngày 25/12): khi đó nó được hiện là đúng.
+  const xaGan = new Date(xa(40)).getTime() - Date.now() < 7 * 864e5;
+  kiem(!/Hạn 10 ngày nữa/.test(trai) && (xaGan || !/Hạn 40 ngày nữa/.test(trai)) && /Hạn ngày mai/.test(trai), 'màn Giao: chỉ hiện việc tới hạn trong 7 ngày');
   hang = await p.$$eval('.tb tbody tr', rs => rs.length);
   kiem(hang === SO_NAM, 'màn Giao cũng có bảng cả năm bên cạnh');
   await p.click('.tb tbody tr'); await p.waitForTimeout(200);
