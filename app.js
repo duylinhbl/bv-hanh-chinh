@@ -678,7 +678,7 @@ function khung(){
   // v210: KHÔNG giữ kết nối realtime (websocket) suốt phiên nữa — trăm người mở app là trăm kết nối
   // treo trên máy chủ chỉ để đếm số tin chưa đọc. Tin mới đã có thông báo đẩy (push): service worker
   // nhận push thì nhắn trang tự đếm lại; quay lại app cũng đếm lại (tối đa 1 lần/30 giây).
-  const s=SAN;ve();SAN=null;day();s&&s.dem!=null?datDem(s.dem):demTB();
+  const s=SAN;ve();SAN=null;day();s&&s.dem!=null?(datDem(s.dem),demVbd()):demTB();
 }
 let demLuc=0;
 const demLai=()=>{if(!me||Date.now()-demLuc<30e3)return;demLuc=Date.now();demTB()};
