@@ -678,12 +678,12 @@ function khung(){
   // v210: KHÔNG giữ kết nối realtime (websocket) suốt phiên nữa — trăm người mở app là trăm kết nối
   // treo trên máy chủ chỉ để đếm số tin chưa đọc. Tin mới đã có thông báo đẩy (push): service worker
   // nhận push thì nhắn trang tự đếm lại; quay lại app cũng đếm lại (tối đa 1 lần/30 giây).
-  const s=SAN;ve();SAN=null;day();s&&s.dem!=null?(datDem(s.dem),demVbd()):demTB();
+  const s=SAN;ve();SAN=null;day();s&&s.dem!=null?datDem(s.dem):demTB();demVbd();
 }
 let demLuc=0;
-const demLai=()=>{if(!me||Date.now()-demLuc<30e3)return;demLuc=Date.now();demTB()};
+const demLai=()=>{if(!me||Date.now()-demLuc<30e3)return;demLuc=Date.now();demTB();demVbd()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)demLai()});
-function coTinMoi(){if(!me)return;demLuc=Date.now();demTB();if(tab==='tb'&&!manCon.length&&window.THONGBAO)THONGBAO.ve()}
+function coTinMoi(){if(!me)return;demLuc=Date.now();demTB();demVbd();if(tab==='tb'&&!manCon.length&&window.THONGBAO)THONGBAO.ve()}
 // Ghi nhận lỗi: thiếu MÀN HÌNH và THAO TÁC thì nhìn log cũng không sửa được.
 // Nhớ nút/ô vừa chạm gần nhất để biết người dùng đang làm gì lúc nổ.
 let thaoTacCuoi='';
@@ -924,7 +924,6 @@ const viTri=()=>new Promise(res=>{if(!navigator.geolocation)return res({vi_tri_l
 
 async function demTB(){
   try{datDem(await NV.demChuaDoc())}catch(_){}
-  demVbd();
 }
 // 2.20.0: số văn bản đến đang chờ trên nút đầu trang và mục thanh bên. Người không có quyền thì thôi.
 async function demVbd(){

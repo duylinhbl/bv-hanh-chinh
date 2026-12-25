@@ -13,7 +13,7 @@ const src = f => import(path.join(R, 'src', f));
   kiem(/const vbd=thayVanBanDen\(me\);/.test(kh) && /\$\{vbd\?`<button class="hd-vbd" id="hdvbd" data-t="vd" aria-label="Văn bản đến">/.test(kh) && /hv\.onclick=\(\)=>doiTab\('vd'\)/.test(kh), 'nút đầu trang chỉ người có quyền Văn bản đến, bấm là vào Văn bản đến');
   kiem(/<button data-t="vd" class="may-tinh">/.test(kh) && /const soNut=5\+\(TRA_CUU\?1:0\)\+\(vt\?1:0\);/.test(kh) && /nav button\.may-tinh\{display:none\}/.test(css) && /@media \(min-width:900px\)\{header \.hd-vbd\{display:none\}nav button\.may-tinh\{display:flex\}/.test(css),
     'máy tính: mục Văn bản ở thanh bên; điện thoại: thanh dưới giữ nguyên số nút');
-  kiem(/async function demVbd\(\)\{\n  if\(!me\|\|!thayVanBanDen\(me\)\)return;/.test(kh) && /demVbd\(\);\n\}/.test(kh) && /if \(A\(\)\.demVbd\) A\(\)\.demVbd\(\);/.test(doc('src/van_ban_den/giao_dien.js')), 'cập nhật số khi đếm tin, khi mở Văn bản đến');
+  kiem(/async function demVbd\(\)\{\n  if\(!me\|\|!thayVanBanDen\(me\)\)return;/.test(kh) && /demTB\(\);demVbd\(\);/.test(kh) && /demTB\(\);demVbd\(\)\};/.test(kh) && /if \(A\(\)\.demVbd\) A\(\)\.demVbd\(\);/.test(doc('src/van_ban_den/giao_dien.js')), 'cập nhật số khi đếm tin, khi mở Văn bản đến');
   console.log('Máy chủ');
   const s = doc('supabase/sql/2.20.0_van_ban_den_nut.sql');
   kiem(/create function public\.van_ban_den_dem\(\)/.test(s) && /grant execute on function public\.van_ban_den_dem\(\) to authenticated/.test(s) && /revoke all on function public\.van_ban_den_dem\(\) from public, anon/.test(s), 'hàm đếm cho người đăng nhập, khách không gọi được');
