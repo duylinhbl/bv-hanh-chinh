@@ -23,6 +23,56 @@
   var luuNgayLe = (ngay, ten, xoa) => rpc("ngay_le_luu", { p_ngay: ngay, p_ten: ten, p_xoa: !!xoa });
   var luuDanhMuc = (loai, ds) => rpc("dm_cham_cong_luu", { p_loai: loai, p_ds: ds });
 
+  // src/cham_cong/nghiep_vu_ky_hieu.js
+  var ngayThang = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+  var thangNam = (d) => d.slice(5, 7) + "/" + d.slice(0, 4);
+  function dungKiem(r) {
+    const ca = {}, lech = {};
+    (r.ca || []).forEach((x) => {
+      ca[x.n + "|" + x.d] = x.k || [];
+    });
+    (r.lech || []).forEach((x) => {
+      lech[x.n + "|" + x.d] = x.loi;
+    });
+    return { khRieng: new Set(r.kh_rieng || []), ca, bu: new Set(r.bu || []), khongBu: new Set(r.khong_bu || []), lech };
+  }
+  function loiKyHieu(S, nguoi, ngay, ma) {
+    if (!ma) return null;
+    const k = S.kh[ma];
+    if (!k || !k.hoat_dong) return `Ký hiệu ${ma} không có trong danh mục`;
+    const K = S.kiem, caNgay = K.ca[nguoi.id + "|" + ngay];
+    if (caNgay && caNgay.includes(ma)) return null;
+    if (!k.dung_chung && !K.khRieng.has(ma)) return `${S.khoa.ten} không dùng ký hiệu ${ma}`;
+    if (k.kiem_lich === "ca") {
+      if (!caNgay) return `${nguoi.ho_ten} không có ca trực ngày ${ngayThang(ngay)}, không chấm được ${ma}`;
+      if (!caNgay.length) return `${nguoi.ho_ten} ngày ${ngayThang(ngay)} trực ngoại viện, không chấm được ${ma}`;
+      return `${nguoi.ho_ten} ngày ${ngayThang(ngay)} trực ca ${caNgay.join(", ")}, không chấm được ${ma}`;
+    }
+    if (k.kiem_lich === "bu") {
+      if (K.khongBu.has(nguoi.id)) return `${nguoi.ho_ten} trực không bù, không chấm được ${ma}`;
+      if (!K.bu.has(nguoi.id)) return `${nguoi.ho_ten} không có ca trực trong tháng ${thangNam(ngay)}, không chấm được ${ma}`;
+    }
+    return null;
+  }
+  var kyHieuDuoc = (S, nguoi, ngay) => S.dm.ky_hieu.filter((k) => k.hoat_dong && !loiKyHieu(S, nguoi, ngay, k.ma));
+  function loiNhieuNgay(S, nguoi, ngays, ma) {
+    for (const d of ngays) {
+      const l = loiKyHieu(S, nguoi, d, ma);
+      if (l) return l;
+    }
+    return null;
+  }
+  var loiO = (S, nguoiId2, ngay) => S.kiem.lech[nguoiId2 + "|" + ngay] || null;
+  var soLech = (S) => Object.keys(S.kiem.lech).length;
+  var loiXacNhan = (S) => soLech(S) ? `Còn ${soLech(S)} ô không khớp lịch trực hoặc danh mục ký hiệu. Sửa các ô đánh dấu đỏ trước khi xác nhận.` : null;
+  var kyHieuRiengChon = (S) => S.dm.ky_hieu.filter((k) => k.hoat_dong && !k.dung_chung);
+  var coRieng = (S, ma) => S.kiem.khRieng.has(ma);
+  function luuKyHieuKhoa(S, ds) {
+    const sai = ds.find((ma) => !kyHieuRiengChon(S).some((k) => k.ma === ma));
+    if (sai) throw new Error(`Ký hiệu ${sai} không có trong danh mục hoặc là ký hiệu chung`);
+    return luuDanhMuc("khoa_ky_hieu", [{ khoa_phong_id: S.khoa.id, ky_hieu: ds }]);
+  }
+
   // src/chung/ngay.js
   var TH = ["CN", "Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy"];
   var TH_NGAN = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
@@ -94,7 +144,8 @@
       kh,
       nk,
       ts: dm2.tham_so,
-      nhomMa: Object.fromEntries(dm2.nhom.map((n) => [n.ma, n]))
+      nhomMa: Object.fromEntries(dm2.nhom.map((n) => [n.ma, n])),
+      kiem: dungKiem(r)
     };
   }
   async function moBang2(khoaId, thang) {
@@ -106,7 +157,6 @@
   var chamAbcDuoc = (S) => !daKhoa(S) && !!(S.quyen.abc ?? S.quyen.xac_nhan);
   var xemAbc = (S) => !!(S.quyen.xem_abc ?? true);
   var moLaiDuoc = (S) => daKhoa(S) && !!S.quyen.xac_nhan;
-  var kyHieuChon = (S) => S.dm.ky_hieu.filter((k) => k.hoat_dong);
   function congO(S, o, nguoi, loai) {
     if (!o || !o.k || nguoi.cham_theo_gio) return 0;
     if (o.c != null) return +o.c;
@@ -213,7 +263,7 @@
     return null;
   }
   async function ghiNhieuNgay(S, nguoi, ngays, v) {
-    const loi = kiemO(S, nguoi, v);
+    const loi = kiemO(S, nguoi, v) || (v.tu_dong ? null : loiNhieuNgay(S, nguoi, ngays, v.ky_hieu));
     if (loi) throw new Error(loi);
     await ghiO(S.bang.id, ngays.map((ngay) => ({
       nguoi_id: nguoi.id,
@@ -692,8 +742,8 @@
       const t = tongNguoi(S, n);
       return `<tr><td class="cn">${esc(n.ho_ten)}${n.trong_khoa ? "" : ' <small class="mut">(đã chuyển)</small>'}<br><small class="mut">${esc(n.chuc_danh || "")}${n.cham_theo_gio ? " · chấm theo giờ" : ""}</small></td>
       ${S.ngay.map((d) => {
-        const o = S.o[n.id + "|" + d.ngay];
-        return `<td class="${d.loai === "thuong" ? "" : "nn"}${o && o.t ? " tay" : ""}${C.o === n.id + "|" + d.ngay ? " chon" : ""}"${sua ? ` data-o="${n.id}|${d.ngay}"` : ""}>${esc(chuO(o, n))}</td>`;
+        const o = S.o[n.id + "|" + d.ngay], lech = loiO(S, n.id, d.ngay);
+        return `<td class="${d.loai === "thuong" ? "" : "nn"}${o && o.t ? " tay" : ""}${lech ? " lech" : ""}${C.o === n.id + "|" + d.ngay ? " chon" : ""}"${lech ? ` title="${esc(lech)}"` : ""}${sua ? ` data-o="${n.id}|${d.ngay}"` : ""}>${esc(chuO(o, n))}</td>`;
       }).join("")}
       <td><b>${n.cham_theo_gio ? "" : so(t.cong)}</b></td>${coGio ? `<td>${so(t.gio || "")}</td>` : ""}<td>${t.p24 || ""}</td><td>${t.p12 || ""}</td><td>${t.nv || ""}</td><td>${t.p || ""}</td></tr>`;
     }).join("")}
@@ -709,9 +759,9 @@
   }
   function veO() {
     const S = C.S, [id, ngay] = C.o.split("|"), n = nguoiId(id), o = S.o[C.o] || {}, d = S.ngay.find((x) => x.ngay === ngay);
-    const kh = kyHieuChon(S), con = S.ngay.filter((x) => x.ngay > ngay);
+    const kh = kyHieuDuoc(S, n, ngay), con = S.ngay.filter((x) => x.ngay > ngay), lech = loiO(S, id, ngay);
     $("#cco").innerHTML = `<div class="card cc-o"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(n.ho_ten)} · ${thuNgay(ngay)}${d.le ? " · " + esc(d.le) : ""}</h3><button class="sec" id="ccod">Đóng</button></div>
-    <div class="cc-kh-nut">${kh.map((k) => `<button type="button" class="${o.k === k.ma ? "" : "sec"}" data-kh="${esc(k.ma)}" title="${esc(k.ten)}">${esc(k.ma)}</button>`).join("")}<button type="button" class="${!o.k ? "" : "sec"}" data-kh="">Trống</button></div>
+    ${lech ? `<p class="cc-lech">${esc(lech)}</p>` : ""}<div class="cc-kh-nut">${kh.map((k) => `<button type="button" class="${o.k === k.ma ? "" : "sec"}" data-kh="${esc(k.ma)}" title="${esc(k.ten)}">${esc(k.ma)}</button>`).join("")}<button type="button" class="${!o.k ? "" : "sec"}" data-kh="">Trống</button></div>
     <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">
       <label>Trực <select id="ccp">${PHIEN.map(([v, t]) => `<option value="${v}"${(o.p || "") === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       ${n.cham_theo_gio ? `<label>Số giờ <input id="ccg" inputmode="decimal" style="width:70px" value="${o.g != null ? so(o.g) : ""}"></label>` : ""}
@@ -838,6 +888,9 @@
     ${q.toan_vien ? `<div class="card"><h3>Nhóm chấm công: ${esc(S.khoa.ten)}</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Họ tên</th><th>Nhóm</th><th>Chấm theo giờ</th><th></th></tr></thead><tbody>
       ${S.nguoi.map((n) => `<tr><td class="cn">${esc(n.ho_ten)}</td><td><select data-nh="${n.id}">${S.dm.nhom.map((x) => `<option value="${x.ma}"${x.ma === n.nhom_cong ? " selected" : ""}>${esc(x.ten)}</option>`).join("")}</select></td>
         <td><input type="checkbox" data-tg="${n.id}"${n.cham_theo_gio ? " checked" : ""}></td><td><button class="sec" data-ln="${n.id}">${ic("luu", "Lưu")}</button></td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card"><h3>Ký hiệu riêng: ${esc(S.khoa.ten)}</h3><div class="row" style="gap:6px 14px;flex-wrap:wrap">
+      ${kyHieuRiengChon(S).map((k) => `<label><input type="checkbox" data-khr="${esc(k.ma)}"${coRieng(S, k.ma) ? " checked" : ""}> <b>${esc(k.ma)}</b> ${esc(k.ten)}</label>`).join("")}</div>
+      <button class="sec" id="ccdmr" style="margin-top:8px">${ic("luu", "Lưu ký hiệu")}</button></div>
     <div class="card"><h3>Ký hiệu và số công</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Ký hiệu</th><th>Ngày thường</th><th>Thứ 7</th><th>Chủ nhật</th><th>Lễ</th><th>Lăn bánh</th></tr></thead><tbody>
       ${S.dm.ky_hieu.map((k) => `<tr data-dmk="${esc(k.ma)}"><td class="cn"><b>${esc(k.ma)}</b> ${esc(k.ten)}</td>${["cong_thuong", "cong_t7", "cong_cn", "cong_le", "cong_lan_banh"].map((c) => `<td>${so2(k[c])} data-c="${c}"></td>`).join("")}</tr>`).join("")}
       </tbody></table></div><button class="sec" id="ccdmk" style="margin-top:8px">${ic("luu", "Lưu số công")}</button></div>
@@ -874,6 +927,10 @@
       const id = b.dataset.ln, nh = $(`[data-nh="${id}"]`).value, tg = $(`[data-tg="${id}"]`).checked;
       chay(b, () => luuNguoi2(nguoiId(id), nh, tg), () => napLai(false));
     });
+    if ($("#ccdmr")) $("#ccdmr").onclick = (e) => {
+      const ds = [...$$("[data-khr]")].filter((i) => i.checked).map((i) => i.dataset.khr);
+      chay(e.currentTarget, () => luuKyHieuKhoa(C.S, ds), () => napLai(false));
+    };
     if ($("#ccdmk")) $("#ccdmk").onclick = (e) => {
       const ds = [...$$("[data-dmk]")].map((tr) => Object.assign({ ma: tr.dataset.dmk }, Object.fromEntries([...tr.querySelectorAll("[data-c]")].map((i) => [i.dataset.c, so22(i.value)]))));
       chay(e.currentTarget, () => luuDanhMuc2("ky_hieu", ds), () => napLai(false));
@@ -891,7 +948,11 @@
     };
   }
   async function xacNhan3(e) {
-    const b = e.currentTarget, S = C.S;
+    const b = e.currentTarget, S = C.S, loi = loiXacNhan(S);
+    if (loi) {
+      toast(loi);
+      return;
+    }
     if (!await hop(
       `Xác nhận bảng chấm công tháng ${tenThang(S.bang.thang)}?`,
       [S.khoa.ten + ". Sau khi xác nhận bảng bị khóa, phòng TCKT nhận thông báo."],

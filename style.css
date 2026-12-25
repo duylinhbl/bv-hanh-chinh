@@ -834,6 +834,8 @@ label.o-tv{margin-top:4px;font-weight:600}
 .ccb .nn{background:var(--soft)}
 .ccb td[data-o],.ccb td[data-lt]{cursor:pointer}
 .ccb td.tay{font-weight:700;color:var(--pri2)}
+.ccb td.lech{background:var(--red-nhat);color:var(--red);font-weight:700}
+.cc-lech{color:var(--red);margin:6px 0}
 .ccb td.chon{outline:2px solid var(--pri);outline-offset:-2px}
 .ccb tfoot td{font-weight:600;background:var(--soft)}
 .ccb.abc td{min-width:70px}

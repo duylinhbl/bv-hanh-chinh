@@ -1,0 +1,57 @@
+// LỚP NGHIỆP VỤ — Kiểm ký hiệu chấm công theo khoa/phòng và lịch trực (2.21.0).
+// Cùng luật, cùng câu báo với hàm máy chủ ky_hieu_loi; máy chủ vẫn kiểm lại khi ghi. Không đụng màn hình.
+// Luật: ký hiệu đúng ca của người đó trên lịch ngày đó luôn được; còn lại phải là ký hiệu chung hoặc ký hiệu riêng của khoa/phòng,
+// thêm: T, I, TC, TP phải có đúng ca đó trên lịch; B, B1/2, BX phải có ca có bù trong tháng (hoặc ngày cuối tháng trước), không thuộc nhóm trực không bù.
+import * as DL from './du_lieu.js';
+
+const ngayThang = d => d.slice(8, 10) + '/' + d.slice(5, 7);
+const thangNam = d => d.slice(5, 7) + '/' + d.slice(0, 4);
+
+// Dữ liệu kiểm máy chủ gửi kèm bảng (bang_cong_mo) → mô hình tra nhanh.
+export function dungKiem(r) {
+  const ca = {}, lech = {};
+  (r.ca || []).forEach(x => { ca[x.n + '|' + x.d] = x.k || []; });
+  (r.lech || []).forEach(x => { lech[x.n + '|' + x.d] = x.loi; });
+  return { khRieng: new Set(r.kh_rieng || []), ca, bu: new Set(r.bu || []), khongBu: new Set(r.khong_bu || []), lech };
+}
+
+// Lý do không chấm được ký hiệu `ma` cho người `nguoi` ngày `ngay`; null = được.
+export function loiKyHieu(S, nguoi, ngay, ma) {
+  if (!ma) return null;
+  const k = S.kh[ma];
+  if (!k || !k.hoat_dong) return `Ký hiệu ${ma} không có trong danh mục`;
+  const K = S.kiem, caNgay = K.ca[nguoi.id + '|' + ngay];
+  if (caNgay && caNgay.includes(ma)) return null;
+  if (!k.dung_chung && !K.khRieng.has(ma)) return `${S.khoa.ten} không dùng ký hiệu ${ma}`;
+  if (k.kiem_lich === 'ca') {
+    if (!caNgay) return `${nguoi.ho_ten} không có ca trực ngày ${ngayThang(ngay)}, không chấm được ${ma}`;
+    if (!caNgay.length) return `${nguoi.ho_ten} ngày ${ngayThang(ngay)} trực ngoại viện, không chấm được ${ma}`;
+    return `${nguoi.ho_ten} ngày ${ngayThang(ngay)} trực ca ${caNgay.join(', ')}, không chấm được ${ma}`;
+  }
+  if (k.kiem_lich === 'bu') {
+    if (K.khongBu.has(nguoi.id)) return `${nguoi.ho_ten} trực không bù, không chấm được ${ma}`;
+    if (!K.bu.has(nguoi.id)) return `${nguoi.ho_ten} không có ca trực trong tháng ${thangNam(ngay)}, không chấm được ${ma}`;
+  }
+  return null;
+}
+
+// Ký hiệu được chấm ở một ô (nút chọn trên màn hình chỉ hiện các ký hiệu này).
+export const kyHieuDuoc = (S, nguoi, ngay) => S.dm.ky_hieu.filter(k => k.hoat_dong && !loiKyHieu(S, nguoi, ngay, k.ma));
+export function loiNhieuNgay(S, nguoi, ngays, ma) {
+  for (const d of ngays) { const l = loiKyHieu(S, nguoi, d, ma); if (l) return l; }
+  return null;
+}
+
+// Ô nhập tay không còn khớp lịch trực hoặc danh mục (máy chủ tính): tô đỏ, chặn xác nhận.
+export const loiO = (S, nguoiId, ngay) => S.kiem.lech[nguoiId + '|' + ngay] || null;
+export const soLech = S => Object.keys(S.kiem.lech).length;
+export const loiXacNhan = S => soLech(S) ? `Còn ${soLech(S)} ô không khớp lịch trực hoặc danh mục ký hiệu. Sửa các ô đánh dấu đỏ trước khi xác nhận.` : null;
+
+// Danh mục ký hiệu riêng của khoa/phòng (phòng TCKT sửa).
+export const kyHieuRiengChon = S => S.dm.ky_hieu.filter(k => k.hoat_dong && !k.dung_chung);
+export const coRieng = (S, ma) => S.kiem.khRieng.has(ma);
+export function luuKyHieuKhoa(S, ds) {
+  const sai = ds.find(ma => !kyHieuRiengChon(S).some(k => k.ma === ma));
+  if (sai) throw new Error(`Ký hiệu ${sai} không có trong danh mục hoặc là ký hiệu chung`);
+  return DL.luuDanhMuc('khoa_ky_hieu', [{ khoa_phong_id: S.khoa.id, ky_hieu: ds }]);
+}

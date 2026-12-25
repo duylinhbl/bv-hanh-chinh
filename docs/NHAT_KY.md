@@ -2,6 +2,28 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.21.0 (26/12/2026, chưa đưa lên)
+
+**Chấm công: chặn ký hiệu không đúng khoa/phòng, không đúng lịch trực.** Anh Linh 25/12: "khoa kb ko có chấm công TC và Tp, tương tự các khoa khác cũng thế, nên khi ng dùng chấm cho 1 cá nhân nào đó ko đúng thì phải có cảnh báo"; "Danh mục chỉ phòng tckt thôi"; "Ok, chặn hẳn". 26/12: kiểm theo người, lấy lịch trực ngày đó làm chuẩn; "Đồng ý cả 6" (6 trường hợp đổi trực); "Nhớ là phải chặt chẽ nhé".
+- Ô nhập tay chỉ chọn được ký hiệu đúng luật, máy chủ chặn lại khi ghi:
+  - ký hiệu đúng ca của người đó trên lịch trực ngày đó luôn được (kể cả đổi trực khác khoa, khác vị trí);
+  - còn lại phải là ký hiệu chung (X, 1/2, H, P, Ô, TS, PT, R, KL, L) hoặc ký hiệu riêng của khoa/phòng;
+  - T, I, TC, TP phải có đúng ca đó trên lịch ngày đó; B, B1/2, BX phải có ca có bù trong tháng (hoặc ngày cuối tháng trước), Ban Giám đốc không có B.
+  - Câu báo: "Nguyễn Văn A không có ca trực ngày 12/12, không chấm được T", "KHOA KHÁM BỆNH không dùng ký hiệu TC".
+- Ký hiệu riêng từng khoa/phòng theo bảng anh soát 25/12 (Nội, Nhi, Khám bệnh: T, I, B, B1/2, BX; Ngoại, Sản, HSCC, CĐHA: T, B, B1/2, BX; TCHC: TC, TP, B, B1/2; KHTH: I). Phòng TCKT sửa ở Chấm công › Danh mục › Ký hiệu riêng.
+- Ô tự nhảy từ lịch trực không qua phần kiểm. Ô nhập tay không còn khớp (vd sau đổi trực) hiện đỏ; trưởng khoa/phòng không xác nhận được cho tới khi sửa.
+- Bảng công đã xác nhận: không đổi lịch trực các ngày của tháng đó (KHTH duyệt đổi trực, xác nhận đơn nghỉ có ca, xếp lịch, xóa kỳ). Câu báo: "Bảng công tháng 12/2026 của KHOA NỘI đã xác nhận. Trưởng khoa/phòng mở lại trước khi đổi lịch trực."
+- Phòng KHTH (người xếp lịch) sửa được ca ngày đã qua từ đầu tháng trước (đổi trực ngoài app), khi bảng công tháng đó chưa xác nhận; trước đó vẫn chỉ quản trị.
+- Sửa lỗi: Danh mục › Lưu số công báo lỗi (màn hình không gửi cột trừ chuyên cần từ 2.17.0).
+
+**CSDL** (`supabase/sql/2.21.0_kiem_ky_hieu.sql`): cột `dm_ky_hieu_cong.dung_chung`, `kiem_lich`; bảng `dm_khoa_ky_hieu`; hàm `ky_hieu_loi`, `bang_cong_lech`, `bang_cong_kiem`, `kiem_khoa_cong`, `kiem_khoa_lich_doi`; sửa `bang_cong_mo`, `bang_cong_ghi`, `bang_cong_xac_nhan`, `dm_cham_cong_luu`, `luu_lich_truc`, `khth_duyet_doi`, `khth_xac_nhan_don_nghi`, `xoa_ky_truc` (chốt md5 bản đang chạy 26/12 trước khi sửa; định nghĩa cũ ở `sao_luu_ham_2210`); HOÀN TÁC ở cuối tệp. App: module riêng `src/cham_cong/nghiep_vu_ky_hieu.js` (cùng luật, cùng câu báo với máy chủ).
+
+**Máy chủ, theo thứ tự:**
+1. Sao lưu CSDL vào /srv/qlhc/chuyen/2210/.
+2. Chạy thử trong một giao dịch rồi ROLLBACK; đạt thì chạy thật `psql -1 -v ON_ERROR_STOP=1 -f supabase/sql/2.21.0_kiem_ky_hieu.sql`, thấy "2.21.0 Phần 4: đạt". Tệp dừng ở Phần 0 (md5 khác) thì hàm trên máy chủ đã đổi sau 26/12: dừng, so lại.
+3. kiem_thu; đối chiếu `psql -X -v thang=2026-12-01 -f tools/doi_chieu_cong_lich.sql` (mục 1, 2: 0 lệch; mục 7: ô tay lệch).
+4. Đưa app lên, theo dõi loi_app 15 phút.
+
 ## 2.20.0 (25/12/2026, chưa đưa lên)
 
 **Văn bản đến vào 1 chạm từ đầu trang; chị Thảo được Trình.** Anh Linh 25/12 09:23: "cho thảo coi đc văn bản đến nhé, mà văn bản đến có thể nào làm ra ngoài đc ko? nhấn dô tên mệt thế"; 09:24 "Cho trình luôn"; 09:39 chốt nút ở đầu trang (thanh dưới đã đủ 7 nút, thêm nữa thì mất chữ).

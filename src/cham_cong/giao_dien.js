@@ -1,5 +1,6 @@
 // LỚP GIAO DIỆN — Chấm công (2.16.0). Chỉ vẽ và bắt thao tác; mọi luật, số công, dữ liệu đi qua nghiep_vu.js.
 import * as NV from './nghiep_vu.js';
+import * as KH from './nghiep_vu_ky_hieu.js';
 import { $, $$, esc, toast, hop, khung, baoLoi } from '../chung/khung.js';
 import { homNay, dm, TH, pd } from '../chung/ngay.js';
 import { app as A } from '../chung/ung_dung.js';
@@ -69,7 +70,7 @@ function veCong() {
   $('#ccnd').innerHTML = `<div class="cct"><table class="ccb"><thead><tr><th class="cn">Họ tên</th>${dauNgay(S)}
     <th>Số<br>công</th>${coGio ? '<th>Số<br>giờ</th>' : ''}<th>24/24</th><th>12/24</th><th>NV</th><th>P</th></tr></thead><tbody>
     ${S.nguoi.map(n => { const t = NV.tongNguoi(S, n); return `<tr><td class="cn">${esc(n.ho_ten)}${n.trong_khoa ? '' : ' <small class="mut">(đã chuyển)</small>'}<br><small class="mut">${esc(n.chuc_danh || '')}${n.cham_theo_gio ? ' · chấm theo giờ' : ''}</small></td>
-      ${S.ngay.map(d => { const o = S.o[n.id + '|' + d.ngay]; return `<td class="${d.loai === 'thuong' ? '' : 'nn'}${o && o.t ? ' tay' : ''}${C.o === n.id + '|' + d.ngay ? ' chon' : ''}"${sua ? ` data-o="${n.id}|${d.ngay}"` : ''}>${esc(NV.chuO(o, n))}</td>`; }).join('')}
+      ${S.ngay.map(d => { const o = S.o[n.id + '|' + d.ngay], lech = KH.loiO(S, n.id, d.ngay); return `<td class="${d.loai === 'thuong' ? '' : 'nn'}${o && o.t ? ' tay' : ''}${lech ? ' lech' : ''}${C.o === n.id + '|' + d.ngay ? ' chon' : ''}"${lech ? ` title="${esc(lech)}"` : ''}${sua ? ` data-o="${n.id}|${d.ngay}"` : ''}>${esc(NV.chuO(o, n))}</td>`; }).join('')}
       <td><b>${n.cham_theo_gio ? '' : NV.so(t.cong)}</b></td>${coGio ? `<td>${NV.so(t.gio || '')}</td>` : ''}<td>${t.p24 || ''}</td><td>${t.p12 || ''}</td><td>${t.nv || ''}</td><td>${t.p || ''}</td></tr>`; }).join('')}
     </tbody><tfoot><tr><td class="cn"><b>Cộng</b></td>${S.ngay.map(d => `<td>${c.ngay[d.ngay] || ''}</td>`).join('')}
       <td><b>${NV.so(c.cong)}</b></td>${coGio ? `<td>${NV.so(c.gio || '')}</td>` : ''}<td>${c.p24 || ''}</td><td>${c.p12 || ''}</td><td>${c.nv || ''}</td><td>${c.p || ''}</td></tr></tfoot></table></div>`;
@@ -78,9 +79,9 @@ function veCong() {
 }
 function veO() {
   const S = C.S, [id, ngay] = C.o.split('|'), n = nguoiId(id), o = S.o[C.o] || {}, d = S.ngay.find(x => x.ngay === ngay);
-  const kh = NV.kyHieuChon(S), con = S.ngay.filter(x => x.ngay > ngay);
+  const kh = KH.kyHieuDuoc(S, n, ngay), con = S.ngay.filter(x => x.ngay > ngay), lech = KH.loiO(S, id, ngay);
   $('#cco').innerHTML = `<div class="card cc-o"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(n.ho_ten)} · ${thuNgay(ngay)}${d.le ? ' · ' + esc(d.le) : ''}</h3><button class="sec" id="ccod">Đóng</button></div>
-    <div class="cc-kh-nut">${kh.map(k => `<button type="button" class="${o.k === k.ma ? '' : 'sec'}" data-kh="${esc(k.ma)}" title="${esc(k.ten)}">${esc(k.ma)}</button>`).join('')}<button type="button" class="${!o.k ? '' : 'sec'}" data-kh="">Trống</button></div>
+    ${lech ? `<p class="cc-lech">${esc(lech)}</p>` : ''}<div class="cc-kh-nut">${kh.map(k => `<button type="button" class="${o.k === k.ma ? '' : 'sec'}" data-kh="${esc(k.ma)}" title="${esc(k.ten)}">${esc(k.ma)}</button>`).join('')}<button type="button" class="${!o.k ? '' : 'sec'}" data-kh="">Trống</button></div>
     <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">
       <label>Trực <select id="ccp">${NV.PHIEN.map(([v, t]) => `<option value="${v}"${(o.p || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       ${n.cham_theo_gio ? `<label>Số giờ <input id="ccg" inputmode="decimal" style="width:70px" value="${o.g != null ? NV.so(o.g) : ''}"></label>` : ''}
@@ -155,6 +156,9 @@ async function veDanhMuc() {
     ${q.toan_vien ? `<div class="card"><h3>Nhóm chấm công: ${esc(S.khoa.ten)}</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Họ tên</th><th>Nhóm</th><th>Chấm theo giờ</th><th></th></tr></thead><tbody>
       ${S.nguoi.map(n => `<tr><td class="cn">${esc(n.ho_ten)}</td><td><select data-nh="${n.id}">${S.dm.nhom.map(x => `<option value="${x.ma}"${x.ma === n.nhom_cong ? ' selected' : ''}>${esc(x.ten)}</option>`).join('')}</select></td>
         <td><input type="checkbox" data-tg="${n.id}"${n.cham_theo_gio ? ' checked' : ''}></td><td><button class="sec" data-ln="${n.id}">${ic('luu', 'Lưu')}</button></td></tr>`).join('')}</tbody></table></div></div>
+    <div class="card"><h3>Ký hiệu riêng: ${esc(S.khoa.ten)}</h3><div class="row" style="gap:6px 14px;flex-wrap:wrap">
+      ${KH.kyHieuRiengChon(S).map(k => `<label><input type="checkbox" data-khr="${esc(k.ma)}"${KH.coRieng(S, k.ma) ? ' checked' : ''}> <b>${esc(k.ma)}</b> ${esc(k.ten)}</label>`).join('')}</div>
+      <button class="sec" id="ccdmr" style="margin-top:8px">${ic('luu', 'Lưu ký hiệu')}</button></div>
     <div class="card"><h3>Ký hiệu và số công</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Ký hiệu</th><th>Ngày thường</th><th>Thứ 7</th><th>Chủ nhật</th><th>Lễ</th><th>Lăn bánh</th></tr></thead><tbody>
       ${S.dm.ky_hieu.map(k => `<tr data-dmk="${esc(k.ma)}"><td class="cn"><b>${esc(k.ma)}</b> ${esc(k.ten)}</td>${['cong_thuong', 'cong_t7', 'cong_cn', 'cong_le', 'cong_lan_banh'].map(c => `<td>${so(k[c])} data-c="${c}"></td>`).join('')}</tr>`).join('')}
       </tbody></table></div><button class="sec" id="ccdmk" style="margin-top:8px">${ic('luu', 'Lưu số công')}</button></div>
@@ -171,6 +175,10 @@ async function veDanhMuc() {
   });
   if ($('#cclel')) $('#cclel').onclick = e => { const ng = $('#ccleng').value, t = $('#cclet').value; chay(e.currentTarget, () => NV.luuNgayLe(ng, t), () => napLai(false)); };
   $$('[data-ln]').forEach(b => b.onclick = () => { const id = b.dataset.ln, nh = $(`[data-nh="${id}"]`).value, tg = $(`[data-tg="${id}"]`).checked; chay(b, () => NV.luuNguoi(nguoiId(id), nh, tg), () => napLai(false)); });
+  if ($('#ccdmr')) $('#ccdmr').onclick = e => {
+    const ds = [...$$('[data-khr]')].filter(i => i.checked).map(i => i.dataset.khr);
+    chay(e.currentTarget, () => KH.luuKyHieuKhoa(C.S, ds), () => napLai(false));
+  };
   if ($('#ccdmk')) $('#ccdmk').onclick = e => {
     const ds = [...$$('[data-dmk]')].map(tr => Object.assign({ ma: tr.dataset.dmk }, Object.fromEntries([...tr.querySelectorAll('[data-c]')].map(i => [i.dataset.c, so2(i.value)]))));
     chay(e.currentTarget, () => NV.luuDanhMuc('ky_hieu', ds), () => napLai(false));
@@ -187,7 +195,8 @@ async function veDanhMuc() {
 
 // ---------- Xác nhận, mở lại, xuất ----------
 async function xacNhan(e) {
-  const b = e.currentTarget, S = C.S;
+  const b = e.currentTarget, S = C.S, loi = KH.loiXacNhan(S);
+  if (loi) { toast(loi); return; }
   if (!await hop(`Xác nhận bảng chấm công tháng ${NV.tenThang(S.bang.thang)}?`, [S.khoa.ten + '. Sau khi xác nhận bảng bị khóa, phòng TCKT nhận thông báo.'],
     [['Quay lại', 'sec', false], ['Xác nhận', '', true]])) return;
   b.disabled = true;

@@ -120,5 +120,17 @@ select n.ho_ten, k.ten khoa, d.loai_nghi_ma, to_char(d.tu_ngay, 'DD/MM') tu, to_
        (select string_agg(distinct coalesce(s.kh_cong, '(trống)'), ',') from _so s where s.ho_ten = n.ho_ten and s.loai = 'nghỉ') tren_bang_cong
   from don_nghi d join nguoi_dung n on n.id = d.nguoi_nghi left join khoa_phong k on k.id = d.khoa_phong_id
  where d.trang_thai = 'da_duyet' and d.tu_ngay <= (select den from _th) and d.den_ngay >= (select tu from _th);
+\echo ===== 7. Ô nhập tay không khớp lịch trực hoặc danh mục ký hiệu (2.21.0: hiện đỏ trên bảng công, chặn xác nhận)
+\if :{?co_kiem}
+\else
+select to_regprocedure('public.bang_cong_lech(uuid)') is not null co_kiem \gset
+\endif
+\if :co_kiem
+select k.ten khoa, n.ho_ten, to_char(x.ngay, 'DD/MM') ngay, x.loi
+  from bang_cong b join _khoa k on k.id = b.khoa_phong_id cross join lateral public.bang_cong_lech(b.id) x join nguoi_dung n on n.id = x.nguoi_id
+ where b.thang = (select tu from _th) order by k.ten, n.ho_ten, x.ngay;
+\else
+\echo (chưa có 2.21.0)
+\endif
 rollback;
 \echo Đã hoàn tác: không ghi gì vào CSDL.

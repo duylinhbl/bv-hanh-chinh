@@ -1,6 +1,7 @@
 // LỚP NGHIỆP VỤ — Chấm công (2.16.0). Tính công, phiên trực, làm thêm giờ, ABC, dựng tệp Excel.
 // Không đụng màn hình, không gọi máy chủ trực tiếp (chỉ qua du_lieu.js). Mọi số công, hệ số, ngưỡng lấy từ danh mục máy chủ.
 import * as DL from './du_lieu.js';
+import * as KH from './nghiep_vu_ky_hieu.js';
 import { TH_NGAN, p2, pd, add, iso } from '../chung/ngay.js';
 
 export const PHIEN = [['', 'Không trực'], ['24', '24/24'], ['12', '12/24'], ['nv', 'Ngoại viện']];
@@ -29,7 +30,7 @@ export function dungBang(r) {
     ngay.push({ ngay: d, so: +d.slice(8), thu: TH_NGAN[t], loai: le[d] ? 'le' : t === 6 ? 't7' : t === 0 ? 'cn' : 'thuong', le: le[d] || '' });
   }
   return { bang: r.bang, khoa: r.khoa, quyen: r.quyen, nguoi: r.nguoi, o, lt, abc, ngay, dm, kh, nk, ts: dm.tham_so,
-    nhomMa: Object.fromEntries(dm.nhom.map(n => [n.ma, n])) };
+    nhomMa: Object.fromEntries(dm.nhom.map(n => [n.ma, n])), kiem: KH.dungKiem(r) };
 }
 export async function moBang(khoaId, thang) { return dungBang(await DL.moBang(khoaId, dauThang(thang))); }
 export const dsBang = thang => DL.dsBang(dauThang(thang));
@@ -40,7 +41,6 @@ export const suaDuoc = S => !daKhoa(S) && (S.quyen.cham || S.quyen.xac_nhan);
 export const chamAbcDuoc = S => !daKhoa(S) && !!(S.quyen.abc ?? S.quyen.xac_nhan);
 export const xemAbc = S => !!(S.quyen.xem_abc ?? true);
 export const moLaiDuoc = S => daKhoa(S) && !!S.quyen.xac_nhan;
-export const kyHieuChon = S => S.dm.ky_hieu.filter(k => k.hoat_dong);
 
 // ---------- Công một ô ----------
 // Số công của một ô theo loại ngày: ưu tiên số riêng của ca (viện phí CN ½ công), rồi số riêng của nhóm, rồi số chung của ký hiệu.
@@ -145,13 +145,13 @@ export function kiemO(S, nguoi, v) {
   return null;
 }
 export async function ghiO(S, nguoi, ngay, v) {
-  const loi = kiemO(S, nguoi, v); if (loi) throw new Error(loi);
+  const loi = kiemO(S, nguoi, v) || (v.tu_dong ? null : KH.loiKyHieu(S, nguoi, ngay, v.ky_hieu)); if (loi) throw new Error(loi);
   await DL.ghiO(S.bang.id, [{ nguoi_id: nguoi.id, ngay, ky_hieu: v.ky_hieu || null, phien: v.phien || null,
     so_gio: docSo(v.so_gio), lan_banh: !!v.lan_banh, tu_dong: !!v.tu_dong }]);
 }
 // Chép một ô cho nhiều ngày (cùng người).
 export async function ghiNhieuNgay(S, nguoi, ngays, v) {
-  const loi = kiemO(S, nguoi, v); if (loi) throw new Error(loi);
+  const loi = kiemO(S, nguoi, v) || (v.tu_dong ? null : KH.loiNhieuNgay(S, nguoi, ngays, v.ky_hieu)); if (loi) throw new Error(loi);
   await DL.ghiO(S.bang.id, ngays.map(ngay => ({ nguoi_id: nguoi.id, ngay, ky_hieu: v.ky_hieu || null, phien: v.phien || null,
     so_gio: docSo(v.so_gio), lan_banh: !!v.lan_banh, tu_dong: !!v.tu_dong })));
 }
