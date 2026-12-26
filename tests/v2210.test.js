@@ -44,6 +44,8 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
   kiem(KH.loiNhieuNgay(noi, a, ['2026-12-12', '2026-12-13'], 'T') !== null, 'chép nhiều ngày: một ngày sai là chặn');
   const le = mo('KHOA NỘI', [], [], [], [], [{ n: 'a', d: '2026-12-12', loi: 'x' }]);
   kiem(KH.loiO(le, 'a', '2026-12-12') === 'x' && KH.soLech(le) === 1 && /^Còn 1 ô không khớp/.test(KH.loiXacNhan(le)), 'ô lệch tô đỏ, chặn xác nhận');
+  { const cu = { khoa: { ten: 'KHOA NỘI' }, dm: { ky_hieu: ds }, kh: {}, kiem: KH.dungKiem({}) };
+    kiem(KH.loiKyHieu(cu, a, '2026-12-13', 'TC') === null && KH.kyHieuDuoc(cu, a, '2026-12-13').length === ds.length, 'máy chủ chưa có 2.21.0: app không chặn (đưa app trước SQL vẫn chấm được)'); }
   try { KH.luuKyHieuKhoa(noi, ['X']); kiem(false, 'không cho ký hiệu chung vào danh mục riêng'); } catch (e) { kiem(/ký hiệu chung/.test(e.message), 'không cho ký hiệu chung vào danh mục riêng'); }
 
   console.log('Ba lớp');

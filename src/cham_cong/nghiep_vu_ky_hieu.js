@@ -7,17 +7,18 @@ import * as DL from './du_lieu.js';
 const ngayThang = d => d.slice(8, 10) + '/' + d.slice(5, 7);
 const thangNam = d => d.slice(5, 7) + '/' + d.slice(0, 4);
 
-// Dữ liệu kiểm máy chủ gửi kèm bảng (bang_cong_mo) → mô hình tra nhanh.
+// Dữ liệu kiểm máy chủ gửi kèm bảng (bang_cong_mo) → mô hình tra nhanh. Máy chủ chưa có 2.21.0 (không gửi kh_rieng): không kiểm ở app.
 export function dungKiem(r) {
   const ca = {}, lech = {};
+  if (!Array.isArray(r.kh_rieng)) return { co: false, khRieng: new Set(), ca, bu: new Set(), khongBu: new Set(), lech };
   (r.ca || []).forEach(x => { ca[x.n + '|' + x.d] = x.k || []; });
   (r.lech || []).forEach(x => { lech[x.n + '|' + x.d] = x.loi; });
-  return { khRieng: new Set(r.kh_rieng || []), ca, bu: new Set(r.bu || []), khongBu: new Set(r.khong_bu || []), lech };
+  return { co: true, khRieng: new Set(r.kh_rieng), ca, bu: new Set(r.bu || []), khongBu: new Set(r.khong_bu || []), lech };
 }
 
 // Lý do không chấm được ký hiệu `ma` cho người `nguoi` ngày `ngay`; null = được.
 export function loiKyHieu(S, nguoi, ngay, ma) {
-  if (!ma) return null;
+  if (!ma || !S.kiem.co) return null;
   const k = S.kh[ma];
   if (!k || !k.hoat_dong) return `Ký hiệu ${ma} không có trong danh mục`;
   const K = S.kiem, caNgay = K.ca[nguoi.id + '|' + ngay];

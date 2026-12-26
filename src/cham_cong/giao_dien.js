@@ -156,9 +156,9 @@ async function veDanhMuc() {
     ${q.toan_vien ? `<div class="card"><h3>Nhóm chấm công: ${esc(S.khoa.ten)}</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Họ tên</th><th>Nhóm</th><th>Chấm theo giờ</th><th></th></tr></thead><tbody>
       ${S.nguoi.map(n => `<tr><td class="cn">${esc(n.ho_ten)}</td><td><select data-nh="${n.id}">${S.dm.nhom.map(x => `<option value="${x.ma}"${x.ma === n.nhom_cong ? ' selected' : ''}>${esc(x.ten)}</option>`).join('')}</select></td>
         <td><input type="checkbox" data-tg="${n.id}"${n.cham_theo_gio ? ' checked' : ''}></td><td><button class="sec" data-ln="${n.id}">${ic('luu', 'Lưu')}</button></td></tr>`).join('')}</tbody></table></div></div>
-    <div class="card"><h3>Ký hiệu riêng: ${esc(S.khoa.ten)}</h3><div class="row" style="gap:6px 14px;flex-wrap:wrap">
+    ${S.kiem.co ? `<div class="card"><h3>Ký hiệu riêng: ${esc(S.khoa.ten)}</h3><div class="row" style="gap:6px 14px;flex-wrap:wrap">
       ${KH.kyHieuRiengChon(S).map(k => `<label><input type="checkbox" data-khr="${esc(k.ma)}"${KH.coRieng(S, k.ma) ? ' checked' : ''}> <b>${esc(k.ma)}</b> ${esc(k.ten)}</label>`).join('')}</div>
-      <button class="sec" id="ccdmr" style="margin-top:8px">${ic('luu', 'Lưu ký hiệu')}</button></div>
+      <button class="sec" id="ccdmr" style="margin-top:8px">${ic('luu', 'Lưu ký hiệu')}</button></div>` : ''}
     <div class="card"><h3>Ký hiệu và số công</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Ký hiệu</th><th>Ngày thường</th><th>Thứ 7</th><th>Chủ nhật</th><th>Lễ</th><th>Lăn bánh</th></tr></thead><tbody>
       ${S.dm.ky_hieu.map(k => `<tr data-dmk="${esc(k.ma)}"><td class="cn"><b>${esc(k.ma)}</b> ${esc(k.ten)}</td>${['cong_thuong', 'cong_t7', 'cong_cn', 'cong_le', 'cong_lan_banh'].map(c => `<td>${so(k[c])} data-c="${c}"></td>`).join('')}</tr>`).join('')}
       </tbody></table></div><button class="sec" id="ccdmk" style="margin-top:8px">${ic('luu', 'Lưu số công')}</button></div>
