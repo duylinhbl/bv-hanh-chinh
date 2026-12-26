@@ -16,6 +16,8 @@ const tra = (o: unknown, s = 200) =>
   new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 
 const email = (sdt: string) => sdt.replace(/\D/g, '') + '@bv.local';
+// 2.22.0: cùng luật cột nguoi_dung.so_dien_thoai (check ^0[0-9]{9}$).
+const SDT_DUNG = /^0\d{9}$/;
 
 // Mật khẩu tạm dễ đọc qua điện thoại: bỏ các ký tự dễ nhìn nhầm (0/O, 1/l/I).
 const CHU = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
@@ -65,7 +67,7 @@ Deno.serve(async (req) => {
       const ho_ten = String(b.ho_ten || '').trim();
       const sdt = String(b.so_dien_thoai || '').replace(/\D/g, '');
       if (ho_ten.length < 2) return tra({ loi: 'Thiếu họ tên' }, 400);
-      if (sdt.length < 9 || sdt.length > 11) return tra({ loi: 'Số điện thoại phải có 9-11 chữ số' }, 400);
+      if (!SDT_DUNG.test(sdt)) return tra({ loi: 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0' }, 400);
 
       const { data: trung } = await sv.from('nguoi_dung')
         .select('ho_ten').eq('so_dien_thoai', sdt).maybeSingle();
@@ -118,7 +120,7 @@ Deno.serve(async (req) => {
       if (ng.auth_id) return tra({ loi: 'Người này đã có tài khoản, dùng "Đặt lại mật khẩu"' }, 409);
       if (!ng.hoat_dong) return tra({ loi: 'Tài khoản đang khoá, mở lại trước' }, 400);
       const sdt = String(ng.so_dien_thoai || '').replace(/\D/g, '');
-      if (sdt.length < 9 || sdt.length > 11) return tra({ loi: 'Nhập số điện thoại cho người này trước (bấm Đổi số)' }, 400);
+      if (!SDT_DUNG.test(sdt)) return tra({ loi: 'Nhập số điện thoại cho người này trước (bấm Đổi số)' }, 400);
 
       const mk = matKhauTam();
       const { data: au, error: eAu } = await sv.auth.admin.createUser({
@@ -156,7 +158,7 @@ Deno.serve(async (req) => {
     // sửa mỗi hồ sơ thì người ta vẫn đăng nhập bằng số cũ, danh bạ một đằng đăng nhập một nẻo.
     if (act === 'doi_sdt') {
       const sdt = String(b.so_dien_thoai || '').replace(/\D/g, '');
-      if (sdt.length < 9 || sdt.length > 11) return tra({ loi: 'Số điện thoại phải có 9-11 chữ số' }, 400);
+      if (!SDT_DUNG.test(sdt)) return tra({ loi: 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0' }, 400);
       const { data: ng } = await sv.from('nguoi_dung')
         .select('id,ho_ten,auth_id,so_dien_thoai').eq('id', b.nguoi_id as string).maybeSingle();
       if (!ng) return tra({ loi: 'Không tìm thấy người này' }, 404);

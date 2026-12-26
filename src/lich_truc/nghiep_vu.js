@@ -343,9 +343,13 @@ export function ghiChuNghi(ds, c = C) {
     [n, ids.slice().sort((x, y) => hang(x) - hang(y) || tenNghi(x, c).localeCompare(tenNghi(y, c), 'vi')).map(id => tenNghi(id, c)).join(', ') + ' nghỉ phép']));
 }
 // Máy chủ chưa có hàm hoặc lỗi mạng thì lịch vẫn mở, chỉ không có ghi chú.
+// 2.22.0: giữ lại danh sách nghỉ của kỳ vừa mở để kiểm trước khi lưu (nghiep_vu_kiem.js).
+let NGHI = [];
 export async function nghiTrongKy(ky) {
-  try { return ghiChuNghi(await DL.nghiTrongKy(ky.tu_ngay, ky.den_ngay)); } catch (_) { return {}; }
+  NGHI = [];
+  try { NGHI = await DL.nghiTrongKy(ky.tu_ngay, ky.den_ngay) || []; return ghiChuNghi(NGHI); } catch (_) { return {}; }
 }
+export const nghiDaNap = () => NGHI;
 export const taoKy = (tu, den) => DL.taoKy(tu, den);
 export async function xoaKy(ky) {
   if (!coQuyen('quan_tri')) throw new Error('Chỉ quản trị được xóa kỳ lịch');

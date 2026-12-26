@@ -2,7 +2,25 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 2.21.0 (26/12/2026, chưa đưa lên)
+## 2.22.0 (26/12/2026, chưa đưa lên)
+
+**Kiểm nhập liệu toàn app: chặn ở máy chủ 9 chỗ còn hở.** Anh Linh 26/12 hỏi "chỉ validate đúng chỗ chấm công thôi hả? Rà hết xem còn chỗ nào ko?"; rà cả giao diện và máy chủ (tools/ra_soat_nhap.sql, chỉ đọc, dữ liệu hiện có chưa dòng nào sai), anh chốt "Làm cả 9". Giao diện kiểm trước cho nhanh, máy chủ là chốt cuối: gọi thẳng API cũng không vượt được. Hàm hệ thống, lịch chạy đêm, đồng bộ lịch không bị chặn.
+1. Vật tư: khoa chỉ lập và gửi đơn; duyệt, trả lại chỉ phòng TCHC. Khoa không đổi được kỳ, khoa/phòng của đơn.
+2. Thông báo: bỏ quyền ghi thẳng bảng thông báo và người nhận; tin chỉ đi qua nút Phát (giữ bước duyệt, trưởng khoa chỉ gửi trong khoa).
+3. Lịch trực: từ hôm nay không xếp ca cho người nghỉ phép đã duyệt, đã nghỉ việc, không tham gia trực. Màn Sửa kỳ báo ngay lúc chọn người nghỉ phép, bấm Lưu thì liệt kê các ca không xếp được.
+4. Kỳ lịch trực: không tạo được kỳ chồng ngày với kỳ đã có.
+5. Lịch công tác: giờ kết thúc phải sau giờ bắt đầu; lịch mới cho ngày đã qua thì hỏi lại.
+6. Giao việc: bắt buộc hạn, hạn chưa qua; dời hạn không về ngày đã qua.
+7. Làm thêm giờ: không ghi vào ngày nghỉ phép đã duyệt; ngày có ca trực thì hỏi lại.
+8. Số điện thoại: câu báo khớp luật máy chủ (10 chữ số, bắt đầu bằng 0), cả hàm quản trị người dùng.
+9. Mã nhân viên không trùng.
+
+**Máy chủ** (sau 2.21.0):
+1. Sao lưu CSDL. 2. Chạy thử `supabase/sql/2.22.0_kiem_nhap_lieu.sql` trong một giao dịch rồi ROLLBACK, cần thấy "2.22.0 Phần 4: đạt". 3. Chạy thật `psql -1 -v ON_ERROR_STOP=1 -f`, lưu khối HOÀN TÁC. 4. kiem_thu (mốc 53/54, chỉ E2). 5. Đối chiếu bảng công tháng với lịch trực (tools/doi_chieu_cong_lich.sql). 6. Chép `supabase/functions/quan-tri-nd/` vào `/srv/qlhc/volumes/functions/` (sao lưu bản cũ), khởi động lại functions. 7. Đưa app lên main.
+
+**Quay lại**: HOÀN TÁC tệp SQL (khôi phục 2 hàm và 2 chính sách từ bảng sao lưu, bỏ 6 chốt và index mã nhân viên), chép lại quan-tri-nd cũ, app về 2.21.0 (main 6d737eb).
+
+## 2.21.0 (26/12/2026)
 
 **Chấm công: chặn ký hiệu không đúng khoa/phòng, không đúng lịch trực.** Anh Linh 25/12: "khoa kb ko có chấm công TC và Tp, tương tự các khoa khác cũng thế, nên khi ng dùng chấm cho 1 cá nhân nào đó ko đúng thì phải có cảnh báo"; "Danh mục chỉ phòng tckt thôi"; "Ok, chặn hẳn". 26/12: kiểm theo người, lấy lịch trực ngày đó làm chuẩn; "Đồng ý cả 6" (6 trường hợp đổi trực); "Nhớ là phải chặt chẽ nhé".
 - Ô nhập tay chỉ chọn được ký hiệu đúng luật, máy chủ chặn lại khi ghi:

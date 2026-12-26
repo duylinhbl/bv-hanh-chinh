@@ -180,11 +180,12 @@ export function tomTatNhanKhoa(LD, ks, kh) {
   const trong = chon.filter(k => !lanhDaoKhoa(LD, k.id).length).map(k => k.ten);
   return (ten.length ? 'Nhận việc: ' + ten.join(', ') + '.' : '') + (trong.length ? (ten.length ? ' ' : '') + 'Chưa có lãnh đạo nhận việc: ' + trong.join(', ') + '.' : '');
 }
-export function kiemForm(F) {
+export function kiemForm(F, bay = Date.now()) {
   if (!F.tt) return 'Nhập tên công việc';
   if (F.kh) { if (!F.kh.length) return 'Chọn khoa/phòng nhận việc'; }
   else if (!F.nn) return 'Chọn người chủ trì';
   if (!F.han) return 'Chọn hạn hoàn thành';
+  if (hanDaQua(F.han, bay)) return 'Hạn hoàn thành đã qua';
   if ((F.ph || []).length > TOI_DA_PH) return 'Tối đa ' + TOI_DA_PH + ' người phối hợp';
   return null;
 }
@@ -275,7 +276,13 @@ export async function chotViec(id, trangThai, ghiChu, uid, viTriLoi) {
   const con = await DL.guiCapNhat({ ma_khach: uid(), viec_id: id, trang_thai: trangThai, ghi_chu: ghiChu, anh: null, tep: null, tep_ten: null, gio_bam: new Date().toISOString(), ...(viTriLoi ? { vi_tri_loi: viTriLoi } : {}) });
   return con === 0;
 }
-export async function doiHan(id, oGiaTri) { if (!oGiaTri) throw new Error('Chọn hạn'); await DL.doiHan(id, new Date(oGiaTri).toISOString()); }
+// 2.22.0: hạn không được ở quá khứ (máy chủ tg_viec_han kiểm lại, cho chậm 10 phút).
+export const hanDaQua = (oGiaTri, bay = Date.now()) => !(new Date(oGiaTri).getTime() >= bay - 6e5);
+export async function doiHan(id, oGiaTri) {
+  if (!oGiaTri) throw new Error('Chọn hạn');
+  if (hanDaQua(oGiaTri)) throw new Error('Hạn mới đã qua. Chọn hạn khác');
+  await DL.doiHan(id, new Date(oGiaTri).toISOString());
+}
 // 2.3.0: đề nghị gia hạn. Kiểm ở máy trước cho nhanh; máy chủ (viec_xin_gia_han) kiểm lại đủ.
 export function kiemGiaHan(v, oGiaTri, lyDo, bay = Date.now()) {
   if (!oGiaTri) return 'Chọn hạn đề nghị';

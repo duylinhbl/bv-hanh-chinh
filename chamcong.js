@@ -28,14 +28,15 @@
   var thangNam = (d) => d.slice(5, 7) + "/" + d.slice(0, 4);
   function dungKiem(r) {
     const ca = {}, lech = {};
-    if (!Array.isArray(r.kh_rieng)) return { co: false, khRieng: /* @__PURE__ */ new Set(), ca, bu: /* @__PURE__ */ new Set(), khongBu: /* @__PURE__ */ new Set(), lech };
+    const nghi = new Set((r.nghi || []).map((x) => x.n + "|" + x.d));
+    if (!Array.isArray(r.kh_rieng)) return { co: false, khRieng: /* @__PURE__ */ new Set(), ca, bu: /* @__PURE__ */ new Set(), khongBu: /* @__PURE__ */ new Set(), lech, nghi };
     (r.ca || []).forEach((x) => {
       ca[x.n + "|" + x.d] = x.k || [];
     });
     (r.lech || []).forEach((x) => {
       lech[x.n + "|" + x.d] = x.loi;
     });
-    return { co: true, khRieng: new Set(r.kh_rieng), ca, bu: new Set(r.bu || []), khongBu: new Set(r.khong_bu || []), lech };
+    return { co: true, khRieng: new Set(r.kh_rieng), ca, bu: new Set(r.bu || []), khongBu: new Set(r.khong_bu || []), lech, nghi };
   }
   function loiKyHieu(S, nguoi, ngay, ma) {
     if (!ma || !S.kiem.co) return null;
@@ -73,6 +74,8 @@
     if (sai) throw new Error(`Ký hiệu ${sai} không có trong danh mục hoặc là ký hiệu chung`);
     return luuDanhMuc("khoa_ky_hieu", [{ khoa_phong_id: S.khoa.id, ky_hieu: ds }]);
   }
+  var loiLamThem = (S, nguoi, ngay, gio) => gio > 0 && S.kiem.nghi.has(nguoi.id + "|" + ngay) ? `Ngày ${ngayThang(ngay)} ${nguoi.ho_ten} nghỉ phép, không ghi làm thêm giờ` : null;
+  var coCaTruc = (S, nguoi, ngay) => !!S.kiem.ca[nguoi.id + "|" + ngay];
 
   // src/chung/ngay.js
   var TH = ["CN", "Hai", "Ba", "Tư", "Năm", "Sáu", "Bảy"];
@@ -279,6 +282,8 @@
   async function ghiLamThem2(S, nguoi, ngay, gio) {
     const g = docSo(gio);
     if (g != null && (isNaN(g) || g < 0 || g > 24)) throw new Error("Số giờ làm thêm từ 0 đến 24");
+    const loi = loiLamThem(S, nguoi, ngay, g || 0);
+    if (loi) throw new Error(loi);
     await ghiLamThem(S.bang.id, [{ nguoi_id: nguoi.id, ngay, so_gio: g || 0 }]);
   }
   async function ghiAbc2(S, ds) {
@@ -825,6 +830,7 @@
       $("#cco").innerHTML = "";
     };
     const ghi = async (b, gio) => {
+      if (docSo(gio) > 0 && coCaTruc(S, n, ngay) && !loiLamThem(S, n, ngay, docSo(gio)) && !await hop(`Ngày ${dm(ngay)} ${n.ho_ten} có ca trực`, ["Vẫn ghi làm thêm giờ ngày này?"], [["Quay lại", "sec", false], ["Vẫn ghi", "", true]])) return;
       b.disabled = true;
       try {
         await ghiLamThem2(S, n, ngay, gio);

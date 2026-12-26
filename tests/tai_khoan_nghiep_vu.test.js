@@ -113,7 +113,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(NV.loiVN('new row violates row-level security policy') === 'Chức năng dành cho quản trị', 'lỗi RLS: báo chỉ quản trị');
 
   console.log('Tài khoản đăng nhập (qua máy chủ quản trị)');
-  kiem(NV.kiemSoMoi(DS[0], '0909 111 222') === 'Số không đổi' && NV.kiemSoMoi(DS[0], '0909') === 'Số điện thoại phải có 9-11 chữ số' && NV.kiemSoMoi(DS[0], '0988777666') === null, 'đổi số: chặn số trùng, sai độ dài');
+  kiem(NV.kiemSoMoi(DS[0], '0909 111 222') === 'Số không đổi' && NV.kiemSoMoi(DS[0], '0909') === 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0' && NV.kiemSoMoi(DS[0], '0988777666') === null, 'đổi số: chặn số trùng, sai độ dài');
   sb = may({ 'rpc:nguoi_dung_ds': DSRPC }, b => ({ data: { ok: true, mat_khau: 'K7mP' }, error: null }));
   r = await NV.quanTri('tao_tk', { nguoi_id: 'b' });
   kiem(r.ok && r.data.mat_khau === 'K7mP' && sb.goi.map(g => g.ten).join() === 'quan-tri-nd,nguoi_dung_ds', 'tạo tài khoản: 1 lượt máy chủ + 1 lượt nạp lại (trước: 1 + 2)');

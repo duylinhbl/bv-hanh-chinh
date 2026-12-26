@@ -20,7 +20,7 @@ export const TEN_NGAN = { quan_tri: 'Quản trị', toan_vien: 'Điều hành to
 export const PHAN_HE_GOC = 'qlhc';
 const PHAN_HE_GOC_TEN = 'Quản lý hành chính';
 const SAO_LUU_HAN_MS = 36 * 3600e3;   // sao lưu cũ hơn 36 giờ là có vấn đề
-const SDT_NGAN = 9, SDT_DAI = 11;
+const SDT = /^0\d{9}$/;   // cùng luật máy chủ (nguoi_dung_so_dien_thoai_check)
 
 export const khongDau = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, ' ').trim();
@@ -204,7 +204,7 @@ export async function luuNghe(f) {
 export function kiemSoMoi(n, moi) {
   moi = String(moi || '').replace(/\D/g, '');
   if (moi === (n.so_dien_thoai || '')) return 'Số không đổi';
-  if (moi.length < SDT_NGAN || moi.length > SDT_DAI) return 'Số điện thoại phải có 9-11 chữ số';
+  if (!SDT.test(moi)) return 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0';
   return null;
 }
 
@@ -223,7 +223,8 @@ export const loiVN = m => {
   if (/quản trị đang hoạt động/i.test(m)) return 'Phải còn ít nhất một quản trị. Chỉ định quản trị khác trước.';
   if (/row-level security|permission denied/i.test(m)) return 'Chức năng dành cho quản trị';
   // Lỗi trùng khoá của CSDL (tiếng Anh, khó đọc) → câu tiếng Việt. Câu tiếng Việt máy chủ đã viết thì giữ nguyên.
-  if (/duplicate key/i.test(m)) return 'Số điện thoại này đã có tài khoản';
+  if (/duplicate key/i.test(m)) return /ma_nv/i.test(m) ? 'Mã nhân viên này đã có' : 'Số điện thoại này đã có tài khoản';
+  if (/so_dien_thoai_check/i.test(m)) return 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0';
   return m || 'Không làm được, thử lại';
 };
 

@@ -119,7 +119,11 @@ function veOLamThem() {
     <div class="row" style="gap:10px;margin-top:8px"><label>Số giờ làm thêm <input id="ccltg" inputmode="decimal" style="width:80px" value="${g ? NV.so(g) : ''}"></label>
     <button id="ccltl">${ic('luu', 'Lưu')}</button>${g ? `<button class="dng" id="ccltx">${ic('xoa', 'Xóa')}</button>` : ''}</div></div>`;
   $('#ccod').onclick = () => { C.o = null; $('#cco').innerHTML = ''; };
-  const ghi = async (b, gio) => { b.disabled = true; try { await NV.ghiLamThem(S, n, ngay, gio); toast('Đã lưu'); await napLai(false); } catch (e) { toast(e.message); } finally { b.disabled = false; } };
+  const ghi = async (b, gio) => {
+    if (NV.docSo(gio) > 0 && KH.coCaTruc(S, n, ngay) && !KH.loiLamThem(S, n, ngay, NV.docSo(gio))
+        && !await hop(`Ngày ${dm(ngay)} ${n.ho_ten} có ca trực`, ['Vẫn ghi làm thêm giờ ngày này?'], [['Quay lại', 'sec', false], ['Vẫn ghi', '', true]])) return;
+    b.disabled = true; try { await NV.ghiLamThem(S, n, ngay, gio); toast('Đã lưu'); await napLai(false); } catch (e) { toast(e.message); } finally { b.disabled = false; }
+  };
   $('#ccltl').onclick = e => ghi(e.currentTarget, $('#ccltg').value);
   if ($('#ccltx')) $('#ccltx').onclick = e => ghi(e.currentTarget, 0);
   $('#cco').scrollIntoView({ block: 'nearest' });

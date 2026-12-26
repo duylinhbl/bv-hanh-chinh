@@ -308,9 +308,17 @@
     const ten = (ks || []).filter((k) => kh.has(k.id)).map((k) => lanhDaoKhoa(LD, k.id)).filter(Boolean).join(", ");
     return kh.size ? "Nhận thông báo: " + (ten || "khoa/phòng đã chọn chưa có lãnh đạo nhận thông báo") : "Chưa chọn khoa/phòng";
   }
-  function luu(v, idSua, sel, kh, huy) {
+  function kiemLich(v) {
     const g = gioParse(v.gio);
-    if (!v.ngay) throw new Error("Chọn ngày");
+    if (!v.ngay) return "Chọn ngày";
+    if (!String(v.noi_dung || "").trim()) return "Nhập nội dung";
+    if (g.bd && g.kt && g.kt <= g.bd) return "Giờ kết thúc phải sau giờ bắt đầu";
+    return null;
+  }
+  var ngayDaQua = (ngay, hom) => !!ngay && ngay < hom;
+  function luu(v, idSua, sel, kh, huy) {
+    const g = gioParse(v.gio), loi = huy ? null : kiemLich(v);
+    if (loi) throw new Error(loi);
     return luuLich({ p_id: idSua || null, p_ngay: v.ngay, p_gio_bd: g.bd, p_gio_kt: g.kt, p_noi_dung: v.noi_dung, p_dia_diem: v.dia_diem, p_nguoi: [...sel], p_khoa: [...kh], p_rieng: false, p_toan_vien: !!v.toan_vien, p_huy: !!huy });
   }
   async function xoa(id) {
@@ -324,6 +332,7 @@
   var $$ = (s) => [...document.querySelectorAll(s)];
   var esc = (s) => B().esc(s);
   var toast = (m) => B().toast(m);
+  var hop = (tieu, dong, nut) => B().hop(tieu, dong, nut);
   var khung = () => document.querySelector("#nd");
   var baoLoi = (e) => '<p class="mut">Lỗi: ' + esc(e && e.message || e) + "</p>";
   var moMan = (f2) => {
@@ -535,6 +544,16 @@
         if (nut.some((b) => b.disabled)) return;
         nut.forEach((b) => b.disabled = true);
         const ngay = $("#ng").value, v = { ngay, gio: $("#gio").value, noi_dung: $("#nd2").value, dia_diem: $("#dd").value, toan_vien: $("#rt").checked };
+        const loi = huy ? null : kiemLich(v);
+        if (loi) {
+          nut.forEach((b) => b.disabled = false);
+          $("#loi").textContent = loi;
+          return;
+        }
+        if (!sua && !huy && ngayDaQua(ngay, homNay()) && !await hop(`Ngày ${dm(ngay)} đã qua`, ["Vẫn lưu lịch cho ngày này?"], [["Quay lại", "sec", false], ["Vẫn lưu", "", true]])) {
+          nut.forEach((b) => b.disabled = false);
+          return;
+        }
         try {
           await luu(v, sua ? e.id : null, sel, kh, huy);
         } catch (er) {

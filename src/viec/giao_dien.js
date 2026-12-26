@@ -340,7 +340,7 @@ async function veChiTiet(id) {
   if ($('#gui')) $('#gui').onclick = () => guiCapNhat(id);
   if ($('#dhan')) {
     $('#dhan').onclick = e => { e.preventDefault(); $('#hanbox').style.display = 'block'; $('#han2').value = NV.oNgayGio(v.han); };
-    $('#luuhan').onclick = async () => { try { await NV.doiHan(id, $('#han2').value); toast('Đã lưu hạn hoàn thành'); veChiTiet(id); } catch (e) { toast(e.message === 'Chọn hạn' ? e.message : 'Không lưu được hạn: ' + e.message); } };
+    $('#luuhan').onclick = async () => { try { await NV.doiHan(id, $('#han2').value); toast('Đã lưu hạn hoàn thành'); veChiTiet(id); } catch (e) { toast(/^(Chọn hạn|Hạn mới đã qua)/.test(e.message) ? e.message : 'Không lưu được hạn: ' + e.message); } };
   }
 }
 

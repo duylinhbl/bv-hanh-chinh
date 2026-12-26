@@ -66,8 +66,8 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(!q.capNhat && q.ghiThemBuoc && q.duocLam, 'việc theo bước: ghi bước thay cho ô cập nhật trạng thái');
 
   console.log('Form giao việc');
-  kiem(NV.kiemForm({ tt: '', nn: 'x', han: 'h' }) === 'Nhập tên công việc' && NV.kiemForm({ tt: 'a', nn: '', han: 'h' }) === 'Chọn người chủ trì'
-    && /Chọn hạn/.test(NV.kiemForm({ tt: 'a', nn: 'x', han: '' })) && /Tối đa 5/.test(NV.kiemForm({ tt: 'a', nn: 'x', han: 'h', ph: [1, 2, 3, 4, 5, 6] })) && NV.kiemForm({ tt: 'a', nn: 'x', han: 'h', ph: [] }) === null, 'kiểm form đủ 4 lỗi');
+  kiem(NV.kiemForm({ tt: '', nn: 'x', han: '2099-01-01T08:00' }) === 'Nhập tên công việc' && NV.kiemForm({ tt: 'a', nn: '', han: '2099-01-01T08:00' }) === 'Chọn người chủ trì'
+    && /Chọn hạn/.test(NV.kiemForm({ tt: 'a', nn: 'x', han: '' })) && /Tối đa 5/.test(NV.kiemForm({ tt: 'a', nn: 'x', han: '2099-01-01T08:00', ph: [1, 2, 3, 4, 5, 6] })) && NV.kiemForm({ tt: 'a', nn: 'x', han: '2099-01-01T08:00', ph: [] }) === null, 'kiểm form đủ 4 lỗi');
   kiem(NV.hanSau(0, new Date(2026, 11, 11, 9)) === '2026-12-11T17:00' && NV.hanSau(0, new Date(2026, 11, 11, 18)) === '2026-12-12T17:00' && NV.hanSau(1, new Date(2026, 11, 31, 9)) === '2027-01-01T17:00', 'hạn nhanh: 17h, quá 17h thì sang ngày sau, qua năm đúng');
   kiem(NV.oNgayGio(null, new Date(2026, 11, 11, 9, 5).getTime()) === '2026-12-12T09:05', 'đổi hạn việc chưa có hạn: gợi ý giờ này ngày mai');
   const nguoi = [{ id: 'toi', ho_ten: 'Bùi Lê Duy Linh', khoa_phong: { ten: 'PHÒNG TỔ CHỨC HÀNH CHÍNH' } }, { id: 'thao', ho_ten: 'Nguyễn Thị Thảo', khoa_phong: { ten: 'KHOA NỘI' } }, { id: 'duc', ho_ten: 'Lê Đức', khoa_phong: null }];

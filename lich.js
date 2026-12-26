@@ -495,13 +495,17 @@
     };
     return Object.fromEntries(Object.entries(theoNgay).map(([n, ids]) => [n, ids.slice().sort((x, y) => hang(x) - hang(y) || tenNghi(x, c).localeCompare(tenNghi(y, c), "vi")).map((id) => tenNghi(id, c)).join(", ") + " nghỉ phép"]));
   }
+  var NGHI = [];
   async function nghiTrongKy2(ky) {
+    NGHI = [];
     try {
-      return ghiChuNghi(await nghiTrongKy(ky.tu_ngay, ky.den_ngay));
+      NGHI = await nghiTrongKy(ky.tu_ngay, ky.den_ngay) || [];
+      return ghiChuNghi(NGHI);
     } catch (_) {
       return {};
     }
   }
+  var nghiDaNap = () => NGHI;
   var taoKy2 = (tu, den) => taoKy(tu, den);
   async function xoaKy2(ky) {
     if (!coQuyen("quan_tri")) throw new Error("Chỉ quản trị được xóa kỳ lịch");
@@ -528,6 +532,28 @@
     return taoDoi({ p_ngay_a: ng, p_vt_a: +vt, p_tt_a: +tt, p_nguoi_b: nguoiB, p_ngay_b: c[0], p_vt_b: c[1] ? +c[1] : null, p_tt_b: c[2] ? +c[2] : null, p_ly_do: lyDo });
   }
   var xuLyDoi2 = (ma, id, yKien) => xuLyDoi(ma[0], id, ma[1] === "1", yKien);
+
+  // src/lich_truc/nghiep_vu_kiem.js
+  var ngayThang = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+  var ngayDu = (d) => ngayThang(d) + "/" + d.slice(0, 4);
+  function loiXep(m, nghi, c, hom) {
+    const N = new Set((nghi || []).map((r) => r.ngay + "|" + r.nguoi_id)), out = [];
+    Object.keys(m).sort().forEach((k) => {
+      const id = m[k], ngay = k.split("|")[0], p = id && c.PM[id];
+      if (!id || ngay < hom) return;
+      const ten = p ? p.ho_ten : "?";
+      if (p && p.khong_truc) out.push(`${ten} không tham gia trực, không xếp ca được`);
+      else if (N.has(ngay + "|" + id)) out.push(`Ngày ${ngayThang(ngay)}: ${ten} nghỉ phép, không xếp ca được`);
+    });
+    return [...new Set(out)];
+  }
+  var loiNghiNgay = (m, nghi, c, ngay, hom) => loiXep(Object.fromEntries(Object.entries(m).filter(([k]) => k.startsWith(ngay + "|"))), nghi, c, hom).filter((x) => x.startsWith("Ngày "));
+  function loiKy(tu, den, ds) {
+    if (!tu || !den) return "Chọn từ ngày và đến ngày";
+    if (den < tu) return "Đến ngày phải sau từ ngày";
+    const k = (ds || []).filter((x) => x.tu_ngay <= den && tu <= x.den_ngay).sort((x, y) => x.tu_ngay < y.tu_ngay ? -1 : 1)[0];
+    return k ? `Đã có kỳ lịch ${ngayDu(k.tu_ngay)} – ${ngayDu(k.den_ngay)} trùng các ngày này` : null;
+  }
 
   // src/chung/khung.js
   var B = () => window.BVAPP;
@@ -858,7 +884,11 @@
     khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><label>Từ ngày (thường là thứ Hai)</label><input id="tu" type="date" value="${g.tu}"><label>Đến ngày</label><input id="den" type="date" value="${g.den}"><button class="full" id="tao"><i class="ic" data-i="lich"></i> Tạo kỳ lịch</button><p class="mut" id="loi"></p></div>`;
     $("#lui").onclick = quayLai;
     $("#tao").onclick = async () => {
-      const tu = $("#tu").value, den = $("#den").value;
+      const tu = $("#tu").value, den = $("#den").value, loi = loiKy(tu, den, ds);
+      if (loi) {
+        $("#loi").textContent = loi;
+        return;
+      }
       $("#tao").disabled = true;
       let ky;
       try {
@@ -917,18 +947,19 @@
     <label style="font-weight:400;margin-top:8px"><input id="ta" type="checkbox" style="width:auto" ${tatca ? "checked" : ""}> Hiện toàn bộ nhân sự</label></div>
     ${dsNgay.map((n) => `<div class="card ngay" data-n="${n}"><h3>${thuNgay(n)}<span class="loisl"></span></h3>${oNgay(n, (v) => v.nhom !== "cbvc")}${gcSoan(n)}${oNgay(n, (v) => v.nhom === "cbvc")}</div>`).join("")}
     <div class="card"><button class="full" id="luu">Lưu</button>${ky.trang_thai === "nhap" ? '<button class="full" id="cb"><i class="ic" data-i="loa"></i> Công bố lịch</button>' : ""}<p class="mut" id="loi"></p></div>`;
+      const canh = (n) => [...loiNghiNgay(m, nghiDaNap(), C2, n, homNay()), ...canhBao(m, n)];
       const wr = () => $$("[data-n]").forEach((c) => {
-        const w = canhBao(m, c.dataset.n);
+        const w = canh(c.dataset.n);
         c.classList.toggle("coloi", w.length > 0);
         const b = c.querySelector(".loisl");
         if (b) b.textContent = w.length || "";
       });
       const baoNgay = async (n, cu) => {
-        const moi = canhBao(m, n).filter((x) => !cu.includes(x));
+        const moi = canh(n).filter((x) => !cu.includes(x));
         if (moi.length) await hop(`Sai quy tắc trực: ${thuNgay(n)}`, moi, [["OK", "", true]]);
       };
       $$("[data-k]").forEach((s) => s.onchange = async () => {
-        const n = s.dataset.k.split("|")[0], cu = canhBao(m, n);
+        const n = s.dataset.k.split("|")[0], cu = canh(n);
         m[s.dataset.k] = s.value || null;
         tuDong(m, s.dataset.k).forEach(([k, id]) => setCell(k, id));
         wr();
@@ -936,7 +967,7 @@
       });
       $$("[data-g]").forEach((s) => s.onchange = async () => {
         const [n, vt] = s.dataset.g.split("|"), v = C2.VT.find((x) => x.id === +vt), g = (nhomCuaViTri(vt) || []).find((x) => String(x.id) === s.value);
-        const cu = canhBao(m, n);
+        const cu = canh(n);
         for (let i = 0; i < v.so_nguoi; i++) setCell(`${n}|${vt}|${i}`, g ? g.thanh_vien[i] : null);
         wr();
         await baoNgay(n, cu);
@@ -963,6 +994,11 @@
       const nut = () => [$("#luu"), $("#cb")].filter(Boolean);
       const sv = async () => {
         if (nut().some((b) => b.disabled)) return false;
+        const chan = loiXep(m, nghiDaNap(), C2, homNay());
+        if (chan.length) {
+          await hop(`Còn ${chan.length} ca không xếp được`, chan, [["OK", "", true]]);
+          return false;
+        }
         $("#loi").textContent = "";
         nut().forEach((b) => b.disabled = true);
         try {

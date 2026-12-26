@@ -1,5 +1,6 @@
 // LỚP GIAO DIỆN — Lịch trực. Chỉ vẽ và bắt thao tác; mọi luật và dữ liệu đi qua nghiep_vu.js.
 import * as NV from './nghiep_vu.js';
+import * as NVK from './nghiep_vu_kiem.js';
 import { $, $$, esc, toast, hop, khung, baoLoi, moMan, quayLai as lui } from '../chung/khung.js';
 import { TH, pd, dm, homNay, add } from '../chung/ngay.js';
 
@@ -238,7 +239,8 @@ function kyMoi(ds) {
   khung().innerHTML = `${quayLai}<div class="card" style="margin-top:10px"><label>Từ ngày (thường là thứ Hai)</label><input id="tu" type="date" value="${g.tu}"><label>Đến ngày</label><input id="den" type="date" value="${g.den}"><button class="full" id="tao"><i class="ic" data-i="lich"></i> Tạo kỳ lịch</button><p class="mut" id="loi"></p></div>`;
   $('#lui').onclick = lui;
   $('#tao').onclick = async () => {
-    const tu = $('#tu').value, den = $('#den').value;
+    const tu = $('#tu').value, den = $('#den').value, loi = NVK.loiKy(tu, den, ds);
+    if (loi) { $('#loi').textContent = loi; return; }
     $('#tao').disabled = true;
     let ky; try { ky = await NV.taoKy(tu, den); } catch (e) { if ($('#tao')) { $('#tao').disabled = false; $('#loi').textContent = e.message; } return; }
     soan(ky);
@@ -282,22 +284,23 @@ async function soan(ky) {
     /* Cảnh báo quy tắc trực hiện bằng POPUP ngay lúc chọn sai, không phải dòng chữ đỏ
        dưới thẻ ngày — anh Linh 08/12: "hiện popup ra luôn chứ ko ghi 1 dòng chữ đỏ,
        chả ai xem cả". Thẻ ngày chỉ còn viền đỏ + số lỗi để lúc cuộn lại biết ngày nào còn sai. */
+    const canh = n => [...NVK.loiNghiNgay(m, NV.nghiDaNap(), C, n, homNay()), ...NV.canhBao(m, n)];
     const wr = () => $$('[data-n]').forEach(c => {
-      const w = NV.canhBao(m, c.dataset.n);
+      const w = canh(c.dataset.n);
       c.classList.toggle('coloi', w.length > 0);
       const b = c.querySelector('.loisl'); if (b) b.textContent = w.length || '';
     });
     const baoNgay = async (n, cu) => {
-      const moi = NV.canhBao(m, n).filter(x => !cu.includes(x));
+      const moi = canh(n).filter(x => !cu.includes(x));
       if (moi.length) await hop(`Sai quy tắc trực: ${thuNgay(n)}`, moi, [['OK', '', true]]);
     };
     $$('[data-k]').forEach(s => s.onchange = async () => {
-      const n = s.dataset.k.split('|')[0], cu = NV.canhBao(m, n);
+      const n = s.dataset.k.split('|')[0], cu = canh(n);
       m[s.dataset.k] = s.value || null; NV.tuDong(m, s.dataset.k).forEach(([k, id]) => setCell(k, id)); wr(); await baoNgay(n, cu);
     });
     $$('[data-g]').forEach(s => s.onchange = async () => {
       const [n, vt] = s.dataset.g.split('|'), v = C.VT.find(x => x.id === +vt), g = (NV.nhomCuaViTri(vt) || []).find(x => String(x.id) === s.value);
-      const cu = NV.canhBao(m, n);
+      const cu = canh(n);
       for (let i = 0; i < v.so_nguoi; i++) setCell(`${n}|${vt}|${i}`, g ? g.thanh_vien[i] : null);
       wr(); await baoNgay(n, cu);
     });
@@ -313,6 +316,8 @@ async function soan(ky) {
     const nut = () => [$('#luu'), $('#cb')].filter(Boolean);
     const sv = async () => {
       if (nut().some(b => b.disabled)) return false;
+      const chan = NVK.loiXep(m, NV.nghiDaNap(), C, homNay());
+      if (chan.length) { await hop(`Còn ${chan.length} ca không xếp được`, chan, [['OK', '', true]]); return false; }
       $('#loi').textContent = ''; nut().forEach(b => b.disabled = true);
       try {
         const bao = await NV.luuKy(ky, m0, m);

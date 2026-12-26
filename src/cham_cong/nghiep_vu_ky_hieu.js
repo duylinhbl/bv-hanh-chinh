@@ -10,10 +10,11 @@ const thangNam = d => d.slice(5, 7) + '/' + d.slice(0, 4);
 // Dữ liệu kiểm máy chủ gửi kèm bảng (bang_cong_mo) → mô hình tra nhanh. Máy chủ chưa có 2.21.0 (không gửi kh_rieng): không kiểm ở app.
 export function dungKiem(r) {
   const ca = {}, lech = {};
-  if (!Array.isArray(r.kh_rieng)) return { co: false, khRieng: new Set(), ca, bu: new Set(), khongBu: new Set(), lech };
+  const nghi = new Set((r.nghi || []).map(x => x.n + '|' + x.d));   // 2.22.0: ngày nghỉ phép đã duyệt
+  if (!Array.isArray(r.kh_rieng)) return { co: false, khRieng: new Set(), ca, bu: new Set(), khongBu: new Set(), lech, nghi };
   (r.ca || []).forEach(x => { ca[x.n + '|' + x.d] = x.k || []; });
   (r.lech || []).forEach(x => { lech[x.n + '|' + x.d] = x.loi; });
-  return { co: true, khRieng: new Set(r.kh_rieng), ca, bu: new Set(r.bu || []), khongBu: new Set(r.khong_bu || []), lech };
+  return { co: true, khRieng: new Set(r.kh_rieng), ca, bu: new Set(r.bu || []), khongBu: new Set(r.khong_bu || []), lech, nghi };
 }
 
 // Lý do không chấm được ký hiệu `ma` cho người `nguoi` ngày `ngay`; null = được.
@@ -56,3 +57,8 @@ export function luuKyHieuKhoa(S, ds) {
   if (sai) throw new Error(`Ký hiệu ${sai} không có trong danh mục hoặc là ký hiệu chung`);
   return DL.luuDanhMuc('khoa_ky_hieu', [{ khoa_phong_id: S.khoa.id, ky_hieu: ds }]);
 }
+
+// 2.22.0: làm thêm giờ. Ngày nghỉ phép đã duyệt: chặn (cùng câu máy chủ tg_lam_them_nghi). Ngày có ca trực: màn hình hỏi lại.
+export const loiLamThem = (S, nguoi, ngay, gio) =>
+  gio > 0 && S.kiem.nghi.has(nguoi.id + '|' + ngay) ? `Ngày ${ngayThang(ngay)} ${nguoi.ho_ten} nghỉ phép, không ghi làm thêm giờ` : null;
+export const coCaTruc = (S, nguoi, ngay) => !!S.kiem.ca[nguoi.id + '|' + ngay];

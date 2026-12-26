@@ -1,6 +1,6 @@
 // LỚP GIAO DIỆN — Lịch công tác. Chỉ vẽ và bắt thao tác; mọi luật và dữ liệu đi qua nghiep_vu.js.
 import * as NV from './nghiep_vu.js';
-import { $, $$, esc, toast, khung, baoLoi, moMan, quayLai } from '../chung/khung.js';
+import { $, $$, esc, toast, hop, khung, baoLoi, moMan, quayLai } from '../chung/khung.js';
 import { TH_NGAN as TH, iso, pd, dm, monday, homNay } from '../chung/ngay.js';
 
 let view = { y: 0, m: 0 }, chon = homNay(), S = null;
@@ -109,6 +109,10 @@ async function form(e) {
       // bấm 2 lần là tạo 2 lịch + nhắn thành phần 2 lần; rời màn giữa chừng thì $('#ng') là null.
       const nut = [$('#luu'), $('#huy')].filter(Boolean); if (nut.some(b => b.disabled)) return; nut.forEach(b => b.disabled = true);
       const ngay = $('#ng').value, v = { ngay, gio: $('#gio').value, noi_dung: $('#nd2').value, dia_diem: $('#dd').value, toan_vien: $('#rt').checked };
+      const loi = huy ? null : NV.kiemLich(v);
+      if (loi) { nut.forEach(b => b.disabled = false); $('#loi').textContent = loi; return; }
+      if (!sua && !huy && NV.ngayDaQua(ngay, homNay())
+          && !await hop(`Ngày ${dm(ngay)} đã qua`, ['Vẫn lưu lịch cho ngày này?'], [['Quay lại', 'sec', false], ['Vẫn lưu', '', true]])) { nut.forEach(b => b.disabled = false); return; }
       try { await NV.luu(v, sua ? e.id : null, sel, kh, huy); }
       catch (er) { nut.forEach(b => b.disabled = false); if ($('#loi')) $('#loi').textContent = er.message; else toast('Chưa lưu được: ' + er.message); return; }
       chon = ngay; toast(huy ? 'Đã hủy lịch và gửi thông báo đến thành phần' : 'Đã lưu và gửi thông báo đến thành phần'); quayLai();

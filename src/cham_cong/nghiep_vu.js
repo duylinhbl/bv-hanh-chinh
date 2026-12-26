@@ -158,6 +158,7 @@ export async function ghiNhieuNgay(S, nguoi, ngays, v) {
 export async function ghiLamThem(S, nguoi, ngay, gio) {
   const g = docSo(gio);
   if (g != null && (isNaN(g) || g < 0 || g > 24)) throw new Error('Số giờ làm thêm từ 0 đến 24');
+  const loi = KH.loiLamThem(S, nguoi, ngay, g || 0); if (loi) throw new Error(loi);
   await DL.ghiLamThem(S.bang.id, [{ nguoi_id: nguoi.id, ngay, so_gio: g || 0 }]);
 }
 export async function ghiAbc(S, ds) {

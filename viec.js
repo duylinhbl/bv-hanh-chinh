@@ -329,12 +329,13 @@
     const trong = chon.filter((k) => !lanhDaoKhoa(LD, k.id).length).map((k) => k.ten);
     return (ten2.length ? "Nhận việc: " + ten2.join(", ") + "." : "") + (trong.length ? (ten2.length ? " " : "") + "Chưa có lãnh đạo nhận việc: " + trong.join(", ") + "." : "");
   }
-  function kiemForm(F) {
+  function kiemForm(F, bay = Date.now()) {
     if (!F.tt) return "Nhập tên công việc";
     if (F.kh) {
       if (!F.kh.length) return "Chọn khoa/phòng nhận việc";
     } else if (!F.nn) return "Chọn người chủ trì";
     if (!F.han) return "Chọn hạn hoàn thành";
+    if (hanDaQua(F.han, bay)) return "Hạn hoàn thành đã qua";
     if ((F.ph || []).length > TOI_DA_PH) return "Tối đa " + TOI_DA_PH + " người phối hợp";
     return null;
   }
@@ -436,8 +437,10 @@
     const con = await guiCapNhat({ ma_khach: uid(), viec_id: id, trang_thai: trangThai, ghi_chu: ghiChu, anh: null, tep: null, tep_ten: null, gio_bam: (/* @__PURE__ */ new Date()).toISOString(), ...viTriLoi ? { vi_tri_loi: viTriLoi } : {} });
     return con === 0;
   }
+  var hanDaQua = (oGiaTri, bay = Date.now()) => !(new Date(oGiaTri).getTime() >= bay - 6e5);
   async function doiHan2(id, oGiaTri) {
     if (!oGiaTri) throw new Error("Chọn hạn");
+    if (hanDaQua(oGiaTri)) throw new Error("Hạn mới đã qua. Chọn hạn khác");
     await doiHan(id, new Date(oGiaTri).toISOString());
   }
   function kiemGiaHan(v, oGiaTri, lyDo, bay = Date.now()) {
@@ -1017,7 +1020,7 @@
           toast("Đã lưu hạn hoàn thành");
           veChiTiet(id);
         } catch (e) {
-          toast(e.message === "Chọn hạn" ? e.message : "Không lưu được hạn: " + e.message);
+          toast(/^(Chọn hạn|Hạn mới đã qua)/.test(e.message) ? e.message : "Không lưu được hạn: " + e.message);
         }
       };
     }

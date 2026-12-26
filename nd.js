@@ -115,8 +115,7 @@
   var PHAN_HE_GOC = "qlhc";
   var PHAN_HE_GOC_TEN = "Quản lý hành chính";
   var SAO_LUU_HAN_MS = 36 * 36e5;
-  var SDT_NGAN = 9;
-  var SDT_DAI = 11;
+  var SDT = /^0\d{9}$/;
   var khongDau = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/\s+/g, " ").trim();
   var quyenTK = (me = toi()) => {
     const q = (m) => coQuyen(m, me);
@@ -302,7 +301,7 @@
   function kiemSoMoi(n, moi) {
     moi = String(moi || "").replace(/\D/g, "");
     if (moi === (n.so_dien_thoai || "")) return "Số không đổi";
-    if (moi.length < SDT_NGAN || moi.length > SDT_DAI) return "Số điện thoại phải có 9-11 chữ số";
+    if (!SDT.test(moi)) return "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0";
     return null;
   }
   async function quanTri(action, than, { napLai = true } = {}) {
@@ -316,7 +315,8 @@
     m = String(m || "");
     if (/quản trị đang hoạt động/i.test(m)) return "Phải còn ít nhất một quản trị. Chỉ định quản trị khác trước.";
     if (/row-level security|permission denied/i.test(m)) return "Chức năng dành cho quản trị";
-    if (/duplicate key/i.test(m)) return "Số điện thoại này đã có tài khoản";
+    if (/duplicate key/i.test(m)) return /ma_nv/i.test(m) ? "Mã nhân viên này đã có" : "Số điện thoại này đã có tài khoản";
+    if (/so_dien_thoai_check/i.test(m)) return "Số điện thoại gồm 10 chữ số, bắt đầu bằng 0";
     return m || "Không làm được, thử lại";
   };
   var NUT_BUOC = ["ai", "doi_chieu"];

@@ -35,7 +35,7 @@ const src = f => import(path.join(R, 'src', f));
   kiem(NV.tomTatNhanKhoa(LD, KS, ['noi', 'kt']) === 'Nhận việc: An, Bình. Chưa có lãnh đạo nhận việc: Phòng Kế toán.', 'nêu khoa/phòng chưa có lãnh đạo nhận việc');
   const kh = []; NV.datKhoa(kh, 'noi', true); NV.datKhoa(kh, 'noi', true); NV.datKhoa(kh, 'kt', true); NV.datKhoa(kh, 'noi', false);
   kiem(kh.join() === 'kt', 'tick, bỏ tick khoa/phòng không lặp');
-  const F = { tt: 'Rà soát hồ sơ bệnh án', ms: null, nn: 'sep', han: '2026-12-20T17:00', ut: 1, lcv: '', ph: ['x'] };
+  const F = { tt: 'Rà soát hồ sơ bệnh án', ms: null, nn: 'sep', han: '2099-12-20T17:00', ut: 1, lcv: '', ph: ['x'] };
   kiem(NV.kiemForm({ ...F, kh: [] }) === 'Chọn khoa/phòng nhận việc' && !NV.kiemForm({ ...F, nn: '', kh: ['noi'] }), 'giao theo khoa/phòng: bắt tick ít nhất một nơi, không đòi người chủ trì');
   kiem(NV.kiemForm({ ...F, nn: '' }) === 'Chọn người chủ trì', 'giao cho một người vẫn bắt chọn người chủ trì');
   PH.datToi(SEP);
