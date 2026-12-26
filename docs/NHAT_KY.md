@@ -20,6 +20,7 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
 **Máy chủ, theo thứ tự:**
 1. Sao lưu CSDL vào /srv/qlhc/chuyen/2210/.
+1b. Chạy `supabase/sql/2.21.0b_index_lich_cong_ty.sql` (index cho khóa ngoại `lich_cong_ty.tep_id` của 2.19.1; kiem_thu A7). Lần đưa lên 07:20 26/12 đã hoàn tác vì A7.
 2. Chạy thử trong một giao dịch rồi ROLLBACK; đạt thì chạy thật `psql -1 -v ON_ERROR_STOP=1 -f supabase/sql/2.21.0_kiem_ky_hieu.sql`, thấy "2.21.0 Phần 4: đạt". Tệp dừng ở Phần 0 (md5 khác) thì hàm trên máy chủ đã đổi sau 26/12: dừng, so lại.
 3. kiem_thu; đối chiếu `psql -X -v thang=2026-12-01 -f tools/doi_chieu_cong_lich.sql` (mục 1, 2: 0 lệch; mục 7: ô tay lệch).
 4. Đưa app lên, theo dõi loi_app 15 phút.
