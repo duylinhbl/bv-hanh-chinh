@@ -10,7 +10,7 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
     kiem(new RegExp(`create trigger ${tg} before insert or update on public\\.${bang}`).test(s) && new RegExp(`drop trigger ${tg} on public\\.${bang}`).test(s), `chốt ${tg} trên ${bang}, có hoàn tác`);
   kiem((s.match(/if nguoi_goi\(\) is null/g) || []).length === 6, 'hàm hệ thống, lịch chạy đêm, đồng bộ không bị chặn');
   kiem(/'Chỉ phòng Tổ chức Hành chính duyệt hoặc trả lại đơn'/.test(s) && /'Không đổi được kỳ hoặc khoa\/phòng của đơn'/.test(s), '1. vật tư: khoa không tự duyệt, không đổi kỳ');
-  kiem(/nghỉ phép, không xếp ca được/.test(s) && /đã nghỉ việc, không xếp ca được/.test(s) && /không tham gia trực, không xếp ca được/.test(s), '3. lịch trực: 3 trường hợp');
+  kiem(/\+ 366 then null/.test(s) && /ngày \+700/.test(s) && /nghỉ phép, không xếp ca được/.test(s) && /đã nghỉ việc, không xếp ca được/.test(s) && /không tham gia trực, không xếp ca được/.test(s), '3. lịch trực: 3 trường hợp');
   kiem(/if p_han is null then raise exception 'Chọn hạn hoàn thành'/.test(s) && /'Hạn hoàn thành đã qua'/.test(s) && /'Hạn mới đã qua\. Chọn hạn khác'/.test(s), '6. giao việc: bắt hạn, chặn hạn đã qua');
   kiem(/'nghi', coalesce/.test(s) && /không ghi làm thêm giờ/.test(s), '7. làm thêm giờ: chặn ngày nghỉ, bảng công gửi kèm ngày nghỉ');
   kiem(/create unique index nguoi_dung_ma_nv_uq/.test(s) && /Đang có mã nhân viên trùng/.test(s), '9. mã nhân viên không trùng');

@@ -2,7 +2,7 @@
 -- Giao diện vẫn kiểm trước cho nhanh; máy chủ là chốt chặn cuối, gọi thẳng API cũng không vượt được.
 --   1. Vật tư: khoa chỉ lập và gửi đơn; duyệt, trả lại là việc của phòng TCHC. Khoa không đổi kỳ, khoa/phòng của đơn.
 --   2. Thông báo: bỏ quyền ghi thẳng bảng thông báo và người nhận; tin chỉ đi qua hàm phát (duyệt, phạm vi khoa).
---   3. Lịch trực: không xếp ca (từ hôm nay) cho người đang nghỉ phép đã duyệt, đã nghỉ việc, không tham gia trực.
+--   3. Lịch trực: không xếp ca (từ hôm nay tới 1 năm tới) cho người đang nghỉ phép đã duyệt, đã nghỉ việc, không tham gia trực.
 --   4. Kỳ lịch trực: không cho hai kỳ chồng ngày.
 --   5. Lịch công tác: giờ kết thúc phải sau giờ bắt đầu (ngày đã qua: giao diện hỏi lại, không chặn).
 --   6. Giao việc: bắt buộc hạn, hạn chưa qua; dời hạn không về ngày đã qua.
@@ -97,7 +97,9 @@ drop policy tbnn_them on public.thong_bao_nguoi_nhan;
 create function public.lich_truc_nguoi_loi(p_nguoi uuid, p_ngay date)
 returns text language sql stable security definer set search_path to 'public' as $f$
   select case
-    when p_nguoi is null or p_ngay < (now() at time zone 'Asia/Ho_Chi_Minh')::date then null
+    -- Chỉ kiểm từ hôm nay tới 1 năm tới: ngày đã qua có khóa riêng (2.21.0); kiem_thu dùng ca thử ngày +700 (A16).
+    when p_nguoi is null or p_ngay < (now() at time zone 'Asia/Ho_Chi_Minh')::date
+      or p_ngay > (now() at time zone 'Asia/Ho_Chi_Minh')::date + 366 then null
     when not n.hoat_dong then n.ho_ten || ' đã nghỉ việc, không xếp ca được'
     when n.khong_truc then n.ho_ten || ' không tham gia trực, không xếp ca được'
     when exists (select 1 from don_nghi d where d.nguoi_nghi = p_nguoi and d.trang_thai = 'da_duyet' and p_ngay between d.tu_ngay and d.den_ngay)
@@ -204,7 +206,8 @@ begin
   if v_n is not null then assert lich_truc_nguoi_loi(v_n, v_ngay) like '%đã nghỉ việc%', 'người nghỉ việc không xếp ca'; end if;
   select id into v_n from nguoi_dung where hoat_dong and khong_truc limit 1;
   if v_n is not null then assert lich_truc_nguoi_loi(v_n, v_ngay) like '%không tham gia trực%', 'người không trực không xếp ca';
-    assert lich_truc_nguoi_loi(v_n, v_ngay - 1) is null, 'ngày đã qua không kiểm (đã khóa riêng)'; end if;
+    assert lich_truc_nguoi_loi(v_n, v_ngay - 1) is null, 'ngày đã qua không kiểm (đã khóa riêng)';
+    assert lich_truc_nguoi_loi(v_n, v_ngay + 700) is null, 'ca thử của kiem_thu (ngày +700) không kiểm'; end if;
   select d.nguoi_nghi into v_n from don_nghi d join nguoi_dung n on n.id = d.nguoi_nghi and n.hoat_dong and not n.khong_truc
    where d.trang_thai = 'da_duyet' and d.den_ngay >= v_ngay limit 1;
   if v_n is not null then
