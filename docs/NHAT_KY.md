@@ -2,6 +2,19 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.22.2 (28/12/2026)
+
+Lỗi: màn Trực không còn nút Nghỉ phép và danh sách đơn nghỉ chờ duyệt, với mọi người, từ bản 2.18.1 (23/12). Từ đó không ai lập hay duyệt được đơn nghỉ trên app (5 đơn lập 22–23/12 đều đã duyệt, 0 đơn chờ).
+
+- **Nguyên nhân:** 2.18.1 cho lich_truc_mo gọi ds_duyet_don_nghi để biết ai duyệt được đơn. Hàm này khóa với người đăng nhập, còn lich_truc_mo chạy quyền người gọi, nên mọi lượt gọi báo "permission denied for function ds_duyet_don_nghi". Màn lùi về cách hỏi lẻ (không có đơn nghỉ) mà không ghi lỗi, nên 5 ngày không ai thấy.
+- **Sửa máy chủ:** thêm toi_duyet_don_nghi (chỉ trả đúng/sai: người đăng nhập có duyệt được đơn này không); lich_truc_mo dùng hàm này. ds_duyet_don_nghi vẫn khóa, luật duyệt không đổi.
+- **Sửa app:** lich_truc_mo, lich_ct_mo, lich_ct_form lỗi mà màn phải lùi thì ghi vào loi_app (chữ ký "lùi <hàm>: <câu lỗi>"), người dùng không thấy gì khác.
+- **Rà toàn máy chủ:** tools/ra_quyen.sql tìm mọi hàm, chốt, quy tắc RLS, giá trị mặc định, ràng buộc, view chạy quyền người đăng nhập mà đụng (trực tiếp hoặc qua hàm khác) hàm bị khóa. Ngày 28/12 chỉ ra đúng chỗ này. Tự kiểm của 2.22.2 chạy lại phép rà, còn chỗ nào là dừng.
+- **Bài học:** mọi bản có SQL đổi hàm người dùng gọi phải thử bằng vai người đăng nhập (trưởng khoa và nhân viên), và chạy tools/ra_quyen.sql trước khi lên.
+
+Máy chủ: sao lưu, `psql -1 -v ON_ERROR_STOP=1 -f supabase/sql/2.22.2_don_nghi_man_truc.sql`, kiem_thu, đối chiếu bảng công với lịch trực, rồi đẩy app.
+Quay lại: chạy khối HOÀN TÁC cuối tệp SQL; app đưa main về 2.22.1 (9c03d61).
+
 ## 2.22.1 (28/12/2026, chỉ máy chủ)
 
 **Vá lỗi giao việc báo "permission denied for function nguoi_goi".** Anh Linh 28/12: bấm Giao việc trên điện thoại báo lỗi, nhân viên tự giao cũng không được. Do 2.22.0: 6 chốt chạy quyền người gọi, gọi hai hàm phụ đã khóa với người đăng nhập. Chỗ hỏng: giao việc, sửa việc (dời hạn, các bước, trạng thái), lập/gửi đơn vật tư, tạo kỳ lịch trực. Lưu lịch trực, lịch công tác, làm thêm giờ đi qua hàm quyền chủ nên không hỏng.

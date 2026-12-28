@@ -7,6 +7,23 @@
     if (r && r.error) throw r.error;
     return r ? r.data : null;
   };
+  var baoLui = (ham, e) => {
+    try {
+      const m = String(e && (e.message || e.code) || e || "không có dữ liệu");
+      mayChu().rpc("ghi_loi", {
+        p_chu_ky: ("lùi " + ham + ": " + m).slice(0, 120),
+        p_thong_diep: m.slice(0, 300),
+        p_chi_tiet: "",
+        p_ver: globalThis.APPV || "",
+        p_man_hinh: ham,
+        p_thao_tac: "lùi",
+        p_ua: globalThis.navigator && navigator.userAgent || ""
+      }).then(() => {
+      }, () => {
+      });
+    } catch (_) {
+    }
+  };
 
   // src/lich_ct/du_lieu.js
   var sb = () => mayChu();
@@ -33,7 +50,9 @@
         const o = r.data;
         return { quyen: !!o.quyen, ev: o.ev || [], tp: theoLich(o.tp, "nguoi_id"), tk: theoLich(o.tk, "khoa_id") };
       }
-    } catch (_) {
+      baoLui("lich_ct_mo", r.error);
+    } catch (e) {
+      baoLui("lich_ct_mo", e);
     }
     const [q, r0] = await Promise.all([
       sb().rpc("duoc_phat"),
@@ -55,7 +74,9 @@
     try {
       const r = await sb().rpc("lich_ct_form");
       if (!r.error && r.data && r.data.khoa) return r.data;
-    } catch (_) {
+      baoLui("lich_ct_form", r.error);
+    } catch (e) {
+      baoLui("lich_ct_form", e);
     }
     const [k, n, l] = await Promise.all([sb().rpc("ds_khoa"), sb().rpc("ds_nguoi_truc"), sb().rpc("ds_lanh_dao")]);
     return { khoa: lay(k) || [], nguoi: lay(n) || [], lanh_dao: lay(l) || [] };

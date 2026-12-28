@@ -1,5 +1,5 @@
 // LỚP DỮ LIỆU — Lịch công tác. Chỉ tệp này hỏi/ghi máy chủ (và bộ nhớ máy) cho màn Lịch công tác.
-import { mayChu, lay } from '../chung/may_chu.js';
+import { mayChu, lay, baoLui } from '../chung/may_chu.js';
 const sb = () => mayChu();
 const theoLich = (ds, khoa) => { const r = {}; (ds || []).forEach(x => (r[x.lich_id] = r[x.lich_id] || []).push(x[khoa])); return r; };
 
@@ -17,7 +17,8 @@ export async function lichTrongKhoang(tu, den) {
   try {
     const r = await sb().rpc('lich_ct_mo', { p_tu: tu, p_den: den });
     if (!r.error && r.data && r.data.ev) { const o = r.data; return { quyen: !!o.quyen, ev: o.ev || [], tp: theoLich(o.tp, 'nguoi_id'), tk: theoLich(o.tk, 'khoa_id') }; }
-  } catch (_) { /* lùi về cách cũ */ }
+    baoLui('lich_ct_mo', r.error);
+  } catch (e) { baoLui('lich_ct_mo', e); }
   const [q, r0] = await Promise.all([sb().rpc('duoc_phat'),
     sb().from('lich_cong_tac').select('*').gte('ngay', tu).lte('ngay', den).order('ngay').order('gio_bd')]);
   const ev = lay(r0) || [], ids = ev.map(e => e.id);
@@ -35,7 +36,8 @@ export async function duLieuForm() {
   try {
     const r = await sb().rpc('lich_ct_form');
     if (!r.error && r.data && r.data.khoa) return r.data;
-  } catch (_) { /* lùi */ }
+    baoLui('lich_ct_form', r.error);
+  } catch (e) { baoLui('lich_ct_form', e); }
   const [k, n, l] = await Promise.all([sb().rpc('ds_khoa'), sb().rpc('ds_nguoi_truc'), sb().rpc('ds_lanh_dao')]);
   return { khoa: lay(k) || [], nguoi: lay(n) || [], lanh_dao: lay(l) || [] };
 }

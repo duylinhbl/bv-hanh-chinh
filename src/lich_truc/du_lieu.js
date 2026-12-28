@@ -1,6 +1,6 @@
 // LỚP DỮ LIỆU — Lịch trực. Chỉ tệp này hỏi/ghi máy chủ cho màn Lịch trực.
 // Mỗi hàm = 1 lượt hỏi (trừ đường lùi khi hàm gộp lỗi). Lỗi thì ném ra.
-import { mayChu, lay } from '../chung/may_chu.js';
+import { mayChu, lay, baoLui } from '../chung/may_chu.js';
 const sb = () => mayChu();
 
 // Mở màn: 1 lượt lich_truc_mo (người, vị trí, cặp cấm, quyền xếp, nhóm, ca của tôi, kỳ, đổi trực).
@@ -9,7 +9,8 @@ export async function moManHinh(hom, toiId) {
   try {
     const r = await sb().rpc('lich_truc_mo', { p_tu: hom });
     if (!r.error && r.data && r.data.nguoi) return r.data;
-  } catch (_) { /* lùi về cách cũ */ }
+    baoLui('lich_truc_mo', r.error);
+  } catch (e) { baoLui('lich_truc_mo', e); }
   const [a, b, c, d, e, mine, ky] = await Promise.all([
     sb().rpc('ds_nguoi_truc'), sb().from('vi_tri_truc').select('*').order('id'),
     sb().from('cam_truc_chung').select('a,b'), sb().rpc('duoc_xep'),
