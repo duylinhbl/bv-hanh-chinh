@@ -16,6 +16,9 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
   kiem(/create unique index nguoi_dung_ma_nv_uq/.test(s) && /Đang có mã nhân viên trùng/.test(s), '9. mã nhân viên không trùng');
   kiem(!/9-11 chữ số/.test(doc('supabase/functions/quan-tri-nd/index.ts')) && /SDT_DUNG = \/\^0\\d\{9\}\$\//.test(doc('supabase/functions/quan-tri-nd/index.ts')), '8. hàm quản trị người dùng: số điện thoại cùng luật cột');
 
+  const s1 = doc('supabase/sql/2.22.1_chot_chay_quyen_chu.sql');
+  kiem(['tg_vpp_dk_kiem', 'tg_lich_truc_kiem_nguoi', 'tg_lich_truc_ky_chong', 'tg_lich_cong_tac_gio', 'tg_viec_han', 'tg_lam_them_nghi'].every(f => new RegExp(`alter function public\\.${f}\\(\\) security definer`).test(s1))
+       && /set local role authenticated/.test(s1) && /-- ===== HOÀN TÁC/.test(s1), '2.22.1: 6 chốt chạy quyền chủ, tự kiểm bằng vai người đăng nhập');
   console.log('App: cùng luật, cùng câu báo');
   const NVK = await import(path.join(R, 'src/lich_truc/nghiep_vu_kiem.js'));
   const c = { PM: { a: { ho_ten: 'Nguyễn Văn A' }, k: { ho_ten: 'Lê Thị K', khong_truc: true }, b: { ho_ten: 'Trần B' } } };

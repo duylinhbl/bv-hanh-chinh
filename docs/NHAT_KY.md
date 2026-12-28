@@ -2,7 +2,17 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 2.22.0 (26/12/2026, chưa đưa lên)
+## 2.22.1 (28/12/2026, chỉ máy chủ)
+
+**Vá lỗi giao việc báo "permission denied for function nguoi_goi".** Anh Linh 28/12: bấm Giao việc trên điện thoại báo lỗi, nhân viên tự giao cũng không được. Do 2.22.0: 6 chốt chạy quyền người gọi, gọi hai hàm phụ đã khóa với người đăng nhập. Chỗ hỏng: giao việc, sửa việc (dời hạn, các bước, trạng thái), lập/gửi đơn vật tư, tạo kỳ lịch trực. Lưu lịch trực, lịch công tác, làm thêm giờ đi qua hàm quyền chủ nên không hỏng.
+- 6 chốt chạy quyền chủ; luật, câu báo không đổi. Tự kiểm thử thật bằng vai người đăng nhập, rà mọi chốt còn gọi hàm bị khóa.
+- Bài học: thử chốt chặn phải chạy bằng vai người đăng nhập (set role authenticated), không chỉ quyền chủ CSDL.
+
+**Máy chủ**: sao lưu; chạy thử `supabase/sql/2.22.1_chot_chay_quyen_chu.sql` + kiem_thu trong một giao dịch rồi ROLLBACK; chạy thật `psql -1 -v ON_ERROR_STOP=1 -f`; kiem_thu 53/54; đối chiếu bảng công. App không đổi (vẫn 2.22.0).
+
+**Quay lại**: HOÀN TÁC cuối tệp (6 chốt về quyền người gọi).
+
+## 2.22.0 (26/12/2026)
 
 **Kiểm nhập liệu toàn app: chặn ở máy chủ 9 chỗ còn hở.** Anh Linh 26/12 hỏi "chỉ validate đúng chỗ chấm công thôi hả? Rà hết xem còn chỗ nào ko?"; rà cả giao diện và máy chủ (tools/ra_soat_nhap.sql, chỉ đọc, dữ liệu hiện có chưa dòng nào sai), anh chốt "Làm cả 9". Giao diện kiểm trước cho nhanh, máy chủ là chốt cuối: gọi thẳng API cũng không vượt được. Hàm hệ thống, lịch chạy đêm, đồng bộ lịch không bị chặn.
 1. Vật tư: khoa chỉ lập và gửi đơn; duyệt, trả lại chỉ phòng TCHC. Khoa không đổi được kỳ, khoa/phòng của đơn.
