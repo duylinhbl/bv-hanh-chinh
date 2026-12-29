@@ -563,6 +563,29 @@
     };
     return Object.fromEntries(Object.entries(theoNgay).map(([n, ids]) => [n, ids.slice().sort((x, y) => hang(x) - hang(y) || tenNghi(x, c).localeCompare(tenNghi(y, c), "vi")).map((id) => tenNghi(id, c)).join(", ") + " nghỉ phép"]));
   }
+  function nghiTheoKhoang(ds, c = C) {
+    const theoNguoi = {};
+    (ds || []).forEach((r) => {
+      const a = theoNguoi[r.nguoi_id] = theoNguoi[r.nguoi_id] || [];
+      if (!a.includes(r.ngay)) a.push(r.ngay);
+    });
+    const hang = (id) => {
+      const i = THU_NGHE.indexOf((c.PM[id] || {}).nghe_nghiep_ma);
+      return i < 0 ? THU_NGHE.length : i;
+    }, out = [];
+    Object.entries(theoNguoi).forEach(([id, ngay]) => ngay.sort().forEach((n) => {
+      const t = out.find((x) => x.id === id && add(x.den, 1) === n);
+      if (t) t.den = n;
+      else out.push({ id, tu: n, den: n });
+    }));
+    return out.sort((x, y) => (x.tu < y.tu ? -1 : x.tu > y.tu ? 1 : 0) || hang(x.id) - hang(y.id) || tenNghi(x.id, c).localeCompare(tenNghi(y.id, c), "vi"));
+  }
+  function khoangNgay(tu, den) {
+    const [y1, m1, d1] = tu.split("-"), [y2, m2, d2] = den.split("-"), cuoi = `${d2}/${m2}/${y2}`;
+    if (tu === den) return cuoi;
+    return (y1 !== y2 ? `${d1}/${m1}/${y1}` : m1 !== m2 ? `${d1}/${m1}` : d1) + " - " + cuoi;
+  }
+  var dongNghi = (x, c = C) => `${tenNghi(x.id, c)} nghỉ phép ${x.tu === x.den ? "ngày" : "từ"} ${khoangNgay(x.tu, x.den)}`;
   var NGHI = [];
   async function nghiTrongKy2(ky) {
     NGHI = [];
@@ -1190,8 +1213,8 @@
     const cb = C2.VT.filter((v) => v.nhom === "cbvc");
     const rows = ds.map((n, i) => (i && i % 7 === 0 ? `<tr class="sp"><td colspan="${2 + cols.length}"></td></tr>` : "") + `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}</td>${cols.map((v) => `<td>${cell(n, v)}</td>`).join("")}</tr>`).join("");
     const cbr = ds.filter((n) => coLamNgay(n)).map((n) => `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}${tenLe(n) ? " (" + esc(tenLe(n)) + ")" : ""}</td>${cb.map((v) => `<td>${cell(n, v)}</td>`).join("")}</tr>`).join("");
-    const vbc = viTriBaoCao(), bcr = vbc ? tomTatBaoCao(m, ds).map((x) => `<p>- ${esc(vbc.ten)} (Từ ${dm(x.tu)} - ${dm(x.den)}/${pd(x.den).getFullYear()}): ${esc(x.ids.map((id) => tenNgan(id)).join(", "))}</p>`).join("") : "";
-    const gcr = ds.filter((n) => gc[n]).map((n) => `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}</td><td style="text-align:left">${esc(gc[n])}</td></tr>`).join("");
+    const vbc = viTriBaoCao(), dong = (t) => `<p style="margin:2px 0">- ${esc(t)}</p>`;
+    const bcr = nghiTheoKhoang(nghiDaNap()).map((x) => dong(dongNghi(x))).join("") + (vbc ? tomTatBaoCao(m, ds).map((x) => dong(`${vbc.ten} (Từ ${khoangNgay(x.tu, x.den)}): ${x.ids.map((id) => tenNghi(id)).join(", ")}`)).join("") : "");
     const w = window.open("", "_blank");
     if (!w) return toast("Trình duyệt chặn cửa sổ in");
     const nam = (s) => pd(s).getFullYear();
@@ -1201,7 +1224,6 @@
   <div class="t"><div>CÔNG TY TNHH MTV CAO SU DẦU TIẾNG<br>BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG</div><div>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM<br>Độc lập - Tự do - Hạnh phúc</div></div>
   <h2>LỊCH TRỰC TUẦN BỆNH VIỆN TỪ NGÀY ${dm(ky.tu_ngay)}/${nam(ky.tu_ngay)} ĐẾN NGÀY ${dm(ky.den_ngay)}/${nam(ky.den_ngay)}</h2>
   <table><tr><th>Thứ</th><th>Ngày</th>${cols.map((v) => `<th>${esc(v.ten)}${v.nhan_o ? `<br><span style="font-weight:400">${esc(v.nhan_o.join(" / "))}</span>` : ""}</th>`).join("")}</tr>${rows}</table>
-  ${gcr ? `<p><b>* GHI CHÚ:</b></p><table style="width:60%"><tr><th>Thứ</th><th>Ngày</th><th>Nội dung</th></tr>${gcr}</table>` : ""}
   <p><b>* CBVC LÀM NGÀY:</b></p>${bcr}<table style="width:60%"><tr><th>Thứ</th><th>Ngày</th>${cb.map((v) => `<th>${esc(v.ten)}</th>`).join("")}</tr>${cbr}</table>
   <div class="t" style="margin-top:20px;justify-content:flex-end"><div>TP. Hồ Chí Minh, ngày ... tháng ... năm ${nam(ky.tu_ngay)}<br>GIÁM ĐỐC</div></div>
   <script>setTimeout(()=>print(),300)<\/script>`);

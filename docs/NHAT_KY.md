@@ -2,6 +2,12 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.23.3 (29/12/2026)
+
+**Bản in lịch trực theo mẫu lịch Tết** (anh Linh 29/12: "Sửa giống mẫu"). Dưới "* CBVC LÀM NGÀY:" ghi nghỉ phép mỗi người một dòng theo khoảng ngày ("- BS Hoàng nghỉ phép từ 09 - 22/02/2026"), rồi dòng trực báo cáo ("- Trực báo cáo (Từ 13 - 23/02/2026): …"), rồi bảng việc. Bỏ bảng "* GHI CHÚ:" riêng mỗi ngày một dòng. Màn Sửa, màn Xem giữ ghi chú nghỉ phép trong từng thẻ ngày như cũ.
+
+Chỉ đổi app, máy chủ không đổi. Quay lại: đưa main về 2.23.2 (1640694).
+
 ## 2.23.2 (29/12/2026)
 
 **CBVC làm ngày và trực báo cáo dịp lễ, Tết trên lịch trực.** Anh Linh 29/12: "này toàn bộ là của ông khth, lịch trực nhé"; "1. đúng; 2. công lễ; 3. có nhưng tính tiếng, vô 1 tiếng thì x3 lên, nó nằm ở phần chấm công thêm; 4. ko cần" (theo mẫu lịch Tết 2026).

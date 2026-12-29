@@ -26,7 +26,8 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   console.log('Giao diện, SQL, phiên bản');
   const gd = doc('src/lich_truc/giao_dien.js'), dl = doc('src/lich_truc/du_lieu.js'), sql = doc('supabase/sql/2.15.0_nghi_phep_tren_lich.sql');
   kiem(/oNgay\(n, v => v\.nhom !== 'cbvc'\)\}(\$\{bcNgay\(n\)\})?\$\{gcSoan\(n\)\}\$\{oNgay\(n, v => v\.nhom === 'cbvc'\)/.test(gd), 'màn Sửa: ghi chú đặt trên Hấp sấy, Viện phí');
-  kiem(/\* GHI CHÚ:[\s\S]*\* CBVC LÀM NGÀY:/.test(gd) && /gcr \?/.test(gd), 'bản in: phần Ghi chú trên phần CBVC làm ngày, không có thì không in');
+  // 2.23.3 (anh Linh "Sửa giống mẫu"): nghỉ phép in thành dòng theo khoảng ngày dưới "* CBVC LÀM NGÀY:", bỏ bảng Ghi chú riêng.
+  kiem(!/\* GHI CHÚ:/.test(gd) && /\* CBVC LÀM NGÀY:<\/b><\/p>\$\{bcr\}/.test(gd) && /NV\.nghiTheoKhoang\(NV\.nghiDaNap\(\)\)/.test(gd), 'bản in: nghỉ phép theo khoảng ngày dưới phần CBVC làm ngày (mẫu lịch Tết)');
   kiem((gd.match(/NV\.nghiTrongKy\(ky\)/g) || []).length === 2 && /inLich\(ky, m, gc\)/.test(gd), 'màn Xem và màn Sửa đều lấy ghi chú, truyền sang bản in');
   kiem(/rpc\('nghi_phep_tren_lich'/.test(dl) && !/rpc\(/.test(doc('src/lich_truc/nghiep_vu.js')), 'chỉ lớp dữ liệu gọi máy chủ');
   kiem(/d\.trang_thai = 'da_duyet'/.test(sql) && /not n\.khong_truc/.test(sql) && /v\.nhom = 'truc'/.test(sql) && /-- HOÀN TÁC/.test(sql), 'SQL: chỉ đơn đã duyệt, chỉ người có trực, có HOÀN TÁC');

@@ -393,6 +393,25 @@ export function ghiChuNghi(ds, c = C) {
   return Object.fromEntries(Object.entries(theoNgay).map(([n, ids]) =>
     [n, ids.slice().sort((x, y) => hang(x) - hang(y) || tenNghi(x, c).localeCompare(tenNghi(y, c), 'vi')).map(id => tenNghi(id, c)).join(', ') + ' nghỉ phép']));
 }
+// 2.23.3: bản in theo mẫu lịch Tết: mỗi người nghỉ một dòng theo khoảng ngày liền nhau.
+// ds: [{ ngay, nguoi_id }] → [{ id, tu, den }], xếp theo ngày bắt đầu rồi nghề, tên như ghi chú.
+export function nghiTheoKhoang(ds, c = C) {
+  const theoNguoi = {};
+  (ds || []).forEach(r => { const a = theoNguoi[r.nguoi_id] = theoNguoi[r.nguoi_id] || []; if (!a.includes(r.ngay)) a.push(r.ngay); });
+  const hang = id => { const i = THU_NGHE.indexOf((c.PM[id] || {}).nghe_nghiep_ma); return i < 0 ? THU_NGHE.length : i; }, out = [];
+  Object.entries(theoNguoi).forEach(([id, ngay]) => ngay.sort().forEach(n => {
+    const t = out.find(x => x.id === id && add(x.den, 1) === n);
+    if (t) t.den = n; else out.push({ id, tu: n, den: n });
+  }));
+  return out.sort((x, y) => (x.tu < y.tu ? -1 : x.tu > y.tu ? 1 : 0) || hang(x.id) - hang(y.id) || tenNghi(x.id, c).localeCompare(tenNghi(y.id, c), 'vi'));
+}
+// Khoảng ngày kiểu văn bản: "09 - 22/02/2026", "28/01 - 05/02/2026", "30/12/2026 - 02/01/2027"; một ngày: "05/02/2026".
+export function khoangNgay(tu, den) {
+  const [y1, m1, d1] = tu.split('-'), [y2, m2, d2] = den.split('-'), cuoi = `${d2}/${m2}/${y2}`;
+  if (tu === den) return cuoi;
+  return (y1 !== y2 ? `${d1}/${m1}/${y1}` : m1 !== m2 ? `${d1}/${m1}` : d1) + ' - ' + cuoi;
+}
+export const dongNghi = (x, c = C) => `${tenNghi(x.id, c)} nghỉ phép ${x.tu === x.den ? 'ngày' : 'từ'} ${khoangNgay(x.tu, x.den)}`;
 // Máy chủ chưa có hàm hoặc lỗi mạng thì lịch vẫn mở, chỉ không có ghi chú.
 // 2.22.0: giữ lại danh sách nghỉ của kỳ vừa mở để kiểm trước khi lưu (nghiep_vu_kiem.js).
 let NGHI = [];

@@ -395,9 +395,10 @@ function inLich(ky, m, gc = {}) {
   const rows = ds.map((n, i) => (i && i % 7 === 0 ? `<tr class="sp"><td colspan="${2 + cols.length}"></td></tr>` : '') + `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}</td>${cols.map(v => `<td>${cell(n, v)}</td>`).join('')}</tr>`).join('');
   // 2.23.2: CBVC làm ngày in cả ngày lễ, Tết (kèm tên ngày lễ); trực báo cáo in theo khoảng ngày.
   const cbr = ds.filter(n => NV.coLamNgay(n)).map(n => `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}${NV.tenLe(n) ? ' (' + esc(NV.tenLe(n)) + ')' : ''}</td>${cb.map(v => `<td>${cell(n, v)}</td>`).join('')}</tr>`).join('');
-  const vbc = NV.viTriBaoCao(), bcr = vbc ? NV.tomTatBaoCao(m, ds).map(x => `<p>- ${esc(vbc.ten)} (Từ ${dm(x.tu)} - ${dm(x.den)}/${pd(x.den).getFullYear()}): ${esc(x.ids.map(id => NV.tenNgan(id)).join(', '))}</p>`).join('') : '';
-  // 2.15.0: ghi chú nghỉ phép in trên phần CBVC làm ngày, chỉ những ngày có người nghỉ.
-  const gcr = ds.filter(n => gc[n]).map(n => `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}</td><td style="text-align:left">${esc(gc[n])}</td></tr>`).join('');
+  // 2.23.3: như mẫu lịch Tết: dưới "* CBVC LÀM NGÀY:" ghi nghỉ phép theo khoảng ngày, rồi trực báo cáo, rồi bảng việc.
+  const vbc = NV.viTriBaoCao(), dong = t => `<p style="margin:2px 0">- ${esc(t)}</p>`;
+  const bcr = NV.nghiTheoKhoang(NV.nghiDaNap()).map(x => dong(NV.dongNghi(x))).join('')
+    + (vbc ? NV.tomTatBaoCao(m, ds).map(x => dong(`${vbc.ten} (Từ ${NV.khoangNgay(x.tu, x.den)}): ${x.ids.map(id => NV.tenNghi(id)).join(', ')}`)).join('') : '');
   const w = window.open('', '_blank'); if (!w) return toast('Trình duyệt chặn cửa sổ in');
   const nam = s => pd(s).getFullYear();
   w.document.write(`<!doctype html><meta charset="utf-8"><title>Lịch trực ${dm(ky.tu_ngay)}-${dm(ky.den_ngay)}</title><style>
@@ -406,7 +407,6 @@ function inLich(ky, m, gc = {}) {
   <div class="t"><div>CÔNG TY TNHH MTV CAO SU DẦU TIẾNG<br>BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG</div><div>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM<br>Độc lập - Tự do - Hạnh phúc</div></div>
   <h2>LỊCH TRỰC TUẦN BỆNH VIỆN TỪ NGÀY ${dm(ky.tu_ngay)}/${nam(ky.tu_ngay)} ĐẾN NGÀY ${dm(ky.den_ngay)}/${nam(ky.den_ngay)}</h2>
   <table><tr><th>Thứ</th><th>Ngày</th>${cols.map(v => `<th>${esc(v.ten)}${v.nhan_o ? `<br><span style="font-weight:400">${esc(v.nhan_o.join(' / '))}</span>` : ''}</th>`).join('')}</tr>${rows}</table>
-  ${gcr ? `<p><b>* GHI CHÚ:</b></p><table style="width:60%"><tr><th>Thứ</th><th>Ngày</th><th>Nội dung</th></tr>${gcr}</table>` : ''}
   <p><b>* CBVC LÀM NGÀY:</b></p>${bcr}<table style="width:60%"><tr><th>Thứ</th><th>Ngày</th>${cb.map(v => `<th>${esc(v.ten)}</th>`).join('')}</tr>${cbr}</table>
   <div class="t" style="margin-top:20px;justify-content:flex-end"><div>TP. Hồ Chí Minh, ngày ... tháng ... năm ${nam(ky.tu_ngay)}<br>GIÁM ĐỐC</div></div>
   <script>setTimeout(()=>print(),300)<\/script>`);
