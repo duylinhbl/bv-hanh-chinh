@@ -42,6 +42,11 @@
     if (!ma || !S.kiem.co) return null;
     const k = S.kh[ma];
     if (!k || !k.hoat_dong) return `Ký hiệu ${ma} không có trong danh mục`;
+    if (k.la_phep_nam) {
+      const loai = (S.ngay.find((x) => x.ngay === ngay) || {}).loai;
+      const ten = { t7: "thứ 7", cn: "chủ nhật", le: "ngày lễ" }[loai];
+      if (ten) return `Ngày ${ngayThang(ngay)} là ${ten}, không chấm được ${ma}`;
+    }
     const K = S.kiem, caNgay = K.ca[nguoi.id + "|" + ngay];
     if (caNgay && caNgay.includes(ma)) return null;
     if (!k.dung_chung && !K.khRieng.has(ma)) return `${S.khoa.ten} không dùng ký hiệu ${ma}`;
@@ -221,7 +226,8 @@
   }
   function abcNguoi(S, nguoi, t = tongNguoi(S, nguoi)) {
     const a = S.abc[nguoi.id] || {}, ch = a.ch == null ? +S.ts.diem_chap_hanh : +a.ch, cm = a.cm == null ? +S.ts.diem_chuyen_mon : +a.cm;
-    const maxCC = +S.ts.diem_chuyen_can, chuyenCan = nguoi.nhom_cong === "tai_xe" ? maxCC : Math.min(maxCC, Math.round(t.cong * 10) / 10);
+    const maxCC = +S.ts.diem_chuyen_can, coTruc = t.p24 + t.p12 + t.nv > 0;
+    const chuyenCan = nguoi.nhom_cong === "tai_xe" || coTruc ? maxCC : Math.min(maxCC, Math.round(t.cong * 10) / 10);
     const nhom = S.nhomMa[nguoi.nhom_cong] || { so_ngay_tuan: 7 };
     const khongXep = t.vang >= +S.ts.ngay_vang_khong_xep_loai;
     const tong = ch == null || cm == null ? null : Math.min(100, Math.round((ch + cm + chuyenCan) * 10) / 10);

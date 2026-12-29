@@ -14,13 +14,14 @@ export async function moVatTu(khoaId) {
   const r = await sb().rpc('vat_tu_mo');
   if (!r.error && r.data) {
     const d = r.data;
-    return { ky: d.ky || null, don: d.don || null, dong: (d.dong || []).map(dongDon), gia: soHoa(d.gia),
+    // 2.23.1: khoaId = khoa lập vật tư máy chủ trả về (quyền ghi khoa, ví dụ Quỳnh Anh lập cho khoa Dược).
+    return { khoaId: d.khoa_id || khoaId || null, ky: d.ky || null, don: d.don || null, dong: (d.dong || []).map(dongDon), gia: soHoa(d.gia),
       toKhoa: d.to_khoa || null, hanMuc: soHoa(d.han_muc) };
   }
   if (r.error && !thieuHam(r.error)) throw r.error;
   const ks = lay(await sb().from('vpp_ky').select('*').order('thang', { ascending: false }).limit(24)) || [];
   const ky = ks.find(x => x.trang_thai === 'mo') || ks[0] || null;
-  const kq = { ky, don: null, dong: [], gia: {}, toKhoa: null, hanMuc: {} };
+  const kq = { khoaId: khoaId || null, ky, don: null, dong: [], gia: {}, toKhoa: null, hanMuc: {} };
   if (!ky || !khoaId) return kq;
   const nam = new Date(ky.thang).getFullYear();
   const [d, bg, vk, hm] = await Promise.all([

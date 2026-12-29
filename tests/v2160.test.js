@@ -61,9 +61,10 @@ const BANG = () => ({ bang: { id: 'b1', thang: '2026-10-01', den: '2026-10-31', 
   console.log('Xét ABC');
   // 2.17.0: chuyên cần = số công tháng, tối đa 30 (QĐ 440, "23 công là 23 điểm"); tài xế luôn 30; tổng tối đa 100.
   const a1 = NV.abcNguoi(S, n('loc')), c1 = NV.tongNguoi(S, n('loc')).cong;
-  kiem(a1.chuyenCan === Math.min(30, c1) && a1.tong === 70 + a1.chuyenCan && a1.hang === 'A', 'chuyên cần = số công tháng (' + c1 + '), 20 + 50 + công, hạng A (6–7 ngày/tuần ≥ 93)');
+  // 2.23.1: người có ca trực trong tháng thì chuyên cần luôn 30 (Lộc, Diệu Anh trực 24 giờ).
+  kiem(a1.chuyenCan === 30 && a1.tong === 100 && a1.hang === 'A', 'người có ca trực: chuyên cần 30 (số công ' + c1 + '), 20 + 50 + 30, hạng A');
   const a2 = NV.abcNguoi(S, n('anh')), c2 = NV.tongNguoi(S, n('anh')).cong;
-  kiem(a2.tong === 58 + Math.min(30, c2) && a2.hang === (a2.tong >= 93 ? 'A' : a2.tong >= 89 ? 'B' : a2.tong >= 85 ? 'C' : a2.tong >= 81 ? 'KK' : 'Không xét'), 'khoa có trực: hạng theo ngưỡng 6–7 ngày (A 93, B 89, C 85, KK 81)');
+  kiem(a2.tong === 58 + 30 && a2.hang === (a2.tong >= 93 ? 'A' : a2.tong >= 89 ? 'B' : a2.tong >= 85 ? 'C' : a2.tong >= 81 ? 'KK' : 'Không xét'), 'khoa có trực: hạng theo ngưỡng 6–7 ngày (A 93, B 89, C 85, KK 81)');
   const a3 = NV.abcNguoi(S, n('om'));
   kiem(a3.chuyenCan === 0 && a3.hang === 'Không xét', 'nghỉ ốm 14 ngày: không công thì chuyên cần 0, không xét');
   kiem(NV.abcNguoi(S, n('tx')).chuyenCan === 30, 'tài xế: chuyên cần luôn 30');

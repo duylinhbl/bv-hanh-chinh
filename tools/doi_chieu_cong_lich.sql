@@ -52,7 +52,7 @@ select nguoi_id, ngay, string_agg(vi_tri || coalesce(' ô' || (thu_tu + 1), ''),
 create temp table _nghi as
 select distinct on (d.nguoi_nghi, g.ngay) d.nguoi_nghi nguoi_id, g.ngay, m.ky_hieu_ma kh
   from don_nghi d join dm_loai_nghi_ky_hieu m on m.loai_nghi_ma = d.loai_nghi_ma
-  join _ngay g on g.ngay between d.tu_ngay and d.den_ngay
+  join _ngay g on g.ngay between d.tu_ngay and d.den_ngay and g.lam   -- 2.23.1: phép chỉ thứ 2 đến thứ 6
  where d.trang_thai = 'da_duyet' order by d.nguoi_nghi, g.ngay, d.tao_luc desc;
 
 -- Mong đợi theo lịch: mọi ngày trong tháng có ca, có nghỉ, hoặc là ngày bù.

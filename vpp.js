@@ -95,6 +95,7 @@
     if (!r.error && r.data) {
       const d2 = r.data;
       return {
+        khoaId: d2.khoa_id || khoaId || null,
         ky: d2.ky || null,
         don: d2.don || null,
         dong: (d2.dong || []).map(dongDon),
@@ -106,7 +107,7 @@
     if (r.error && !thieuHam(r.error)) throw r.error;
     const ks = lay(await mayChu().from("vpp_ky").select("*").order("thang", { ascending: false }).limit(24)) || [];
     const ky = ks.find((x) => x.trang_thai === "mo") || ks[0] || null;
-    const kq = { ky, don: null, dong: [], gia: {}, toKhoa: null, hanMuc: {} };
+    const kq = { khoaId: khoaId || null, ky, don: null, dong: [], gia: {}, toKhoa: null, hanMuc: {} };
     if (!ky || !khoaId) return kq;
     const nam = new Date(ky.thang).getFullYear();
     const [d, bg2, vk, hm] = await Promise.all([
@@ -238,7 +239,7 @@
   var duocNopDon = (me = toi()) => coQuyen("quan_tri", me) || coQuyen("lap_don_vat_tu", me);
   var kyMo = (ky) => !!ky && ky.trang_thai === "mo";
   var suaDuoc = (ky, don2) => kyMo(ky) && !!don2 && ["nhap", "tra_lai"].includes(don2.trang_thai);
-  var S = { ky: null, don: null, dong: [], hanMuc: {}, gia: {}, toKhoa: null };
+  var S = { khoaId: null, ky: null, don: null, dong: [], hanMuc: {}, gia: {}, toKhoa: null };
   var don = () => S;
   var nghe = { veLai: () => {
   }, bao: () => {
@@ -258,7 +259,7 @@
   var tongCaDon = () => tongDon(S.dong);
   async function bacDon() {
     if (S.don) return S.don;
-    S.don = await taoDon(S.ky.id, toi().khoa_phong_id);
+    S.don = await taoDon(S.ky.id, S.khoaId || toi().khoa_phong_id);
     return S.don;
   }
   var dangThem = {};

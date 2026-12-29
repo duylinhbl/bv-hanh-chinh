@@ -95,12 +95,14 @@ export function lamThemNguoi(S, nguoi) {
 }
 
 // ---------- Xét ABC tháng (QĐ 440) ----------
-// Chuyên cần = số công tháng (tối đa 30, tài xế luôn 30); vắng chế độ/không lương từ ngưỡng thì không xét; tổng tối đa 100.
+// Chuyên cần = số công tháng (tối đa 30); tài xế và người có ca trực trong tháng luôn 30; vắng chế độ/không lương từ ngưỡng thì không xét; tổng tối đa 100.
 export function abcNguoi(S, nguoi, t = tongNguoi(S, nguoi)) {
   // 2.17.0: chưa chấm thì để sẵn điểm tối đa (thực hiện nhiệm vụ 20, hoàn thành nhiệm vụ 50); người chấm sửa tay để trừ.
   const a = S.abc[nguoi.id] || {}, ch = a.ch == null ? +S.ts.diem_chap_hanh : +a.ch, cm = a.cm == null ? +S.ts.diem_chuyen_mon : +a.cm;
   // Điều 6 (QĐ 440, anh Linh 23/12): chuyên cần = số công tháng, tối đa 30; tài xế luôn 30.
-  const maxCC = +S.ts.diem_chuyen_can, chuyenCan = nguoi.nhom_cong === 'tai_xe' ? maxCC : Math.min(maxCC, Math.round(t.cong * 10) / 10);
+  // 2.23.1 (anh Linh 29/12): ai có ca trực trong tháng (phiên 24 giờ, 12 giờ hoặc ngoại viện theo lịch trực) cũng luôn 30.
+  const maxCC = +S.ts.diem_chuyen_can, coTruc = t.p24 + t.p12 + t.nv > 0;
+  const chuyenCan = nguoi.nhom_cong === 'tai_xe' || coTruc ? maxCC : Math.min(maxCC, Math.round(t.cong * 10) / 10);
   const nhom = S.nhomMa[nguoi.nhom_cong] || { so_ngay_tuan: 7 };
   const khongXep = t.vang >= +S.ts.ngay_vang_khong_xep_loai;
   const tong = ch == null || cm == null ? null : Math.min(100, Math.round((ch + cm + chuyenCan) * 10) / 10);

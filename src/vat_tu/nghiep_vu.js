@@ -52,7 +52,7 @@ export const suaDuoc = (ky, don) => kyMo(ky) && !!don && ['nhap', 'tra_lai'].inc
 
 // ================================================================ đơn của khoa tôi
 // Trạng thái màn khoa. Giao diện đọc qua don(), không tự sửa.
-const S = { ky: null, don: null, dong: [], hanMuc: {}, gia: {}, toKhoa: null };
+const S = { khoaId: null, ky: null, don: null, dong: [], hanMuc: {}, gia: {}, toKhoa: null };
 export const don = () => S;
 let nghe = { veLai: () => {}, bao: () => {} };
 export const datNghe = n => { nghe = { ...nghe, ...n }; };
@@ -70,7 +70,7 @@ export const tongCaDon = () => tongDon(S.dong);
 
 async function bacDon() {               // tạo đơn nếu chưa có
   if (S.don) return S.don;
-  S.don = await DL.taoDon(S.ky.id, toi().khoa_phong_id);
+  S.don = await DL.taoDon(S.ky.id, S.khoaId || toi().khoa_phong_id);
   return S.don;
 }
 

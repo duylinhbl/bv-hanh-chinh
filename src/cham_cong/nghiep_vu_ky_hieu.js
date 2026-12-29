@@ -1,6 +1,6 @@
 // LỚP NGHIỆP VỤ — Kiểm ký hiệu chấm công theo khoa/phòng và lịch trực (2.21.0).
 // Cùng luật, cùng câu báo với hàm máy chủ ky_hieu_loi; máy chủ vẫn kiểm lại khi ghi. Không đụng màn hình.
-// Luật: ký hiệu đúng ca của người đó trên lịch ngày đó luôn được; còn lại phải là ký hiệu chung hoặc ký hiệu riêng của khoa/phòng,
+// Luật: nghỉ phép chỉ thứ 2 đến thứ 6 (2.23.1); ký hiệu đúng ca của người đó trên lịch ngày đó luôn được; còn lại phải là ký hiệu chung hoặc ký hiệu riêng của khoa/phòng,
 // thêm: T, I, TC, TP phải có đúng ca đó trên lịch; B, B1/2, BX phải có ca có bù trong tháng (hoặc ngày cuối tháng trước), không thuộc nhóm trực không bù.
 import * as DL from './du_lieu.js';
 
@@ -22,6 +22,9 @@ export function loiKyHieu(S, nguoi, ngay, ma) {
   if (!ma || !S.kiem.co) return null;
   const k = S.kh[ma];
   if (!k || !k.hoat_dong) return `Ký hiệu ${ma} không có trong danh mục`;
+  // 2.23.1 (anh Linh 29/12): nghỉ phép chỉ chấm thứ 2 đến thứ 6, không chấm thứ 7, chủ nhật, ngày lễ. Cùng câu máy chủ ky_hieu_loi.
+  if (k.la_phep_nam) { const loai = (S.ngay.find(x => x.ngay === ngay) || {}).loai; const ten = { t7: 'thứ 7', cn: 'chủ nhật', le: 'ngày lễ' }[loai];
+    if (ten) return `Ngày ${ngayThang(ngay)} là ${ten}, không chấm được ${ma}`; }
   const K = S.kiem, caNgay = K.ca[nguoi.id + '|' + ngay];
   if (caNgay && caNgay.includes(ma)) return null;
   if (!k.dung_chung && !K.khRieng.has(ma)) return `${S.khoa.ten} không dùng ký hiệu ${ma}`;
