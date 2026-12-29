@@ -31,7 +31,7 @@ const http1 = dir => { const s = http.createServer((q, r) => { let f = decodeURI
           const g2 = await p.evaluate(() => GOI);
           { const o = await p.$$eval('.ds-tick label.o-tick', l => l.map(x => x.getBoundingClientRect().height)); await p.click('#rt'); const an = await p.$eval('#kwrap', x => x.hidden && getComputedStyle(x).display === 'none'); await p.click('#rt');
             kiem(o.length === 1 && o[0] >= 44 && an && !(await p.$('#timk')), `${vai}: form Lịch công tác: khoa/phòng là ô tick cao ≥44px, tick Toàn viện ẩn danh sách khoa` + ` (${o.join(',')}/${an})`); }
-          kiem(loi.length === 0 && await p.$('#nd2') && g2.filter(x => x === 'rpc:lich_ct_form').length === 1 && !g2.includes('rpc:ds_khoa'), `${vai}: form Lịch công tác mở bằng 1 lượt lich_ct_form, mở lại không hỏi nữa` + (loi.length ? ': ' + loi.join(' | ') : ''));
+          kiem(loi.length === 0 && await p.$('#nd2') && g2.filter(x => x === 'rpc:lich_ct_form').length === 1 && !g2.includes('rpc:ds_khoa'), `${vai}: form Lịch công tác mở bằng 1 lượt lich_ct_form, mở lại không hỏi nữa` + (loi.length ? ': ' + loi.join(' | ') : '') + (g2.filter(x => x === 'rpc:lich_ct_form').length === 1 ? '' : ' — gọi: ' + g2.filter(x => /lich_ct|ds_khoa|duoc/.test(x)).join(',')));
         }
         if (t === 'lt' && gop) { await p.click('#moiky').catch(() => {}); await p.waitForSelector('#tu', { timeout: 3000 }).catch(() => {});
           kiem(loi.length === 0 && !!(await p.$('#tu')), `${vai}: Lịch trực bấm "Tạo kỳ lịch mới" mở được form`); await p.goto('https://app.test/#lt'); await p.waitForTimeout(1200); }
