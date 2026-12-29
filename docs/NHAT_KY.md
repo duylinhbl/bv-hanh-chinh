@@ -9,7 +9,7 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - **Người ngoài danh sách:** ô CBVC làm ngày chọn "Người ngoài danh sách…" rồi gõ họ tên (người thuê ngoài), tối đa 40 ký tự, không tính công. Lưu ở bảng lich_truc_ngoai qua luu_lich_truc, đọc qua lich_truc_phu.
 - **Trực báo cáo:** vị trí mới, xếp ở thẻ Trực báo cáo theo khoảng ngày (tối đa 3 người), thẻ ngày hiện tên; bản in có dòng "Trực báo cáo (Từ … - …): …" trên bảng CBVC làm ngày. Không ra ký hiệu công; giờ trực báo cáo chấm ở Làm thêm giờ (lễ x3 như cũ).
 - **Công ngày lễ:** Viện phí, Tiêm ngừa ngày lễ tính công lễ (X lễ 3), không lấy số công riêng thứ 7, chủ nhật.
-- Chép kỳ trước: không chép trực báo cáo, người ngoài danh sách; CBVC chỉ chép sang thứ 7, chủ nhật, lễ. tools/doi_chieu_cong_lich.sql bỏ trực báo cáo.
+- Ràng buộc nhóm vị trí trực nhận thêm bao_cao. Chép kỳ trước: không chép trực báo cáo, người ngoài danh sách; CBVC chỉ chép sang thứ 7, chủ nhật, lễ. tools/doi_chieu_cong_lich.sql bỏ trực báo cáo.
 
 **Máy chủ:** sao lưu; chạy thử `supabase/sql/2.23.2_lam_ngay_le_tet.sql` + kiem_thu trong một giao dịch rồi ROLLBACK (cần "2.23.2 Phần 6: đạt"); chạy thật `psql -1 -v ON_ERROR_STOP=1 -f`; kiem_thu; tools/ra_quyen.sql = 0; đối chiếu bảng công với lịch trực.
 Quay lại: khối HOÀN TÁC cuối tệp SQL; app đưa main về 2.23.1 (9ce0279).

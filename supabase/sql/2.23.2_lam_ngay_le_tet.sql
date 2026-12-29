@@ -16,6 +16,9 @@ begin
   if exists (select 1 from vi_tri_truc where ma in ('tuoi_cay', 'phat_thuoc', 'hap_say', 'truc_bao_cao') or ten in ('Tưới cây', 'Phát thuốc', 'Hấp sấy', 'Trực báo cáo'))
     then raise exception 'Đã có vị trí Tưới cây, Phát thuốc, Hấp sấy hoặc Trực báo cáo. Dừng lại'; end if;
   if exists (select 1 from vi_tri_truc where nhom not in ('truc', 'cbvc')) then raise exception 'Có vị trí thuộc nhóm khác truc, cbvc. Dừng lại để rà'; end if;
+  if (select count(*) from pg_constraint where conrelid = 'public.vi_tri_truc'::regclass and contype = 'c' and conname = 'vi_tri_truc_nhom_check'
+        and pg_get_constraintdef(oid) = $s$CHECK ((nhom = ANY (ARRAY['truc'::text, 'cbvc'::text])))$s$) <> 1
+    then raise exception 'Ràng buộc nhóm vị trí trực khác bản đã rà (truc, cbvc). Dừng lại'; end if;
   if (select count(*) from vi_tri_truc where nhom = 'cbvc') <> 3 then raise exception 'Số vị trí CBVC làm ngày khác 3 (Giặt đồ, Viện phí, Tiêm ngừa). Dừng lại'; end if;
   if position($s$case extract(isodow from l.ngay) when 6 then q.cong_rieng_t7 when 7 then q.cong_rieng_cn end cong_rieng,$s$
        in pg_get_functiondef('public.tinh_bang_cong(uuid)'::regprocedure)) = 0 then raise exception 'tinh_bang_cong khác bản đã rà (công riêng). Dừng lại'; end if;
@@ -47,6 +50,8 @@ begin
 end $t$;
 
 -- ===== Phần 2: vị trí mới =====
+alter table public.vi_tri_truc drop constraint vi_tri_truc_nhom_check;
+alter table public.vi_tri_truc add constraint vi_tri_truc_nhom_check check (nhom in ('truc', 'cbvc', 'bao_cao'));
 insert into public.vi_tri_truc(id, ma, ten, so_nguoi, nhom, chi_cuoi_tuan, goi_y_khoa)
   select (select max(id) from vi_tri_truc) + v.i, v.ma, v.ten, v.so, v.nhom, v.cb, '{}'
     from (values (1, 'tuoi_cay', 'Tưới cây', 1, 'cbvc', true), (2, 'phat_thuoc', 'Phát thuốc', 1, 'cbvc', true),
@@ -203,5 +208,7 @@ end $t$;
 -- delete from public.lich_truc where vi_tri_id in (select id from public.vi_tri_truc where ma in ('tuoi_cay', 'phat_thuoc', 'hap_say', 'truc_bao_cao'));
 -- delete from public.dm_ca_cong where vi_tri_id in (select id from public.vi_tri_truc where ma in ('tuoi_cay', 'phat_thuoc', 'hap_say', 'truc_bao_cao'));
 -- delete from public.vi_tri_truc where ma in ('tuoi_cay', 'phat_thuoc', 'hap_say', 'truc_bao_cao');
+-- alter table public.vi_tri_truc drop constraint vi_tri_truc_nhom_check;
+-- alter table public.vi_tri_truc add constraint vi_tri_truc_nhom_check check (nhom = any (array['truc'::text, 'cbvc'::text]));
 -- do $r$ declare r record; begin for r in select id from public.bang_cong where thang = date '2026-12-01' and trang_thai = 'dang_cham' loop perform public.tinh_bang_cong(r.id); end loop; end $r$;
 -- drop table public.sao_luu_ham_2232;
