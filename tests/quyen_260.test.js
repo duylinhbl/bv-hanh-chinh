@@ -23,7 +23,7 @@ const boChu = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm
   kiem(VN.quyen(v, { id: 'z', quyen: ['quan_tri'] }).xoa && !VN.quyen(v, { id: 'z', quyen: ['toan_vien'] }).xoa && VN.quyen(v, { id: 'z', quyen: ['toan_vien'] }).laGiao, 'việc: quản trị xoá được, điều hành toàn viện xem như người giao');
   const p = me => TN.quyenPhat(me);
   kiem(p({ quyen: ['toan_vien'] }).pv === 'toan_vien' && p({ quyen: ['quan_ly_khoa'], khoa_phong_id: 'k' }).pv === 'khoa' && p({ quyen: ['quan_ly_khoa'] }).pv === 'khong'
-    && p({ quyen: [], khoa_phat: true }).pv === 'toan_vien' && !p({ quyen: [] }).phat && p({ quyen: ['quan_ly_khoa'] }).tuPhat, 'phát thông báo: toàn viện, trong khoa, khoa được phát tin, tự phát');
+    && p({ quyen: ['phat_tb_toan_vien'] }).pv === 'toan_vien' && p({ quyen: [], khoa_phat: true }).pv === 'khong' && p({ quyen: ['phat_tb_dd_truong'] }).pv === 'dd_truong' && !p({ quyen: [] }).phat && p({ quyen: ['quan_ly_khoa'] }).tuPhat, 'phát thông báo: toàn viện, trong khoa, quyền riêng (không theo cờ khoa), điều dưỡng trưởng, tự phát');
   kiem(TN.xoaDuoc({ nguoi_phat: 'x' }, { id: 'z', quyen: ['quan_tri'] }) && !TN.xoaDuoc({ nguoi_phat: 'x' }, { id: 'z', quyen: ['toan_vien'] }), 'xoá tin người khác: chỉ quản trị');
 
   console.log('Không còn đọc cột quyền cũ');

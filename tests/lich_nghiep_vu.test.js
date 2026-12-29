@@ -124,7 +124,7 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   sb = sbGia({ 'rpc:lich_ct_mo': { data: { quyen: true, ev: [{ id: 'e1', ngay: '2026-12-11', nguoi_tao: 'u1' }, { id: 'e2', ngay: '2026-12-11', huy: true }], tp: [{ lich_id: 'e1', nguoi_id: 'u1' }], tk: [{ lich_id: 'e1', khoa_id: 'kb' }] } } }); MC.datMayChu(sb);
   const t = await CT.moThang(2026, 11);
   kiem(sb.goi.length === 1 && t.quyen && t.emap.e1.tp[0] === 'u1' && t.emap.e1.khoa[0] === 'kb' && t.co['2026-12-11'] === 1, 'mở tháng: 1 lượt hỏi; danh bạ lấy trên máy; lịch hủy không tính chấm');
-  kiem(CT.tenNguoi('u1') === 'Bùi Lê Duy Linh' && CT.duocSuaXoa(t.emap.e1, { id: 'u1' }) && !CT.duocSuaXoa(t.emap.e1, { id: 'u2' }) && CT.duocSuaXoa(t.emap.e1, { id: 'u2', laQT: true }), 'chỉ người tạo hoặc quản trị được sửa/xóa');
+  kiem(CT.tenNguoi('u1') === 'Bùi Lê Duy Linh' && CT.duocSuaXoa(t.emap.e1, { quyen: true }) && !CT.duocSuaXoa(t.emap.e1, { id: 'u1', laQT: true }), '2.23.0: chỉ người có quyền Lịch công tác được sửa/xóa, quản trị không tự có');
   sb = sbGia({ 'rpc:lich_ct_form': { data: { khoa: [{ id: 'kb', ten: 'KHOA KHÁM BỆNH' }], nguoi: PL, lanh_dao: [{ khoa_id: 'kb', ho_ten: 'BS A' }] } } }); MC.datMayChu(sb);
   const F1 = await CT.moForm(), F2 = await CT.moForm();
   kiem(sb.goi.length === 1 && F1.PL.length === 2 && F2.khoa[0].al.includes('kb') && CT.lanhDaoKhoa(F1.LD, 'kb') === 'BS A', 'mở form: 1 lượt lich_ct_form, mở lại trong 10 phút không hỏi nữa');

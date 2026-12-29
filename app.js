@@ -94,7 +94,7 @@ var BVNV = (() => {
     lay(await mayChu().rpc("doi_mat_khau_xong"));
   }
   var khoiDong = () => mayChu().rpc("khoi_dong");
-  var hoSoTheoTaiKhoan = (authId) => mayChu().from("nguoi_dung").select("*,khoa_phong(duoc_phat_thong_bao)").eq("auth_id", authId).maybeSingle();
+  var hoSoTheoTaiKhoan = (authId) => mayChu().from("nguoi_dung").select("*").eq("auth_id", authId).maybeSingle();
   var dsDanhBa = async () => lay(await mayChu().from("danh_ba").select("id,ho_ten,chuc_vu").order("ho_ten")) || [];
   var demVanBanDen = async () => lay(await mayChu().rpc("van_ban_den_dem"));
   async function demChuaDoc(nguoiId) {
@@ -507,7 +507,7 @@ const HIEU_UNG=(()=>{
 })();
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='2.22.2';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='2.23.0';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 // v221: khung app tách 3 lớp. Tệp này là GIAO DIỆN khung; luật + máy chủ ở src/khung/nghiep_vu.js → du_lieu.js,
 // đóng gói thành biến BVNV ngay trước tệp này trong app.js (tools/thu_gon.sh). Ở đây không có kết nối máy chủ.
 const NV=BVNV;NV.ketNoi(BV);
@@ -1020,11 +1020,9 @@ function diDen(u){
   if(vv){vv.addEventListener('resize',hoan); vv.addEventListener('scroll',hoan)}
 })();
 if('serviceWorker'in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.tin)coTinMoi();if(e.data&&e.data.dongbo&&me)dongBoPush(true);if(e.data&&e.data.di&&me)diDen(e.data.di)});
-// Quyền phát tin tính từ hồ sơ (kèm cờ của khoa) — máy chủ vẫn tự kiểm bằng pham_vi_phat()/tu_phat_duoc()
-// khi ghi tin, ở đây chỉ để vẽ nút (v210).
+// Hồ sơ người đăng nhập. 2.23.0: quyền phát tin theo danh sách quyền (me.quyen), không còn theo cờ của khoa.
 function apDung(data){
-  me={...data};const kp=me.khoa_phong;delete me.khoa_phong;
-  me.khoa_phat=!!(kp&&kp.duoc_phat_thong_bao);   // luật quyền phát ở src/thong_bao/nghiep_vu.js (quyenPhat)
+  me={...data};delete me.khoa_phong;
 }
 /* v211 — mở app (nhật ký thật 11/12: v210 vẫn chờ 3 lượt nối đuôi, 1,3–3 giây):
    1. Có bản lưu của đúng người này trên máy → vẽ màn Việc NGAY, chưa chờ mạng.

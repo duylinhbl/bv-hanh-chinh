@@ -1,7 +1,7 @@
 // LỚP GIAO DIỆN — Lịch trực. Chỉ vẽ và bắt thao tác; mọi luật và dữ liệu đi qua nghiep_vu.js.
 import * as NV from './nghiep_vu.js';
 import * as NVK from './nghiep_vu_kiem.js';
-import { $, $$, esc, toast, hop, khung, baoLoi, moMan, quayLai as lui } from '../chung/khung.js';
+import { $, $$, esc, toast, hop, khung, baoLoi, veLoi, moMan, quayLai as lui } from '../chung/khung.js';
 import { TH, pd, dm, homNay, add } from '../chung/ngay.js';
 
 const thuNgay = n => `${TH[pd(n).getDay()]} ${dm(n)}`;
@@ -14,6 +14,7 @@ async function ve() {
   khung().innerHTML = 'Đang tải…';
   try {
     const s = S = await NV.moManHinh(), vtn = NV.danhBa().tenViTri;
+    if (!khung()) return;
     khung().innerHTML = donNghiHtml(s) + doiHtml(s, vtn) + `<div class="luoi l2"><div class="card"><h3>Ca trực sắp tới</h3>${s.caCuaToi.map(r => `<div class="row" style="justify-content:space-between;padding:4px 0"><b>${thuNgay(r.ngay)}</b><span>${esc(NV.moTaCa(r.vi_tri_id, r.thu_tu))} ${r.ngay > s.hom ? `<button class="sec" style="padding:4px 10px;font-size:13px" data-dt="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}"><i class="ic" data-i="lam-moi"></i> Đổi trực</button>` : ''}</span></div>`).join('') || '<p class="mut">Chưa có ca nào được công bố.</p>'}</div>
     <div class="card"><h3>Lịch trực toàn viện</h3>${s.ky.map(k => `<div class="row" style="justify-content:space-between;padding:6px 0"><span>${dm(k.tu_ngay)} – ${dm(k.den_ngay)} ${nutKy(k)}</span><span><button class="sec" data-xem="${k.id}"><i class="ic" data-i="xem"></i> Xem</button> ${s.duocXep ? `<button data-sua="${k.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ''} ${s.laQT ? `<button class="dng" data-xoa="${k.id}"><i class="ic" data-i="xoa"></i> Xóa</button>` : ''}</span></div>`).join('') || '<p class="mut">Chưa có kỳ lịch.</p>'}
     ${s.duocXep ? '<button class="full" id="moiky"><i class="ic" data-i="lich"></i> Tạo kỳ lịch mới</button>' : ''}
@@ -29,7 +30,7 @@ async function ve() {
     if ($('#moiky')) $('#moiky').onclick = () => moMan(() => kyMoi(s.ky));
     if ($('#nhomtua')) $('#nhomtua').onclick = () => moMan(() => manNhom());
     if ($('#nghiphep')) $('#nghiphep').onclick = () => moMan(() => formDonNghi(s));
-  } catch (e) { khung().innerHTML = baoLoi(e); }
+  } catch (e) { veLoi(e); }
 }
 
 /* ---------- Nhóm tua trực ----------
@@ -38,6 +39,7 @@ async function manNhom() {
   khung().innerHTML = 'Đang tải…';
   try {
     const g = await NV.moNhom(), vtn = NV.danhBa().tenViTri;
+    if (!khung()) return;
     if (!g.viTri.length) { khung().innerHTML = `${quayLai}<div class="card" style="margin-top:10px"><p class="mut">Không có vị trí trực nào thuộc khoa này.</p></div>`; $('#lui').onclick = lui; return; }
     khung().innerHTML = `${quayLai}
     <div class="card" style="margin-top:10px"><h3>Nhóm tua trực</h3></div>
@@ -59,7 +61,7 @@ async function manNhom() {
         [['Quay lại', 'sec', false], ['Xóa', 'dng', true]])) return;
       try { await NV.xoaNhom(n.id); toast('Đã xóa nhóm'); manNhom(); } catch (e) { toast(e.message); }
     });
-  } catch (e) { khung().innerHTML = baoLoi(e); }
+  } catch (e) { veLoi(e); }
 }
 
 function formNhom(n, viTriId) {
@@ -251,7 +253,8 @@ function kyMoi(ds) {
 async function soan(ky) {
   khung().innerHTML = 'Đang tải…';
   let m, m0, gc;
-  try { [m, gc] = await Promise.all([NV.moKy(ky), NV.nghiTrongKy(ky)]); } catch (e) { khung().innerHTML = baoLoi(e); return; }
+  try { [m, gc] = await Promise.all([NV.moKy(ky), NV.nghiTrongKy(ky)]); } catch (e) { veLoi(e); return; }
+  if (!khung()) return;
   m0 = { ...m };
   const C = NV.danhBa(), dsNgay = NV.days(ky.tu_ngay, ky.den_ngay);
   let tatca = false;
@@ -344,7 +347,8 @@ async function soan(ky) {
 // ---------- Xem (chỉ đọc) ----------
 async function xem(ky) {
   khung().innerHTML = 'Đang tải…';
-  let m, gc; try { [m, gc] = await Promise.all([NV.moKy(ky), NV.nghiTrongKy(ky)]); } catch (e) { khung().innerHTML = baoLoi(e); return; }
+  let m, gc; try { [m, gc] = await Promise.all([NV.moKy(ky), NV.nghiTrongKy(ky)]); } catch (e) { veLoi(e); return; }
+  if (!khung()) return;
   const C = NV.danhBa();
   khung().innerHTML = `${quayLai}<div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)}</h3><button class="sec" id="in"><i class="ic" data-i="in"></i> In / lưu PDF</button></div>` +
     NV.days(ky.tu_ngay, ky.den_ngay).map(n => `<div class="card"><h3>${thuNgay(n)}</h3>${C.VT.filter(v => v.nhom === 'truc').map(v => { const l = [0, 1, 2].map(i => [i, m[`${n}|${v.id}|${i}`]]).filter(([, id]) => id).map(([i, id]) => NV.nguoiTrongO(v.id, i, id)).join(', '); return l ? `<div class="row" style="justify-content:space-between"><span class="mut">${esc(v.ten)}</span><span>${esc(l)}</span></div>` : ''; }).join('')}${gc[n] ? `<div class="row" style="justify-content:space-between"><span class="mut">Ghi chú</span><span>${esc(gc[n])}</span></div>` : ''}</div>`).join('');

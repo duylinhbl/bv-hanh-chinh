@@ -2,6 +2,18 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.23.0 (29/12/2026)
+
+Anh Linh chốt 29/12: toàn viện chỉ anh và Thảo được thêm lịch công tác; phát thông báo chỉ còn 9 người.
+
+- **Lịch công tác:** quyền riêng "Lịch công tác" (them_lich_ct), chỉ cấp cho anh Linh và Thảo; Quản trị không tự có. Trước đây quyền ghi lịch đi chung quyền phát thông báo, 22 người thêm được (25 lịch đang có đều do anh và Thảo tạo). Người có quyền thêm, sửa, hủy, xóa được mọi lịch. Máy chủ chặn ở hàm lưu, hàm xóa và quy tắc xóa thẳng; nút Thêm lịch, Sửa, Xóa chỉ hiện cho người có quyền.
+- **Phát thông báo toàn viện:** bỏ cờ "được phát thông báo" của khoa (BGĐ, KHTH, TCHC, TCKT), thay bằng quyền riêng "Phát thông báo toàn viện" (phat_tb_toan_vien). Còn phát được: Bùi Minh Quốc, Trần Bích Nữ (Điều hành toàn viện theo chức danh), Bùi Lê Duy Linh, Lê Thanh Thảo, Lưu Văn Huy, Hà Huy Thành (phụ trách KHTH tới 31/12, bản 2.24.0 chuyển cho Võ Minh Hoàng), Trần Minh Nhật, Đinh Thị Thu Hiền. 13 người khác của 4 đơn vị bị gỡ. Ai tự phát, ai phải chờ duyệt: không đổi. Trưởng khoa vẫn gửi trong khoa mình như cũ.
+- **Kim Chi:** quyền "Phát thông báo điều dưỡng trưởng" (phat_tb_dd_truong): chỉ gửi điều dưỡng trưởng các khoa (toàn viện hoặc khoa chọn), không có ô "Toàn bộ nhân viên". Tin ghi chi_dd_truong nên lúc được duyệt vẫn gửi đúng người.
+- **Lỗi nhẹ L1 (loi_app 26/12):** Lịch trực, Lịch công tác không vẽ khi người dùng đã rời màn trong lúc chờ mạng.
+
+Máy chủ: sao lưu, chạy thử trong giao dịch (kèm kiem_thu) rồi ROLLBACK, `psql -1 -v ON_ERROR_STOP=1 -f supabase/sql/2.23.0_quyen_lich_thong_bao.sql`, kiem_thu, đối chiếu bảng công với lịch trực, rồi đẩy app.
+Quay lại: chạy khối HOÀN TÁC cuối tệp SQL; app đưa main về 2.22.2 (6a07ede).
+
 ## 2.22.2 (28/12/2026)
 
 Lỗi: màn Trực không còn nút Nghỉ phép và danh sách đơn nghỉ chờ duyệt, với mọi người, từ bản 2.18.1 (23/12). Từ đó không ai lập hay duyệt được đơn nghỉ trên app (5 đơn lập 22–23/12 đều đã duyệt, 0 đơn chờ).

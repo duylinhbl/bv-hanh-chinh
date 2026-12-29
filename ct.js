@@ -55,7 +55,7 @@
       baoLui("lich_ct_mo", e);
     }
     const [q, r0] = await Promise.all([
-      sb().rpc("duoc_phat"),
+      sb().rpc("duoc_them_lich_ct"),
       sb().from("lich_cong_tac").select("*").gte("ngay", tu).lte("ngay", den).order("ngay").order("gio_bd")
     ]);
     const ev = lay(r0) || [], ids = ev.map((e) => e.id);
@@ -91,18 +91,6 @@
   // src/chung/phien.js
   var _toi = null;
   var toi = () => _toi || typeof window !== "undefined" && window.BVAPP && window.BVAPP.me || {};
-  var QUYEN_CU = {
-    quan_tri: (m) => m.la_quan_tri,
-    toan_vien: (m) => ["tchc", "bgd"].includes(m.vai_tro),
-    quan_ly_khoa: (m) => m.vai_tro === "truong_khoa",
-    xep_lich_truc: (m) => m.duoc_xep_lich,
-    quan_ly_vat_tu: (m) => m.vai_tro === "tchc",
-    lap_don_vat_tu: (m) => m.duoc_nop_don,
-    nhap_tai_chinh: (m) => m.nhap_tc,
-    xem_tai_chinh: (m) => ["tchc", "bgd"].includes(m.vai_tro),
-    gan_icd: (m) => m.vai_tro === "bgd"
-  };
-  var coQuyen = (ma, me = toi()) => !!me && (Array.isArray(me.quyen) ? me.quyen.includes(ma) : !!(QUYEN_CU[ma] && QUYEN_CU[ma](me)));
 
   // src/chung/ngay.js
   var TH_NGAN = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
@@ -289,7 +277,7 @@
     return co;
   };
   var tuanCua = (ngay) => Array.from({ length: 7 }, (_, i) => add(monday(ngay), i));
-  var duocSuaXoa = (e, t) => e.nguoi_tao === t.id || !!t.laQT;
+  var duocSuaXoa = (e, t) => !!(e && t && t.quyen);
   var TEN = {};
   var tenNguoi = (id) => (TEN[id] || {}).ho_ten || "?";
   var timTrongDanhBa = (q, boQua) => {
@@ -307,7 +295,7 @@
     const { tu, den } = khungThang(y, m), t = toi(), d = await lichTrongKhoang(tu, den);
     const ev = d.ev || [];
     const emap = Object.fromEntries(ev.map((e) => [e.id, { ...e, tp: d.tp[e.id] || [], khoa: d.tk[e.id] || [] }]));
-    return { tu, den, ev, tp: d.tp, emap, quyen: d.quyen || coQuyen("quan_tri", t), toiId: t.id, laQT: coQuyen("quan_tri", t), co: demTheoNgay(ev) };
+    return { tu, den, ev, tp: d.tp, emap, quyen: !!d.quyen, toiId: t.id, co: demTheoNgay(ev) };
   }
   var FORM = null;
   var FORM_LUC = 0;
@@ -356,6 +344,10 @@
   var hop = (tieu, dong, nut) => B().hop(tieu, dong, nut);
   var khung = () => document.querySelector("#nd");
   var baoLoi = (e) => '<p class="mut">Lỗi: ' + esc(e && e.message || e) + "</p>";
+  var veLoi = (e) => {
+    const k = khung();
+    if (k) k.innerHTML = baoLoi(e);
+  };
   var moMan = (f2) => {
     const a = B();
     return a && a.moMan ? a.moMan(f2) : f2();
@@ -380,11 +372,12 @@
     try {
       await dung();
     } catch (e) {
-      khung().innerHTML = baoLoi(e);
+      veLoi(e);
     }
   }
   async function dung() {
     const s = S = await moThang(view.y, view.m), hom = homNay();
+    if (!khung()) return;
     let grid = "";
     for (const d of luoi(s.tu, s.den)) {
       const x = pd(d), ngoai = x.getMonth() !== view.m, t = monday(chon) === monday(d);
@@ -398,7 +391,7 @@
     <div class="ct" id="ct-${e.id}" style="display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:8px">
       <div style="white-space:pre-wrap">${esc(e.noi_dung)}</div>${e.dia_diem ? `<div class="mut" style="white-space:pre-wrap"><i class="ic" data-i="vi-tri"></i> ${esc(e.dia_diem)}</div>` : ""}
       <div class="mut"><i class="ic" data-i="nguoi"></i> ${ps.length ? ps.map((i) => esc(tenNguoi(i))).join(", ") : "Chưa có thành phần"}</div>
-      ${duocSuaXoa(e, { id: s.toiId, laQT: s.laQT }) ? `<div class="row" style="margin-top:6px">${!e.huy ? `<button class="sec" data-sua="${e.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ""}<button class="sec dng" data-xoa="${e.id}" style="margin-left:6px"><i class="ic" data-i="xoa"></i> Xóa</button></div>` : ""}</div></div>`;
+      ${duocSuaXoa(e, { quyen: s.quyen }) ? `<div class="row" style="margin-top:6px">${!e.huy ? `<button class="sec" data-sua="${e.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ""}<button class="sec dng" data-xoa="${e.id}" style="margin-left:6px"><i class="ic" data-i="xoa"></i> Xóa</button></div>` : ""}</div></div>`;
     };
     khung().innerHTML = `<div class="ctwrap"><div class="ctl"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="sec" id="pv">‹</button><b>Tháng ${view.m + 1}/${view.y}</b><button class="sec" id="nx">›</button></div>
    <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px"><div class="mut">T2</div><div class="mut">T3</div><div class="mut">T4</div><div class="mut">T5</div><div class="mut">T6</div><div class="mut">T7</div><div class="mut">CN</div>${grid}</div></div><div id="ctdet" class="card ctdet"></div></div>
@@ -461,7 +454,7 @@
     bindAct(document);
   }
   var veLai = () => dung().catch((e) => {
-    khung().innerHTML = baoLoi(e);
+    veLoi(e);
   });
   function luoi(tu, den) {
     const r = [];
@@ -489,9 +482,10 @@
     try {
       F = await moForm();
     } catch (er) {
-      khung().innerHTML = baoLoi(er);
+      veLoi(er);
       return;
     }
+    if (!khung()) return;
     const { ks, PL, LD, khoa } = F;
     let amb = [], thieu = [], ghi = "";
     const sua = !!e;

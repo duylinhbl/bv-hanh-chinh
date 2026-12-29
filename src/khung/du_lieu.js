@@ -19,7 +19,7 @@ export async function doiMatKhau(matKhau) {
 // 1 lượt khoi_dong(): hồ sơ + việc của tôi + việc phối hợp + số tin chưa đọc. Lỗi thì trả {error} để lớp trên lùi.
 export const khoiDong = () => sb().rpc('khoi_dong');
 // Cách cũ (v210): hỏi hồ sơ theo tài khoản đăng nhập.
-export const hoSoTheoTaiKhoan = authId => sb().from('nguoi_dung').select('*,khoa_phong(duoc_phat_thong_bao)').eq('auth_id', authId).maybeSingle();
+export const hoSoTheoTaiKhoan = authId => sb().from('nguoi_dung').select('*').eq('auth_id', authId).maybeSingle();
 export const dsDanhBa = async () => lay(await sb().from('danh_ba').select('id,ho_ten,chuc_vu').order('ho_ten')) || [];
 // 2.20.0: số văn bản đến đang chờ người này (Mới nếu trình được, Chờ phê, Xem để biết chưa mở) cho nút ở đầu trang.
 export const demVanBanDen = async () => lay(await sb().rpc('van_ban_den_dem'));

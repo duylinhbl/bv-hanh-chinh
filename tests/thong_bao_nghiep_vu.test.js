@@ -12,7 +12,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
 
   console.log('Quyền phát tin');
   kiem(NV.quyenPhat({ vai_tro: 'nhan_vien' }).pv === 'khong' && !NV.quyenPhat({ vai_tro: 'nhan_vien' }).phat, 'nhân viên thường: không phát');
-  kiem(NV.quyenPhat({ vai_tro: 'nhan_vien', khoa_phat: true }).pv === 'toan_vien' && !NV.quyenPhat({ vai_tro: 'nhan_vien', khoa_phat: true }).tuPhat, 'nhân viên khoa được phát: soạn toàn viện nhưng phải trình duyệt');
+  kiem(NV.quyenPhat({ quyen: ['phat_tb_toan_vien'] }).pv === 'toan_vien' && !NV.quyenPhat({ quyen: ['phat_tb_toan_vien'] }).tuPhat && NV.quyenPhat({ vai_tro: 'nhan_vien', khoa_phat: true }).pv === 'khong', '2.23.0: quyền phát toàn viện riêng: soạn toàn viện nhưng phải trình duyệt; cờ khoa không còn cho phát');
   kiem(NV.quyenPhat({ vai_tro: 'truong_khoa', khoa_phong_id: 'k1' }).pv === 'khoa' && NV.quyenPhat({ vai_tro: 'truong_khoa', khoa_phong_id: 'k1' }).tuPhat, 'trưởng khoa: tự phát, chỉ trong khoa');
   kiem(NV.quyenPhat({ vai_tro: 'truong_khoa' }).pv === 'khong', 'trưởng khoa chưa gắn khoa: không phát');
   kiem(['bgd', 'tchc'].every(v => NV.quyenPhat({ vai_tro: v }).pv === 'toan_vien' && NV.quyenPhat({ vai_tro: v }).tuPhat) && NV.quyenPhat({ la_quan_tri: true, vai_tro: 'nhan_vien' }).tuPhat, 'BGĐ, TCHC, quản trị: tự phát toàn viện');

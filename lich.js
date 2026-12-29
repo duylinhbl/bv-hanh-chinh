@@ -583,6 +583,10 @@
   var hop = (tieu, dong, nut) => B().hop(tieu, dong, nut);
   var khung = () => document.querySelector("#nd");
   var baoLoi = (e) => '<p class="mut">Lỗi: ' + esc(e && e.message || e) + "</p>";
+  var veLoi = (e) => {
+    const k = khung();
+    if (k) k.innerHTML = baoLoi(e);
+  };
   var moMan = (f) => {
     const a = B();
     return a && a.moMan ? a.moMan(f) : f();
@@ -601,6 +605,7 @@
     khung().innerHTML = "Đang tải…";
     try {
       const s = S = await moManHinh2(), vtn = danhBa().tenViTri;
+      if (!khung()) return;
       khung().innerHTML = donNghiHtml(s) + doiHtml(s, vtn) + `<div class="luoi l2"><div class="card"><h3>Ca trực sắp tới</h3>${s.caCuaToi.map((r) => `<div class="row" style="justify-content:space-between;padding:4px 0"><b>${thuNgay(r.ngay)}</b><span>${esc(moTaCa(r.vi_tri_id, r.thu_tu))} ${r.ngay > s.hom ? `<button class="sec" style="padding:4px 10px;font-size:13px" data-dt="${r.ngay}|${r.vi_tri_id}|${r.thu_tu}"><i class="ic" data-i="lam-moi"></i> Đổi trực</button>` : ""}</span></div>`).join("") || '<p class="mut">Chưa có ca nào được công bố.</p>'}</div>
     <div class="card"><h3>Lịch trực toàn viện</h3>${s.ky.map((k) => `<div class="row" style="justify-content:space-between;padding:6px 0"><span>${dm(k.tu_ngay)} – ${dm(k.den_ngay)} ${nutKy(k)}</span><span><button class="sec" data-xem="${k.id}"><i class="ic" data-i="xem"></i> Xem</button> ${s.duocXep ? `<button data-sua="${k.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ""} ${s.laQT ? `<button class="dng" data-xoa="${k.id}"><i class="ic" data-i="xoa"></i> Xóa</button>` : ""}</span></div>`).join("") || '<p class="mut">Chưa có kỳ lịch.</p>'}
     ${s.duocXep ? '<button class="full" id="moiky"><i class="ic" data-i="lich"></i> Tạo kỳ lịch mới</button>' : ""}
@@ -617,13 +622,14 @@
       if ($("#nhomtua")) $("#nhomtua").onclick = () => moMan(() => manNhom());
       if ($("#nghiphep")) $("#nghiphep").onclick = () => moMan(() => formDonNghi(s));
     } catch (e) {
-      khung().innerHTML = baoLoi(e);
+      veLoi(e);
     }
   }
   async function manNhom() {
     khung().innerHTML = "Đang tải…";
     try {
       const g = await moNhom(), vtn = danhBa().tenViTri;
+      if (!khung()) return;
       if (!g.viTri.length) {
         khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><p class="mut">Không có vị trí trực nào thuộc khoa này.</p></div>`;
         $("#lui").onclick = quayLai;
@@ -660,7 +666,7 @@
         }
       });
     } catch (e) {
-      khung().innerHTML = baoLoi(e);
+      veLoi(e);
     }
   }
   function formNhom(n, viTriId) {
@@ -928,9 +934,10 @@
     try {
       [m, gc] = await Promise.all([moKy(ky), nghiTrongKy2(ky)]);
     } catch (e) {
-      khung().innerHTML = baoLoi(e);
+      veLoi(e);
       return;
     }
+    if (!khung()) return;
     m0 = { ...m };
     const C2 = danhBa(), dsNgay = days(ky.tu_ngay, ky.den_ngay);
     let tatca = false;
@@ -1063,9 +1070,10 @@
     try {
       [m, gc] = await Promise.all([moKy(ky), nghiTrongKy2(ky)]);
     } catch (e) {
-      khung().innerHTML = baoLoi(e);
+      veLoi(e);
       return;
     }
+    if (!khung()) return;
     const C2 = danhBa();
     khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)}</h3><button class="sec" id="in"><i class="ic" data-i="in"></i> In / lưu PDF</button></div>` + days(ky.tu_ngay, ky.den_ngay).map((n) => `<div class="card"><h3>${thuNgay(n)}</h3>${C2.VT.filter((v) => v.nhom === "truc").map((v) => {
       const l = [0, 1, 2].map((i) => [i, m[`${n}|${v.id}|${i}`]]).filter(([, id]) => id).map(([i, id]) => nguoiTrongO(v.id, i, id)).join(", ");

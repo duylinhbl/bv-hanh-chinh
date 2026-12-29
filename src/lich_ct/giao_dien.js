@@ -1,6 +1,6 @@
 // LỚP GIAO DIỆN — Lịch công tác. Chỉ vẽ và bắt thao tác; mọi luật và dữ liệu đi qua nghiep_vu.js.
 import * as NV from './nghiep_vu.js';
-import { $, $$, esc, toast, hop, khung, baoLoi, moMan, quayLai } from '../chung/khung.js';
+import { $, $$, esc, toast, hop, khung, veLoi, moMan, quayLai } from '../chung/khung.js';
 import { TH_NGAN as TH, iso, pd, dm, monday, homNay } from '../chung/ngay.js';
 
 let view = { y: 0, m: 0 }, chon = homNay(), S = null;
@@ -9,11 +9,12 @@ const datChon = d => { chon = d; const n = pd(d); view = { y: n.getFullYear(), m
 async function ve() {
   datChon(chon);
   khung().innerHTML = 'Đang tải…';
-  try { await dung(); } catch (e) { khung().innerHTML = baoLoi(e); }
+  try { await dung(); } catch (e) { veLoi(e); }
 }
 
 async function dung() {
   const s = S = await NV.moThang(view.y, view.m), hom = homNay();
+  if (!khung()) return;
   let grid = '';
   for (const d of luoi(s.tu, s.den)) {
     const x = pd(d), ngoai = x.getMonth() !== view.m, t = monday(chon) === monday(d);
@@ -27,7 +28,7 @@ async function dung() {
     <div class="ct" id="ct-${e.id}" style="display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:8px">
       <div style="white-space:pre-wrap">${esc(e.noi_dung)}</div>${e.dia_diem ? `<div class="mut" style="white-space:pre-wrap"><i class="ic" data-i="vi-tri"></i> ${esc(e.dia_diem)}</div>` : ''}
       <div class="mut"><i class="ic" data-i="nguoi"></i> ${ps.length ? ps.map(i => esc(NV.tenNguoi(i))).join(', ') : 'Chưa có thành phần'}</div>
-      ${NV.duocSuaXoa(e, { id: s.toiId, laQT: s.laQT }) ? `<div class="row" style="margin-top:6px">${!e.huy ? `<button class="sec" data-sua="${e.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ''}<button class="sec dng" data-xoa="${e.id}" style="margin-left:6px"><i class="ic" data-i="xoa"></i> Xóa</button></div>` : ''}</div></div>`;
+      ${NV.duocSuaXoa(e, { quyen: s.quyen }) ? `<div class="row" style="margin-top:6px">${!e.huy ? `<button class="sec" data-sua="${e.id}"><i class="ic" data-i="soan"></i> Sửa</button>` : ''}<button class="sec dng" data-xoa="${e.id}" style="margin-left:6px"><i class="ic" data-i="xoa"></i> Xóa</button></div>` : ''}</div></div>`;
   };
   khung().innerHTML = `<div class="ctwrap"><div class="ctl"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="sec" id="pv">‹</button><b>Tháng ${view.m + 1}/${view.y}</b><button class="sec" id="nx">›</button></div>
    <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px"><div class="mut">T2</div><div class="mut">T3</div><div class="mut">T4</div><div class="mut">T5</div><div class="mut">T6</div><div class="mut">T7</div><div class="mut">CN</div>${grid}</div></div><div id="ctdet" class="card ctdet"></div></div>
@@ -56,7 +57,7 @@ async function dung() {
   if (wide()) { const f1 = document.querySelector('[data-ex]'); if (f1) showDet(f1.dataset.ex); else $('#ctdet').style.display = 'none'; }
   bindAct(document);
 }
-const veLai = () => dung().catch(e => { khung().innerHTML = baoLoi(e); });
+const veLai = () => dung().catch(e => { veLoi(e); });
 function luoi(tu, den) { const r = []; for (let d = tu; d <= den;) { r.push(d); const x = pd(d); x.setDate(x.getDate() + 1); d = iso(x); } return r; }
 
 async function xoa(id) {
@@ -67,7 +68,8 @@ async function xoa(id) {
 
 async function form(e) {
   khung().innerHTML = 'Đang tải…';
-  let F; try { F = await NV.moForm(); } catch (er) { khung().innerHTML = baoLoi(er); return; }
+  let F; try { F = await NV.moForm(); } catch (er) { veLoi(er); return; }
+  if (!khung()) return;
   const { ks, PL, LD, khoa } = F;
   let amb = [], thieu = [], ghi = '';
   const sua = !!e; let sel = new Set(e ? e.tp : []), kh = new Set(e && e.khoa ? e.khoa : []);

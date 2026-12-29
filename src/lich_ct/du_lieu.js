@@ -19,7 +19,7 @@ export async function lichTrongKhoang(tu, den) {
     if (!r.error && r.data && r.data.ev) { const o = r.data; return { quyen: !!o.quyen, ev: o.ev || [], tp: theoLich(o.tp, 'nguoi_id'), tk: theoLich(o.tk, 'khoa_id') }; }
     baoLui('lich_ct_mo', r.error);
   } catch (e) { baoLui('lich_ct_mo', e); }
-  const [q, r0] = await Promise.all([sb().rpc('duoc_phat'),
+  const [q, r0] = await Promise.all([sb().rpc('duoc_them_lich_ct'),
     sb().from('lich_cong_tac').select('*').gte('ngay', tu).lte('ngay', den).order('ngay').order('gio_bd')]);
   const ev = lay(r0) || [], ids = ev.map(e => e.id);
   let tp = {}, tk = {};

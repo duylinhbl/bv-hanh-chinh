@@ -6,11 +6,12 @@ export const NHAC_KHAN = 2, NHAC_THUONG = 24;     // giờ nhắc lại tin chư
 const PHUT10 = 10 * 60 * 1000;
 
 // Quyền phát tin (chỉ để vẽ nút; máy chủ tự kiểm lại bằng pham_vi_phat()/tu_phat_duoc() khi ghi).
-// me.khoa_phat: khoa của người này được phát tin toàn viện (app.js gắn từ khoa_phong.duoc_phat_thong_bao).
+// 2.23.0: phát toàn viện theo quyền riêng phat_tb_toan_vien (không còn theo cờ của khoa);
+// phat_tb_dd_truong: chỉ gửi điều dưỡng trưởng các khoa.
 export function quyenPhat(me = toi()) {
-  // 2.6.0: theo bảng quyền (toan_vien, quan_ly_khoa), không còn đọc vai trò cũ.
   const q = m => coQuyen(m, me);
-  const pv = q('quan_tri') || q('toan_vien') || me.khoa_phat ? 'toan_vien'
+  const pv = q('quan_tri') || q('toan_vien') || q('phat_tb_toan_vien') ? 'toan_vien'
+    : q('phat_tb_dd_truong') ? 'dd_truong'
     : q('quan_ly_khoa') && me.khoa_phong_id ? 'khoa' : 'khong';
   return { pv, phat: pv !== 'khong', tuPhat: q('quan_tri') || q('toan_vien') || q('quan_ly_khoa') };
 }
@@ -97,7 +98,7 @@ export function thamSoPhat(f, q = quyenPhat(), me = toi()) {
     p_toan_vien: toanVien, p_khoa: toanVien ? [] : khoa, p_sua_id: f.suaId || null };
   // 2.13.0: không tick "Toàn bộ nhân viên" thì máy chủ chỉ gửi lãnh đạo khoa/phòng. Chỉ gửi tham số khi tick,
   // để máy chủ cũ (chưa có tham số này) vẫn phát được tin thường.
-  if (f.toanBo) p.p_toan_bo = true;
+  if (f.toanBo && q.pv !== 'dd_truong') p.p_toan_bo = true;
   return p;
 }
 export const phat = f => DL.phatTB(thamSoPhat(f));

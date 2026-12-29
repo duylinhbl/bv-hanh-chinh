@@ -35,7 +35,7 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   console.log('Giao diện, SQL, phiên bản');
   const gd = doc('src/lich_truc/giao_dien.js'), gtb = doc('src/thong_bao/giao_dien.js'), sql = doc('supabase/sql/2.13.0_nghi_phep_truc.sql');
   kiem(/nhanO\(v\.id, i\)/.test(gd), 'ô chọn người khi soạn lịch có nhãn Trực chính, Trực phụ');
-  kiem(/id="tbnv"[^>]*> Toàn bộ nhân viên</.test(gtb) && /toanBo: \$\('#tbnv'\)\.checked/.test(gtb), 'form phát tin có ô Toàn bộ nhân viên');
+  kiem(/id="tbnv"[^>]*> Toàn bộ nhân viên</.test(gtb) && /toanBo: !!\(\$\('#tbnv'\) && \$\('#tbnv'\)\.checked\)/.test(gtb), 'form phát tin có ô Toàn bộ nhân viên');
   kiem(/eec810ed62d202fd380b3a4ffa61ce38/.test(sql) && /8ac0ab9d2af7fd9d2dccbee27c6fe98d/.test(sql) && /5b5ef6c80048ed8ce16c48480ef733fc/.test(sql), 'SQL đối chiếu md5 hàm đang chạy trước khi sửa');
   kiem(/-- HOÀN TÁC/.test(sql) && /sao_luu_ham_2130/.test(sql) && /drop table public\.nghi_phep_truc/.test(sql), 'SQL có sao lưu và HOÀN TÁC');
   kiem(/revoke all on public\.nghi_phep_truc from public, anon, authenticated/.test(sql) && /grant select on public\.nghi_phep_truc to authenticated/.test(sql), 'bảng nghỉ phép chỉ đọc qua RLS, ghi qua hàm');

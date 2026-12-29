@@ -16,7 +16,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   sb = may({ 'rpc:khoi_dong': { data: null, error: { message: 'x' } }, 'from:nguoi_dung': { data: { id: 'u1' }, error: null } });
   r = await NV.taiKhoiDong('a1');
   const ch = sb.goi[1].chuoi;
-  kiem(sb.goi.map(g => g.ten).join() === 'khoi_dong,nguoi_dung' && r.k.me.id === 'u1' && ch.some(c => c[0] === 'eq' && c[1] === 'auth_id' && c[2] === 'a1') && /khoa_phong\(duoc_phat_thong_bao\)/.test(ch[0][1]), 'khoi_dong lỗi thì hỏi hồ sơ kiểu cũ (kèm cờ phát tin của khoa)');
+  kiem(sb.goi.map(g => g.ten).join() === 'khoi_dong,nguoi_dung' && r.k.me.id === 'u1' && ch.some(c => c[0] === 'eq' && c[1] === 'auth_id' && c[2] === 'a1') && ch[0][1] === '*', 'khoi_dong lỗi thì hỏi hồ sơ kiểu cũ (2.23.0: không kèm cờ phát tin của khoa)');
   sb = may({ 'rpc:khoi_dong': { data: null, error: { message: 'x' } }, 'from:nguoi_dung': { data: null, error: { message: 'Failed to fetch' } } });
   r = await NV.taiKhoiDong('a1');
   kiem(r.loiMang && r.k === null, 'mất mạng khi hỏi hồ sơ: báo loiMang (giao diện giữ bản lưu, không đá ra)');
