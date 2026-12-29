@@ -35,11 +35,11 @@ const DOI_TEN = [['Nguyễn Hữu Danh', 'Nguyễn Văn An'], ['Lại Thị Kim 
   ['Võ Thành Thực', 'Lý Văn Hải'], ['Trần Nhật Nam', 'Đặng Văn Sơn'], ['Nguyễn Văn Lộc', 'Mai Văn Tâm'], ['Lê Thanh Thảo', 'Ngô Thị Hoa'], ['Nguyễn Văn Thử', 'Nguyễn Văn Bảy'], ['Trần Thị Tua', 'Trần Thị Tư'], ['Lê Nghỉ', 'Lê Văn Tám'],
   ["KY={id:'ky1',thang:'2099-01-01'", "KY={id:'ky1',thang:'2027-01-01'"], ['Thực', 'Hải'], ['Lộc', 'Tâm'], ['phụ Nam', 'phụ Sơn'], ['chính Nam', 'chính Sơn']];
 const LICH = [
-  { id: 'e1', ngay: '2026-12-21', gio_bd: '07:30', gio_kt: '08:30', noi_dung: 'Giao ban Ban Giám đốc', dia_diem: 'Phòng họp tầng 2', toan_vien: false },
-  { id: 'e2', ngay: '2026-12-22', gio_bd: '14:00', gio_kt: '16:00', noi_dung: 'Kiểm tra công tác chống nhiễm khuẩn các khoa lâm sàng', dia_diem: 'Các khoa lâm sàng', toan_vien: false },
-  { id: 'e3', ngay: '2026-12-23', gio_bd: '07:00', gio_kt: '11:00', noi_dung: 'Khám sức khỏe định kỳ công nhân nông trường', dia_diem: 'Khoa Khám bệnh', toan_vien: false },
-  { id: 'e4', ngay: '2026-12-24', gio_bd: '07:45', gio_kt: '09:00', noi_dung: 'Họp chuẩn bị Hội nghị người lao động năm 2027', dia_diem: 'Hội trường', toan_vien: true },
-  { id: 'e5', ngay: '2026-12-26', gio_bd: '08:00', gio_kt: '10:00', noi_dung: 'Tổng vệ sinh khuôn viên bệnh viện', dia_diem: 'Toàn viện', toan_vien: true },
+  { id: 'e1', ngay: '2026-12-28', gio_bd: '07:30', gio_kt: '08:30', noi_dung: 'Giao ban Ban Giám đốc', dia_diem: 'Phòng họp tầng 2', toan_vien: false },
+  { id: 'e2', ngay: '2026-12-30', gio_bd: '14:00', gio_kt: '16:00', noi_dung: 'Kiểm tra công tác chống nhiễm khuẩn các khoa lâm sàng', dia_diem: 'Các khoa lâm sàng', toan_vien: false },
+  { id: 'e3', ngay: '2026-12-31', gio_bd: '07:00', gio_kt: '11:00', noi_dung: 'Khám sức khỏe định kỳ công nhân nông trường', dia_diem: 'Khoa Khám bệnh', toan_vien: false },
+  { id: 'e4', ngay: '2027-01-02', gio_bd: '07:45', gio_kt: '09:00', noi_dung: 'Họp chuẩn bị Hội nghị người lao động năm 2027', dia_diem: 'Hội trường', toan_vien: true },
+  { id: 'e5', ngay: '2027-01-03', gio_bd: '08:00', gio_kt: '10:00', noi_dung: 'Trực Tết Dương lịch, Ban Giám đốc đi kiểm tra các khoa', dia_diem: 'Các khoa', toan_vien: false },
   { id: 'e6', ngay: '2026-12-29', gio_bd: '14:00', gio_kt: '15:00', noi_dung: 'Tập huấn sử dụng app Quản lý hành chính', dia_diem: 'Hội trường', toan_vien: true }];
 async function mo(b, vai, hash, tuy = {}) {
   const me = ND[vai], db = DB[vai].map(([id, ho_ten, chuc_vu]) => ({ id, ho_ten, chuc_vu }));
