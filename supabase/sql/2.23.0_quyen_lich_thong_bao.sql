@@ -36,6 +36,12 @@ begin
   if position('when exists (select 1 from khoa_phong k where k.id = h.khoa_phong_id and k.duoc_phat_thong_bao) then ''toan_vien'''
        in pg_get_functiondef('public.pham_vi_phat()'::regprocedure)) = 0 then raise exception 'pham_vi_phat khác bản đã rà ngày 29/12. Dừng lại'; end if;
   if to_regprocedure('public.nguoi_nhan_thong_bao(boolean,uuid[],boolean,uuid)') is null then raise exception 'Thiếu nguoi_nhan_thong_bao. Dừng lại'; end if;
+  -- kiem_thu (bài A39) ghi chữ ký 4 tham số; hàm đổi sang 5 tham số nên phải đổi theo, nếu không kiem_thu dừng hẳn.
+  if position('''public.nguoi_nhan_thong_bao(boolean,uuid[],boolean,uuid)''' in pg_get_functiondef('public.kiem_thu()'::regprocedure)) = 0
+    then raise exception 'kiem_thu khác bản đã rà ngày 29/12 (chỗ kiểm nguoi_nhan_thong_bao). Dừng lại'; end if;
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname <> 'kiem_thu'
+              and position('nguoi_nhan_thong_bao(boolean,uuid[],boolean,uuid)' in p.prosrc) > 0)
+    then raise exception 'Có hàm khác ghi chữ ký nguoi_nhan_thong_bao 4 tham số. Dừng lại'; end if;
   -- Ngoài các chỗ dưới đây, không hàm nào khác được đọc cờ phát của khoa hay gọi nguoi_nhan_thong_bao.
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'
               and p.prosrc ~ 'duoc_phat_thong_bao' and p.proname not in ('duoc_phat', 'pham_vi_phat', 'khoi_dong', 'viec_trang', 'viec_ds', 'viec_mo')
@@ -58,6 +64,7 @@ insert into public.sao_luu_ham_2230(ham, dinh_nghia) values
   ('phat_thong_bao', pg_get_functiondef('public.phat_thong_bao(text,text,boolean,integer,boolean,uuid[],uuid,boolean)'::regprocedure)),
   ('duyet_thong_bao', pg_get_functiondef('public.duyet_thong_bao(uuid,boolean,text)'::regprocedure)),
   ('nguoi_nhan_thong_bao', pg_get_functiondef('public.nguoi_nhan_thong_bao(boolean,uuid[],boolean,uuid)'::regprocedure)),
+  ('kiem_thu', pg_get_functiondef('public.kiem_thu()'::regprocedure)),
   ('lct_xoa', (select 'create policy lct_xoa on public.lich_cong_tac for delete to authenticated using (' || qual || ')'
                  from pg_policies where schemaname = 'public' and tablename = 'lich_cong_tac' and policyname = 'lct_xoa'));
 
@@ -124,6 +131,8 @@ returns setof uuid language sql stable security definer set search_path to 'publ
               else coalesce(p_toan_bo, false) or la_nhan_tb_khoa(n.id) end
 $f$;
 revoke all on function public.nguoi_nhan_thong_bao(boolean, uuid[], boolean, uuid, boolean) from public, anon, authenticated;
+select pg_temp._thay('public.kiem_thu()'::regprocedure,
+  $s$'public.nguoi_nhan_thong_bao(boolean,uuid[],boolean,uuid)'$s$, $s$'public.nguoi_nhan_thong_bao(boolean,uuid[],boolean,uuid,boolean)'$s$);
 
 -- Phạm vi phát: bỏ cờ của khoa, thêm quyền riêng.
 select pg_temp._thay('public.pham_vi_phat()'::regprocedure,
@@ -163,6 +172,9 @@ begin
   if position('duoc_phat' in pg_get_functiondef('public.luu_lich_cong_tac(uuid,date,time,time,text,text,uuid[],uuid[],boolean,boolean,boolean)'::regprocedure)) > 0
     or position('duoc_phat' in pg_get_functiondef('public.lich_ct_mo(date,date)'::regprocedure)) > 0 then
     raise exception '2.23.0 lỗi: lịch công tác còn đi theo quyền phát thông báo'; end if;
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'
+              and position('nguoi_nhan_thong_bao(boolean,uuid[],boolean,uuid)' in p.prosrc) > 0) then
+    raise exception '2.23.0 lỗi: còn hàm ghi chữ ký nguoi_nhan_thong_bao 4 tham số'; end if;
   -- Rà lại toàn bộ chỗ chạy quyền người đăng nhập mà đụng hàm bị khóa (như tools/ra_quyen.sql).
   select string_agg(x.loai || ': ' || x.duong, '; ') into v_la from (
 with recursive bi_khoa as (

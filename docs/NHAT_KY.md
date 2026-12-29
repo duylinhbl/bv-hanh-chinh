@@ -12,6 +12,8 @@ Anh Linh chốt 29/12: toàn viện chỉ anh và Thảo được thêm lịch c
 - **Lỗi nhẹ L1 (loi_app 26/12):** Lịch trực, Lịch công tác không vẽ khi người dùng đã rời màn trong lúc chờ mạng.
 
 Máy chủ: sao lưu, chạy thử trong giao dịch (kèm kiem_thu) rồi ROLLBACK, `psql -1 -v ON_ERROR_STOP=1 -f supabase/sql/2.23.0_quyen_lich_thong_bao.sql`, kiem_thu, đối chiếu bảng công với lịch trực, rồi đẩy app.
+- kiem_thu (bài A39) ghi chữ ký nguoi_nhan_thong_bao 4 tham số; tệp SQL đổi theo 5 tham số (sao lưu kiem_thu, HOÀN TÁC trả lại). Lần chạy thử đầu 29/12 13:58 dừng ở đây, CSDL không đổi.
+
 Quay lại: chạy khối HOÀN TÁC cuối tệp SQL; app đưa main về 2.22.2 (6a07ede).
 
 ## 2.22.2 (28/12/2026)
