@@ -41,9 +41,11 @@ const SO_NAM = [ngay(-2), ngay(1), ngay(10), xa(40), ngay(-20), ngay(-1)].filter
   await p.waitForSelector('.tb tbody tr', { timeout: 5000 });
   let trai = await p.textContent('.hai>div'), phai = await p.textContent('#bnam');
   kiem(/Quá hạn rồi/.test(trai) && /Hạn ngày mai/.test(trai) && /Việc chưa có hạn/.test(trai), 'màn Việc: hiện việc quá hạn, tới hạn trong 3 ngày và việc chưa có hạn');
-  kiem(!/Hạn 10 ngày nữa/.test(trai) && !/Hạn 40 ngày nữa/.test(trai), 'màn Việc: giấu việc có hạn xa hơn 3 ngày');
+  // Ba ngày cuối năm, việc "hạn 40 ngày" bị kéo về 31/12 nên rơi vào cửa sổ 3 ngày: tính theo hạn thật, không đỏ oan.
+  const XA_GAN = new Date(xa(40)).getTime() - Date.now() <= 3 * 864e5;
+  kiem(!/Hạn 10 ngày nữa/.test(trai) && (XA_GAN || !/Hạn 40 ngày nữa/.test(trai)), 'màn Việc: giấu việc có hạn xa hơn 3 ngày');
   // Chỉ còn một dòng ngắn "còn N việc ở danh sách theo năm"; anh Linh yêu cầu bỏ chú thích dài (v126).
-  kiem(/còn 2 việc ở danh sách theo năm/.test(trai.replace(/\s+/g, ' ')), 'màn Việc: báo ngắn gọn còn bao nhiêu việc chưa hiện');
+  kiem(new RegExp('còn ' + (XA_GAN ? 1 : 2) + ' việc ở danh sách theo năm').test(trai.replace(/\s+/g, ' ')), 'màn Việc: báo ngắn gọn còn bao nhiêu việc chưa hiện');
   kiem(!/Đang hiện tối đa/.test(trai), 'màn Việc: không còn câu chú thích dài');
   const cot = await p.$$eval('.tb thead th', ts => ts.map(x => x.textContent));
   kiem(cot.join('|') === 'STT|Nội dung|Hạn hoàn thành|Tình trạng', 'bảng năm đủ 4 cột STT, Nội dung, Hạn hoàn thành, Tình trạng');
