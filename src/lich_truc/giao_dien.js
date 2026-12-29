@@ -4,7 +4,7 @@ import * as NVK from './nghiep_vu_kiem.js';
 import { $, $$, esc, toast, hop, khung, baoLoi, veLoi, moMan, quayLai as lui } from '../chung/khung.js';
 import { TH, pd, dm, homNay, add } from '../chung/ngay.js';
 
-const thuNgay = n => `${TH[pd(n).getDay()]} ${dm(n)}`;
+const thuNgay = n => `${TH[pd(n).getDay()]} ${dm(n)}${NV.tenLe(n) ? ' (' + NV.tenLe(n) + ')' : ''}`;
 const nutKy = k => k.trang_thai === 'nhap' ? '<span class="tag amb">Nháp</span>' : '<span class="tag grn">Đã công bố</span>';
 const quayLai = '<button class="sec" id="lui">← Quay lại</button>';
 let S = null;   // trạng thái màn chính lần mở gần nhất
@@ -260,7 +260,9 @@ async function soan(ky) {
   let tatca = false;
   const opt = (vt, cur) => {
     const o = p => `<option value="${p.id}" ${p.id === cur ? 'selected' : ''}>${esc(NV.tenNgan(p.id))} · ${esc(NV.khoaNgan(p.khoa))}${p.nam_sinh ? ' · ' + p.nam_sinh : ''}${p.khong_truc ? ' (không trực)' : ''}</option>`;
-    return `<option value="">Trống</option>${NV.ungVien(vt, cur, tatca).map(o).join('')}`;
+    // 2.23.2: ô CBVC làm ngày ghi được người ngoài danh sách (người thuê ngoài, không tính công).
+    const ngoai = vt.nhom === 'cbvc' ? (NV.laNgoai(cur) && cur !== '~' ? `<option value="${esc(cur)}" selected>${esc(NV.tenNgoai(cur))} (ngoài danh sách)</option>` : '') + '<option value="~">Người ngoài danh sách…</option>' : '';
+    return `<option value="">Trống</option>${ngoai}${NV.ungVien(vt, cur, tatca).map(o).join('')}`;
   };
   const nhomOpt = (v, n) => {
     const cur = Array.from({ length: v.so_nguoi }, (_, i) => m[`${n}|${v.id}|${i}`] || '').join(',');
@@ -269,7 +271,18 @@ async function soan(ky) {
       return `<option value="${g.id}" ${ds.join(',') === cur ? 'selected' : ''}>${esc(g.ten)} · NT ${esc(C.NAME[ds[0]] || '?')}: ${esc(ds.map(i => C.NAME[i] || '?').join(', '))}</option>`;
     }).join('');
   };
-  const oNgay = (n, loc) => NV.viTriTrongNgay(n).filter(loc).map(v => `<label>${esc(v.ten)}</label>` + (NV.nhomCuaViTri(v.id) ? `<select data-g="${n}|${v.id}" style="margin-bottom:4px">${nhomOpt(v, n)}</select>` : '') + Array.from({ length: v.so_nguoi }, (_, i) => nhanO(v.id, i) + `<select data-k="${n}|${v.id}|${i}" style="margin-bottom:4px">${opt(v, m[`${n}|${v.id}|${i}`])}</select>`).join('')).join('');
+  const oNgay = (n, loc) => NV.viTriTrongNgay(n).filter(loc).map(v => `<label>${esc(v.ten)}</label>` + (NV.nhomCuaViTri(v.id) ? `<select data-g="${n}|${v.id}" style="margin-bottom:4px">${nhomOpt(v, n)}</select>` : '') + Array.from({ length: v.so_nguoi }, (_, i) => nhanO(v.id, i) + `<select data-k="${n}|${v.id}|${i}" style="margin-bottom:4px">${opt(v, m[`${n}|${v.id}|${i}`])}</select>` + (v.nhom === 'cbvc' ? `<input data-ngoai="${n}|${v.id}|${i}" maxlength="40" placeholder="Họ tên" style="display:none;margin-bottom:4px">` : '')).join('')).join('');
+  // 2.23.2: trực báo cáo hiện trong thẻ ngày (chỉ đọc); xếp ở thẻ Trực báo cáo phía trên.
+  const vbc = NV.viTriBaoCao();
+  const bcNgay = n => { const ds = vbc ? Array.from({ length: vbc.so_nguoi }, (_, i) => m[`${n}|${vbc.id}|${i}`]).filter(Boolean) : []; return ds.length ? `<label>${esc(vbc.ten)}</label><div style="margin-bottom:4px">${esc(ds.map(id => NV.tenNgan(id)).join(', '))}</div>` : ''; };
+  const bcThe = () => {
+    if (!vbc) return '';
+    const ds = NV.tomTatBaoCao(m, dsNgay), mo = p => `<option value="${p.id}">${esc(NV.tenNgan(p.id))} · ${esc(NV.khoaNgan(p.khoa))}</option>`, ung = NV.ungVien(vbc, null, true);
+    return `<div class="card"><h3>${esc(vbc.ten)}</h3>${ds.map(x => `<div>Từ ${dm(x.tu)} đến ${dm(x.den)}: ${esc(x.ids.map(id => NV.tenNgan(id)).join(', '))}</div>`).join('')}
+      <div class="row"><div><label>Từ ngày</label><input id="bctu" type="date" min="${ky.tu_ngay}" max="${ky.den_ngay}" value="${ky.tu_ngay}"></div><div><label>Đến ngày</label><input id="bcden" type="date" min="${ky.tu_ngay}" max="${ky.den_ngay}" value="${ky.den_ngay}"></div></div>
+      ${Array.from({ length: vbc.so_nguoi }, (_, i) => `<select data-bc="${i}" style="margin-bottom:4px"><option value="">Trống</option>${ung.map(mo).join('')}</select>`).join('')}
+      <div class="row"><button class="sec" id="bcdien">Ghi</button><button class="sec" id="bcbo">Bỏ các ngày này</button></div></div>`;
+  };
   // 2.15.0: ghi chú nghỉ phép đặt trên phần CBVC làm ngày; ngày không ai nghỉ thì không có dòng.
   const gcSoan = n => gc[n] ? `<label>Ghi chú</label><div style="margin-bottom:4px">${esc(gc[n])}</div>` : '';
   const setCell = (key, id) => {
@@ -282,7 +295,8 @@ async function soan(ky) {
     <div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)} ${nutKy(ky)}</h3>
     <div class="row"><button class="sec" id="cp"><i class="ic" data-i="bang"></i> Sao chép từ kỳ trước</button><button class="sec" id="in"><i class="ic" data-i="in"></i> In</button></div>
     <label style="font-weight:400;margin-top:8px"><input id="ta" type="checkbox" style="width:auto" ${tatca ? 'checked' : ''}> Hiện toàn bộ nhân sự</label></div>
-    ${dsNgay.map(n => `<div class="card ngay" data-n="${n}"><h3>${thuNgay(n)}<span class="loisl"></span></h3>${oNgay(n, v => v.nhom !== 'cbvc')}${gcSoan(n)}${oNgay(n, v => v.nhom === 'cbvc')}</div>`).join('')}
+    ${bcThe()}
+    ${dsNgay.map(n => `<div class="card ngay" data-n="${n}"><h3>${thuNgay(n)}<span class="loisl"></span></h3>${oNgay(n, v => v.nhom !== 'cbvc')}${bcNgay(n)}${gcSoan(n)}${oNgay(n, v => v.nhom === 'cbvc')}</div>`).join('')}
     <div class="card"><button class="full" id="luu">Lưu</button>${ky.trang_thai === 'nhap' ? '<button class="full" id="cb"><i class="ic" data-i="loa"></i> Công bố lịch</button>' : ''}<p class="mut" id="loi"></p></div>`;
     /* Cảnh báo quy tắc trực hiện bằng POPUP ngay lúc chọn sai, không phải dòng chữ đỏ
        dưới thẻ ngày — anh Linh 08/12: "hiện popup ra luôn chứ ko ghi 1 dòng chữ đỏ,
@@ -298,9 +312,27 @@ async function soan(ky) {
       if (moi.length) await hop(`Sai quy tắc trực: ${thuNgay(n)}`, moi, [['OK', '', true]]);
     };
     $$('[data-k]').forEach(s => s.onchange = async () => {
-      const n = s.dataset.k.split('|')[0], cu = canh(n);
+      const n = s.dataset.k.split('|')[0], cu = canh(n), o = $(`[data-ngoai="${s.dataset.k}"]`);
+      if (s.value === '~' && o) { o.style.display = ''; o.value = ''; o.focus(); m[s.dataset.k] = null; return; }
+      if (o) o.style.display = 'none';
       m[s.dataset.k] = s.value || null; NV.tuDong(m, s.dataset.k).forEach(([k, id]) => setCell(k, id)); wr(); await baoNgay(n, cu);
     });
+    // 2.23.2: gõ tên người ngoài danh sách, rời ô thì ghi vào lịch (lưu khi bấm Lưu).
+    $$('[data-ngoai]').forEach(o => o.onchange = () => {
+      const k = o.dataset.ngoai, t = o.value.trim();
+      m[k] = t ? '~' + t : null;
+      if (t) { o.style.display = 'none'; const sl = $(`[data-k="${k}"]`); sl.innerHTML = opt(C.VT.find(v => v.id === +k.split('|')[1]), m[k]); }
+    });
+    if ($('#bcdien')) {
+      const ghi = ids => {
+        const tu = $('#bctu').value, den = $('#bcden').value;
+        if (!tu || !den || den < tu) { $('#loi').textContent = 'Chọn từ ngày, đến ngày trực báo cáo'; return; }
+        if (ids && !ids.some(Boolean)) { $('#loi').textContent = 'Chọn người trực báo cáo'; return; }
+        m = NV.dienBaoCao(m, tu, den, ids || [], dsNgay); dung();
+      };
+      $('#bcdien').onclick = () => ghi([...$$('[data-bc]')].map(x => x.value));
+      $('#bcbo').onclick = () => ghi(null);
+    }
     $$('[data-g]').forEach(s => s.onchange = async () => {
       const [n, vt] = s.dataset.g.split('|'), v = C.VT.find(x => x.id === +vt), g = (NV.nhomCuaViTri(vt) || []).find(x => String(x.id) === s.value);
       const cu = canh(n);
@@ -351,7 +383,7 @@ async function xem(ky) {
   if (!khung()) return;
   const C = NV.danhBa();
   khung().innerHTML = `${quayLai}<div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)}</h3><button class="sec" id="in"><i class="ic" data-i="in"></i> In / lưu PDF</button></div>` +
-    NV.days(ky.tu_ngay, ky.den_ngay).map(n => `<div class="card"><h3>${thuNgay(n)}</h3>${C.VT.filter(v => v.nhom === 'truc').map(v => { const l = [0, 1, 2].map(i => [i, m[`${n}|${v.id}|${i}`]]).filter(([, id]) => id).map(([i, id]) => NV.nguoiTrongO(v.id, i, id)).join(', '); return l ? `<div class="row" style="justify-content:space-between"><span class="mut">${esc(v.ten)}</span><span>${esc(l)}</span></div>` : ''; }).join('')}${gc[n] ? `<div class="row" style="justify-content:space-between"><span class="mut">Ghi chú</span><span>${esc(gc[n])}</span></div>` : ''}</div>`).join('');
+    NV.days(ky.tu_ngay, ky.den_ngay).map(n => `<div class="card"><h3>${thuNgay(n)}</h3>${C.VT.filter(v => v.nhom === 'truc' || v.nhom === 'bao_cao' || (v.nhom === 'cbvc' && NV.coLamNgay(n))).map(v => { const l = [0, 1, 2].map(i => [i, m[`${n}|${v.id}|${i}`]]).filter(([, id]) => id).map(([i, id]) => NV.nguoiTrongO(v.id, i, id)).join(', '); return l ? `<div class="row" style="justify-content:space-between"><span class="mut">${esc(v.ten)}</span><span>${esc(l)}</span></div>` : ''; }).join('')}${gc[n] ? `<div class="row" style="justify-content:space-between"><span class="mut">Ghi chú</span><span>${esc(gc[n])}</span></div>` : ''}</div>`).join('');
   $('#lui').onclick = lui; $('#in').onclick = () => inLich(ky, m, gc);
 }
 
@@ -361,7 +393,9 @@ function inLich(ky, m, gc = {}) {
   const cell = (n, v) => [0, 1, 2].map(i => m[`${n}|${v.id}|${i}`]).filter(Boolean).map((id, i) => NV.nhomCuaViTri(v.id) && i === 0 ? `<b>${esc(NV.tenNgan(id))}</b>` : esc(NV.tenNgan(id))).join('<br>');
   const cb = C.VT.filter(v => v.nhom === 'cbvc');
   const rows = ds.map((n, i) => (i && i % 7 === 0 ? `<tr class="sp"><td colspan="${2 + cols.length}"></td></tr>` : '') + `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}</td>${cols.map(v => `<td>${cell(n, v)}</td>`).join('')}</tr>`).join('');
-  const cbr = ds.filter(n => [0, 6].includes(pd(n).getDay())).map(n => `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}</td>${cb.map(v => `<td>${cell(n, v)}</td>`).join('')}</tr>`).join('');
+  // 2.23.2: CBVC làm ngày in cả ngày lễ, Tết (kèm tên ngày lễ); trực báo cáo in theo khoảng ngày.
+  const cbr = ds.filter(n => NV.coLamNgay(n)).map(n => `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}${NV.tenLe(n) ? ' (' + esc(NV.tenLe(n)) + ')' : ''}</td>${cb.map(v => `<td>${cell(n, v)}</td>`).join('')}</tr>`).join('');
+  const vbc = NV.viTriBaoCao(), bcr = vbc ? NV.tomTatBaoCao(m, ds).map(x => `<p>- ${esc(vbc.ten)} (Từ ${dm(x.tu)} - ${dm(x.den)}/${pd(x.den).getFullYear()}): ${esc(x.ids.map(id => NV.tenNgan(id)).join(', '))}</p>`).join('') : '';
   // 2.15.0: ghi chú nghỉ phép in trên phần CBVC làm ngày, chỉ những ngày có người nghỉ.
   const gcr = ds.filter(n => gc[n]).map(n => `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}</td><td style="text-align:left">${esc(gc[n])}</td></tr>`).join('');
   const w = window.open('', '_blank'); if (!w) return toast('Trình duyệt chặn cửa sổ in');
@@ -373,7 +407,7 @@ function inLich(ky, m, gc = {}) {
   <h2>LỊCH TRỰC TUẦN BỆNH VIỆN TỪ NGÀY ${dm(ky.tu_ngay)}/${nam(ky.tu_ngay)} ĐẾN NGÀY ${dm(ky.den_ngay)}/${nam(ky.den_ngay)}</h2>
   <table><tr><th>Thứ</th><th>Ngày</th>${cols.map(v => `<th>${esc(v.ten)}${v.nhan_o ? `<br><span style="font-weight:400">${esc(v.nhan_o.join(' / '))}</span>` : ''}</th>`).join('')}</tr>${rows}</table>
   ${gcr ? `<p><b>* GHI CHÚ:</b></p><table style="width:60%"><tr><th>Thứ</th><th>Ngày</th><th>Nội dung</th></tr>${gcr}</table>` : ''}
-  <p><b>* CBVC LÀM NGÀY:</b></p><table style="width:60%"><tr><th>Thứ</th><th>Ngày</th>${cb.map(v => `<th>${esc(v.ten)}</th>`).join('')}</tr>${cbr}</table>
+  <p><b>* CBVC LÀM NGÀY:</b></p>${bcr}<table style="width:60%"><tr><th>Thứ</th><th>Ngày</th>${cb.map(v => `<th>${esc(v.ten)}</th>`).join('')}</tr>${cbr}</table>
   <div class="t" style="margin-top:20px;justify-content:flex-end"><div>TP. Hồ Chí Minh, ngày ... tháng ... năm ${nam(ky.tu_ngay)}<br>GIÁM ĐỐC</div></div>
   <script>setTimeout(()=>print(),300)<\/script>`);
   w.document.close();

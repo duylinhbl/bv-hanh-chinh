@@ -27,6 +27,10 @@ export async function moManHinh(hom, toiId) {
 export async function caTrongKy(tu, den) {
   return lay(await sb().from('lich_truc').select('ngay,vi_tri_id,thu_tu,nguoi_id').gte('ngay', tu).lte('ngay', den).limit(5000)) || [];
 }
+// 2.23.2: người ngoài danh sách ở ô CBVC làm ngày và ngày lễ trong kỳ { ngoai: [{ ngay, vi_tri_id, thu_tu, ten }], le: [{ ngay, ten }] }.
+export async function phuTrongKy(tu, den) {
+  return lay(await sb().rpc('lich_truc_phu', { p_tu: tu, p_den: den })) || { ngoai: [], le: [] };
+}
 // 2.15.0: người có trực nghỉ theo đơn đã duyệt, từng ngày trong khoảng [{ ngay, nguoi_id }].
 export async function nghiTrongKy(tu, den) {
   return lay(await sb().rpc('nghi_phep_tren_lich', { p_tu: tu, p_den: den })) || [];

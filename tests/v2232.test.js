@@ -1,0 +1,52 @@
+// 2.23.2: CBVC làm ngày và trực báo cáo dịp lễ, Tết trên lịch trực; người ngoài danh sách; kiểm tĩnh tệp SQL.
+const { kiem, ket } = require('./lib.js'), path = require('path'), fs = require('fs');
+const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f), 'utf8');
+const src = f => import(path.join(R, 'src', f));
+global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem(k, v) { this._[k] = String(v); } };
+(async () => {
+  const NV = await src('lich_truc/nghiep_vu.js'), NVK = await src('lich_truc/nghiep_vu_kiem.js');
+  const nguoi = [{ id: 'thanh', ho_ten: 'Hà Huy Thành', khoa: 'PHÒNG KHTH', khong_truc: true }, { id: 'huy', ho_ten: 'Lưu Văn Huy', khoa: 'PHÒNG KHTH' },
+    { id: 'hien', ho_ten: 'Đinh Thị Thu Hiền', khoa: 'PHÒNG TCKT', khong_truc: true }, { id: 'an', ho_ten: 'Lê Văn An', khoa: 'KHOA NỘI' }];
+  const vi_tri = [{ id: 6, ten: 'Nội', nhom: 'truc', so_nguoi: 1 }, { id: 22, ten: 'Viện phí', nhom: 'cbvc', so_nguoi: 1 }, { id: 24, ten: 'Tưới cây', nhom: 'cbvc', so_nguoi: 1 },
+    { id: 27, ma: 'truc_bao_cao', ten: 'Trực báo cáo', nhom: 'bao_cao', so_nguoi: 3 }];
+  const C = NV.dungDanhBa({ nguoi, vi_tri, cam: [], duoc_xep: true, nhom: [] });
+  C.LE = { '2027-01-01': 'Tết Dương lịch' };
+  NV.datDanhBa(C);
+  console.log('CBVC làm ngày dịp lễ');
+  const vt = n => NV.viTriTrongNgay(n).map(v => v.id).join(',');
+  kiem(vt('2027-01-01') === '6,22,24' && vt('2027-01-02') === '6,22,24' && vt('2026-12-31') === '6', 'CBVC hiện thứ 7, chủ nhật, ngày lễ (thứ 6 01/01); ngày thường không; trực báo cáo không nằm trong thẻ ngày');
+  kiem(NV.tenLe('2027-01-01') === 'Tết Dương lịch' && NV.tenLe('2027-01-04') === '', 'tên ngày lễ lấy theo danh mục');
+  const ung = v => NV.ungVien(C.VT.find(x => x.id === v), null, false).map(p => p.id);
+  kiem(ung(22).includes('hien') && ung(27).includes('thanh') && !ung(6).includes('hien'), 'CBVC làm ngày, trực báo cáo chọn được người không tham gia trực; ca trực thường thì không');
+  console.log('Người ngoài danh sách');
+  const m = NV.thanhBang([{ ngay: '2027-01-01', vi_tri_id: 22, thu_tu: 0, nguoi_id: 'hien' }], [{ ngay: '2027-01-01', vi_tri_id: 24, thu_tu: 0, ten: 'Sương' }]);
+  kiem(m['2027-01-01|24|0'] === '~Sương' && NV.tenNgan(m['2027-01-01|24|0']) === 'Sương', 'đọc người ngoài danh sách vào ô, hiện đúng tên');
+  const h = NV.thanhHang({ ...m, '2027-01-02|24|0': '~' });
+  kiem(h.length === 2 && h.some(x => x.vi_tri_id === 24 && x.ten_ngoai === 'Sương' && !x.nguoi_id) && h.some(x => x.nguoi_id === 'hien'), 'lưu: ô người ngoài gửi ten_ngoai, ô đang chọn dở bỏ qua');
+  kiem(NV.nguoiThayDoi({}, m).join() === 'hien', 'người ngoài danh sách không tính là người bị đổi ca');
+  kiem(NVK.loiXep({ ...m, '2027-01-02|27|0': 'thanh' }, [], C, '2026-12-01').length === 0, 'không báo lỗi người không tham gia trực ở CBVC, trực báo cáo');
+  kiem(NVK.loiXep({ '2027-01-04|6|0': 'thanh' }, [], C, '2026-12-01').length === 1, 'ca trực thường vẫn chặn người không tham gia trực');
+  kiem(NV.canhBao({ '2027-01-01|22|0': 'hien' }, '2027-01-01').length === 0, 'không cảnh báo người làm hành chính ở CBVC');
+  console.log('Trực báo cáo');
+  const ds = NV.days('2026-12-28', '2027-01-10');
+  let b = NV.dienBaoCao({}, '2026-12-31', '2027-01-04', ['thanh', 'huy', 'huy'], ds);
+  kiem(b['2027-01-02|27|0'] === 'thanh' && b['2027-01-02|27|1'] === 'huy' && !b['2027-01-02|27|2'] && !b['2026-12-30|27|0'], 'điền theo khoảng ngày, bỏ người trùng');
+  b = NV.dienBaoCao(b, '2027-01-03', '2027-01-03', ['huy'], ds);
+  const t = NV.tomTatBaoCao(b, ds);
+  kiem(t.length === 3 && t[0].tu === '2026-12-31' && t[0].den === '2027-01-02' && t[1].ids.join() === 'huy' && t[2].tu === '2027-01-04', 'gom thành các khoảng liền nhau cùng người');
+  kiem(NV.tomTatBaoCao(NV.dienBaoCao(b, '2026-12-28', '2027-01-10', null, ds), ds).length === 0, 'bỏ trực báo cáo các ngày đã chọn');
+  console.log('Chép kỳ trước');
+  const cp = NV.chepLich({ '2026-12-26|22|0': 'hien', '2026-12-25|22|0': 'an', '2026-12-26|24|0': '~Sương', '2026-12-26|27|0': 'thanh', '2026-12-25|6|0': 'an' }, '2026-12-21', '2026-12-28', '2027-01-10');
+  kiem(cp['2027-01-02|22|0'] === 'hien' && cp['2027-01-01|22|0'] === 'an' && cp['2027-01-01|6|0'] === 'an' && !cp['2027-01-02|24|0'] && !cp['2027-01-02|27|0'], 'chép CBVC sang thứ 7, lễ; không chép người ngoài danh sách, trực báo cáo');
+  console.log('Giao diện, in');
+  const gd = doc('src/lich_truc/giao_dien.js');
+  kiem(/Người ngoài danh sách…/.test(gd) && /data-ngoai=/.test(gd) && /NV\.coLamNgay\(n\)/.test(gd) && /bcr\}<table/.test(gd), 'ô người ngoài, CBVC in theo ngày lễ, dòng trực báo cáo trên bảng CBVC');
+  kiem(/rpc\('lich_truc_phu'/.test(doc('src/lich_truc/du_lieu.js')), 'đọc người ngoài và ngày lễ qua lich_truc_phu (chỉ lớp dữ liệu gọi máy chủ)');
+  console.log('Tệp SQL');
+  const q = doc('supabase/sql/2.23.2_lam_ngay_le_tet.sql');
+  kiem(/sao_luu_ham_2231/.test(q) && /Đã có sao_luu_ham_2232/.test(q) && /HOÀN TÁC/.test(q) && /Phần 6: đạt/.test(q), 'đối chiếu chạy sau 2.23.1, không chạy lại, có tự kiểm và hoàn tác');
+  kiem(/revoke all on public\.lich_truc_ngoai from public, anon, authenticated/.test(q) && /revoke all on function public\.lich_truc_phu\(date, date\) from public, anon/.test(q), 'bảng người ngoài không đọc thẳng được; hàm đọc chỉ cho người đăng nhập');
+  kiem(/Chỉ ô CBVC làm ngày ghi được người ngoài danh sách/.test(q) && /when exists \(select 1 from dm_ngay_le e where e\.ngay = l\.ngay\) then null/.test(q), 'chặn người ngoài ở ô khác CBVC; ngày lễ bỏ số công riêng');
+  kiem(/v\.nhom <> 'bao_cao'/.test(doc('tools/doi_chieu_cong_lich.sql')), 'đối chiếu bảng công bỏ trực báo cáo (không có công)');
+  ket();
+})();

@@ -1,6 +1,7 @@
 // LỚP NGHIỆP VỤ — Kiểm trước khi lưu lịch trực (2.22.0). Cùng luật, cùng câu báo với chốt máy chủ (lich_truc_nguoi_loi,
 // tg_lich_truc_ky_chong); máy chủ vẫn kiểm lại khi ghi. Không đụng màn hình, không gọi máy chủ.
-// Luật: từ hôm nay không xếp ca cho người nghỉ phép đã duyệt, người không tham gia trực; kỳ lịch không chồng ngày với kỳ khác.
+// Luật: từ hôm nay không xếp ca cho người nghỉ phép đã duyệt, người không tham gia trực (trừ CBVC làm ngày, trực báo cáo: 2.23.2);
+// kỳ lịch không chồng ngày với kỳ khác.
 
 const ngayThang = d => d.slice(8, 10) + '/' + d.slice(5, 7);
 const ngayDu = d => ngayThang(d) + '/' + d.slice(0, 4);
@@ -13,7 +14,8 @@ export function loiXep(m, nghi, c, hom) {
     const id = m[k], ngay = k.split('|')[0], p = id && c.PM[id];
     if (!id || ngay < hom) return;
     const ten = p ? p.ho_ten : '?';
-    if (p && p.khong_truc) out.push(`${ten} không tham gia trực, không xếp ca được`);
+    const vt = (c.VT || []).find(v => v.id === +k.split('|')[1]);
+    if (p && p.khong_truc && (!vt || vt.nhom === 'truc')) out.push(`${ten} không tham gia trực, không xếp ca được`);
     else if (N.has(ngay + '|' + id)) out.push(`Ngày ${ngayThang(ngay)}: ${ten} nghỉ phép, không xếp ca được`);
   });
   return [...new Set(out)];

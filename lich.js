@@ -50,6 +50,9 @@
   async function caTrongKy(tu, den) {
     return lay(await sb().from("lich_truc").select("ngay,vi_tri_id,thu_tu,nguoi_id").gte("ngay", tu).lte("ngay", den).limit(5e3)) || [];
   }
+  async function phuTrongKy(tu, den) {
+    return lay(await sb().rpc("lich_truc_phu", { p_tu: tu, p_den: den })) || { ngoai: [], le: [] };
+  }
   async function nghiTrongKy(tu, den) {
     return lay(await sb().rpc("nghi_phep_tren_lich", { p_tu: tu, p_den: den })) || [];
   }
@@ -177,13 +180,17 @@
       C2.NAME[p.id] = p.ten_goi || (dem[k] > 1 && !p.khong_truc ? w.slice(-2).join(" ") : k);
     });
     C2.tenViTri = Object.fromEntries(C2.VT.map((v) => [v.id, v.ten]));
+    C2.LE = {};
     return C2;
   }
   var C = dungDanhBa({});
   var LOAI = {};
   var danhBa = () => C;
   var idTen = (t, c = C) => (c.P.find((p) => p.ho_ten === t) || {}).id;
+  var laNgoai = (v) => typeof v === "string" && v.startsWith("~");
+  var tenNgoai = (v) => laNgoai(v) ? v.slice(1) : "";
   var tenNgan = (id, c = C) => {
+    if (laNgoai(id)) return tenNgoai(id);
     const p = c.PM[id];
     return p ? (laBS(p) ? "BS " : "") + c.NAME[id] : "?";
   };
@@ -191,7 +198,7 @@
   var khoaNgan = (k) => (k || "").replace(/^(KHOA|PHÒNG) /, "");
   function canhBao(m, ngay, c = C) {
     const w = [], ids = [0, 1].map((i) => m[`${ngay}|2|${i}`]).filter(Boolean);
-    for (const [k, v] of Object.entries(m)) if (k.startsWith(ngay) && v && c.PM[v] && c.PM[v].khong_truc) w.push(`${c.NAME[v]} không tham gia trực`);
+    for (const [k, v] of Object.entries(m)) if (k.startsWith(ngay) && v && c.PM[v] && c.PM[v].khong_truc && laViTriTruc(k.split("|")[1], c)) w.push(`${c.NAME[v]} không tham gia trực`);
     if (ids.length === 2) {
       const [x, y] = ids;
       if (x === y) w.push("Trực viện: trùng một người");
@@ -223,7 +230,7 @@
     return out;
   }
   function ungVien(vt, cur, tatCa, c = C) {
-    let g = c.P.filter((p) => !p.khong_truc);
+    let g = vt.nhom === "truc" ? c.P.filter((p) => !p.khong_truc) : c.P.slice();
     if (!tatCa && vt.nhom !== "cbvc") {
       const gy = vt.goi_y_khoa || [];
       if (gy.length) g = g.filter((p) => gy.includes(p.khoa));
@@ -247,30 +254,68 @@
     const t = tenO(vtId, thuTu, c);
     return (t ? t + " " : "") + tenNgan(id, c);
   };
+  var laLe = (ngay, c = C) => !!(c.LE || {})[ngay];
+  var tenLe = (ngay, c = C) => (c.LE || {})[ngay] || "";
+  var coLamNgay = (ngay, c = C) => {
+    const d = pd(ngay).getDay();
+    return d === 0 || d === 6 || laLe(ngay, c);
+  };
+  var laViTriTruc = (vtId, c = C) => {
+    const v = c.VT.find((x) => x.id === +vtId);
+    return !v || v.nhom === "truc";
+  };
   var viTriTrongNgay = (ngay, c = C) => {
-    const d = pd(ngay).getDay(), cb = d === 0 || d === 6;
+    const cb = coLamNgay(ngay, c);
     return c.VT.filter((v) => v.nhom === "truc" || cb && v.nhom === "cbvc");
   };
+  var viTriBaoCao = (c = C) => c.VT.find((v) => v.nhom === "bao_cao") || null;
+  function dienBaoCao(m, tu, den, ids, dsNgay, c = C) {
+    const v = viTriBaoCao(c), out = { ...m };
+    if (!v) return out;
+    const ds = (ids || []).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).slice(0, v.so_nguoi);
+    dsNgay.filter((n) => n >= tu && n <= den).forEach((n) => {
+      for (let i = 0; i < v.so_nguoi; i++) out[`${n}|${v.id}|${i}`] = ds[i] || null;
+    });
+    return out;
+  }
+  function tomTatBaoCao(m, dsNgay, c = C) {
+    const v = viTriBaoCao(c), out = [];
+    if (!v) return out;
+    dsNgay.forEach((n) => {
+      const ids = Array.from({ length: v.so_nguoi }, (_, i) => m[`${n}|${v.id}|${i}`]).filter(Boolean), k = ids.join(",");
+      const t = out[out.length - 1];
+      if (!ids.length) return;
+      if (t && t.k === k && add(t.den, 1) === n) t.den = n;
+      else out.push({ tu: n, den: n, ids, k });
+    });
+    return out.map(({ tu, den, ids }) => ({ tu, den, ids }));
+  }
   var kyMoiMacDinh = (ds) => {
     const tu = ds.length ? add(ds[0].den_ngay, 1) : homNay();
     return { tu, den: add(tu, 13) };
   };
-  var thanhBang = (hang) => {
+  var thanhBang = (hang, ngoai) => {
     const m = {};
     (hang || []).forEach((r) => {
       m[`${r.ngay}|${r.vi_tri_id}|${r.thu_tu}`] = r.nguoi_id;
     });
+    (ngoai || []).forEach((r) => {
+      m[`${r.ngay}|${r.vi_tri_id}|${r.thu_tu}`] = "~" + r.ten;
+    });
     return m;
   };
-  var thanhHang = (m) => Object.entries(m).filter(([, v]) => v).map(([k, v]) => {
+  var thanhHang = (m) => Object.entries(m).filter(([, v]) => v && v !== "~").map(([k, v]) => {
     const [ngay, vt, tt] = k.split("|");
-    return { ngay, vi_tri_id: +vt, thu_tu: +tt, nguoi_id: v };
+    return laNgoai(v) ? { ngay, vi_tri_id: +vt, thu_tu: +tt, ten_ngoai: tenNgoai(v) } : { ngay, vi_tri_id: +vt, thu_tu: +tt, nguoi_id: v };
   });
   function chepLich(src, tuCu, tuMoi, denMoi, c = C) {
     const off = Math.round((pd(tuMoi) - pd(tuCu)) / 864e5), m = {};
     for (const [k, v] of Object.entries(src)) {
-      const [n, vt, tt] = k.split("|"), nn = add(n, off);
-      if (nn <= denMoi && !(c.PM[v] && c.PM[v].khong_truc)) m[`${nn}|${vt}|${tt}`] = v;
+      const [n, vt, tt] = k.split("|"), nn = add(n, off), x = c.VT.find((q) => q.id === +vt) || { nhom: "truc" };
+      if (nn > denMoi || !v) continue;
+      if (x.nhom === "bao_cao" || laNgoai(v) || x.nhom === "cbvc" && !coLamNgay(nn, c)) continue;
+      if (x.nhom === "truc" && c.PM[v] && c.PM[v].khong_truc) continue;
+      m[`${nn}|${vt}|${tt}`] = v;
     }
     return m;
   }
@@ -278,7 +323,7 @@
     const ca = (mm) => {
       const r = {};
       for (const [k, v] of Object.entries(mm)) {
-        if (!v) continue;
+        if (!v || laNgoai(v)) continue;
         const [n, vt] = k.split("|");
         (r[v] = r[v] || /* @__PURE__ */ new Set()).add(n + "|" + vt);
       }
@@ -493,7 +538,11 @@
     return id ? suaNhom(id, t, ds) : themNhom(viTriId, t, ds);
   }
   var xoaNhom2 = (id) => xoaNhom(id);
-  var moKy = async (ky) => thanhBang(await caTrongKy(ky.tu_ngay, ky.den_ngay));
+  async function moKy(ky) {
+    const [hang, phu] = await Promise.all([caTrongKy(ky.tu_ngay, ky.den_ngay), phuTrongKy(ky.tu_ngay, ky.den_ngay).catch(() => null)]);
+    C.LE = Object.fromEntries((phu && phu.le || []).map((l) => [l.ngay, l.ten]));
+    return thanhBang(hang, phu && phu.ngoai);
+  }
   var NGHE_NGAN = { bac_si: "BS", y_si: "YS", dieu_duong: "ĐD", ho_sinh: "HS", ktv_xet_nghiem: "KTV", ktv_hinh_anh: "KTV", ktv_khac: "KTV", lai_xe: "TX", cong_nghe_thong_tin: "CNTT" };
   var THU_NGHE = ["bac_si", "y_si", "dieu_duong", "ho_sinh", "ktv_xet_nghiem", "ktv_hinh_anh", "ktv_khac", "lai_xe", "cong_nghe_thong_tin"];
   var tenNghi = (id, c = C) => {
@@ -540,7 +589,10 @@
   async function chepTuKyTruoc(ky) {
     const truoc = await kyLienTruoc(ky.tu_ngay);
     if (!truoc) return null;
-    return chepLich(await moKy(truoc), truoc.tu_ngay, ky.tu_ngay, ky.den_ngay);
+    const le = C.LE;
+    const src = await moKy(truoc);
+    C.LE = le;
+    return chepLich(src, truoc.tu_ngay, ky.tu_ngay, ky.den_ngay);
   }
   var caSapToi2 = (nguoiId) => caSapToi(nguoiId, homNay());
   var CA_TRUC_THAY = "thay";
@@ -561,7 +613,8 @@
       const id = m[k], ngay = k.split("|")[0], p = id && c.PM[id];
       if (!id || ngay < hom) return;
       const ten = p ? p.ho_ten : "?";
-      if (p && p.khong_truc) out.push(`${ten} không tham gia trực, không xếp ca được`);
+      const vt = (c.VT || []).find((v) => v.id === +k.split("|")[1]);
+      if (p && p.khong_truc && (!vt || vt.nhom === "truc")) out.push(`${ten} không tham gia trực, không xếp ca được`);
       else if (N.has(ngay + "|" + id)) out.push(`Ngày ${ngayThang(ngay)}: ${ten} nghỉ phép, không xếp ca được`);
     });
     return [...new Set(out)];
@@ -597,7 +650,7 @@
   };
 
   // src/lich_truc/giao_dien.js
-  var thuNgay = (n) => `${TH[pd(n).getDay()]} ${dm(n)}`;
+  var thuNgay = (n) => `${TH[pd(n).getDay()]} ${dm(n)}${tenLe(n) ? " (" + tenLe(n) + ")" : ""}`;
   var nutKy = (k) => k.trang_thai === "nhap" ? '<span class="tag amb">Nháp</span>' : '<span class="tag grn">Đã công bố</span>';
   var quayLai2 = '<button class="sec" id="lui">← Quay lại</button>';
   var S = null;
@@ -943,7 +996,8 @@
     let tatca = false;
     const opt = (vt, cur) => {
       const o = (p) => `<option value="${p.id}" ${p.id === cur ? "selected" : ""}>${esc(tenNgan(p.id))} · ${esc(khoaNgan(p.khoa))}${p.nam_sinh ? " · " + p.nam_sinh : ""}${p.khong_truc ? " (không trực)" : ""}</option>`;
-      return `<option value="">Trống</option>${ungVien(vt, cur, tatca).map(o).join("")}`;
+      const ngoai = vt.nhom === "cbvc" ? (laNgoai(cur) && cur !== "~" ? `<option value="${esc(cur)}" selected>${esc(tenNgoai(cur))} (ngoài danh sách)</option>` : "") + '<option value="~">Người ngoài danh sách…</option>' : "";
+      return `<option value="">Trống</option>${ngoai}${ungVien(vt, cur, tatca).map(o).join("")}`;
     };
     const nhomOpt = (v, n) => {
       const cur = Array.from({ length: v.so_nguoi }, (_, i) => m[`${n}|${v.id}|${i}`] || "").join(",");
@@ -952,7 +1006,20 @@
         return `<option value="${g.id}" ${ds.join(",") === cur ? "selected" : ""}>${esc(g.ten)} · NT ${esc(C2.NAME[ds[0]] || "?")}: ${esc(ds.map((i) => C2.NAME[i] || "?").join(", "))}</option>`;
       }).join("");
     };
-    const oNgay = (n, loc) => viTriTrongNgay(n).filter(loc).map((v) => `<label>${esc(v.ten)}</label>` + (nhomCuaViTri(v.id) ? `<select data-g="${n}|${v.id}" style="margin-bottom:4px">${nhomOpt(v, n)}</select>` : "") + Array.from({ length: v.so_nguoi }, (_, i) => nhanO(v.id, i) + `<select data-k="${n}|${v.id}|${i}" style="margin-bottom:4px">${opt(v, m[`${n}|${v.id}|${i}`])}</select>`).join("")).join("");
+    const oNgay = (n, loc) => viTriTrongNgay(n).filter(loc).map((v) => `<label>${esc(v.ten)}</label>` + (nhomCuaViTri(v.id) ? `<select data-g="${n}|${v.id}" style="margin-bottom:4px">${nhomOpt(v, n)}</select>` : "") + Array.from({ length: v.so_nguoi }, (_, i) => nhanO(v.id, i) + `<select data-k="${n}|${v.id}|${i}" style="margin-bottom:4px">${opt(v, m[`${n}|${v.id}|${i}`])}</select>` + (v.nhom === "cbvc" ? `<input data-ngoai="${n}|${v.id}|${i}" maxlength="40" placeholder="Họ tên" style="display:none;margin-bottom:4px">` : "")).join("")).join("");
+    const vbc = viTriBaoCao();
+    const bcNgay = (n) => {
+      const ds = vbc ? Array.from({ length: vbc.so_nguoi }, (_, i) => m[`${n}|${vbc.id}|${i}`]).filter(Boolean) : [];
+      return ds.length ? `<label>${esc(vbc.ten)}</label><div style="margin-bottom:4px">${esc(ds.map((id) => tenNgan(id)).join(", "))}</div>` : "";
+    };
+    const bcThe = () => {
+      if (!vbc) return "";
+      const ds = tomTatBaoCao(m, dsNgay), mo = (p) => `<option value="${p.id}">${esc(tenNgan(p.id))} · ${esc(khoaNgan(p.khoa))}</option>`, ung = ungVien(vbc, null, true);
+      return `<div class="card"><h3>${esc(vbc.ten)}</h3>${ds.map((x) => `<div>Từ ${dm(x.tu)} đến ${dm(x.den)}: ${esc(x.ids.map((id) => tenNgan(id)).join(", "))}</div>`).join("")}
+      <div class="row"><div><label>Từ ngày</label><input id="bctu" type="date" min="${ky.tu_ngay}" max="${ky.den_ngay}" value="${ky.tu_ngay}"></div><div><label>Đến ngày</label><input id="bcden" type="date" min="${ky.tu_ngay}" max="${ky.den_ngay}" value="${ky.den_ngay}"></div></div>
+      ${Array.from({ length: vbc.so_nguoi }, (_, i) => `<select data-bc="${i}" style="margin-bottom:4px"><option value="">Trống</option>${ung.map(mo).join("")}</select>`).join("")}
+      <div class="row"><button class="sec" id="bcdien">Ghi</button><button class="sec" id="bcbo">Bỏ các ngày này</button></div></div>`;
+    };
     const gcSoan = (n) => gc[n] ? `<label>Ghi chú</label><div style="margin-bottom:4px">${esc(gc[n])}</div>` : "";
     const setCell = (key, id) => {
       m[key] = id || null;
@@ -971,7 +1038,8 @@
     <div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)} ${nutKy(ky)}</h3>
     <div class="row"><button class="sec" id="cp"><i class="ic" data-i="bang"></i> Sao chép từ kỳ trước</button><button class="sec" id="in"><i class="ic" data-i="in"></i> In</button></div>
     <label style="font-weight:400;margin-top:8px"><input id="ta" type="checkbox" style="width:auto" ${tatca ? "checked" : ""}> Hiện toàn bộ nhân sự</label></div>
-    ${dsNgay.map((n) => `<div class="card ngay" data-n="${n}"><h3>${thuNgay(n)}<span class="loisl"></span></h3>${oNgay(n, (v) => v.nhom !== "cbvc")}${gcSoan(n)}${oNgay(n, (v) => v.nhom === "cbvc")}</div>`).join("")}
+    ${bcThe()}
+    ${dsNgay.map((n) => `<div class="card ngay" data-n="${n}"><h3>${thuNgay(n)}<span class="loisl"></span></h3>${oNgay(n, (v) => v.nhom !== "cbvc")}${bcNgay(n)}${gcSoan(n)}${oNgay(n, (v) => v.nhom === "cbvc")}</div>`).join("")}
     <div class="card"><button class="full" id="luu">Lưu</button>${ky.trang_thai === "nhap" ? '<button class="full" id="cb"><i class="ic" data-i="loa"></i> Công bố lịch</button>' : ""}<p class="mut" id="loi"></p></div>`;
       const canh = (n) => [...loiNghiNgay(m, nghiDaNap(), C2, n, homNay()), ...canhBao(m, n)];
       const wr = () => $$("[data-n]").forEach((c) => {
@@ -985,12 +1053,46 @@
         if (moi.length) await hop(`Sai quy tắc trực: ${thuNgay(n)}`, moi, [["OK", "", true]]);
       };
       $$("[data-k]").forEach((s) => s.onchange = async () => {
-        const n = s.dataset.k.split("|")[0], cu = canh(n);
+        const n = s.dataset.k.split("|")[0], cu = canh(n), o = $(`[data-ngoai="${s.dataset.k}"]`);
+        if (s.value === "~" && o) {
+          o.style.display = "";
+          o.value = "";
+          o.focus();
+          m[s.dataset.k] = null;
+          return;
+        }
+        if (o) o.style.display = "none";
         m[s.dataset.k] = s.value || null;
         tuDong(m, s.dataset.k).forEach(([k, id]) => setCell(k, id));
         wr();
         await baoNgay(n, cu);
       });
+      $$("[data-ngoai]").forEach((o) => o.onchange = () => {
+        const k = o.dataset.ngoai, t = o.value.trim();
+        m[k] = t ? "~" + t : null;
+        if (t) {
+          o.style.display = "none";
+          const sl = $(`[data-k="${k}"]`);
+          sl.innerHTML = opt(C2.VT.find((v) => v.id === +k.split("|")[1]), m[k]);
+        }
+      });
+      if ($("#bcdien")) {
+        const ghi = (ids) => {
+          const tu = $("#bctu").value, den = $("#bcden").value;
+          if (!tu || !den || den < tu) {
+            $("#loi").textContent = "Chọn từ ngày, đến ngày trực báo cáo";
+            return;
+          }
+          if (ids && !ids.some(Boolean)) {
+            $("#loi").textContent = "Chọn người trực báo cáo";
+            return;
+          }
+          m = dienBaoCao(m, tu, den, ids || [], dsNgay);
+          dung();
+        };
+        $("#bcdien").onclick = () => ghi([...$$("[data-bc]")].map((x) => x.value));
+        $("#bcbo").onclick = () => ghi(null);
+      }
       $$("[data-g]").forEach((s) => s.onchange = async () => {
         const [n, vt] = s.dataset.g.split("|"), v = C2.VT.find((x) => x.id === +vt), g = (nhomCuaViTri(vt) || []).find((x) => String(x.id) === s.value);
         const cu = canh(n);
@@ -1075,7 +1177,7 @@
     }
     if (!khung()) return;
     const C2 = danhBa();
-    khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)}</h3><button class="sec" id="in"><i class="ic" data-i="in"></i> In / lưu PDF</button></div>` + days(ky.tu_ngay, ky.den_ngay).map((n) => `<div class="card"><h3>${thuNgay(n)}</h3>${C2.VT.filter((v) => v.nhom === "truc").map((v) => {
+    khung().innerHTML = `${quayLai2}<div class="card" style="margin-top:10px"><h3>${dm(ky.tu_ngay)} – ${dm(ky.den_ngay)}</h3><button class="sec" id="in"><i class="ic" data-i="in"></i> In / lưu PDF</button></div>` + days(ky.tu_ngay, ky.den_ngay).map((n) => `<div class="card"><h3>${thuNgay(n)}</h3>${C2.VT.filter((v) => v.nhom === "truc" || v.nhom === "bao_cao" || v.nhom === "cbvc" && coLamNgay(n)).map((v) => {
       const l = [0, 1, 2].map((i) => [i, m[`${n}|${v.id}|${i}`]]).filter(([, id]) => id).map(([i, id]) => nguoiTrongO(v.id, i, id)).join(", ");
       return l ? `<div class="row" style="justify-content:space-between"><span class="mut">${esc(v.ten)}</span><span>${esc(l)}</span></div>` : "";
     }).join("")}${gc[n] ? `<div class="row" style="justify-content:space-between"><span class="mut">Ghi chú</span><span>${esc(gc[n])}</span></div>` : ""}</div>`).join("");
@@ -1087,7 +1189,8 @@
     const cell = (n, v) => [0, 1, 2].map((i) => m[`${n}|${v.id}|${i}`]).filter(Boolean).map((id, i) => nhomCuaViTri(v.id) && i === 0 ? `<b>${esc(tenNgan(id))}</b>` : esc(tenNgan(id))).join("<br>");
     const cb = C2.VT.filter((v) => v.nhom === "cbvc");
     const rows = ds.map((n, i) => (i && i % 7 === 0 ? `<tr class="sp"><td colspan="${2 + cols.length}"></td></tr>` : "") + `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}</td>${cols.map((v) => `<td>${cell(n, v)}</td>`).join("")}</tr>`).join("");
-    const cbr = ds.filter((n) => [0, 6].includes(pd(n).getDay())).map((n) => `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}</td>${cb.map((v) => `<td>${cell(n, v)}</td>`).join("")}</tr>`).join("");
+    const cbr = ds.filter((n) => coLamNgay(n)).map((n) => `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}${tenLe(n) ? " (" + esc(tenLe(n)) + ")" : ""}</td>${cb.map((v) => `<td>${cell(n, v)}</td>`).join("")}</tr>`).join("");
+    const vbc = viTriBaoCao(), bcr = vbc ? tomTatBaoCao(m, ds).map((x) => `<p>- ${esc(vbc.ten)} (Từ ${dm(x.tu)} - ${dm(x.den)}/${pd(x.den).getFullYear()}): ${esc(x.ids.map((id) => tenNgan(id)).join(", "))}</p>`).join("") : "";
     const gcr = ds.filter((n) => gc[n]).map((n) => `<tr><td>${TH[pd(n).getDay()]}</td><td>${dm(n)}</td><td style="text-align:left">${esc(gc[n])}</td></tr>`).join("");
     const w = window.open("", "_blank");
     if (!w) return toast("Trình duyệt chặn cửa sổ in");
@@ -1099,7 +1202,7 @@
   <h2>LỊCH TRỰC TUẦN BỆNH VIỆN TỪ NGÀY ${dm(ky.tu_ngay)}/${nam(ky.tu_ngay)} ĐẾN NGÀY ${dm(ky.den_ngay)}/${nam(ky.den_ngay)}</h2>
   <table><tr><th>Thứ</th><th>Ngày</th>${cols.map((v) => `<th>${esc(v.ten)}${v.nhan_o ? `<br><span style="font-weight:400">${esc(v.nhan_o.join(" / "))}</span>` : ""}</th>`).join("")}</tr>${rows}</table>
   ${gcr ? `<p><b>* GHI CHÚ:</b></p><table style="width:60%"><tr><th>Thứ</th><th>Ngày</th><th>Nội dung</th></tr>${gcr}</table>` : ""}
-  <p><b>* CBVC LÀM NGÀY:</b></p><table style="width:60%"><tr><th>Thứ</th><th>Ngày</th>${cb.map((v) => `<th>${esc(v.ten)}</th>`).join("")}</tr>${cbr}</table>
+  <p><b>* CBVC LÀM NGÀY:</b></p>${bcr}<table style="width:60%"><tr><th>Thứ</th><th>Ngày</th>${cb.map((v) => `<th>${esc(v.ten)}</th>`).join("")}</tr>${cbr}</table>
   <div class="t" style="margin-top:20px;justify-content:flex-end"><div>TP. Hồ Chí Minh, ngày ... tháng ... năm ${nam(ky.tu_ngay)}<br>GIÁM ĐỐC</div></div>
   <script>setTimeout(()=>print(),300)<\/script>`);
     w.document.close();

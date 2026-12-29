@@ -38,7 +38,7 @@ select g::date ngay, extract(isodow from g) <= 5 and not exists (select 1 from d
 create temp table _ca as
 select l.nguoi_id, l.ngay, v.ten vi_tri, l.thu_tu, q.ky_hieu_ma, q.phien, q.co_bu,
        case q.ky_hieu_ma when 'I' then 1 when 'T' then 2 when 'TC' then 3 when 'TP' then 4 when 'X' then 6 else 5 end ut
-  from lich_truc l join vi_tri_truc v on v.id = l.vi_tri_id
+  from lich_truc l join vi_tri_truc v on v.id = l.vi_tri_id and v.nhom <> 'bao_cao'   -- 2.23.2: trực báo cáo không có công
   left join dm_ca_cong q on q.vi_tri_id = l.vi_tri_id and (q.thu_tu is null or q.thu_tu = l.thu_tu)
  where l.ngay between (select tu from _th) - 1 and (select den from _th) and l.nguoi_id is not null;
 

@@ -20,6 +20,7 @@ export function dungDanhBa(o) {
   C.P.filter(p => !p.khong_truc).forEach(p => { const k = chu(p).slice(-1)[0]; dem[k] = (dem[k] || 0) + 1; });
   C.P.forEach(p => { const w = chu(p), k = w.slice(-1)[0]; C.NAME[p.id] = p.ten_goi || (dem[k] > 1 && !p.khong_truc ? w.slice(-2).join(' ') : k); });
   C.tenViTri = Object.fromEntries(C.VT.map(v => [v.id, v.ten]));
+  C.LE = {};   // 2.23.2: ngày lễ trong kỳ đang mở: ngày → tên (dm_ngay_le)
   return C;
 }
 let C = dungDanhBa({});
@@ -27,7 +28,10 @@ let LOAI = {};   // mã loại nghỉ → tên (dm_loai_nghi), nạp khi mở m�
 export const danhBa = () => C;
 export const datDanhBa = c => { C = c; };
 const idTen = (t, c = C) => (c.P.find(p => p.ho_ten === t) || {}).id;
-export const tenNgan = (id, c = C) => { const p = c.PM[id]; return p ? (laBS(p) ? 'BS ' : '') + c.NAME[id] : '?'; };
+// 2.23.2: ô CBVC làm ngày ghi người ngoài danh sách (người thuê ngoài) dạng '~Tên'.
+export const laNgoai = v => typeof v === 'string' && v.startsWith('~');
+export const tenNgoai = v => laNgoai(v) ? v.slice(1) : '';
+export const tenNgan = (id, c = C) => { if (laNgoai(id)) return tenNgoai(id); const p = c.PM[id]; return p ? (laBS(p) ? 'BS ' : '') + c.NAME[id] : '?'; };
 export const hoTen = (id, c = C) => (c.PM[id] || {}).ho_ten || '?';
 export const khoaNgan = k => (k || '').replace(/^(KHOA|PHÒNG) /, '');
 
@@ -35,7 +39,7 @@ export const khoaNgan = k => (k || '').replace(/^(KHOA|PHÒNG) /, '');
 // m: { 'ngay|vi_tri_id|thu_tu': nguoi_id }. Trả danh sách câu cảnh báo (không trùng).
 export function canhBao(m, ngay, c = C) {
   const w = [], ids = [0, 1].map(i => m[`${ngay}|2|${i}`]).filter(Boolean);
-  for (const [k, v] of Object.entries(m)) if (k.startsWith(ngay) && v && c.PM[v] && c.PM[v].khong_truc) w.push(`${c.NAME[v]} không tham gia trực`);
+  for (const [k, v] of Object.entries(m)) if (k.startsWith(ngay) && v && c.PM[v] && c.PM[v].khong_truc && laViTriTruc(k.split('|')[1], c)) w.push(`${c.NAME[v]} không tham gia trực`);
   if (ids.length === 2) {
     const [x, y] = ids;
     if (x === y) w.push('Trực viện: trùng một người');
@@ -65,14 +69,15 @@ export function tuDong(m, key, c = C) {
 
 // Người được đưa vào ô chọn của 1 vị trí (gợi ý theo khoa / danh sách cho phép / bác sĩ).
 export function ungVien(vt, cur, tatCa, c = C) {
-  let g = c.P.filter(p => !p.khong_truc);
+  // 2.23.2: CBVC làm ngày, trực báo cáo chọn được cả người làm hành chính (không tham gia trực).
+  let g = vt.nhom === 'truc' ? c.P.filter(p => !p.khong_truc) : c.P.slice();
   if (!tatCa && vt.nhom !== 'cbvc') {
     const gy = vt.goi_y_khoa || [];
     if (gy.length) g = g.filter(p => gy.includes(p.khoa));
     if (vt.nguoi_cho_phep && vt.nguoi_cho_phep.length) g = g.filter(p => vt.nguoi_cho_phep.includes(p.id));
     else if (vt.ma === 'truc_vien') g = g.filter(laBS);
   }
-  if (cur && c.PM[cur] && !g.some(p => p.id === cur)) g = [c.PM[cur], ...g];
+  if (cur && c.PM[cur] && !g.some(p => p.id === cur)) g = [c.PM[cur], ...g];   // ô người ngoài danh sách ('~Tên') giao diện tự thêm
   return g;
 }
 export const viTri = (id, c = C) => c.VT.find(v => v.id === +id);
@@ -82,21 +87,62 @@ export const tenO = (vtId, thuTu, c = C) => { const v = c.VT.find(x => x.id === 
 export const moTaCa = (vtId, thuTu, c = C) => { const t = tenO(vtId, thuTu, c); return (c.tenViTri[vtId] || '') + (t ? ' · ' + t : ''); };
 // Người của 1 ô kèm tên ô: "Trực chính Lộc"; ô không có tên thì chỉ tên người.
 export const nguoiTrongO = (vtId, thuTu, id, c = C) => { const t = tenO(vtId, thuTu, c); return (t ? t + ' ' : '') + tenNgan(id, c); };
-export const viTriTrongNgay = (ngay, c = C) => { const d = pd(ngay).getDay(), cb = d === 0 || d === 6; return c.VT.filter(v => v.nhom === 'truc' || (cb && v.nhom === 'cbvc')); };
+// 2.23.2: CBVC làm ngày hiện thứ 7, chủ nhật và ngày lễ, Tết. Trực báo cáo không nằm trong thẻ ngày: xếp theo khoảng ngày (dienBaoCao).
+export const laLe = (ngay, c = C) => !!(c.LE || {})[ngay];
+export const tenLe = (ngay, c = C) => (c.LE || {})[ngay] || '';
+export const coLamNgay = (ngay, c = C) => { const d = pd(ngay).getDay(); return d === 0 || d === 6 || laLe(ngay, c); };
+export const laViTriTruc = (vtId, c = C) => { const v = c.VT.find(x => x.id === +vtId); return !v || v.nhom === 'truc'; };
+export const viTriTrongNgay = (ngay, c = C) => { const cb = coLamNgay(ngay, c); return c.VT.filter(v => v.nhom === 'truc' || (cb && v.nhom === 'cbvc')); };
+export const viTriBaoCao = (c = C) => c.VT.find(v => v.nhom === 'bao_cao') || null;
+// Điền trực báo cáo cho các ngày từ tu đến den (trong kỳ): ids là người theo thứ tự ô; ids rỗng thì bỏ trực báo cáo các ngày đó.
+export function dienBaoCao(m, tu, den, ids, dsNgay, c = C) {
+  const v = viTriBaoCao(c), out = { ...m };
+  if (!v) return out;
+  const ds = (ids || []).filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).slice(0, v.so_nguoi);
+  dsNgay.filter(n => n >= tu && n <= den).forEach(n => { for (let i = 0; i < v.so_nguoi; i++) out[`${n}|${v.id}|${i}`] = ds[i] || null; });
+  return out;
+}
+// Gom trực báo cáo thành các khoảng ngày liền nhau cùng người: [{ tu, den, ids }].
+export function tomTatBaoCao(m, dsNgay, c = C) {
+  const v = viTriBaoCao(c), out = [];
+  if (!v) return out;
+  dsNgay.forEach(n => {
+    const ids = Array.from({ length: v.so_nguoi }, (_, i) => m[`${n}|${v.id}|${i}`]).filter(Boolean), k = ids.join(',');
+    const t = out[out.length - 1];
+    if (!ids.length) return;
+    if (t && t.k === k && add(t.den, 1) === n) t.den = n; else out.push({ tu: n, den: n, ids, k });
+  });
+  return out.map(({ tu, den, ids }) => ({ tu, den, ids }));
+}
 
 // ---------- Kỳ lịch ----------
 export const kyMoiMacDinh = ds => { const tu = ds.length ? add(ds[0].den_ngay, 1) : homNay(); return { tu, den: add(tu, 13) }; };
-export const thanhBang = hang => { const m = {}; (hang || []).forEach(r => { m[`${r.ngay}|${r.vi_tri_id}|${r.thu_tu}`] = r.nguoi_id; }); return m; };
-export const thanhHang = m => Object.entries(m).filter(([, v]) => v).map(([k, v]) => { const [ngay, vt, tt] = k.split('|'); return { ngay, vi_tri_id: +vt, thu_tu: +tt, nguoi_id: v }; });
+export const thanhBang = (hang, ngoai) => {
+  const m = {};
+  (hang || []).forEach(r => { m[`${r.ngay}|${r.vi_tri_id}|${r.thu_tu}`] = r.nguoi_id; });
+  (ngoai || []).forEach(r => { m[`${r.ngay}|${r.vi_tri_id}|${r.thu_tu}`] = '~' + r.ten; });   // 2.23.2
+  return m;
+};
+export const thanhHang = m => Object.entries(m).filter(([, v]) => v && v !== '~').map(([k, v]) => {
+  const [ngay, vt, tt] = k.split('|');
+  return laNgoai(v) ? { ngay, vi_tri_id: +vt, thu_tu: +tt, ten_ngoai: tenNgoai(v) } : { ngay, vi_tri_id: +vt, thu_tu: +tt, nguoi_id: v };
+});
 // Chép lịch kỳ trước sang kỳ mới: dời đúng số ngày, bỏ người đã thôi trực, bỏ ngày vượt kỳ.
 export function chepLich(src, tuCu, tuMoi, denMoi, c = C) {
   const off = Math.round((pd(tuMoi) - pd(tuCu)) / 864e5), m = {};
-  for (const [k, v] of Object.entries(src)) { const [n, vt, tt] = k.split('|'), nn = add(n, off); if (nn <= denMoi && !(c.PM[v] && c.PM[v].khong_truc)) m[`${nn}|${vt}|${tt}`] = v; }
+  for (const [k, v] of Object.entries(src)) {
+    const [n, vt, tt] = k.split('|'), nn = add(n, off), x = c.VT.find(q => q.id === +vt) || { nhom: 'truc' };
+    if (nn > denMoi || !v) continue;
+    // 2.23.2: không chép trực báo cáo, người ngoài danh sách; CBVC làm ngày chỉ chép sang thứ 7, chủ nhật, lễ.
+    if (x.nhom === 'bao_cao' || laNgoai(v) || (x.nhom === 'cbvc' && !coLamNgay(nn, c))) continue;
+    if (x.nhom === 'truc' && c.PM[v] && c.PM[v].khong_truc) continue;
+    m[`${nn}|${vt}|${tt}`] = v;
+  }
   return m;
 }
 // Người có ca thay đổi giữa 2 bản lịch (để báo khi sửa lịch đã công bố).
 export function nguoiThayDoi(m0, m1) {
-  const ca = mm => { const r = {}; for (const [k, v] of Object.entries(mm)) { if (!v) continue; const [n, vt] = k.split('|'); (r[v] = r[v] || new Set()).add(n + '|' + vt); } return r; };
+  const ca = mm => { const r = {}; for (const [k, v] of Object.entries(mm)) { if (!v || laNgoai(v)) continue; const [n, vt] = k.split('|'); (r[v] = r[v] || new Set()).add(n + '|' + vt); } return r; };
   const a = ca(m0), b = ca(m1), ids = new Set([...Object.keys(a), ...Object.keys(b)]);
   return [...ids].filter(i => [...(a[i] || [])].sort().join() !== [...(b[i] || [])].sort().join());
 }
@@ -323,7 +369,12 @@ export async function luuNhom(id, viTriId, ten, ids) {
 }
 export const xoaNhom = id => DL.xoaNhom(id);
 
-export const moKy = async ky => thanhBang(await DL.caTrongKy(ky.tu_ngay, ky.den_ngay));
+// 2.23.2: đọc kèm người ngoài danh sách và ngày lễ của kỳ (lich_truc_phu); lỗi thì vẫn mở được lịch như cũ.
+export async function moKy(ky) {
+  const [hang, phu] = await Promise.all([DL.caTrongKy(ky.tu_ngay, ky.den_ngay), DL.phuTrongKy(ky.tu_ngay, ky.den_ngay).catch(() => null)]);
+  C.LE = Object.fromEntries(((phu && phu.le) || []).map(l => [l.ngay, l.ten]));
+  return thanhBang(hang, phu && phu.ngoai);
+}
 
 /* ---------- 2.15.0: ghi chú nghỉ phép trên lịch trực ----------
    Anh Linh 22/12: chỉ người có trực, chỉ đơn đã duyệt xong, ghi "nghỉ phép"; ngày không ai nghỉ thì không ghi. */
@@ -367,7 +418,10 @@ export const congBo = ky => DL.congBo(ky.id);
 export async function chepTuKyTruoc(ky) {
   const truoc = await DL.kyLienTruoc(ky.tu_ngay);
   if (!truoc) return null;
-  return chepLich(await moKy(truoc), truoc.tu_ngay, ky.tu_ngay, ky.den_ngay);
+  const le = C.LE;   // moKy kỳ trước đổi C.LE: giữ ngày lễ của kỳ đang soạn
+  const src = await moKy(truoc);
+  C.LE = le;
+  return chepLich(src, truoc.tu_ngay, ky.tu_ngay, ky.den_ngay);
 }
 export const caSapToi = nguoiId => DL.caSapToi(nguoiId, homNay());
 // 2.18.1: đổi chéo là mặc định (anh Linh 23/12: "a trực 24 đổi b trực 25 thì 2 bạn này đổi cho nhau"): phải chọn ca nhận lại,
