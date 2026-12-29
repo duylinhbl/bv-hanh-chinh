@@ -59,7 +59,7 @@ select distinct on (d.nguoi_nghi, g.ngay) d.nguoi_nghi nguoi_id, g.ngay, m.ky_hi
 create temp table _mong as
 select x.nguoi_id, x.ngay, c.vi_tri,
   case when n.kh is not null then n.kh when c.kh is not null then c.kh
-       when g.lam and coalesce(h.co_bu, false) and not public.khong_bu(x.nguoi_id) then 'B'
+       when (g.lam or v12.nguoi_id is not null) and coalesce(h.co_bu, false) and not public.khong_bu(x.nguoi_id) then 'B'   -- 2.23.1: vòng 12/24 cả cuối tuần
        when c.nguoi_id is not null and g.lam and not coalesce(cc.cham_theo_gio, false) then 'X' end kh,
   case when n.kh is null then c.phien end phien,
   case when n.kh is not null then 'nghỉ' when c.nguoi_id is not null then 'ca' else 'bù' end loai,
@@ -71,6 +71,7 @@ select x.nguoi_id, x.ngay, c.vi_tri,
   left join _ca_ngay c on c.nguoi_id = x.nguoi_id and c.ngay = x.ngay
   left join _ca_ngay h on h.nguoi_id = x.nguoi_id and h.ngay = x.ngay - 1
   left join cham_cong_nguoi cc on cc.nguoi_id = x.nguoi_id
+  left join (select distinct nguoi_id from _ca where phien = '12' and ngay >= (select tu from _th)) v12 on v12.nguoi_id = x.nguoi_id
  where x.ngay between (select tu from _th) and (select den from _th);
 delete from _mong where loai = 'bù' and kh is null;
 

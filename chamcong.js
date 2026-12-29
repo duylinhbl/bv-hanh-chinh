@@ -48,7 +48,7 @@
       if (ten) return `Ngày ${ngayThang(ngay)} là ${ten}, không chấm được ${ma}`;
     }
     const K = S.kiem, caNgay = K.ca[nguoi.id + "|" + ngay];
-    if (caNgay && caNgay.includes(ma)) return null;
+    if (caNgay && (caNgay.includes(ma) || ma === "Tˣ" && caNgay.includes("T"))) return null;
     if (!k.dung_chung && !K.khRieng.has(ma)) return `${S.khoa.ten} không dùng ký hiệu ${ma}`;
     if (k.kiem_lich === "ca") {
       if (!caNgay) return `${nguoi.ho_ten} không có ca trực ngày ${ngayThang(ngay)}, không chấm được ${ma}`;
@@ -181,7 +181,7 @@
     if (nguoi && nguoi.cham_theo_gio && o.g != null && (!o.k || o.k === "X")) return so(o.g);
     const k = o.k || "", p = o.p;
     if (!p) return k + (o.g != null ? " " + so(o.g) : "");
-    if (["T", "I", "TC", "TP"].includes(k)) return k;
+    if (["T", "I", "TC", "TP", "Tˣ"].includes(k)) return k;
     if (k === "X" && p === "nv") return "XNV";
     if (!k) return p === "nv" ? "NV" : "T";
     return k + "T";

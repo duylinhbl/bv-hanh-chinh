@@ -59,7 +59,7 @@ export function chuO(o, nguoi) {
   if (nguoi && nguoi.cham_theo_gio && o.g != null && (!o.k || o.k === 'X')) return so(o.g);
   const k = o.k || '', p = o.p;
   if (!p) return k + (o.g != null ? ' ' + so(o.g) : '');
-  if (['T', 'I', 'TC', 'TP'].includes(k)) return k;
+  if (['T', 'I', 'TC', 'TP', 'Tˣ'].includes(k)) return k;
   if (k === 'X' && p === 'nv') return 'XNV';
   if (!k) return p === 'nv' ? 'NV' : 'T';
   return k + 'T';

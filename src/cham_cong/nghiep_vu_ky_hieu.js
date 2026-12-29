@@ -26,7 +26,7 @@ export function loiKyHieu(S, nguoi, ngay, ma) {
   if (k.la_phep_nam) { const loai = (S.ngay.find(x => x.ngay === ngay) || {}).loai; const ten = { t7: 'thứ 7', cn: 'chủ nhật', le: 'ngày lễ' }[loai];
     if (ten) return `Ngày ${ngayThang(ngay)} là ${ten}, không chấm được ${ma}`; }
   const K = S.kiem, caNgay = K.ca[nguoi.id + '|' + ngay];
-  if (caNgay && caNgay.includes(ma)) return null;
+  if (caNgay && (caNgay.includes(ma) || (ma === 'Tˣ' && caNgay.includes('T')))) return null;   // 2.23.1: Tˣ = trực 24 giờ trên ca T
   if (!k.dung_chung && !K.khRieng.has(ma)) return `${S.khoa.ten} không dùng ký hiệu ${ma}`;
   if (k.kiem_lich === 'ca') {
     if (!caNgay) return `${nguoi.ho_ten} không có ca trực ngày ${ngayThang(ngay)}, không chấm được ${ma}`;

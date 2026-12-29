@@ -2,6 +2,19 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 2.23.1 (29/12/2026)
+
+**Chấm công, vật tư, nghỉ phép theo phản hồi của các khoa.** Anh Linh 29/12 chiều: "Diệp, Quỳnh Anh, Huy chưa có chấm công và vật tư", "ai trực là điểm 30", "nghỉ phép ko có thứ 7 và chủ nhật", "7 và cn x2 lễ x3"; điều dưỡng HSCC: X thứ 7, chủ nhật không được tính công, trực thay 24 giờ tính 2 công (cuối tuần 4). Tính thử HSCC tháng 12 khớp bảng giấy khoa gửi.
+- **Quyền:** Lưu Văn Huy chấm công PHÒNG KHTH; Nguyễn Kim Ngọc Diệp chấm công KHOA CĐHA; Trần Thị Quỳnh Anh chấm công và lập đơn vật tư KHOA DƯỢC (thay Bách). Quyền lập vật tư ghi khoa thì lập đơn khoa đó (khoa_vat_tu()); ai không ghi khoa như cũ. Đinh Thị Thu Hiền xem điểm ABC các khoa (Xem ABC toàn viện), không chấm, không sửa.
+- **Chuyên cần:** ai có ca trực trong tháng (24 giờ, 12 giờ, ngoại viện) được 30 điểm như tài xế; người khác vẫn bằng số công.
+- **Nghỉ phép:** chỉ ghi thứ 2 đến thứ 6, bỏ thứ 7, chủ nhật, ngày lễ (bảng tự tính và chấm tay đều chặn). Xóa 16 ô P chấm tay vào thứ 7, chủ nhật tháng 12 ở Khám bệnh (không có đơn nghỉ), tính lại theo lịch trực.
+- **Số công:** trực T, I và làm việc X: thứ 7, chủ nhật 2, lễ tết 3 (trước T, I chủ nhật 1; X 1). Viện phí, Tiêm ngừa, nhóm Ban Giám đốc giữ số riêng. Ký hiệu mới Tˣ (trực 24 giờ ở khoa trực 12/24): ngày thường 2, thứ 7, chủ nhật 4, lễ 6; chấm tay thay ô T, chỉ ngày có ca T.
+- **Khoa trực 12/24:** người có ca 12 giờ đi vòng T, B, X cả thứ 7, chủ nhật, lễ (trước chỉ điền X, B thứ 2 đến thứ 6). tools/doi_chieu_cong_lich.sql cùng luật.
+- **Nhân sự:** Lê Thị Giàu Thông về KHOA HSCC, Nguyễn Thị Kim Hằng về KHOA KHÁM BỆNH; lịch trực ĐD Cấp cứu ô 2 ngày 01, 04, 07, 10, 13, 16, 19/12 sửa tên Kim Hằng sang Giàu Thông (anh "ok đổi").
+
+**Máy chủ:** sao lưu; chạy thử `supabase/sql/2.23.1_cham_cong_vat_tu_phep.sql` + kiem_thu trong một giao dịch rồi ROLLBACK (cần "2.23.1 Phần 5: đạt"); chạy thật `psql -1 -v ON_ERROR_STOP=1 -f`; kiem_thu; tools/ra_quyen.sql = 0; đối chiếu bảng công với lịch trực.
+Quay lại: khối HOÀN TÁC cuối tệp SQL; app đưa main về 2.23.0 (fbb1e9e).
+
 ## 2.23.0 (29/12/2026)
 
 Anh Linh chốt 29/12: toàn viện chỉ anh và Thảo được thêm lịch công tác; phát thông báo chỉ còn 9 người.

@@ -8,7 +8,14 @@
 -- 4. Nghỉ phép chỉ ghi thứ 2 đến thứ 6, không ghi thứ 7, chủ nhật, ngày lễ: bảng công tự tính bỏ các ngày đó; nhập tay ký hiệu
 --    phép (P) vào các ngày đó bị chặn (ky_hieu_loi, app báo cùng câu). Xóa các ô P nhập tay vào thứ 7, chủ nhật, lễ của tháng 12
 --    (16 ô ở Khoa Khám bệnh, không có đơn nghỉ), rồi tính lại bảng theo lịch trực.
--- 5. Số công trực T, I chủ nhật = 2 như thứ 7 (danh mục ghi 1).
+-- 5. Số công theo văn bản (anh Linh 29/12): thứ 7, chủ nhật x2, lễ tết x3 cho trực T, I và làm việc X (danh mục ghi T, I chủ nhật 1;
+--    X cuối tuần, lễ 1). Ca có số công riêng (Viện phí, Tiêm ngừa) và nhóm Ban Giám đốc giữ như cũ.
+-- 6. Ký hiệu Tˣ: trực 24 giờ ở khoa trực 12/24 (ngày làm X, đêm trực T), chấm tay thay ô T: ngày thường 2, thứ 7, chủ nhật 4, lễ 6.
+--    Chỉ chấm được ngày có ca T trên lịch trực.
+-- 7. Khoa trực 12/24: người có ca 12 giờ trong tháng đi theo vòng T, B, X cả thứ 7, chủ nhật, lễ (trước chỉ điền X, B thứ 2 đến thứ 6).
+--    Tính thử HSCC tháng 12 khớp bảng giấy khoa gửi.
+-- 8. Đổi khoa: Lê Thị Giàu Thông về KHOA HSCC, Nguyễn Thị Kim Hằng về KHOA KHÁM BỆNH; lịch trực ĐD Cấp cứu ô 2 ngày 01, 04, 07, 10,
+--    13, 16, 19/12 sửa tên Kim Hằng sang Giàu Thông (anh Linh "ok đổi" 29/12 16:22); tính lại bảng công tháng 12 đang chấm.
 -- Chuyên cần 30 cho người có ca trực trong tháng: chỉ ở app (src/cham_cong/nghiep_vu.js), máy chủ không đổi.
 -- Chạy: psql -1 -v ON_ERROR_STOP=1 -f 2.23.1_cham_cong_vat_tu_phep.sql (sau 2.23.0). HOÀN TÁC ở cuối tệp.
 
@@ -28,6 +35,19 @@ begin
   if position($s$with toi as (select khoa_phong_id from nd_hien_tai()),$s$ in pg_get_functiondef('public.vat_tu_mo()'::regprocedure)) = 0
     or position($s$'ky', (select to_jsonb(k) from k),$s$ in pg_get_functiondef('public.vat_tu_mo()'::regprocedure)) = 0
     then raise exception 'vat_tu_mo khác bản đã rà. Dừng lại'; end if;
+  if position($s$when g.lam and coalesce(h.co_bu, false) and not khong_bu(t.id) then 'B'$s$ in pg_get_functiondef('public.tinh_bang_cong(uuid)'::regprocedure)) = 0
+    or position($s$when g.lam and not t.theo_gio then 'X' end ky_hieu_ma,$s$ in pg_get_functiondef('public.tinh_bang_cong(uuid)'::regprocedure)) = 0
+    or position($s$left join v_ca_ngay h on h.nguoi_id = t.id and h.ngay = g.ngay - 1)$s$ in pg_get_functiondef('public.tinh_bang_cong(uuid)'::regprocedure)) = 0
+    then raise exception 'tinh_bang_cong khác bản đã rà (ô X, B). Dừng lại'; end if;
+  if position($s$if p_kh = any(v_ca) then return null; end if;$s$ in pg_get_functiondef('public.ky_hieu_loi(uuid,uuid,date,text)'::regprocedure)) = 0
+    then raise exception 'ky_hieu_loi khác bản đã rà (ca). Dừng lại'; end if;
+  if exists (select 1 from dm_ky_hieu_cong where ma = 'Tˣ') then raise exception 'Đã có ký hiệu Tˣ. Dừng lại'; end if;
+  if (select count(*) from dm_ky_hieu_cong where ma = 'X' and cong_thuong = 1 and cong_t7 = 1 and cong_cn = 1 and cong_le = 1) <> 1
+    then raise exception 'Số công X khác bản đã rà (1, 1, 1, 1). Dừng lại'; end if;
+  if (select count(*) from nguoi_dung n join khoa_phong k on k.id = n.khoa_phong_id where n.hoat_dong and n.ho_ten = 'Lê Thị Giàu Thông' and k.ten = 'KHOA NGOẠI') <> 1
+    or (select count(*) from nguoi_dung n join khoa_phong k on k.id = n.khoa_phong_id where n.hoat_dong and n.ho_ten = 'Nguyễn Thị Kim Hằng' and k.ten = 'KHOA HSCC') <> 1
+    or (select count(*) from khoa_phong where ten in ('KHOA HSCC', 'KHOA KHÁM BỆNH')) <> 2
+    then raise exception 'Không xác định đúng Giàu Thông (Khoa Ngoại), Kim Hằng (HSCC) hoặc 2 khoa đích. Dừng lại'; end if;
   if (select count(*) from nguoi_dung where hoat_dong and auth_id is not null and ho_ten = 'Lưu Văn Huy') <> 1
     or (select count(*) from nguoi_dung where hoat_dong and auth_id is not null and ho_ten = 'Nguyễn Kim Ngọc Diệp') <> 1
     or (select count(*) from nguoi_dung where hoat_dong and auth_id is not null and ho_ten = 'Trần Thị Quỳnh Anh') <> 1
@@ -145,6 +165,52 @@ do $d$ begin
     raise exception 'Số công T, I khác bản đã rà (thứ 7 = 2, chủ nhật = 1, lễ = 3). Dừng lại'; end if;
 end $d$;
 
+-- Làm việc X: thứ 7, chủ nhật 2, lễ 3.
+insert into public.sao_luu_dm_2231 select * from dm_ky_hieu_cong where ma = 'X';
+update public.dm_ky_hieu_cong set cong_t7 = 2, cong_cn = 2, cong_le = 3 where ma = 'X';
+-- Tˣ trực 24 giờ: lễ 6 công, nới giới hạn số công lễ lên 6.
+alter table public.dm_ky_hieu_cong drop constraint dm_ky_hieu_cong_cong_le_check;
+alter table public.dm_ky_hieu_cong add constraint dm_ky_hieu_cong_cong_le_check check (cong_le between 0 and 6);
+insert into public.dm_ky_hieu_cong(ma, ten, loai, cong_thuong, cong_t7, cong_cn, cong_le, cong_lan_banh, la_phep_nam, tru_chuyen_can, tinh_vang, thu_tu, hoat_dong, dung_chung, kiem_lich)
+  values ('Tˣ', 'Trực 24 giờ (khoa trực 12/24)', 'truc', 2, 4, 4, 6, 0, false, 0, false, 25, true, true, 'ca');
+select pg_temp._thay('public.ky_hieu_loi(uuid,uuid,date,text)'::regprocedure,
+  $s$if p_kh = any(v_ca) then return null; end if;$s$,
+  $s$if p_kh = any(v_ca) or (p_kh = 'Tˣ' and 'T' = any(v_ca)) then return null; end if;   -- 2.23.1: Tˣ = trực 24 giờ trên ca T$s$);
+
+-- Khoa trực 12/24: người có ca 12 giờ trong tháng đi vòng T, B, X cả thứ 7, chủ nhật, lễ.
+select pg_temp._thay('public.tinh_bang_cong(uuid)'::regprocedure,
+  $s$when g.lam and coalesce(h.co_bu, false) and not khong_bu(t.id) then 'B'$s$,
+  $s$when (g.lam or v12.nguoi_id is not null) and coalesce(h.co_bu, false) and not khong_bu(t.id) then 'B'$s$);
+select pg_temp._thay('public.tinh_bang_cong(uuid)'::regprocedure,
+  $s$when g.lam and not t.theo_gio then 'X' end ky_hieu_ma,$s$,
+  $s$when (g.lam or v12.nguoi_id is not null) and not t.theo_gio then 'X' end ky_hieu_ma,$s$);
+select pg_temp._thay('public.tinh_bang_cong(uuid)'::regprocedure,
+  $s$left join v_ca_ngay h on h.nguoi_id = t.id and h.ngay = g.ngay - 1)$s$,
+  $s$left join v_ca_ngay h on h.nguoi_id = t.id and h.ngay = g.ngay - 1
+      left join (select distinct c.nguoi_id from v_ca c where c.phien = '12' and c.ngay >= v_b.thang) v12 on v12.nguoi_id = t.id)$s$);
+
+-- Đổi khoa (anh Linh 29/12): Giàu Thông về HSCC, Kim Hằng về Khám bệnh.
+create table public.sao_luu_khoa_2231 as select id, ho_ten, khoa_phong_id from nguoi_dung
+  where hoat_dong and ho_ten in ('Lê Thị Giàu Thông', 'Nguyễn Thị Kim Hằng');
+alter table public.sao_luu_khoa_2231 enable row level security;
+revoke all on public.sao_luu_khoa_2231 from public, anon, authenticated;
+-- Lịch trực ĐD Cấp cứu ô 2: 7 ca 01–19/12 ghi nhầm Kim Hằng, đúng là Giàu Thông (bảng giấy HSCC tháng 12).
+create table public.sao_luu_lt_2231 as select l.* from lich_truc l join vi_tri_truc v on v.id = l.vi_tri_id
+  where v.ten = 'ĐD Cấp cứu' and l.thu_tu = 2 and l.ngay in (date '2026-12-01', date '2026-12-04', date '2026-12-07', date '2026-12-10', date '2026-12-13', date '2026-12-16', date '2026-12-19')
+    and l.nguoi_id = (select id from nguoi_dung where hoat_dong and ho_ten = 'Nguyễn Thị Kim Hằng');
+alter table public.sao_luu_lt_2231 enable row level security;
+revoke all on public.sao_luu_lt_2231 from public, anon, authenticated;
+do $l$ declare v_n int; begin
+  if (select count(*) from sao_luu_lt_2231) <> 7 then raise exception 'Lịch trực ĐD Cấp cứu ô 2 của Kim Hằng 01–19/12 không đúng 7 ca. Dừng lại'; end if;
+  update lich_truc l set nguoi_id = (select id from nguoi_dung where hoat_dong and ho_ten = 'Lê Thị Giàu Thông')
+    from sao_luu_lt_2231 s where l.ngay = s.ngay and l.vi_tri_id = s.vi_tri_id and l.thu_tu = s.thu_tu and l.nguoi_id = s.nguoi_id;
+  get diagnostics v_n = row_count;
+  if v_n <> 7 then raise exception 'Đổi tên lịch trực được % ca, cần 7. Dừng lại', v_n; end if;
+  raise notice '2.23.1: lịch trực ĐD Cấp cứu ô 2 đổi 7 ca Kim Hằng sang Giàu Thông';
+end $l$;
+update public.nguoi_dung set khoa_phong_id = (select id from khoa_phong where ten = 'KHOA HSCC') where hoat_dong and ho_ten = 'Lê Thị Giàu Thông';
+update public.nguoi_dung set khoa_phong_id = (select id from khoa_phong where ten = 'KHOA KHÁM BỆNH') where hoat_dong and ho_ten = 'Nguyễn Thị Kim Hằng';
+
 -- ===== Phần 4: xóa ô P nhập tay vào thứ 7, chủ nhật, lễ tháng 12, tính lại bảng =====
 do $x$
 declare v_n int; v_b uuid;
@@ -154,7 +220,8 @@ begin
   delete from bang_cong_o o using sao_luu_o_2231 s where o.bang_cong_id = s.bang_cong_id and o.nguoi_id = s.nguoi_id and o.ngay = s.ngay and o.nguon = 'tay';
   get diagnostics v_n = row_count;
   raise notice '2.23.1: xóa % ô P nhập tay vào thứ 7, chủ nhật, lễ', v_n;
-  for v_b in select distinct bang_cong_id from sao_luu_o_2231 loop perform tinh_bang_cong(v_b); end loop;
+  -- Tính lại mọi bảng tháng 12 đang chấm (vòng 12/24 cuối tuần, đổi khoa); ô nhập tay giữ nguyên.
+  for v_b in select id from bang_cong where thang = date '2026-12-01' and trang_thai = 'dang_cham' loop perform tinh_bang_cong(v_b); end loop;
 end $x$;
 
 -- ===== Phần 5: tự kiểm =====
@@ -179,6 +246,15 @@ begin
   if exists (select 1 from pg_policies where schemaname = 'public' and tablename in ('vpp_dang_ky', 'vpp_dang_ky_ct')
               and coalesce(qual, '') || coalesce(with_check, '') ~ 'khoa_toi\(\)') then raise exception '2.23.1 lỗi: quy tắc vật tư còn theo khoa người đăng nhập'; end if;
   if position('and g.lam' in pg_get_functiondef('public.tinh_bang_cong(uuid)'::regprocedure)) = 0 then raise exception '2.23.1 lỗi: phép vẫn tính thứ 7, chủ nhật'; end if;
+  if (select count(*) from dm_ky_hieu_cong where (ma in ('T', 'I', 'X') and cong_t7 = 2 and cong_cn = 2 and cong_le = 3)
+        or (ma = 'Tˣ' and cong_thuong = 2 and cong_t7 = 4 and cong_cn = 4 and cong_le = 6)) <> 4 then raise exception '2.23.1 lỗi: số công T, I, X, Tˣ chưa đúng'; end if;
+  if position('v12.nguoi_id is not null' in pg_get_functiondef('public.tinh_bang_cong(uuid)'::regprocedure)) = 0 then raise exception '2.23.1 lỗi: chưa điền vòng 12/24 cuối tuần'; end if;
+  if (select k.ten from nguoi_dung n join khoa_phong k on k.id = n.khoa_phong_id where n.hoat_dong and n.ho_ten = 'Lê Thị Giàu Thông') <> 'KHOA HSCC'
+    or (select k.ten from nguoi_dung n join khoa_phong k on k.id = n.khoa_phong_id where n.hoat_dong and n.ho_ten = 'Nguyễn Thị Kim Hằng') <> 'KHOA KHÁM BỆNH'
+    then raise exception '2.23.1 lỗi: chưa đổi khoa Giàu Thông, Kim Hằng'; end if;
+  if exists (select 1 from lich_truc l join vi_tri_truc v on v.id = l.vi_tri_id join nguoi_dung n on n.id = l.nguoi_id
+              where v.ten = 'ĐD Cấp cứu' and n.ho_ten = 'Nguyễn Thị Kim Hằng' and l.ngay between date '2026-12-01' and date '2026-12-31') then
+    raise exception '2.23.1 lỗi: lịch trực ĐD Cấp cứu tháng 12 còn tên Kim Hằng'; end if;
   v_cn := date '2026-12-06';
   if ky_hieu_loi(v_huy.id, v_khth, v_cn, 'P') is distinct from 'Ngày 06/12 là chủ nhật, không chấm được P'
     or ky_hieu_loi(v_huy.id, v_khth, v_cn - 1, 'P') is distinct from 'Ngày 05/12 là thứ 7, không chấm được P' then
@@ -277,5 +353,12 @@ end $t$;
 -- drop function public.khoa_vat_tu();
 -- delete from public.nguoi_dung_quyen where ghi_chu = '2.23.1: anh Linh chốt 29/12';
 -- delete from public.dm_quyen where ma = 'xem_abc_toan_vien';
--- update public.dm_ky_hieu_cong d set cong_cn = s.cong_cn from public.sao_luu_dm_2231 s where s.ma = d.ma;
+-- update public.nguoi_dung n set khoa_phong_id = s.khoa_phong_id from public.sao_luu_khoa_2231 s where s.id = n.id;
+-- update public.lich_truc l set nguoi_id = s.nguoi_id from public.sao_luu_lt_2231 s where l.ngay = s.ngay and l.vi_tri_id = s.vi_tri_id and l.thu_tu = s.thu_tu;
+-- delete from public.bang_cong_o where ky_hieu_ma = 'Tˣ'; delete from public.dm_ky_hieu_cong where ma = 'Tˣ';
+-- alter table public.dm_ky_hieu_cong drop constraint dm_ky_hieu_cong_cong_le_check;
+-- alter table public.dm_ky_hieu_cong add constraint dm_ky_hieu_cong_cong_le_check check (cong_le between 0 and 5);
+-- update public.dm_ky_hieu_cong d set cong_t7 = s.cong_t7, cong_cn = s.cong_cn, cong_le = s.cong_le from public.sao_luu_dm_2231 s where s.ma = d.ma;
+-- do $r$ declare r record; begin for r in select id from public.bang_cong where thang = date '2026-12-01' and trang_thai = 'dang_cham' loop perform public.tinh_bang_cong(r.id); end loop; end $r$;
+-- drop table public.sao_luu_khoa_2231; drop table public.sao_luu_lt_2231;
 -- drop table public.sao_luu_dm_2231; drop table public.sao_luu_o_2231; drop table public.sao_luu_ham_2231;
