@@ -58,7 +58,7 @@ async function mo(b, vai, hash, tuy = {}) {
   let script = gia(me, true, { viec: tuy.viec, viecMo: tuy.viecMo, nhap: tuy.nhap, vbdPhe: tuy.vbdPhe, vbdViec: tuy.vbdViec, coKy: tuy.coKy, khoaToi: tuy.khoaToi, khach: tuy.khach, xepLich: vai === 'qt' });
   script = script.replace('const BANG={', 'const BANG={danh_ba:' + JSON.stringify(db) + ',');
   for (const [a, c] of DOI_TEN) script = script.split(a).join(c);
-  script = script.replace("lich_ct_mo')return{data:{quyen:true,ev:[]", "lich_ct_mo')return{data:{quyen:true,ev:" + JSON.stringify(LICH));
+  script = script.replace("lich_ct_mo')return{data:{quyen:true,ev:[]", "lich_ct_mo')return{data:{quyen:" + (vai === 'qt') + ",ev:" + JSON.stringify(LICH));
   const html = `<!doctype html><html><head><link rel="stylesheet" href="style.min.css"><style>#toast{display:none!important}</style></head><body><div id="app"></div><div id="toast"></div>
     <script>${script}</script>${defers.map(f => `<script defer src="${f}?v=${BAN}"></script>`).join('')}</body></html>`;
   await p.route('https://app.test/**', r => { const u = new URL(r.request().url()); const f = u.pathname.slice(1);
