@@ -22,6 +22,8 @@
   var dsNgayLe = (nam) => rpc("ngay_le_ds", { p_nam: nam });
   var luuNgayLe = (ngay, ten, xoa) => rpc("ngay_le_luu", { p_ngay: ngay, p_ten: ten, p_xoa: !!xoa });
   var luuDanhMuc = (loai, ds) => rpc("dm_cham_cong_luu", { p_loai: loai, p_ds: ds });
+  var nhatKy = (bangId) => rpc("bang_cong_nhat_ky", { p_bang: bangId });
+  var lechToanVien = (thang) => rpc("bang_cong_lech_ds", { p_thang: thang });
 
   // src/cham_cong/nghiep_vu_ky_hieu.js
   var ngayThang = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
@@ -49,6 +51,7 @@
     }
     const K = S.kiem, caNgay = K.ca[nguoi.id + "|" + ngay];
     if (caNgay && (caNgay.includes(ma) || ma === "Tˣ" && caNgay.includes("T"))) return null;
+    if (caNgay && ma === "I" && caNgay.includes("I'") && caNgay.includes("T")) return null;
     if (!k.dung_chung && !K.khRieng.has(ma)) return `${S.khoa.ten} không dùng ký hiệu ${ma}`;
     if (k.kiem_lich === "ca") {
       if (!caNgay) return `${nguoi.ho_ten} không có ca trực ngày ${ngayThang(ngay)}, không chấm được ${ma}`;
@@ -61,17 +64,35 @@
     }
     return null;
   }
-  var kyHieuDuoc = (S, nguoi, ngay) => S.dm.ky_hieu.filter((k) => k.hoat_dong && !loiKyHieu(S, nguoi, ngay, k.ma));
-  function loiNhieuNgay(S, nguoi, ngays, ma) {
+  function loiChan(S, ngay, ma) {
+    if (!ma) return null;
+    const k = S.kh[ma];
+    if (!k || !k.hoat_dong) return `Ký hiệu ${ma} không có trong danh mục`;
+    if (k.la_phep_nam) {
+      const loai = (S.ngay.find((x) => x.ngay === ngay) || {}).loai;
+      const ten = { t7: "thứ 7", cn: "chủ nhật", le: "ngày lễ" }[loai];
+      if (ten) return `Ngày ${ngayThang(ngay)} là ${ten}, không chấm được ${ma}`;
+    }
+    return null;
+  }
+  function loiChanNhieuNgay(S, ngays, ma) {
     for (const d of ngays) {
-      const l = loiKyHieu(S, nguoi, d, ma);
+      const l = loiChan(S, d, ma);
       if (l) return l;
     }
     return null;
   }
+  var kyHieuDuoc = (S, nguoi, ngay) => S.dm.ky_hieu.filter((k) => k.hoat_dong && !loiChan(S, ngay, k.ma));
+  var lechKyHieu = (S, nguoi, ngay, ma) => loiChan(S, ngay, ma) ? null : loiKyHieu(S, nguoi, ngay, ma);
   var loiO = (S, nguoiId2, ngay) => S.kiem.lech[nguoiId2 + "|" + ngay] || null;
   var soLech = (S) => Object.keys(S.kiem.lech).length;
-  var loiXacNhan = (S) => soLech(S) ? `Còn ${soLech(S)} ô không khớp lịch trực hoặc danh mục ký hiệu. Sửa các ô đánh dấu đỏ trước khi xác nhận.` : null;
+  function dsLech(S) {
+    const ten = Object.fromEntries(S.nguoi.map((n) => [n.id, n.ho_ten]));
+    return Object.entries(S.kiem.lech).map(([kh, loi]) => {
+      const [n, d] = kh.split("|");
+      return { n, ten: ten[n] || "", d, k: (S.o[kh] || {}).k || "", loi };
+    }).sort((a, b) => a.ten.localeCompare(b.ten, "vi") || a.d.localeCompare(b.d));
+  }
   var kyHieuRiengChon = (S) => S.dm.ky_hieu.filter((k) => k.hoat_dong && !k.dung_chung);
   var coRieng = (S, ma) => S.kiem.khRieng.has(ma);
   function luuKyHieuKhoa(S, ds) {
@@ -79,7 +100,7 @@
     if (sai) throw new Error(`Ký hiệu ${sai} không có trong danh mục hoặc là ký hiệu chung`);
     return luuDanhMuc("khoa_ky_hieu", [{ khoa_phong_id: S.khoa.id, ky_hieu: ds }]);
   }
-  var loiLamThem = (S, nguoi, ngay, gio) => gio > 0 && S.kiem.nghi.has(nguoi.id + "|" + ngay) ? `Ngày ${ngayThang(ngay)} ${nguoi.ho_ten} nghỉ phép, không ghi làm thêm giờ` : null;
+  var loiLamThem = (S, nguoi, ngay, gio2) => gio2 > 0 && S.kiem.nghi.has(nguoi.id + "|" + ngay) ? `Ngày ${ngayThang(ngay)} ${nguoi.ho_ten} nghỉ phép, không ghi làm thêm giờ` : null;
   var coCaTruc = (S, nguoi, ngay) => !!S.kiem.ca[nguoi.id + "|" + ngay];
 
   // src/chung/ngay.js
@@ -176,11 +197,13 @@
     if (o.l && +k.cong_lan_banh && (loai === "thuong" || loai === "le")) v += +k.cong_lan_banh;
     return v;
   }
+  var laINV = (o) => !!o && o.p === "nv" && (o.k === "I" || o.k === "T");
   function chuO(o, nguoi) {
     if (!o) return "";
     if (nguoi && nguoi.cham_theo_gio && o.g != null && (!o.k || o.k === "X")) return so(o.g);
     const k = o.k || "", p = o.p;
     if (!p) return k + (o.g != null ? " " + so(o.g) : "");
+    if (laINV(o)) return k + "NV";
     if (["T", "I", "TC", "TP", "Tˣ"].includes(k)) return k;
     if (k === "X" && p === "nv") return "XNV";
     if (!k) return p === "nv" ? "NV" : "T";
@@ -193,9 +216,9 @@
       if (!o) return;
       t.cong += congO(S, o, nguoi, n.loai);
       if (o.g != null) t.gio += +o.g;
-      if (o.p === "24") t.p24++;
+      if (o.p === "24" || laINV(o)) t.p24++;
       else if (o.p === "12") t.p12++;
-      else if (o.p === "nv") t.nv++;
+      if (o.p === "nv") t.nv++;
       if (o.l) t.lanBanh++;
       if (o.k) {
         t.dem[o.k] = (t.dem[o.k] || 0) + 1;
@@ -214,15 +237,15 @@
   }
   var heSoLamThem = (S, loai) => +S.ts[loai === "le" ? "he_so_lam_them_le" : loai === "thuong" ? "he_so_lam_them_thuong" : "he_so_lam_them_cuoi_tuan"];
   function lamThemNguoi(S, nguoi) {
-    let gio = 0, quyDoi = 0;
+    let gio2 = 0, quyDoi = 0;
     S.ngay.forEach((n) => {
       const g = S.lt[nguoi.id + "|" + n.ngay];
       if (g) {
-        gio += g;
+        gio2 += g;
         quyDoi += g * heSoLamThem(S, n.loai);
       }
     });
-    return { gio: Math.round(gio * 10) / 10, cong: lam1(quyDoi / +S.ts.gio_mot_cong) };
+    return { gio: Math.round(gio2 * 10) / 10, cong: lam1(quyDoi / +S.ts.gio_mot_cong) };
   }
   function abcNguoi(S, nguoi, t = tongNguoi(S, nguoi)) {
     const a = S.abc[nguoi.id] || {}, ch = a.ch == null ? +S.ts.diem_chap_hanh : +a.ch, cm = a.cm == null ? +S.ts.diem_chuyen_mon : +a.cm;
@@ -273,7 +296,7 @@
     return null;
   }
   async function ghiNhieuNgay(S, nguoi, ngays, v) {
-    const loi = kiemO(S, nguoi, v) || (v.tu_dong ? null : loiNhieuNgay(S, nguoi, ngays, v.ky_hieu));
+    const loi = kiemO(S, nguoi, v) || (v.tu_dong ? null : loiChanNhieuNgay(S, ngays, v.ky_hieu));
     if (loi) throw new Error(loi);
     await ghiO(S.bang.id, ngays.map((ngay) => ({
       nguoi_id: nguoi.id,
@@ -285,8 +308,8 @@
       tu_dong: !!v.tu_dong
     })));
   }
-  async function ghiLamThem2(S, nguoi, ngay, gio) {
-    const g = docSo(gio);
+  async function ghiLamThem2(S, nguoi, ngay, gio2) {
+    const g = docSo(gio2);
     if (g != null && (isNaN(g) || g < 0 || g > 24)) throw new Error("Số giờ làm thêm từ 0 đến 24");
     const loi = loiLamThem(S, nguoi, ngay, g || 0);
     if (loi) throw new Error(loi);
@@ -300,6 +323,11 @@
     await ghiAbc(S.bang.id, ds.map((x) => ({ nguoi_id: x.nguoi_id, chap_hanh: docSo(x.chap_hanh), chuyen_mon: docSo(x.chuyen_mon), ghi_chu: x.ghi_chu || null })));
   }
   var xacNhan2 = (S) => xacNhan(S.bang.id);
+  var chuNk = (x) => !x ? "Theo lịch trực" : (x.k || "") + (x.p ? "/" + ({ 24: "24/24", 12: "12/24", nv: "NV" }[x.p] || x.p) : "") + (x.g != null ? " " + so(x.g) + " giờ" : "") || "Trống";
+  async function nhatKy2(S) {
+    return (await nhatKy(S.bang.id)).map((x) => ({ ten: x.ten, ngay: x.d, cu: x.cu ? chuNk(x.cu) + (x.cu.t ? "" : " (theo lịch)") : "Trống", moi: chuNk(x.moi), nguoiSua: x.nguoi_sua || "", luc: x.luc }));
+  }
+  var lechToanVien2 = (thang) => lechToanVien(dauThang(thang));
   var moLai2 = (S) => moLai(S.bang.id);
   var luuNguoi2 = (nguoi, nhom, theoGio) => luuNguoi(nguoi.id, nhom, !!theoGio);
   var dsNgayLe2 = (nam) => dsNgayLe(nam);
@@ -538,6 +566,49 @@
     r.push(ky);
     return { ten: "ABC " + S.khoa.ten, rows: r, merges, cols: [5, 26, 10, 12, 12, 11, 11, 11, 11, 11, 9, 9, 9, 9, 11, 8, 8, 8, 8, 8, 8, 12] };
   }
+  function duLieuIn(S, nguoiLap) {
+    const t = pd(S.bang.thang), coGio = S.nguoi.some((n) => n.cham_theo_gio), xemHang = xemAbc(S);
+    const kyTruc = (n, p) => {
+      const d = {};
+      S.ngay.forEach((x) => {
+        const o = S.o[n.id + "|" + x.ngay];
+        if (o && o.k && (o.p === p || p === "24" && laINV(o))) d[o.k] = (d[o.k] || 0) + 1;
+      });
+      return Object.entries(d).map(([k, v]) => v + " " + k).join(", ");
+    };
+    const dong = S.nguoi.map((n, i) => {
+      const tg = tongNguoi(S, n), a = xemHang ? abcNguoi(S, n, tg) : { hang: "" };
+      return {
+        stt: i + 1,
+        ten: n.ho_ten,
+        chucDanh: n.chuc_danh || "",
+        o: S.ngay.map((x) => chuO(S.o[n.id + "|" + x.ngay], n)),
+        cong: n.cham_theo_gio ? "" : so(tg.cong),
+        gio: so(tg.gio || ""),
+        p24: tg.p24 || "",
+        k24: kyTruc(n, "24"),
+        p12: tg.p12 || "",
+        k12: kyTruc(n, "12"),
+        nv: tg.nv || "",
+        p: tg.p || "",
+        hang: a.hang
+      };
+    });
+    const c = tongKhoa(S);
+    return {
+      khoa: S.khoa.ten,
+      laKhoa: S.khoa.loai === "khoa",
+      thang: p2(t.getMonth() + 1),
+      nam: t.getFullYear(),
+      coGio,
+      xemHang,
+      ngay: S.ngay.map((x) => ({ so: p2(x.so), thu: x.thu, nghi: x.loai !== "thuong" })),
+      dong,
+      cong: { cong: so(c.cong), gio: so(c.gio || ""), p24: c.p24 || "", p12: c.p12 || "", nv: c.nv || "", p: c.p || "" },
+      nguoiXacNhan: daKhoa(S) ? S.bang.nguoi_xac_nhan || "" : "",
+      nguoiLap: nguoiLap || ""
+    };
+  }
   var tenTep = (S, toanVien) => `Bang cham cong ${toanVien ? "toan vien" : S.khoa.ten} ${tenThang(S.bang.thang).replace("/", "-")}.xlsx`;
   function xuatExcel(dsS) {
     const trang = [];
@@ -715,7 +786,10 @@
   <div class="row cc-nut" style="gap:8px;flex-wrap:wrap;margin:10px 0">
     ${q.xac_nhan && !daKhoa(S) ? `<button id="ccxn">${ic("xong", "Xác nhận bảng công")}</button>` : ""}
     ${moLaiDuoc(S) ? `<button class="sec" id="ccml">${ic("hoan-tac", "Mở lại")}</button>` : ""}
+    <button class="sec" id="ccin">${ic("in", "In / lưu PDF")}</button>
     <button class="sec" id="ccx">${ic("tai-ve", "Xuất Excel")}</button>
+    <button class="sec" id="ccnk">Nhật ký sửa</button>
+    ${q.toan_vien ? '<button class="sec" id="cclt">Ô lệch toàn viện</button>' : ""}
     ${q.toan_vien && ks.length > 1 ? `<button class="sec" id="ccxt">${ic("tai-ve", "Xuất toàn viện")}</button>` : ""}</div>`;
     $("#cctr").onclick = () => {
       C.thang = thangTruoc(C.thang);
@@ -737,6 +811,9 @@
     if ($("#ccxn")) $("#ccxn").onclick = xacNhan3;
     if ($("#ccml")) $("#ccml").onclick = moLai3;
     $("#ccx").onclick = () => taiExcel([C.S], tenTep(C.S, false));
+    $("#ccin").onclick = () => inBang(C.S);
+    $("#ccnk").onclick = veNhatKy;
+    if ($("#cclt")) $("#cclt").onclick = veLechToanVien;
     if ($("#ccxt")) $("#ccxt").onclick = xuatToanVien;
     ({ cong: veCong, lt: veLamThem, abc: veAbc, dm: veDanhMuc })[the]();
     const lu = $(".cct");
@@ -754,18 +831,26 @@
       const t = tongNguoi(S, n);
       return `<tr><td class="cn">${esc(n.ho_ten)}${n.trong_khoa ? "" : ' <small class="mut">(đã chuyển)</small>'}<br><small class="mut">${esc(n.chuc_danh || "")}${n.cham_theo_gio ? " · chấm theo giờ" : ""}</small></td>
       ${S.ngay.map((d) => {
-        const o = S.o[n.id + "|" + d.ngay], lech = loiO(S, n.id, d.ngay);
-        return `<td class="${d.loai === "thuong" ? "" : "nn"}${o && o.t ? " tay" : ""}${lech ? " lech" : ""}${C.o === n.id + "|" + d.ngay ? " chon" : ""}"${lech ? ` title="${esc(lech)}"` : ""}${sua ? ` data-o="${n.id}|${d.ngay}"` : ""}>${esc(chuO(o, n))}</td>`;
+        const o = S.o[n.id + "|" + d.ngay], lech2 = loiO(S, n.id, d.ngay);
+        return `<td class="${d.loai === "thuong" ? "" : "nn"}${o && o.t ? " tay" : ""}${lech2 ? " lech" : ""}${C.o === n.id + "|" + d.ngay ? " chon" : ""}"${lech2 ? ` title="${esc(lech2)}"` : ""}${sua ? ` data-o="${n.id}|${d.ngay}"` : ""}>${esc(chuO(o, n))}</td>`;
       }).join("")}
       <td><b>${n.cham_theo_gio ? "" : so(t.cong)}</b></td>${coGio ? `<td>${so(t.gio || "")}</td>` : ""}<td>${t.p24 || ""}</td><td>${t.p12 || ""}</td><td>${t.nv || ""}</td><td>${t.p || ""}</td></tr>`;
     }).join("")}
     </tbody><tfoot><tr><td class="cn"><b>Cộng</b></td>${S.ngay.map((d) => `<td>${c.ngay[d.ngay] || ""}</td>`).join("")}
       <td><b>${so(c.cong)}</b></td>${coGio ? `<td>${so(c.gio || "")}</td>` : ""}<td>${c.p24 || ""}</td><td>${c.p12 || ""}</td><td>${c.nv || ""}</td><td>${c.p || ""}</td></tr></tfoot></table></div>`;
+    const lech = dsLech(S);
+    if (lech.length) $("#ccnd").insertAdjacentHTML("beforeend", `<div class="card"><h3>Ô lệch lịch trực (${lech.length})</h3>
+    ${lech.map((x) => `<div class="row" style="justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)"${sua ? ` data-ol="${x.n}|${x.d}"` : ""}>
+      <span><b>${esc(x.ten)}</b> · ${dm(x.d)} · ${esc(x.k || "Trống")}</span><span class="mut">${esc(x.loi)}</span></div>`).join("")}</div>`);
     $$("[data-o]").forEach((td) => td.onclick = () => {
       C.o = td.dataset.o;
       veO();
       $$(".ccb td.chon").forEach((x) => x.classList.remove("chon"));
       td.classList.add("chon");
+    });
+    $$("[data-ol]").forEach((d) => d.onclick = () => {
+      C.o = d.dataset.ol;
+      veO();
     });
     if (C.o) veO();
   }
@@ -773,7 +858,7 @@
     const S = C.S, [id, ngay] = C.o.split("|"), n = nguoiId(id), o = S.o[C.o] || {}, d = S.ngay.find((x) => x.ngay === ngay);
     const kh = kyHieuDuoc(S, n, ngay), con = S.ngay.filter((x) => x.ngay > ngay), lech = loiO(S, id, ngay);
     $("#cco").innerHTML = `<div class="card cc-o"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(n.ho_ten)} · ${thuNgay(ngay)}${d.le ? " · " + esc(d.le) : ""}</h3><button class="sec" id="ccod">Đóng</button></div>
-    ${lech ? `<p class="cc-lech">${esc(lech)}</p>` : ""}<div class="cc-kh-nut">${kh.map((k) => `<button type="button" class="${o.k === k.ma ? "" : "sec"}" data-kh="${esc(k.ma)}" title="${esc(k.ten)}">${esc(k.ma)}</button>`).join("")}<button type="button" class="${!o.k ? "" : "sec"}" data-kh="">Trống</button></div>
+    ${lech ? `<p class="cc-lech">${esc(lech)}</p>` : ""}<p class="cc-lech" id="cccb" style="display:none"></p><div class="cc-kh-nut">${kh.map((k) => `<button type="button" class="${o.k === k.ma ? "" : "sec"}" data-kh="${esc(k.ma)}" title="${esc(k.ten)}">${esc(k.ma)}</button>`).join("")}<button type="button" class="${!o.k ? "" : "sec"}" data-kh="">Trống</button></div>
     <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:8px">
       <label>Trực <select id="ccp">${PHIEN.map(([v, t]) => `<option value="${v}"${(o.p || "") === v ? " selected" : ""}>${t}</option>`).join("")}</select></label>
       ${n.cham_theo_gio ? `<label>Số giờ <input id="ccg" inputmode="decimal" style="width:70px" value="${o.g != null ? so(o.g) : ""}"></label>` : ""}
@@ -782,10 +867,16 @@
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button id="ccol">${ic("luu", "Lưu")}</button>
       ${o.t ? `<button class="sec" id="ccotd">${ic("lam-moi", "Theo lịch trực")}</button>` : ""}</div></div>`;
     let chon = o.k || "";
+    const canh = () => {
+      const l = lechKyHieu(S, n, ngay, chon);
+      $("#cccb").textContent = l || "";
+      $("#cccb").style.display = l ? "" : "none";
+    };
     $$("[data-kh]").forEach((b) => b.onclick = () => {
       chon = b.dataset.kh;
       $$("[data-kh]").forEach((x) => x.className = x === b ? "" : "sec");
       $("#cclbw").style.display = chon === "TP" ? "" : "none";
+      canh();
     });
     $("#ccod").onclick = () => {
       C.o = null;
@@ -835,11 +926,11 @@
       C.o = null;
       $("#cco").innerHTML = "";
     };
-    const ghi = async (b, gio) => {
-      if (docSo(gio) > 0 && coCaTruc(S, n, ngay) && !loiLamThem(S, n, ngay, docSo(gio)) && !await hop(`Ngày ${dm(ngay)} ${n.ho_ten} có ca trực`, ["Vẫn ghi làm thêm giờ ngày này?"], [["Quay lại", "sec", false], ["Vẫn ghi", "", true]])) return;
+    const ghi = async (b, gio2) => {
+      if (docSo(gio2) > 0 && coCaTruc(S, n, ngay) && !loiLamThem(S, n, ngay, docSo(gio2)) && !await hop(`Ngày ${dm(ngay)} ${n.ho_ten} có ca trực`, ["Vẫn ghi làm thêm giờ ngày này?"], [["Quay lại", "sec", false], ["Vẫn ghi", "", true]])) return;
       b.disabled = true;
       try {
-        await ghiLamThem2(S, n, ngay, gio);
+        await ghiLamThem2(S, n, ngay, gio2);
         toast("Đã lưu");
         await napLai(false);
       } catch (e) {
@@ -961,14 +1052,13 @@
     };
   }
   async function xacNhan3(e) {
-    const b = e.currentTarget, S = C.S, loi = loiXacNhan(S);
-    if (loi) {
-      toast(loi);
-      return;
-    }
+    const b = e.currentTarget, S = C.S, nl = soLech(S);
     if (!await hop(
       `Xác nhận bảng chấm công tháng ${tenThang(S.bang.thang)}?`,
-      [S.khoa.ten + ". Sau khi xác nhận bảng bị khóa, phòng TCKT nhận thông báo."],
+      [
+        S.khoa.ten + ". Sau khi xác nhận bảng bị khóa, phòng TCKT nhận thông báo.",
+        ...nl ? [`Còn ${nl} ô lệch lịch trực (tô đỏ).`] : []
+      ],
       [["Quay lại", "sec", false], ["Xác nhận", "", true]]
     )) return;
     b.disabled = true;
@@ -1016,6 +1106,72 @@
     } finally {
       b.disabled = false;
     }
+  }
+  var gio = (s) => {
+    const d = new Date(s);
+    return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  };
+  async function veNhatKy() {
+    const l = app().luot();
+    $("#cco").innerHTML = '<div class="card">Đang tải…</div>';
+    try {
+      const ds = await nhatKy2(C.S);
+      if (!conMoi(l)) return;
+      $("#cco").innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Nhật ký sửa ô</h3><button class="sec" id="ccod">Đóng</button></div>
+      ${ds.length ? ds.map((x) => `<div style="padding:4px 0;border-top:1px solid var(--line)"><b>${esc(x.ten)}</b> · ${dm(x.ngay)}: ${esc(x.cu)} → ${esc(x.moi)}
+        <br><small class="mut">${esc(x.nguoiSua)} · ${dm(x.luc.slice(0, 10))} ${gio(x.luc)}</small></div>`).join("") : '<p class="mut">Chưa có lần sửa nào.</p>'}</div>`;
+      $("#ccod").onclick = () => {
+        $("#cco").innerHTML = "";
+      };
+    } catch (e) {
+      if (conMoi(l)) {
+        $("#cco").innerHTML = "";
+        toast(e.message);
+      }
+    }
+  }
+  async function veLechToanVien() {
+    const l = app().luot();
+    $("#cco").innerHTML = '<div class="card">Đang tải…</div>';
+    try {
+      const ds = await lechToanVien2(C.thang);
+      if (!conMoi(l)) return;
+      $("#cco").innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Ô lệch lịch trực tháng ${tenThang(C.thang)} (${ds.length})</h3><button class="sec" id="ccod">Đóng</button></div>
+      ${ds.length ? ds.map((x) => `<div class="row" style="justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)"><span><b>${esc(x.khoa)}</b> · ${esc(x.ten)} · ${dm(x.d)} · ${esc(x.k || "Trống")}</span><span class="mut">${esc(x.loi)}</span></div>`).join("") : '<p class="mut">Không có ô lệch.</p>'}</div>`;
+      $("#ccod").onclick = () => {
+        $("#cco").innerHTML = "";
+      };
+    } catch (e) {
+      if (conMoi(l)) {
+        $("#cco").innerHTML = "";
+        toast(e.message);
+      }
+    }
+  }
+  function inBang(S) {
+    const D = duLieuIn(S, (app().me || {}).ho_ten), w = window.open("", "_blank");
+    if (!w) return toast("Trình duyệt chặn cửa sổ in");
+    const nn = (x, v) => `<td${x.nghi ? ' class="n"' : ""}>${esc(v)}</td>`;
+    const truc = (so2, ky) => `${so2}${ky ? `<br><small>${esc(ky)}</small>` : ""}`;
+    const hang = (h) => D.xemHang ? ["A", "B", "C", "KK"].map((x) => `<td>${h === x ? "x" : ""}</td>`).join("") : "";
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>Bảng chấm công ${esc(D.khoa)} ${D.thang}-${D.nam}</title><style>
+  @page{size:A4 landscape;margin:8mm}body{font:11px 'Times New Roman',serif;color:#000}table{border-collapse:collapse;width:100%}
+  td,th{border:1px solid #000;padding:2px 1px;text-align:center;font-size:10px}td.t{text-align:left;padding-left:3px;white-space:nowrap}
+  .n{background:#e6e6e6;-webkit-print-color-adjust:exact;print-color-adjust:exact}small{font-size:8px}h2{text-align:center;margin:6px 0 2px}.c{text-align:center;margin:0 0 6px;font-weight:bold}
+  .k{display:flex;justify-content:space-between;text-align:center;font-weight:bold;margin-top:14px}.k div{min-width:200px}.k p{margin:50px 0 0}</style>
+  <div style="font-weight:bold">CÔNG TY TNHH MTV CAO SU DẦU TIẾNG<br>BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG<br>${esc(D.khoa)}</div>
+  <h2>BẢNG CHẤM CÔNG</h2><p class="c">Tháng ${D.thang} năm ${D.nam}</p>
+  <table><tr><th rowspan="2">TT</th><th rowspan="2">Họ và tên</th>${D.ngay.map((x) => `<th${x.nghi ? ' class="n"' : ""}>${x.so}</th>`).join("")}
+    <th rowspan="2">Số<br>công</th>${D.coGio ? '<th rowspan="2">Số<br>giờ</th>' : ""}<th colspan="3">Công trực</th><th rowspan="2">P</th>${D.xemHang ? '<th colspan="4">Xét ABC</th>' : ""}</tr>
+  <tr>${D.ngay.map((x) => `<th${x.nghi ? ' class="n"' : ""}>${x.thu}</th>`).join("")}<th>24/24</th><th>12/24</th><th>NV</th>${D.xemHang ? "<th>A</th><th>B</th><th>C</th><th>KK</th>" : ""}</tr>
+  ${D.dong.map((r) => `<tr><td>${r.stt}</td><td class="t">${esc(r.ten)}</td>${r.o.map((v, j) => nn(D.ngay[j], v)).join("")}
+    <td><b>${esc(r.cong)}</b></td>${D.coGio ? `<td>${esc(r.gio)}</td>` : ""}<td>${truc(r.p24, r.k24)}</td><td>${truc(r.p12, r.k12)}</td><td>${r.nv}</td><td>${r.p}</td>${hang(r.hang)}</tr>`).join("")}
+  <tr><td></td><td class="t"><b>Cộng</b></td>${D.ngay.map((x) => nn(x, "")).join("")}<td><b>${esc(D.cong.cong)}</b></td>${D.coGio ? `<td>${esc(D.cong.gio)}</td>` : ""}
+    <td>${D.cong.p24}</td><td>${D.cong.p12}</td><td>${D.cong.nv}</td><td>${D.cong.p}</td>${D.xemHang ? "<td></td><td></td><td></td><td></td>" : ""}</tr></table>
+  <div class="k"><div>${D.laKhoa ? "TRƯỞNG KHOA" : "TRƯỞNG PHÒNG"}<p>${esc(D.nguoiXacNhan)}</p></div>
+    <div><span style="font-weight:normal;font-style:italic">Dầu Tiếng, ngày ..... tháng ..... năm ${D.nam}</span><br>NGƯỜI LẬP BẢNG<p>${esc(D.nguoiLap)}</p></div></div>
+  <script>setTimeout(()=>print(),300)<\/script>`);
+    w.document.close();
   }
   window.CHAMCONG = { ve };
 })();

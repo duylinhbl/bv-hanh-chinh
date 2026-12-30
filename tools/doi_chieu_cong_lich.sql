@@ -36,7 +36,7 @@ select g::date ngay, extract(isodow from g) <= 5 and not exists (select 1 from d
   from generate_series((select tu from _th) - 1, (select den from _th), interval '1 day') g;
 
 create temp table _ca as
-select l.nguoi_id, l.ngay, v.ten vi_tri, l.thu_tu, q.ky_hieu_ma, q.phien, q.co_bu,
+select l.nguoi_id, l.ngay, v.ten vi_tri, l.thu_tu, q.ky_hieu_ma, q.phien, q.co_bu, q.cong_rieng_t7, q.cong_rieng_cn,
        case q.ky_hieu_ma when 'I' then 1 when 'T' then 2 when 'TC' then 3 when 'TP' then 4 when 'X' then 6 else 5 end ut
   from lich_truc l join vi_tri_truc v on v.id = l.vi_tri_id and v.nhom <> 'bao_cao'   -- 2.23.2: trực báo cáo không có công
   left join dm_ca_cong q on q.vi_tri_id = l.vi_tri_id and (q.thu_tu is null or q.thu_tu = l.thu_tu)
@@ -44,9 +44,14 @@ select l.nguoi_id, l.ngay, v.ten vi_tri, l.thu_tu, q.ky_hieu_ma, q.phien, q.co_b
 
 create temp table _ca_ngay as
 select nguoi_id, ngay, string_agg(vi_tri || coalesce(' ô' || (thu_tu + 1), ''), ', ' order by vi_tri) vi_tri,
-       (array_agg(ky_hieu_ma order by ut) filter (where ky_hieu_ma is not null))[1] kh,
-       (array_agg(phien order by case phien when '24' then 1 when '12' then 2 else 3 end) filter (where phien is not null))[1] phien,
-       bool_or(coalesce(co_bu, false)) co_bu, bool_and(ky_hieu_ma is null and phien is null) chua_co_danh_muc
+       -- 3.0.0: Trực lãnh đạo (I') cùng ngày Trực viện (T) thì I; ca 24 giờ kèm ca ngoại viện thì phiên nv trên ô I/T (INV)
+       case when bool_or(ky_hieu_ma = 'I''') and bool_or(ky_hieu_ma = 'T') then 'I'
+            else (array_agg(ky_hieu_ma order by ut) filter (where ky_hieu_ma is not null))[1] end kh,
+       case when bool_or(phien = 'nv') and bool_or(phien = '24' and ky_hieu_ma in ('T', 'I')) then 'nv'
+            else (array_agg(phien order by case phien when '24' then 1 when '12' then 2 else 3 end) filter (where phien is not null))[1] end phien,
+       bool_or(coalesce(co_bu, false)) co_bu, bool_and(ky_hieu_ma is null and phien is null) chua_co_danh_muc,
+       -- 3.0.0: ca chỉ có phiên ngoại viện mà danh mục có số công T7, CN (bs siêu âm) thì T7, CN ghi X
+       bool_or(ky_hieu_ma is null and phien = 'nv' and case extract(isodow from ngay) when 6 then cong_rieng_t7 when 7 then cong_rieng_cn end is not null) x_cuoi_tuan
   from _ca group by nguoi_id, ngay;
 
 create temp table _nghi as
@@ -60,6 +65,7 @@ create temp table _mong as
 select x.nguoi_id, x.ngay, c.vi_tri,
   case when n.kh is not null then n.kh when c.kh is not null then c.kh
        when (g.lam or v12.nguoi_id is not null) and coalesce(h.co_bu, false) and not public.khong_bu(x.nguoi_id) then 'B'   -- 2.23.1: vòng 12/24 cả cuối tuần
+       when c.kh is null and c.x_cuoi_tuan and not g.lam and not exists (select 1 from dm_ngay_le l where l.ngay = x.ngay) then 'X'   -- 3.0.0
        when c.nguoi_id is not null and g.lam and not coalesce(cc.cham_theo_gio, false) then 'X' end kh,
   case when n.kh is null then c.phien end phien,
   case when n.kh is not null then 'nghỉ' when c.nguoi_id is not null then 'ca' else 'bù' end loai,
@@ -80,7 +86,7 @@ select k.ten khoa, n.ho_ten, m.ngay, m.vi_tri, m.loai, m.kh kh_lich, m.phien phi
        o.ky_hieu_ma kh_cong, o.phien phien_cong, o.nguon,
        (o.ky_hieu_ma is not distinct from m.kh and o.phien is not distinct from m.phien) khop
   from _mong m join nguoi_dung n on n.id = m.nguoi_id
-  join _khoa k on k.id = public.khoa_cham_cong(n.id)
+  join _khoa k on k.id = public.khoa_cham_cong_ngay(n.id, m.ngay)   -- 3.0.0: khoa/phòng theo quá trình công tác ngày đó
   join bang_cong b on b.khoa_phong_id = k.id and b.thang = (select tu from _th)
   left join bang_cong_o o on o.bang_cong_id = b.id and o.nguoi_id = m.nguoi_id and o.ngay = m.ngay;
 
@@ -111,9 +117,9 @@ select k.ten khoa, n.ho_ten, to_char(o.ngay, 'DD/MM') ngay, coalesce(o.ky_hieu_m
 
 \echo ===== 5. Ca trên lịch của người không có bảng công (Ban Giám đốc, đơn vị thuê ngoài, chưa có khoa/phòng)
 select coalesce(k.ten, '(chưa có khoa/phòng)') don_vi, n.ho_ten, count(*) so_ca, string_agg(distinct c.vi_tri, ', ') vi_tri
-  from _ca_ngay c join nguoi_dung n on n.id = c.nguoi_id left join khoa_phong k on k.id = public.khoa_cham_cong(n.id)
+  from _ca_ngay c join nguoi_dung n on n.id = c.nguoi_id left join khoa_phong k on k.id = public.khoa_cham_cong_ngay(n.id, c.ngay)
  where c.ngay between (select tu from _th) and (select den from _th)
-   and (public.khoa_cham_cong(n.id) is null or public.khoa_cham_cong(n.id) not in (select id from _khoa))
+   and (public.khoa_cham_cong_ngay(n.id, c.ngay) is null or public.khoa_cham_cong_ngay(n.id, c.ngay) not in (select id from _khoa))
  group by 1, 2 order by 1, 2;
 
 \echo ===== 6. Đơn nghỉ đã duyệt trong tháng

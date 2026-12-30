@@ -4,7 +4,7 @@ import * as DL from './du_lieu.js';
 import * as KH from './nghiep_vu_ky_hieu.js';
 import { TH_NGAN, p2, pd, add, iso } from '../chung/ngay.js';
 
-export const PHIEN = [['', 'Không trực'], ['24', '24/24'], ['12', '12/24'], ['nv', 'Ngoại viện']];
+export const PHIEN = [['', 'Không trực'], ['24', '24/24'], ['12', '12/24'], ['nv', 'Ngoại viện']];   // ô I, T chọn Ngoại viện = INV, TNV
 const lam1 = x => Math.floor(Math.round(x * 1000) / 100) / 10;   // cắt còn 1 số lẻ như bảng mẫu (19 giờ × 1,5 ÷ 8 = 3,5)
 export const so = x => x == null || x === '' ? '' : String(Math.round(x * 10) / 10).replace('.', ',');
 
@@ -53,12 +53,15 @@ export function congO(S, o, nguoi, loai) {
   if (o.l && +k.cong_lan_banh && (loai === 'thuong' || loai === 'le')) v += +k.cong_lan_banh;
   return v;
 }
-// Chữ hiện trong ô: ký hiệu + dấu trực (XT, XNV, BT…); người chấm theo giờ hiện số giờ.
+// 3.0.0 (anh Linh 30/12): ô I hoặc T chọn Ngoại viện = trực viện 24 giờ kèm ngoại viện (INV): giữ công trực viện, đếm cả 24/24 và NV.
+export const laINV = o => !!o && o.p === 'nv' && (o.k === 'I' || o.k === 'T');
+// Chữ hiện trong ô: ký hiệu + dấu trực (XT, XNV, BT, INV…); người chấm theo giờ hiện số giờ.
 export function chuO(o, nguoi) {
   if (!o) return '';
   if (nguoi && nguoi.cham_theo_gio && o.g != null && (!o.k || o.k === 'X')) return so(o.g);
   const k = o.k || '', p = o.p;
   if (!p) return k + (o.g != null ? ' ' + so(o.g) : '');
+  if (laINV(o)) return k + 'NV';   // 3.0.0: INV, TNV
   if (['T', 'I', 'TC', 'TP', 'Tˣ'].includes(k)) return k;
   if (k === 'X' && p === 'nv') return 'XNV';
   if (!k) return p === 'nv' ? 'NV' : 'T';
@@ -72,7 +75,8 @@ export function tongNguoi(S, nguoi) {
     const o = S.o[nguoi.id + '|' + n.ngay]; if (!o) return;
     t.cong += congO(S, o, nguoi, n.loai);
     if (o.g != null) t.gio += +o.g;
-    if (o.p === '24') t.p24++; else if (o.p === '12') t.p12++; else if (o.p === 'nv') t.nv++;
+    if (o.p === '24' || laINV(o)) t.p24++; else if (o.p === '12') t.p12++;
+    if (o.p === 'nv') t.nv++;
     if (o.l) t.lanBanh++;
     if (o.k) {
       t.dem[o.k] = (t.dem[o.k] || 0) + 1;
@@ -147,13 +151,13 @@ export function kiemO(S, nguoi, v) {
   return null;
 }
 export async function ghiO(S, nguoi, ngay, v) {
-  const loi = kiemO(S, nguoi, v) || (v.tu_dong ? null : KH.loiKyHieu(S, nguoi, ngay, v.ky_hieu)); if (loi) throw new Error(loi);
+  const loi = kiemO(S, nguoi, v) || (v.tu_dong ? null : KH.loiChan(S, ngay, v.ky_hieu)); if (loi) throw new Error(loi);
   await DL.ghiO(S.bang.id, [{ nguoi_id: nguoi.id, ngay, ky_hieu: v.ky_hieu || null, phien: v.phien || null,
     so_gio: docSo(v.so_gio), lan_banh: !!v.lan_banh, tu_dong: !!v.tu_dong }]);
 }
 // Chép một ô cho nhiều ngày (cùng người).
 export async function ghiNhieuNgay(S, nguoi, ngays, v) {
-  const loi = kiemO(S, nguoi, v) || (v.tu_dong ? null : KH.loiNhieuNgay(S, nguoi, ngays, v.ky_hieu)); if (loi) throw new Error(loi);
+  const loi = kiemO(S, nguoi, v) || (v.tu_dong ? null : KH.loiChanNhieuNgay(S, ngays, v.ky_hieu)); if (loi) throw new Error(loi);
   await DL.ghiO(S.bang.id, ngays.map(ngay => ({ nguoi_id: nguoi.id, ngay, ky_hieu: v.ky_hieu || null, phien: v.phien || null,
     so_gio: docSo(v.so_gio), lan_banh: !!v.lan_banh, tu_dong: !!v.tu_dong })));
 }
@@ -168,6 +172,13 @@ export async function ghiAbc(S, ds) {
   await DL.ghiAbc(S.bang.id, ds.map(x => ({ nguoi_id: x.nguoi_id, chap_hanh: docSo(x.chap_hanh), chuyen_mon: docSo(x.chuyen_mon), ghi_chu: x.ghi_chu || null })));
 }
 export const xacNhan = S => DL.xacNhan(S.bang.id);
+// 3.0.0: nhật ký sửa ô (mới trước), ô lệch toàn viện.
+const chuNk = x => !x ? 'Theo lịch trực' : (x.k || '') + (x.p ? '/' + ({ 24: '24/24', 12: '12/24', nv: 'NV' }[x.p] || x.p) : '') + (x.g != null ? ' ' + so(x.g) + ' giờ' : '') || 'Trống';
+export async function nhatKy(S) {
+  return (await DL.nhatKy(S.bang.id)).map(x => ({ ten: x.ten, ngay: x.d, cu: x.cu ? chuNk(x.cu) + (x.cu.t ? '' : ' (theo lịch)') : 'Trống', moi: chuNk(x.moi), nguoiSua: x.nguoi_sua || '', luc: x.luc }));
+}
+export const lechToanVien = thang => DL.lechToanVien(dauThang(thang));
+
 export const moLai = S => DL.moLai(S.bang.id);
 export const luuNguoi = (nguoi, nhom, theoGio) => DL.luuNguoi(nguoi.id, nhom, !!theoGio);
 export const dsNgayLe = nam => DL.dsNgayLe(nam);
@@ -291,6 +302,28 @@ export function trangAbc(S) {
   });
   const ky = dong(); ky[1] = o('GIÁM ĐỐC', 9); ky[8] = o(S.khoa.ten, 9); ky[16] = o('NGƯỜI LẬP BẢNG', 9); r.push(ky);
   return { ten: 'ABC ' + S.khoa.ten, rows: r, merges, cols: [5, 26, 10, 12, 12, 11, 11, 11, 11, 11, 9, 9, 9, 9, 11, 8, 8, 8, 8, 8, 8, 12] };
+}
+// ---------- Bản in (PDF) theo mẫu giấy của khoa (3.0.0) ----------
+// Dữ liệu cho bản in: cột ngày kèm thứ, mỗi người một dòng (ô theo chữ hiện trên bảng), số công, số giờ, phiên trực kèm ký hiệu
+// (vd 7 T, 1 I), NV, P, hạng ABC. Giao diện chỉ dựng trang in từ đây.
+export function duLieuIn(S, nguoiLap) {
+  const t = pd(S.bang.thang), coGio = S.nguoi.some(n => n.cham_theo_gio), xemHang = xemAbc(S);
+  const kyTruc = (n, p) => {
+    const d = {};
+    S.ngay.forEach(x => { const o = S.o[n.id + '|' + x.ngay]; if (o && o.k && (o.p === p || (p === '24' && laINV(o)))) d[o.k] = (d[o.k] || 0) + 1; });
+    return Object.entries(d).map(([k, v]) => v + ' ' + k).join(', ');
+  };
+  const dong = S.nguoi.map((n, i) => {
+    const tg = tongNguoi(S, n), a = xemHang ? abcNguoi(S, n, tg) : { hang: '' };
+    return { stt: i + 1, ten: n.ho_ten, chucDanh: n.chuc_danh || '', o: S.ngay.map(x => chuO(S.o[n.id + '|' + x.ngay], n)),
+      cong: n.cham_theo_gio ? '' : so(tg.cong), gio: so(tg.gio || ''), p24: tg.p24 || '', k24: kyTruc(n, '24'), p12: tg.p12 || '', k12: kyTruc(n, '12'),
+      nv: tg.nv || '', p: tg.p || '', hang: a.hang };
+  });
+  const c = tongKhoa(S);
+  return { khoa: S.khoa.ten, laKhoa: S.khoa.loai === 'khoa', thang: p2(t.getMonth() + 1), nam: t.getFullYear(), coGio, xemHang,
+    ngay: S.ngay.map(x => ({ so: p2(x.so), thu: x.thu, nghi: x.loai !== 'thuong' })), dong,
+    cong: { cong: so(c.cong), gio: so(c.gio || ''), p24: c.p24 || '', p12: c.p12 || '', nv: c.nv || '', p: c.p || '' },
+    nguoiXacNhan: daKhoa(S) ? S.bang.nguoi_xac_nhan || '' : '', nguoiLap: nguoiLap || '' };
 }
 export const tenTep = (S, toanVien) => `Bang cham cong ${toanVien ? 'toan vien' : S.khoa.ten} ${tenThang(S.bang.thang).replace('/', '-')}.xlsx`;
 // Một khoa: trang chấm công + trang làm thêm giờ (nếu có) + trang xét ABC (nếu được thấy). Toàn viện: mỗi khoa các trang như vậy.

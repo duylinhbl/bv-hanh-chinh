@@ -16,3 +16,6 @@ export const luuNguoi = (nguoiId, nhom, theoGio) => rpc('cham_cong_nguoi_luu', {
 export const dsNgayLe = nam => rpc('ngay_le_ds', { p_nam: nam });
 export const luuNgayLe = (ngay, ten, xoa) => rpc('ngay_le_luu', { p_ngay: ngay, p_ten: ten, p_xoa: !!xoa });
 export const luuDanhMuc = (loai, ds) => rpc('dm_cham_cong_luu', { p_loai: loai, p_ds: ds });
+// 3.0.0: nhật ký sửa ô một bảng; ô lệch lịch toàn viện một tháng (quyền chấm công toàn viện).
+export const nhatKy = bangId => rpc('bang_cong_nhat_ky', { p_bang: bangId });
+export const lechToanVien = thang => rpc('bang_cong_lech_ds', { p_thang: thang });

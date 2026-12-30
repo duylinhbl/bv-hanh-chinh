@@ -40,17 +40,19 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
   const khth = mo('PHÒNG KHTH', ['I', 'B'], [{ n: 'q', d: '2026-12-05', k: ['I'] }], [], ['q']);
   kiem(KH.loiKyHieu(khth, q, '2026-12-05', 'I') === null && KH.loiKyHieu(khth, q, '2026-12-06', 'B') === 'Bùi Minh Quốc trực không bù, không chấm được B', 'Ban Giám đốc: I đúng ca, không B');
   const kb = mo('KHOA KHÁM BỆNH', ['T', 'I', 'B', 'BX'], []);
-  kiem(!KH.kyHieuDuoc(kb, a, '2026-12-14').some(k => ['TC', 'TP', 'T'].includes(k.ma)), 'Khám bệnh: nút chọn không có TC, TP; T chỉ khi có ca');
-  kiem(KH.loiNhieuNgay(noi, a, ['2026-12-12', '2026-12-13'], 'T') !== null, 'chép nhiều ngày: một ngày sai là chặn');
+  // 3.0.0 (anh Linh 30/12: mở full ký hiệu): nút chọn có mọi ký hiệu; lệch lịch, không thuộc khoa chỉ báo, không chặn ghi.
+  kiem(KH.kyHieuDuoc(kb, a, '2026-12-14').some(k => k.ma === 'TC') && KH.lechKyHieu(kb, a, '2026-12-14', 'TC') !== null && KH.loiChan(kb, '2026-12-14', 'TC') === null,
+    '3.0.0 Khám bệnh: chọn được TC, chỉ báo lệch, không chặn');
+  kiem(KH.loiChanNhieuNgay(noi, ['2026-12-12', '2026-12-13'], 'T') === null, '3.0.0 chép nhiều ngày ký hiệu lệch lịch: không chặn');
   const le = mo('KHOA NỘI', [], [], [], [], [{ n: 'a', d: '2026-12-12', loi: 'x' }]);
-  kiem(KH.loiO(le, 'a', '2026-12-12') === 'x' && KH.soLech(le) === 1 && /^Còn 1 ô không khớp/.test(KH.loiXacNhan(le)), 'ô lệch tô đỏ, chặn xác nhận');
+  kiem(KH.loiO(le, 'a', '2026-12-12') === 'x' && KH.soLech(le) === 1 && KH.loiXacNhan(le) === null, '3.0.0 ô lệch tô đỏ, không chặn xác nhận');
   { const cu = { khoa: { ten: 'KHOA NỘI' }, dm: { ky_hieu: ds }, kh: {}, kiem: KH.dungKiem({}) };
     kiem(KH.loiKyHieu(cu, a, '2026-12-13', 'TC') === null && KH.kyHieuDuoc(cu, a, '2026-12-13').length === ds.length, 'máy chủ chưa có 2.21.0: app không chặn (đưa app trước SQL vẫn chấm được)'); }
   try { KH.luuKyHieuKhoa(noi, ['X']); kiem(false, 'không cho ký hiệu chung vào danh mục riêng'); } catch (e) { kiem(/ký hiệu chung/.test(e.message), 'không cho ký hiệu chung vào danh mục riêng'); }
 
   console.log('Ba lớp');
   const g = doc('src/cham_cong/giao_dien.js'), k = doc('src/cham_cong/nghiep_vu_ky_hieu.js');
-  kiem(/KH\.kyHieuDuoc\(S, n, ngay\)/.test(g) && /' lech'/.test(g) && /KH\.loiXacNhan\(S\)/.test(g), 'màn hình: nút chọn theo luật, ô lệch đỏ, chặn xác nhận');
+  kiem(/KH\.kyHieuDuoc\(S, n, ngay\)/.test(g) && /' lech'/.test(g) && /KH\.soLech\(S\)/.test(g) && /KH\.dsLech\(S\)/.test(g), 'màn hình: nút chọn, ô lệch đỏ, danh sách ô lệch, xác nhận nêu số ô lệch');
   kiem(!/mayChu|\.rpc\(|document|innerHTML/.test(k), 'module kiểm không gọi máy chủ trực tiếp, không đụng màn hình');
   kiem(/KH\.dungKiem\(r\)/.test(doc('src/cham_cong/nghiep_vu.js')), 'mở bảng dựng dữ liệu kiểm');
   { const [x, y] = (doc('sw.js').match(/const VS='(\d+)\.(\d+)\.(\d+)'/) || []).slice(1).map(Number); kiem(x > 2 || (x === 2 && y >= 21), 'phiên bản từ 2.21.0'); }
