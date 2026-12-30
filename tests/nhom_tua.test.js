@@ -9,7 +9,7 @@ const { moTab } = require('./trinh_duyet_gia.js');
 (async () => {
   const b = await chromium.launch();
   const me = { id: 'u1', ho_ten: 'Nguyễn Thu Hương', auth_id: 'a1', vai_tro: 'truong_khoa',
-    la_quan_tri: false, hoat_dong: true, khoa_phong_id: 'k1', khoa_phong: { ten: 'KHOA KHÁM BỆNH' } };
+    quyen: ['quan_ly_khoa'], hoat_dong: true, khoa_phong_id: 'k1', khoa_phong: { ten: 'KHOA KHÁM BỆNH' } };
 
   // Trưởng khoa: thấy nút, mở được màn
   const { p, loi } = await moTab(b, me, 'lt', true, { xepLich: false });
@@ -53,7 +53,7 @@ const { moTab } = require('./trinh_duyet_gia.js');
   await p.close();
 
   // Nhân viên thường: không thấy nút
-  const nv = { ...me, vai_tro: 'nhan_vien' };
+  const nv = { ...me, vai_tro: 'nhan_vien', quyen: [] };
   const r2 = await moTab(b, nv, 'lt', true, { xepLich: false });
   await r2.p.waitForSelector('#nd .card', { timeout: 8000 });
   kiem(await r2.p.$('#nhomtua') === null, 'nhân viên thường không thấy nút "Nhóm tua trực"');
