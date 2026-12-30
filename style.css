@@ -885,6 +885,7 @@ label.o-tv{margin-top:4px;font-weight:600}
 
 /* 3.1.0: phân quyền gom về bảng điều khiển quản trị trên máy tính; màn Tài khoản chỉ còn nút Người dùng và phân quyền trên điện thoại */
 @media (min-width:900px){.chi-dien-thoai{display:none!important}}
-.qt-cap{gap:8px;margin:8px 0 4px}.qt-cap select{flex:1;width:auto}
+.qt .chon2.qt-muc{grid-template-columns:repeat(5,1fr)}.qt-dm{max-width:640px}
+.qt-cap{gap:8px;margin:8px 0 4px;flex-wrap:nowrap}.qt-cap select{flex:1;width:auto;min-width:0}
 .qt-bang td .qt-thu{min-height:32px;padding:0 12px;font-size:13px}
 .qt .muc button{margin-left:auto}

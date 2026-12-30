@@ -26,7 +26,7 @@ function veMuc() {
   const d = NV.du();
   khung().innerHTML = `<div class="qt">
     <div class="qt-dau"><h2>Bảng điều khiển</h2><span class="mut">Số liệu lúc ${esc(NV.gio(d.luc))}</span><button class="sec" id="qtnap">Tải lại</button></div>
-    <div class="chon2" role="tablist" aria-label="Mục">${MUC.map(([m, t]) =>
+    <div class="chon2 qt-muc" role="tablist" aria-label="Mục">${MUC.map(([m, t]) =>
       `<button role="tab" aria-selected="${m === S.muc}" class="${m === S.muc ? 'on' : ''}" data-qm="${m}">${t}</button>`).join('')}</div>
     <div id="qtnd"></div></div>`;
   $('#qtnap').onclick = () => ve();
@@ -153,9 +153,9 @@ function veBangQuyen(d) {
 // ===== Danh mục =====
 const DM = [['cd', 'Chức danh và quyền mặc định'], ['nn', 'Nghề nghiệp']];
 function veDanhMuc() {
-  vung().innerHTML = `<div class="qt-hai rong"><div><div class="chon2" role="tablist" aria-label="Danh mục" style="grid-template-columns:repeat(2,1fr)">${DM.map(([m, t]) =>
+  vung().innerHTML = `<div class="qt-dm"><div class="chon2" role="tablist" aria-label="Danh mục">${DM.map(([m, t]) =>
       `<button role="tab" aria-selected="${m === S.dm}" class="${m === S.dm ? 'on' : ''}" data-dm="${m}">${t}</button>`).join('')}</div>
-    <div id="qtct" style="margin-top:12px"></div></div></div>`;
+    <div id="qtct" style="margin-top:12px"></div></div>`;
   $$('[data-dm]').forEach(b => b.onclick = () => { S.dm = b.dataset.dm; veDanhMuc(); });
   coND(() => S.dm === 'cd' ? window.ND.chucDanh(oSua, napLai) : window.ND.ngheNghiep(oSua, napLai));
 }
