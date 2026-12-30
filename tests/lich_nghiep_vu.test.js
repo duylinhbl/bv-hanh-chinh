@@ -60,7 +60,7 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   kiem(NV.nguoiDoiDuoc('noi', 'an1').every(p => p.id !== 'an1' && !p.khong_truc && /NỘI/.test(p.khoa)), 'lọc người đổi trực theo khoa, gõ không dấu, bỏ chính mình và người không trực');
 
   console.log('Lịch trực — thao tác qua lớp dữ liệu');
-  PH.datToi({ id: 'an1', la_quan_tri: false });
+  PH.datToi({ id: 'an1', quyen: [] });
   const goc = { nguoi, vi_tri: C.VT, cam: [], duoc_xep: false, nhom: [], mine: [{ ngay: '2026-12-30', vi_tri_id: 2, thu_tu: 0 }], ky: [{ id: 'k1', tu_ngay: '2026-12-07', den_ngay: '2026-12-20', trang_thai: 'cong_bo' }], doi: [x] };
   let sb = sbGia({ 'rpc:lich_truc_mo': { data: goc } }); MC.datMayChu(sb);
   let s = await NV.moManHinh();
@@ -81,7 +81,7 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   kiem(/không có quyền/.test(loi), 'máy chủ từ chối → lỗi ném lên giao diện, không nuốt');
   loi = ''; try { await NV.xoaKy(ky); } catch (e) { loi = e.message; }
   kiem(/quản trị/.test(loi), 'người không phải quản trị không xóa được kỳ (chặn trước khi hỏi máy chủ)');
-  PH.datToi({ id: 'qt', la_quan_tri: true }); sb = sbGia({ 'rpc:xoa_ky_truc': { data: null, error: null } }); MC.datMayChu(sb);
+  PH.datToi({ id: 'qt', quyen: ['quan_tri'] }); sb = sbGia({ 'rpc:xoa_ky_truc': { data: null, error: null } }); MC.datMayChu(sb);
   await NV.xoaKy(ky);
   kiem(sb.goi.length === 1 && sb.goi[0].ten === 'xoa_ky_truc', 'xóa kỳ: 1 hàm xoa_ky_truc (xóa ca + kỳ cùng giao dịch)');
   sb = sbGia({ 'rpc:tra_loi_doi_b': { data: null, error: null }, 'rpc:huy_doi_truc': { data: null, error: null } }); MC.datMayChu(sb);
@@ -119,7 +119,7 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   kiem(kt.tu === '2026-11-30' && kt.den === '2027-01-03', 'lưới tháng 12/2026: từ thứ Hai 30/11 đến CN 03/01');
 
   console.log('Lịch công tác — thao tác qua lớp dữ liệu');
-  PH.datToi({ id: 'u1', la_quan_tri: false });
+  PH.datToi({ id: 'u1', quyen: [] });
   localStorage.setItem('bv_danhba_v1', JSON.stringify([{ id: 'u1', ho_ten: 'Bùi Lê Duy Linh' }]));
   sb = sbGia({ 'rpc:lich_ct_mo': { data: { quyen: true, ev: [{ id: 'e1', ngay: '2026-12-11', nguoi_tao: 'u1' }, { id: 'e2', ngay: '2026-12-11', huy: true }], tp: [{ lich_id: 'e1', nguoi_id: 'u1' }], tk: [{ lich_id: 'e1', khoa_id: 'kb' }] } } }); MC.datMayChu(sb);
   const t = await CT.moThang(2026, 11);
@@ -162,23 +162,23 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   });
   NV.datDanhBa(Cn);
 
-  PH.datToi({ id: 'huong', vai_tro: 'truong_khoa' });
+  PH.datToi({ id: 'huong', quyen: ['quan_ly_khoa'] });
   let vt = NV.viTriSuaDuoc(Cn).map(v => v.id);
   kiem(vt.length === 1 && vt[0] === 5, 'ĐD trưởng HSCC chỉ sửa được nhóm của vị trí thuộc khoa mình');
   kiem(NV.suaNhomDuoc(Cn), 'có vị trí sửa được thì hiện nút Nhóm tua trực');
 
-  PH.datToi({ id: 'yen', vai_tro: 'truong_khoa' });
+  PH.datToi({ id: 'yen', quyen: ['quan_ly_khoa'] });
   kiem(NV.viTriSuaDuoc(Cn).map(v => v.id).join() === '9', 'phụ trách khoa Sản chỉ sửa được nhóm khoa Sản');
 
-  PH.datToi({ id: 'nv', vai_tro: 'nhan_vien' });
+  PH.datToi({ id: 'nv', quyen: [] });
   kiem(NV.viTriSuaDuoc(Cn).length === 0 && !NV.suaNhomDuoc(Cn), 'nhân viên thường không sửa nhóm, không thấy nút');
 
   const Cx = NV.dungDanhBa({ ...Cn.goc || {}, nguoi: [], vi_tri: Cn.VT, cam: [], duoc_xep: true, nhom: [] });
-  NV.datDanhBa(Cx); PH.datToi({ id: 'khth', vai_tro: 'nhan_vien', duoc_xep_lich: true });
+  NV.datDanhBa(Cx); PH.datToi({ id: 'khth', quyen: ['xep_lich_truc'] });
   kiem(NV.viTriSuaDuoc(Cx).map(v => v.id).join() === '2,5,9',
     'KHTH sửa được nhóm mọi vị trí trực, trừ vị trí CBVC làm ngày');
 
-  NV.datDanhBa(Cn); PH.datToi({ id: 'huong', vai_tro: 'truong_khoa' });
+  NV.datDanhBa(Cn); PH.datToi({ id: 'huong', quyen: ['quan_ly_khoa'] });
   const vt5 = Cn.VT.find(v => v.id === 5);
   kiem(NV.ungVienNhom(vt5).map(p => p.id).indexOf('yen') > 0, 'người cùng khoa xếp trước, khoa khác vẫn chọn được khi thiếu');
   kiem(!NV.ungVienNhom(vt5).some(p => p.id === 'nghi'), 'người đang để "không xếp trực" không vào danh sách tua');

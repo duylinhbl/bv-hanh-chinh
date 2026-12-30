@@ -86,18 +86,7 @@
   // src/chung/phien.js
   var _toi = null;
   var toi = () => _toi || typeof window !== "undefined" && window.BVAPP && window.BVAPP.me || {};
-  var QUYEN_CU = {
-    quan_tri: (m) => m.la_quan_tri,
-    toan_vien: (m) => ["tchc", "bgd"].includes(m.vai_tro),
-    quan_ly_khoa: (m) => m.vai_tro === "truong_khoa",
-    xep_lich_truc: (m) => m.duoc_xep_lich,
-    quan_ly_vat_tu: (m) => m.vai_tro === "tchc",
-    lap_don_vat_tu: (m) => m.duoc_nop_don,
-    nhap_tai_chinh: (m) => m.nhap_tc,
-    xem_tai_chinh: (m) => ["tchc", "bgd"].includes(m.vai_tro),
-    gan_icd: (m) => m.vai_tro === "bgd"
-  };
-  var coQuyen = (ma, me = toi()) => !!me && (Array.isArray(me.quyen) ? me.quyen.includes(ma) : !!(QUYEN_CU[ma] && QUYEN_CU[ma](me)));
+  var coQuyen = (ma, me = toi()) => !!me && Array.isArray(me.quyen) && me.quyen.includes(ma);
 
   // src/tai_khoan/nghiep_vu.js
   var TEN_NGAN = {
@@ -110,7 +99,8 @@
     lap_don_vat_tu: "Lập đơn vật tư",
     nhap_tai_chinh: "Nhập tài chính",
     xem_tai_chinh: "Xem tài chính",
-    gan_icd: "Gán mã ICD"
+    gan_icd: "Gán mã ICD",
+    duyet_thong_bao: "Duyệt thông báo"
   };
   var PHAN_HE_GOC = "qlhc";
   var PHAN_HE_GOC_TEN = "Quản lý hành chính";
@@ -122,9 +112,9 @@
     return {
       quanTri: q("quan_tri"),
       toanVien: q("toan_vien"),
-      quanLyVatTu: q("quan_tri") || q("quan_ly_vat_tu") || q("nhap_tai_chinh"),
+      quanLyVatTu: q("quan_ly_vat_tu"),
       loaiViec: q("toan_vien") || q("quan_tri"),
-      soanVanBan: q("soan_van_ban") || q("quan_tri"),
+      soanVanBan: q("soan_van_ban"),
       chamCong: ["cham_cong", "xac_nhan_cong", "cham_cong_toan_vien", "ngay_le_cong"].some(q),
       vanBanDen: ["trinh_van_ban", "phe_van_ban", "xem_van_ban_den", "xem_lich_cong_ty"].some(q)
     };

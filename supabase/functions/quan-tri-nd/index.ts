@@ -27,13 +27,6 @@ function matKhauTam(n = 9) {
   return Array.from(b, (x) => CHU[x % CHU.length]).join('');
 }
 
-// Cột vai_tro cũ ghi theo chức danh (chỉ để hoàn tác về 2.5.x; quyền thật đọc từ bảng quyền).
-const VAI_THEO_CD: Record<string, string> = {
-  giam_doc: 'bgd', pho_giam_doc: 'bgd',
-  truong_khoa: 'truong_khoa', phu_trach_khoa: 'truong_khoa', pho_khoa: 'truong_khoa',
-  truong_phong: 'truong_khoa', phu_trach_phong: 'truong_khoa', pho_phong: 'truong_khoa',
-  dieu_duong_truong_khoa: 'truong_khoa', to_truong: 'truong_khoa',
-};
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
@@ -73,9 +66,7 @@ Deno.serve(async (req) => {
         .select('ho_ten').eq('so_dien_thoai', sdt).maybeSingle();
       if (trung) return tra({ loi: 'Số điện thoại này đã có tài khoản: ' + trung.ho_ten }, 409);
 
-      // 2.6.0: chức danh; bản app cũ còn gửi vai_tro thì đổi sang chức danh tương ứng.
-      const CU: Record<string, string> = { bgd: 'pho_giam_doc', truong_khoa: 'truong_khoa' };
-      const cd = String(b.chuc_danh_ma || CU[String(b.vai_tro || '')] || 'nhan_vien');
+      const cd = String(b.chuc_danh_ma || 'nhan_vien');
       const { data: cdOk } = await sv.from('dm_chuc_danh').select('ma').eq('ma', cd).maybeSingle();
       if (!cdOk) return tra({ loi: 'Chức danh không hợp lệ' }, 400);
 
@@ -99,7 +90,6 @@ Deno.serve(async (req) => {
         khoa_phong_id: b.khoa_phong_id || null,
         chuc_vu: b.chuc_vu || null,
         chuc_danh_ma: cd,
-        vai_tro: VAI_THEO_CD[cd] || 'nhan_vien',   // cột cũ ghi theo để hoàn tác được
         phai_doi_mat_khau: true,
       }).select('id').single();
       if (eNd) {   // dọn tài khoản vừa tạo để không còn tài khoản mồ côi

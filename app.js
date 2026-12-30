@@ -151,23 +151,12 @@ var BVNV = (() => {
   // src/chung/phien.js
   var _toi = null;
   var toi = () => _toi || typeof window !== "undefined" && window.BVAPP && window.BVAPP.me || {};
-  var QUYEN_CU = {
-    quan_tri: (m) => m.la_quan_tri,
-    toan_vien: (m) => ["tchc", "bgd"].includes(m.vai_tro),
-    quan_ly_khoa: (m) => m.vai_tro === "truong_khoa",
-    xep_lich_truc: (m) => m.duoc_xep_lich,
-    quan_ly_vat_tu: (m) => m.vai_tro === "tchc",
-    lap_don_vat_tu: (m) => m.duoc_nop_don,
-    nhap_tai_chinh: (m) => m.nhap_tc,
-    xem_tai_chinh: (m) => ["tchc", "bgd"].includes(m.vai_tro),
-    gan_icd: (m) => m.vai_tro === "bgd"
-  };
-  var coQuyen = (ma, me = toi()) => !!me && (Array.isArray(me.quyen) ? me.quyen.includes(ma) : !!(QUYEN_CU[ma] && QUYEN_CU[ma](me)));
+  var coQuyen = (ma, me = toi()) => !!me && Array.isArray(me.quyen) && me.quyen.includes(ma);
   var laLanhDao = (me = toi()) => coQuyen("toan_vien", me) || coQuyen("quan_ly_khoa", me);
 
   // src/khung/nghiep_vu.js
   var thayVatTu = (m) => !!m && ["quan_tri", "quan_ly_vat_tu", "nhap_tai_chinh", "lap_don_vat_tu"].some((q) => coQuyen(q, m));
-  var thaySoanVB = (m) => !!m && ["quan_tri", "soan_van_ban"].some((q) => coQuyen(q, m));
+  var thaySoanVB = (m) => !!m && coQuyen("soan_van_ban", m);
   var thayChamCong = (m) => !!m && ["cham_cong", "xac_nhan_cong", "cham_cong_toan_vien", "ngay_le_cong"].some((q) => coQuyen(q, m));
   var thayVanBanDen = (m) => !!m && ["trinh_van_ban", "phe_van_ban", "xem_van_ban_den", "xem_lich_cong_ty"].some((q) => coQuyen(q, m));
   var ketNoi3 = ketNoi2;
@@ -507,7 +496,7 @@ const HIEU_UNG=(()=>{
 })();
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='2.23.3';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='3.0.0';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 // v221: khung app tách 3 lớp. Tệp này là GIAO DIỆN khung; luật + máy chủ ở src/khung/nghiep_vu.js → du_lieu.js,
 // đóng gói thành biến BVNV ngay trước tệp này trong app.js (tools/thu_gon.sh). Ở đây không có kết nối máy chủ.
 const NV=BVNV;NV.ketNoi(BV);

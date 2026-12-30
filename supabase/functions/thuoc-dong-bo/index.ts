@@ -9,6 +9,7 @@
 //
 // Đi qua cầu nối Apps Script sẵn có (routes dc_con / dc_ds trong DoiChieu.gs) nên không cần dán thêm gì.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { coQuyenAuth } from '../_shared/quyen.ts';
 
 const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info, x-push-key', 'Content-Type': 'application/json' };
 const out = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: H });
@@ -28,10 +29,7 @@ Deno.serve(async (req) => {
   if (!quanTri) {
     const uc = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') || '' } } });
     const { data: u } = await uc.auth.getUser();
-    if (u?.user) {
-      const { data: nd } = await sv.from('nguoi_dung').select('la_quan_tri').eq('auth_id', u.user.id).maybeSingle();
-      quanTri = !!nd?.la_quan_tri;
-    }
+    if (u?.user) quanTri = await coQuyenAuth(sv, u.user.id, 'quan_tri');
   }
   if (!quanTri) return out({ loi: 'Không có quyền' }, 403);
 

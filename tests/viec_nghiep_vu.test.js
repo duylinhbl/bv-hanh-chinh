@@ -4,7 +4,7 @@ const { kiem, ket } = require('./lib.js'), sbGia = require('./sb_gia.js'), path 
 const src = f => import(path.join(__dirname, '..', 'src', f));
 (async () => {
   const MC = await src('chung/may_chu.js'), PH = await src('chung/phien.js'), NV = await src('viec/nghiep_vu.js');
-  const TOI = { id: 'toi', ho_ten: 'Bùi Lê Duy Linh', vai_tro: 'truong_khoa' };
+  const TOI = { id: 'toi', ho_ten: 'Bùi Lê Duy Linh', quyen: ['quan_ly_khoa'] };
   PH.datToi(TOI);
   const kho = [];   // lệnh gửi lên kho tệp
   const may = tl => { const sb = sbGia(tl); sb.storage = { from: b => new Proxy({}, { get: (_, m) => (...a) => { kho.push([b, m, ...a]); return Promise.resolve(tl['kho:' + m] || { data: null, error: null }); } }) }; MC.datMayChu(sb); return sb; };
@@ -60,7 +60,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(q.laPH && q.capNhat && q.opts.length === 0 && !q.doiHan && !q.xoa, 'người phối hợp: gửi ghi chú/ảnh/file, không đổi trạng thái, không đổi hạn');
   q = NV.quyen({ ...v0, nguoi_nhan: 'khac', trang_thai: 'da_dong' }, TOI, ['toi']);
   kiem(!q.capNhat && !q.ghiThemBuoc, 'việc đã đóng: người phối hợp không gửi thêm');
-  q = NV.quyen({ ...v0, nguoi_nhan: 'khac' }, { id: 'qt', la_quan_tri: true, vai_tro: 'nhan_vien' }, []);
+  q = NV.quyen({ ...v0, nguoi_nhan: 'khac' }, { id: 'qt', quyen: ['quan_tri'] }, []);
   kiem(q.xoa && !q.capNhat, 'quản trị xoá được nhưng không cập nhật thay người khác');
   q = NV.quyen({ ...vb, nguoi_nhan: 'toi', nguoi_giao: 'sep' }, TOI, []);
   kiem(!q.capNhat && q.ghiThemBuoc && q.duocLam, 'việc theo bước: ghi bước thay cho ô cập nhật trạng thái');
@@ -73,7 +73,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   const nguoi = [{ id: 'toi', ho_ten: 'Bùi Lê Duy Linh', khoa_phong: { ten: 'PHÒNG TỔ CHỨC HÀNH CHÍNH' } }, { id: 'thao', ho_ten: 'Nguyễn Thị Thảo', khoa_phong: { ten: 'KHOA NỘI' } }, { id: 'duc', ho_ten: 'Lê Đức', khoa_phong: null }];
   kiem(NV.locNguoi(nguoi, 'thao').map(u => u.id).join() === 'thao' && NV.locNguoi(nguoi, 'noi').length === 1 && NV.locNguoi(nguoi, 'duc').length === 1, 'lọc người nhận không dấu, theo tên hoặc khoa');
   kiem(NV.khoaNgan(nguoi[0]) === 'TỔ CHỨC HÀNH CHÍNH' && NV.khoaNgan(nguoi[2]) === '', 'tên khoa gọn');
-  kiem(NV.nguoiNhanDuoc(nguoi, { id: 'thao', vai_tro: 'nhan_vien' }).map(u => u.id).join() === 'thao', 'nhân viên chỉ tự giao cho mình');
+  kiem(NV.nguoiNhanDuoc(nguoi, { id: 'thao', quyen: [] }).map(u => u.id).join() === 'thao', 'nhân viên chỉ tự giao cho mình');
   kiem(NV.ungVienPH(nguoi, TOI, 'thao', []).map(u => u.id).join() === 'duc', 'người phối hợp: không phải mình, không phải người chủ trì');
   // 2.1.1: chọn phối hợp theo khoa/phòng
   const ks = NV.dsKhoaPH(nguoi, ['toi']);
@@ -110,7 +110,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(sb.goi.length === 1, 'mở lại form trong 10 phút: không hỏi lại');
   await NV.moForm(NOW + 11 * 60e3);
   kiem(sb.goi.length === 2, 'quá 10 phút thì hỏi lại (người mới, loại việc mới)');
-  PH.datToi({ id: 'thao', vai_tro: 'nhan_vien' });
+  PH.datToi({ id: 'thao', quyen: [] });
   kiem((await NV.moForm(NOW + 11 * 60e3)).nguoi.map(u => u.id).join() === 'thao', 'nhân viên: form chỉ có chính mình');
   PH.datToi(TOI);
   kiem(JSON.stringify(NV.nhomLoai([{ nhom: 'A', id: 1 }, { nhom: 'B', id: 2 }, { nhom: 'A', id: 3 }])) === '{"A":[{"nhom":"A","id":1},{"nhom":"A","id":3}],"B":[{"nhom":"B","id":2}]}', 'loại việc gom theo nhóm');
@@ -218,7 +218,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
     const gh = [{ id: 'g1', trang_thai: 'cho_duyet', nguoi_xin: 'toi' }];
     const q2 = NV.quyen(v, TOI, [], gh);
     kiem(!q2.xinGiaHan && q2.rutGiaHan && q2.ghCho.id === 'g1', 'đang có đề nghị chờ duyệt: không gửi thêm, được rút');
-    const q3 = NV.quyen(v, { id: 'sep', vai_tro: 'tchc' }, [], gh);
+    const q3 = NV.quyen(v, { id: 'sep', quyen: ['toan_vien', 'quan_ly_vat_tu', 'xem_tai_chinh'] }, [], gh);
     kiem(q3.duyetGiaHan && !q3.xinGiaHan && !q3.rutGiaHan, 'người giao được duyệt đề nghị');
     kiem(!NV.quyen({ ...v, han: null }, TOI).xinGiaHan && !NV.quyen({ ...v, trang_thai: 'cho_xac_nhan' }, TOI).xinGiaHan
       && !NV.quyen({ ...v, nguoi_giao: 'toi' }, TOI).xinGiaHan, 'không đề nghị khi chưa có hạn, đã báo hoàn thành hoặc tự giao');

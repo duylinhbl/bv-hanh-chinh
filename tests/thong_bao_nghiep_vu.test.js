@@ -4,18 +4,19 @@ const { kiem, ket } = require('./lib.js'), sbGia = require('./sb_gia.js'), path 
 const src = f => import(path.join(__dirname, '..', 'src', f));
 (async () => {
   const MC = await src('chung/may_chu.js'), PH = await src('chung/phien.js'), NV = await src('thong_bao/nghiep_vu.js');
-  const TOI = { id: 'toi', vai_tro: 'nhan_vien', khoa_phong_id: 'k1' };
+  const TOI = { id: 'toi', khoa_phong_id: 'k1', quyen: [] };
   PH.datToi(TOI);
   const may = tl => { const sb = sbGia(tl); MC.datMayChu(sb); return sb; };
   const THIEU = { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.x' } };
   const sai = async f => { try { await f(); return ''; } catch (e) { return e.message || String(e); } };
 
   console.log('Quyền phát tin');
-  kiem(NV.quyenPhat({ vai_tro: 'nhan_vien' }).pv === 'khong' && !NV.quyenPhat({ vai_tro: 'nhan_vien' }).phat, 'nhân viên thường: không phát');
-  kiem(NV.quyenPhat({ quyen: ['phat_tb_toan_vien'] }).pv === 'toan_vien' && !NV.quyenPhat({ quyen: ['phat_tb_toan_vien'] }).tuPhat && NV.quyenPhat({ vai_tro: 'nhan_vien', khoa_phat: true }).pv === 'khong', '2.23.0: quyền phát toàn viện riêng: soạn toàn viện nhưng phải trình duyệt; cờ khoa không còn cho phát');
-  kiem(NV.quyenPhat({ vai_tro: 'truong_khoa', khoa_phong_id: 'k1' }).pv === 'khoa' && NV.quyenPhat({ vai_tro: 'truong_khoa', khoa_phong_id: 'k1' }).tuPhat, 'trưởng khoa: tự phát, chỉ trong khoa');
-  kiem(NV.quyenPhat({ vai_tro: 'truong_khoa' }).pv === 'khong', 'trưởng khoa chưa gắn khoa: không phát');
-  kiem(['bgd', 'tchc'].every(v => NV.quyenPhat({ vai_tro: v }).pv === 'toan_vien' && NV.quyenPhat({ vai_tro: v }).tuPhat) && NV.quyenPhat({ la_quan_tri: true, vai_tro: 'nhan_vien' }).tuPhat, 'BGĐ, TCHC, quản trị: tự phát toàn viện');
+  kiem(NV.quyenPhat({ quyen: [] }).pv === 'khong' && !NV.quyenPhat({ quyen: [] }).phat, 'nhân viên thường: không phát');
+  kiem(NV.quyenPhat({ quyen: ['phat_tb_toan_vien'] }).pv === 'toan_vien' && !NV.quyenPhat({ quyen: ['phat_tb_toan_vien'] }).tuPhat && NV.quyenPhat({ khoa_phat: true, quyen: [] }).pv === 'khong', '2.23.0: quyền phát toàn viện riêng: soạn toàn viện nhưng phải trình duyệt; cờ khoa không còn cho phát');
+  kiem(NV.quyenPhat({ khoa_phong_id: 'k1', quyen: ['quan_ly_khoa'] }).pv === 'khoa' && NV.quyenPhat({ khoa_phong_id: 'k1', quyen: ['quan_ly_khoa'] }).tuPhat, 'trưởng khoa: tự phát, chỉ trong khoa');
+  kiem(NV.quyenPhat({ quyen: ['quan_ly_khoa'] }).pv === 'khong', 'trưởng khoa chưa gắn khoa: không phát');
+  kiem(NV.quyenPhat({ quyen: ['toan_vien'] }).pv === 'toan_vien' && NV.quyenPhat({ quyen: ['toan_vien'] }).tuPhat && NV.quyenPhat({ quyen: ['duyet_thong_bao'] }).tuPhat, 'điều hành toàn viện: tự phát toàn viện; người duyệt thông báo tự phát được');
+  kiem(NV.quyenPhat({ quyen: ['quan_tri'] }).pv === 'khong' && !NV.quyenPhat({ quyen: ['quan_tri'] }).tuPhat, '3.0.0: quản trị không tự phát thông báo (quyền nghiệp vụ cấp riêng)');
 
   console.log('Trình bày');
   kiem(NV.catTu('một hai ba bốn', 8) === 'một hai…' && NV.catTu('ngắn', 10) === 'ngắn', 'cắt theo từ, không đứt ngang chữ');
@@ -57,7 +58,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(NV.vaiDuyet({ tb: { trang_thai: 'cho_duyet', nguoi_phat: 'toi' }, duyetDuoc: true }) === 'cho', 'không tự duyệt tin của chính mình');
   kiem(NV.vaiDuyet({ tb: { trang_thai: 'tra_lai', nguoi_phat: 'toi' }, duyetDuoc: false }) === 'sua', 'tin của tôi bị trả lại: được sửa và gửi lại');
   kiem(NV.vaiDuyet({ tb: { trang_thai: 'da_phat', nguoi_phat: 'toi' }, duyetDuoc: true }) === null, 'tin đã phát: không còn khung duyệt');
-  kiem(NV.xoaDuoc({ nguoi_phat: 'toi' }) && !NV.xoaDuoc({ nguoi_phat: 'sep' }) && NV.xoaDuoc({ nguoi_phat: 'sep' }, { id: 'x', la_quan_tri: true }), 'chỉ người phát hoặc quản trị thấy nút xoá');
+  kiem(NV.xoaDuoc({ nguoi_phat: 'toi' }) && !NV.xoaDuoc({ nguoi_phat: 'sep' }) && NV.xoaDuoc({ nguoi_phat: 'sep' }, { id: 'x', quyen: ['quan_tri'] }), 'chỉ người phát hoặc quản trị thấy nút xoá');
 
   console.log('Đọc, duyệt, xoá');
   sb = may({ 'rpc:doc_thong_bao': { data: { da_doc_luc: '2026-12-12T03:00:00Z', chua_doc: 4 }, error: null } });
@@ -99,7 +100,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(/nội dung/i.test(await sai(() => NV.thamSoPhat({ tieuDe: 'A', noiDung: '', toanVien: true }, QTV))), 'thiếu nội dung: chặn');
   kiem(/khoa\/phòng/.test(await sai(() => NV.thamSoPhat({ tieuDe: 'A', noiDung: 'B', toanVien: false, khoa: [] }, QTV))), 'chọn khoa mà chưa tick khoa nào: chặn');
   kiem(/chưa có quyền phát/.test(await sai(() => NV.thamSoPhat({ tieuDe: 'A', noiDung: 'B', toanVien: true }, QX))), 'không có quyền phát: chặn ngay ở app');
-  PH.datToi({ id: 'tk', vai_tro: 'truong_khoa', khoa_phong_id: 'k1' });
+  PH.datToi({ id: 'tk', khoa_phong_id: 'k1', quyen: ['quan_ly_khoa'] });
   sb = may({ 'rpc:phat_thong_bao': { data: 'id', error: null } });
   await NV.phat({ tieuDe: 'A', noiDung: 'B', toanVien: true, suaId: 't3' });
   kiem(sb.goi.length === 1 && sb.goi[0].ten === 'phat_thong_bao' && sb.goi[0].p.p_khoa.join() === 'k1' && sb.goi[0].p.p_sua_id === 't3', 'phát: 1 lượt phat_thong_bao, quyền lấy theo người đang đăng nhập');

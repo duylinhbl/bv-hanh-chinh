@@ -1,6 +1,7 @@
 // Đẩy bản sao lưu mới nhất ra Google Drive, để có bản nằm NGOÀI dự án Supabase.
 // Chạy pg_cron mỗi tuần. Cần apps-script/SaoLuu.gs đã dán và triển khai phiên bản mới.
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { dsCoQuyen } from '../_shared/quyen.ts';
 
 const b64 = (u: Uint8Array) => { let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode(...u.subarray(i,i+0x8000)); return btoa(s) };
 
@@ -40,10 +41,10 @@ Deno.serve(async (req) => {
     const loi = String((e as Error).message || e);
     await sv.from('sao_luu_log').insert({ ten: 'đẩy ra Drive', ok: false, loi: loi.slice(0,400) });
     try {
-      const { data: ad } = await sv.from('nguoi_dung').select('id').eq('la_quan_tri', true).eq('hoat_dong', true);
+      const ad = await dsCoQuyen(sv, 'quan_tri');
       await fetch(Deno.env.get('SUPABASE_URL')! + '/functions/v1/gui-push', {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'x-push-key': cfg.push_key },
-        body: JSON.stringify({ nguoi: (ad||[]).map((x: {id:string}) => x.id), tieu: '⚠ Chưa đẩy được sao lưu ra Drive', noi: loi.slice(0,180), url: './', tag: 'sao-luu' }) });
+        body: JSON.stringify({ nguoi: ad, tieu: '⚠ Chưa đẩy được sao lưu ra Drive', noi: loi.slice(0,180), url: './', tag: 'sao-luu' }) });
     } catch (_) { /* bỏ qua */ }
     return new Response(JSON.stringify({ ok: false, loi }), { status: 500 });
   }

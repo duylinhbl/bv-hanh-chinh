@@ -7,9 +7,9 @@ const boChu = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm
   const PH = await src('chung/phien.js');
   console.log('coQuyen');
   kiem(PH.coQuyen('quan_tri', { quyen: ['quan_tri'] }) && !PH.coQuyen('toan_vien', { quyen: ['quan_tri'] }), 'đọc đúng danh sách quyền');
-  kiem(!PH.coQuyen('quan_tri', { la_quan_tri: true, vai_tro: 'tchc', quyen: [] }), 'có danh sách quyền thì không đọc cột cũ (cột cũ chỉ còn là bản sao)');
-  kiem(PH.coQuyen('quan_tri', { la_quan_tri: true }) && PH.coQuyen('toan_vien', { vai_tro: 'bgd' }) && PH.coQuyen('quan_ly_khoa', { vai_tro: 'truong_khoa' })
-    && PH.coQuyen('lap_don_vat_tu', { duoc_nop_don: true }) && !PH.coQuyen('xep_lich_truc', { vai_tro: 'tchc' }), 'dữ liệu khởi động cũ còn trên máy (chưa có quyen): suy tạm từ cột cũ, không mất nút');
+  kiem(!PH.coQuyen('quan_tri', { la_quan_tri: true, vai_tro: 'tchc', quyen: [] }), 'có danh sách quyền thì không đọc cột cũ');
+  kiem(!PH.coQuyen('quan_tri', { la_quan_tri: true }) && !PH.coQuyen('toan_vien', { vai_tro: 'bgd' }) && !PH.coQuyen('lap_don_vat_tu', { duoc_nop_don: true }),
+    '3.0.0: không còn suy quyền từ cột cũ (cột đã xoá khỏi CSDL); chưa có danh sách quyền thì không có quyền');
   kiem(!PH.coQuyen('quan_tri', null) && !PH.coQuyen('khong_co', { quyen: [] }), 'không có người hoặc mã lạ: không có quyền');
   kiem(PH.laLanhDao({ quyen: ['quan_ly_khoa'] }) && PH.laLanhDao({ quyen: ['toan_vien'] }) && !PH.laLanhDao({ quyen: ['quan_tri', 'xep_lich_truc'] }), 'lãnh đạo = điều hành toàn viện hoặc khoa/phòng; quản trị không tự là lãnh đạo');
 

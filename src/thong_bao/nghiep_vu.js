@@ -8,12 +8,13 @@ const PHUT10 = 10 * 60 * 1000;
 // Quyền phát tin (chỉ để vẽ nút; máy chủ tự kiểm lại bằng pham_vi_phat()/tu_phat_duoc() khi ghi).
 // 2.23.0: phát toàn viện theo quyền riêng phat_tb_toan_vien (không còn theo cờ của khoa);
 // phat_tb_dd_truong: chỉ gửi điều dưỡng trưởng các khoa.
+// 3.0.0: Quản trị không tự phát toàn viện; người có quyền Duyệt thông báo tự phát được.
 export function quyenPhat(me = toi()) {
   const q = m => coQuyen(m, me);
-  const pv = q('quan_tri') || q('toan_vien') || q('phat_tb_toan_vien') ? 'toan_vien'
+  const pv = q('toan_vien') || q('phat_tb_toan_vien') ? 'toan_vien'
     : q('phat_tb_dd_truong') ? 'dd_truong'
     : q('quan_ly_khoa') && me.khoa_phong_id ? 'khoa' : 'khong';
-  return { pv, phat: pv !== 'khong', tuPhat: q('quan_tri') || q('toan_vien') || q('quan_ly_khoa') };
+  return { pv, phat: pv !== 'khong', tuPhat: q('toan_vien') || q('quan_ly_khoa') || q('duyet_thong_bao') };
 }
 
 // ---- trình bày tiêu đề, nội dung (thuần chuỗi) ----

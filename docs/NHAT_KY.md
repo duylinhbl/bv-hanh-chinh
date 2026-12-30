@@ -2,6 +2,22 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 3.0.0 (30/12/2026)
+
+**Quyền một nguồn và dọn CSDL.** Anh Linh 30/12 sau báo cáo rà soát (ra-soat-csdl/bao-cao-ra-soat-csdl-30-12.md): "1. ok; 2. xóa 5 thằng ko dùng. icd10 và ai vẫn còn nhé; 3. ok; 4. chỉ khth và dược; 6. không, cho chạy luôn bây giờ".
+- **Quyền một nguồn:** mọi nơi chỉ hỏi quyền qua co_quyen (chức danh + cấp thêm − thu lại). Bỏ quyền ngầm la_tchc() (Quản trị hoặc Quản lý vật tư hoặc Nhập tài chính) ở 17 hàm và 31 quy tắc vật tư, thay bằng quyền Quản lý vật tư.
+- **Quản trị chỉ còn quản trị hệ thống:** tài khoản, chức danh, quyền, danh mục, xem mọi mục, sửa xoá mục ghi sai, người duyệt dự phòng khi khoa không có trưởng. Không còn tự xếp lịch trực, soạn văn bản, phát thông báo toàn viện, nhập tài chính, quản lý vật tư, gán ICD. Máy tự cấp bù cho người đang có: anh Linh (Xếp lịch trực, Nhập tài chính), Thảo (Xếp lịch trực, Quản lý vật tư, Duyệt thông báo). Năng lực mọi người trước và sau khớp (tự kiểm trong tệp SQL).
+- **Quyền mới Duyệt thông báo:** thay chỗ "hoặc Quản trị" khi duyệt tin người khác; người có quyền này tự phát được.
+- **Gán mã ICD:** chỉ phòng KHTH và khoa Dược (11 người) và bs Võ Minh Hoàng (về phụ trách KHTH từ 01/01/2027); bỏ khỏi quyền mặc định Giám đốc, Phó Giám đốc, bỏ so tên khoa trong hàm. Người mới về KHTH, Dược thì tick quyền ở màn Người dùng.
+- **Xoá cột cũ:** nguoi_dung.vai_tro, la_quan_tri, duoc_xep_lich, nhap_tc, duoc_nop_don; khoa_phong.duoc_phat_thong_bao; kiểu vai_tro. App thôi suy quyền từ cột cũ. 4 chức năng nền (báo cáo tuần, sao lưu Drive, đồng bộ thuốc, tạo tài khoản) hỏi quyền qua co_quyen_cua, ds_co_quyen (supabase/functions/_shared/quyen.ts).
+- **dm_quyen.nhom:** nhóm chức năng của quyền (Hệ thống; Điều hành, thông báo; Lịch trực, nghỉ; Chấm công; Văn bản; Vật tư, tài chính; Tra cứu; Xét nghiệm tại nhà) để màn quản trị xếp theo nhóm.
+- **Dọn CSDL:** xoá 58 bảng sao lưu tạm của các đợt 2.3.0 đến 2.23.2 và 5 bảng không còn dùng (loai_cong_viec, tu_dien_dl, tu_dien_linh_vuc, tu_dien_chon, vpp_cap_phat). Giữ icd10 cũ, dc_ho_so, file_chat. CSDL còn 89 bảng (cả sao_luu_300 của đợt này).
+- **Khoá khách:** người chưa đăng nhập không gọi được hàm chạy quyền chủ (29 hàm), chỉ còn ghi_loi.
+
+**Máy chủ (thứ tự):** sao lưu toàn CSDL vào /srv/qlhc/chuyen/300/ + volumes/functions; chạy thử 3 tệp + kiem_thu trong một giao dịch rồi ROLLBACK; chạy thật `psql -1 -v ON_ERROR_STOP=1 -f` lần lượt 3.0.0_quyen_mot_nguon.sql (cần "Phần 7 đạt"), 3.0.0_khoa_khach.sql, rồi `docker exec -i qlhc-db-1 bash -s < tools/xuat_bang_bo.sh > /srv/qlhc/chuyen/300/bang_bo_3012.sql` (xuất SAU tệp quyền), rồi 3.0.0_don_bang.sql; chép 5 chức năng nền (bao-cao-tuan, sao-luu-drive, thuoc-dong-bo, quan-tri-nd, _shared/quyen.ts), khởi động lại functions; kiem_thu; tools/ra_quyen.sql = 0; đối chiếu bảng công với lịch trực; đẩy app; canh loi_app 10 phút.
+Quay lại: HOÀN TÁC cuối 3.0.0_khoa_khach.sql, rồi HOÀN TÁC cuối 3.0.0_quyen_mot_nguon.sql, rồi nạp lại bang_bo_3012.sql; chức năng nền chép lại bản sao lưu; app đưa main về 2.23.3 (a5204ed).
+Thử trên bản sao CSDL máy chủ (khung + quyền xuất 30/12): 3 tệp chạy đạt, kiem_thu không thêm bài trượt, ra_quyen 0 dòng, hoàn tác trả đúng định nghĩa hàm, quyền từng người, cột cũ.
+
 ## 2.23.3 (29/12/2026)
 
 **Bản in lịch trực theo mẫu lịch Tết** (anh Linh 29/12: "Sửa giống mẫu"). Dưới "* CBVC LÀM NGÀY:" ghi nghỉ phép mỗi người một dòng theo khoảng ngày ("- BS Hoàng nghỉ phép từ 09 - 22/02/2026"), rồi dòng trực báo cáo ("- Trực báo cáo (Từ 13 - 23/02/2026): …"), rồi bảng việc. Bỏ bảng "* GHI CHÚ:" riêng mỗi ngày một dòng. Màn Sửa, màn Xem giữ ghi chú nghỉ phép trong từng thẻ ngày như cũ.

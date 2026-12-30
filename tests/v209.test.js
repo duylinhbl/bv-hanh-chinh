@@ -42,7 +42,7 @@ console.log('3. Menu Vật tư chỉ cho người lên vật tư');
 kiem(/const thayVatTu=NV\.thayVatTu;/.test(app)&&/\["quan_tri", "quan_ly_vat_tu", "nhap_tai_chinh", "lap_don_vat_tu"\]\.some\(\(q\) => coQuyen\(q, m\)\)/.test(app),'một luật duy nhất: quản trị, quản lý vật tư, nhập tài chính, lập đơn vật tư (2.6.0)');
 kiem(/const vt=thayVatTu\(me\)/.test(app)&&/tab==='vt'&&!thayVatTu\(me\)/.test(app),'nút thanh điều hướng và cửa #vt dùng CÙNG luật');
 kiem(!/\['truong_khoa','tchc','bgd'\]\.includes\(me\.vai_tro\)/.test(app)&&!/'bgd'/.test(vpp),'BGĐ không còn mặc nhiên thấy / nộp vật tư');
-kiem(/=> coQuyen\('quan_tri', me\) \|\| coQuyen\('lap_don_vat_tu', me\)/.test(vpp),'nộp đơn: quản trị hoặc người có cờ');
+kiem(/=> coQuyen\('quan_ly_vat_tu', me\) \|\| coQuyen\('lap_don_vat_tu', me\)/.test(vpp),'nộp đơn: quản lý vật tư hoặc người có quyền lập đơn (3.0.0)');
 kiem(/function public\.duoc_len_vt\(\)/.test(sql)&&(sql.match(/duoc_len_vt\(\) and/g)||[]).length>=8,'máy chủ: mọi chính sách GHI đơn vật tư đòi duoc_len_vt()');
 kiem(/kiem_thu_pq_p11/.test(sql)&&/P11/.test(sql),'kiểm thử đêm có P11 canh chính sách này');
 kiem(/^update public\.nguoi_dung set duoc_nop_don = true where hoat_dong and ho_ten in \(/m.test(sql)&&(sql.match(/'[^']+'/g)||[]).filter(x=>/^'(Nguyễn Thu Hương|Huỳnh Ngọc Như Anh|Dư Ngọc Diệu Anh|Nguyễn Thị Long|Ngô Thị Hải Yến|Nguyễn Kim Ngọc Diệp|Trần Thanh Nam)'$/.test(x)).length===7,'bật cờ Vật tư cho đúng 7 người anh Linh chốt');

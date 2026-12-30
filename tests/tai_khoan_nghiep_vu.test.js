@@ -4,7 +4,7 @@ const { kiem, ket } = require('./lib.js'), sbGia = require('./sb_gia.js'), path 
 const src = f => import(path.join(__dirname, '..', 'src', f));
 (async () => {
   const MC = await src('chung/may_chu.js'), PH = await src('chung/phien.js'), NV = await src('tai_khoan/nghiep_vu.js');
-  const QT = { id: 'u1', vai_tro: 'nhan_vien', la_quan_tri: true }, NVN = { id: 'u2', vai_tro: 'nhan_vien' };
+  const QT = { id: 'u1', quyen: ['quan_tri'] }, NVN = { id: 'u2', quyen: [] };
   PH.datToi(QT);
   const may = (tl, fn) => { const sb = sbGia(tl); sb.functions = { invoke: async (ten, o) => { sb.goi.push({ loai: 'fn', ten, p: o.body }); return fn(o.body); } }; MC.datMayChu(sb); return sb; };
   const THIEU = { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.x' } };
@@ -13,11 +13,11 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   console.log('Quyền vẽ nút màn Tài khoản');
   const q = v => NV.quyenTK(v);
   kiem(!q(NVN).quanTri && !q(NVN).quanLyVatTu && !q(NVN).loaiViec && !q(NVN).toanVien, 'nhân viên thường: không nút quản lý nào');
-  kiem(q({ vai_tro: 'tchc' }).quanLyVatTu && q({ vai_tro: 'tchc' }).loaiViec && q({ vai_tro: 'tchc' }).toanVien && !q({ vai_tro: 'tchc' }).quanTri, 'TCHC: vật tư, loại việc, xem ai chưa bật thông báo; không phân quyền');
-  kiem(!q({ vai_tro: 'bgd' }).quanLyVatTu && q({ vai_tro: 'bgd' }).loaiViec && q({ vai_tro: 'bgd' }).toanVien, 'BGĐ: loại việc + ai chưa bật, không quản lý vật tư');
-  kiem(q({ vai_tro: 'nhan_vien', nhap_tc: true }).quanLyVatTu && !q({ vai_tro: 'nhan_vien', nhap_tc: true }).loaiViec, 'người nhập chi phí (Thảo): quản lý vật tư');
-  kiem(q(QT).quanTri && q(QT).quanLyVatTu && q(QT).loaiViec, 'quản trị: đủ nút, kể cả Người dùng & phân quyền');
-  kiem(NV.vaoDuoc(QT) && !NV.vaoDuoc(NVN) && !NV.vaoDuoc({ vai_tro: 'tchc' }), 'chỉ quản trị vào được màn Người dùng');
+  kiem(q({ quyen: ['toan_vien', 'quan_ly_vat_tu', 'xem_tai_chinh'] }).quanLyVatTu && q({ quyen: ['toan_vien', 'quan_ly_vat_tu', 'xem_tai_chinh'] }).loaiViec && q({ quyen: ['toan_vien', 'quan_ly_vat_tu', 'xem_tai_chinh'] }).toanVien && !q({ quyen: ['toan_vien', 'quan_ly_vat_tu', 'xem_tai_chinh'] }).quanTri, 'TCHC: vật tư, loại việc, xem ai chưa bật thông báo; không phân quyền');
+  kiem(!q({ quyen: ['toan_vien', 'xem_tai_chinh', 'gan_icd'] }).quanLyVatTu && q({ quyen: ['toan_vien', 'xem_tai_chinh', 'gan_icd'] }).loaiViec && q({ quyen: ['toan_vien', 'xem_tai_chinh', 'gan_icd'] }).toanVien, 'BGĐ: loại việc + ai chưa bật, không quản lý vật tư');
+  kiem(!q({ quyen: ['nhap_tai_chinh'] }).quanLyVatTu && !q({ quyen: ['nhap_tai_chinh'] }).loaiViec, '3.0.0: nhập tài chính không tự quản lý vật tư (cấp riêng quyền Quản lý vật tư)');
+  kiem(q(QT).quanTri && !q(QT).quanLyVatTu && q(QT).loaiViec, '3.0.0: quản trị: Người dùng & phân quyền, danh mục; quyền nghiệp vụ cấp riêng');
+  kiem(NV.vaoDuoc(QT) && !NV.vaoDuoc(NVN) && !NV.vaoDuoc({ quyen: ['toan_vien', 'quan_ly_vat_tu', 'xem_tai_chinh'] }), 'chỉ quản trị vào được màn Người dùng');
 
   console.log('Mở màn Tài khoản');
   const NGAY = Date.parse('2026-12-12T04:00:00Z');
@@ -35,7 +35,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(sk[2].dat && sk[2].chiTiet === 'tuần 01/12 · 31 việc', 'báo cáo tuần: ghi tuần và số việc');
   kiem(NV.sucKhoe({ kiemThu: [] }).every(m => !m.dat) && NV.sucKhoe({ kiemThu: [] })[0].chiTiet === 'chưa có lần nào', 'chưa có dữ liệu: không đạt, báo "chưa có"');
   sb = may({ 'rpc:tai_khoan_mo': { data: { xem_tc: false, chua_bat_push: [{ ho_ten: 'A', khoa: 'K', da_dang_nhap: true }, { ho_ten: 'B', da_dang_nhap: false }, { ho_ten: 'C', da_dang_nhap: false }] }, error: null } });
-  r = await NV.moTaiKhoan({ vai_tro: 'tchc' });
+  r = await NV.moTaiKhoan({ quyen: ['toan_vien', 'quan_ly_vat_tu', 'xem_tai_chinh'] });
   kiem(r.chuaBat.daDN.length === 1 && r.chuaBat.chuaDN === 2 && r.sucKhoe === null, 'TCHC: chia người đã đăng nhập / chưa đăng nhập, không có sức khỏe');
   sb = may({ 'rpc:tai_khoan_mo': THIEU, 'rpc:xem_tai_chinh': { data: true, error: null }, 'from:sao_luu_log': { data: [SK.sao_luu], error: null },
     'from:kiem_thu_log': { data: SK.kiem_thu, error: null }, 'from:bc_tuan_log': { data: [SK.bao_cao], error: null } });
@@ -48,7 +48,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
   kiem(await sai(() => NV.moTaiKhoan(NVN)) === 'mất kết nối', 'lỗi thật thì báo, không lùi bừa');
 
   console.log('Quyền theo bảng quyền (2.6.0)');
-  kiem(q({ quyen: ['quan_tri'] }).quanTri && q({ quyen: ['quan_tri'] }).quanLyVatTu && !q({ quyen: ['quan_tri'] }).toanVien, 'quản trị theo bảng quyền: đủ nút quản lý, không tự có điều hành toàn viện');
+  kiem(q({ quyen: ['quan_tri'] }).quanTri && !q({ quyen: ['quan_tri'] }).quanLyVatTu && !q({ quyen: ['quan_tri'] }).soanVanBan && !q({ quyen: ['quan_tri'] }).toanVien, '3.0.0: quản trị không tự có vật tư, soạn văn bản, điều hành toàn viện');
   kiem(!q({ vai_tro: 'tchc', la_quan_tri: true, quyen: [] }).quanTri, 'đã có danh sách quyền thì bỏ qua cột cũ hoàn toàn');
   kiem(q({ quyen: ['toan_vien'] }).loaiViec && !q({ quyen: ['toan_vien'] }).quanLyVatTu, 'điều hành toàn viện: loại việc, không quản lý vật tư');
   kiem(NV.vaoDuoc({ quyen: ['quan_tri'] }) && !NV.vaoDuoc({ quyen: ['toan_vien', 'quan_ly_khoa'] }), 'chỉ quyền Quản trị vào màn Người dùng');

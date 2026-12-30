@@ -146,7 +146,7 @@
     const r = await mayChu().rpc("vat_tu_qt", { p_ky: kyId || null });
     if (!r.error && r.data) return { laTCHC: !!r.data.la_tchc, kyDs: r.data.ky_ds || [], ky: r.data.ky || null, tinhHinh: r.data.tinh_hinh || [] };
     if (r.error && !thieuHam(r.error)) throw r.error;
-    const laTCHC = !!(await mayChu().rpc("la_tchc")).data;
+    const laTCHC = !!(await mayChu().rpc("co_quyen", { p_quyen: "quan_ly_vat_tu", p_khoa: null })).data;
     const kyDs = lay(await mayChu().from("vpp_ky").select("*").order("thang", { ascending: false }).limit(12)) || [];
     const ky = kyDs.find((k) => k.id === kyId) || kyDs[0] || null;
     return { laTCHC, kyDs, ky, tinhHinh: ky ? await tinhHinh(ky.id) : [] };
@@ -189,18 +189,7 @@
   // src/chung/phien.js
   var _toi = null;
   var toi = () => _toi || typeof window !== "undefined" && window.BVAPP && window.BVAPP.me || {};
-  var QUYEN_CU = {
-    quan_tri: (m) => m.la_quan_tri,
-    toan_vien: (m) => ["tchc", "bgd"].includes(m.vai_tro),
-    quan_ly_khoa: (m) => m.vai_tro === "truong_khoa",
-    xep_lich_truc: (m) => m.duoc_xep_lich,
-    quan_ly_vat_tu: (m) => m.vai_tro === "tchc",
-    lap_don_vat_tu: (m) => m.duoc_nop_don,
-    nhap_tai_chinh: (m) => m.nhap_tc,
-    xem_tai_chinh: (m) => ["tchc", "bgd"].includes(m.vai_tro),
-    gan_icd: (m) => m.vai_tro === "bgd"
-  };
-  var coQuyen = (ma, me = toi()) => !!me && (Array.isArray(me.quyen) ? me.quyen.includes(ma) : !!(QUYEN_CU[ma] && QUYEN_CU[ma](me)));
+  var coQuyen = (ma, me = toi()) => !!me && Array.isArray(me.quyen) && me.quyen.includes(ma);
 
   // src/vat_tu/nghiep_vu.js
   var NHOM = { VPP: "Văn phòng phẩm", DCHC: "Dụng cụ hành chính", BM: "Biểu mẫu" };
@@ -236,7 +225,7 @@
     return { chi, hm: muc, chuaDat, trong: !chi && chuaDat, vuot: !chuaDat && chi > muc, du: chuaDat ? 0 : chi - muc };
   }
   var coVuotNhom = (h, k) => oDinhMuc(h["chi_" + k], h["hm_" + k]).vuot;
-  var duocNopDon = (me = toi()) => coQuyen("quan_tri", me) || coQuyen("lap_don_vat_tu", me);
+  var duocNopDon = (me = toi()) => coQuyen("quan_ly_vat_tu", me) || coQuyen("lap_don_vat_tu", me);
   var kyMo = (ky) => !!ky && ky.trang_thai === "mo";
   var suaDuoc = (ky, don2) => kyMo(ky) && !!don2 && ["nhap", "tra_lai"].includes(don2.trang_thai);
   var S = { khoaId: null, ky: null, don: null, dong: [], hanMuc: {}, gia: {}, toKhoa: null };

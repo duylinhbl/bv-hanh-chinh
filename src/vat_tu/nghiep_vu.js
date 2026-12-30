@@ -45,7 +45,8 @@ export const coVuotNhom = (h, k) => oDinhMuc(h['chi_' + k], h['hm_' + k]).vuot;
 
 // ---- quyền ----
 // 2.6.0: quản trị hoặc có quyền Lập đơn vật tư (cấp ở màn Người dùng & phân quyền).
-export const duocNopDon = (me = toi()) => coQuyen('quan_tri', me) || coQuyen('lap_don_vat_tu', me);
+// 3.0.0: cùng điều kiện với máy chủ (duoc_len_vt): quản lý vật tư hoặc lập đơn vật tư của khoa.
+export const duocNopDon = (me = toi()) => coQuyen('quan_ly_vat_tu', me) || coQuyen('lap_don_vat_tu', me);
 // Kỳ đã chốt thì không ai sửa đơn được nữa, kể cả đơn còn đang nhập dở.
 export const kyMo = ky => !!ky && ky.trang_thai === 'mo';
 export const suaDuoc = (ky, don) => kyMo(ky) && !!don && ['nhap', 'tra_lai'].includes(don.trang_thai);

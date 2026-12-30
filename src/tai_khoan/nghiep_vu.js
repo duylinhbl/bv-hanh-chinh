@@ -8,6 +8,7 @@
 //   không để mất quản trị cuối cùng → trigger chan_mat_quan_tri trong CSDL
 // 2.10.0: mỗi quyền thuộc một phân hệ (qlhc, xn...). Vai của phân hệ khác QLHC cấp riêng từng người, không theo chức danh.
 //   bỏ tick thì máy chủ đóng dòng (giữ lịch sử), lich_su_vai trong hồ sơ là các vai đã thôi.
+// 3.0.0: quyền một nguồn. Quản trị chỉ còn quản trị hệ thống; quyền nghiệp vụ (vật tư, soạn văn bản...) cấp riêng.
 // 2.11.0: nghề nghiệp (bác sĩ, điều dưỡng, kỹ thuật viên xét nghiệm...) là danh mục riêng, tách khỏi chức danh.
 //   mỗi người một nghề hoặc để trống; app Xét nghiệm tại nhà đọc nghề để biết ai là bác sĩ, kỹ thuật viên.
 import * as DL from './du_lieu.js';
@@ -16,7 +17,8 @@ import { toi, coQuyen } from '../chung/phien.js';
 // Tên ngắn của quyền cho nhãn trong danh sách người.
 export const TEN_NGAN = { quan_tri: 'Quản trị', toan_vien: 'Điều hành toàn viện', quan_ly_khoa: 'Điều hành khoa/phòng',
   xep_lich_truc: 'Xếp lịch trực', quan_ly_vat_tu: 'Quản lý vật tư', ky_phieu_vat_tu: 'Ký phiếu vật tư',
-  lap_don_vat_tu: 'Lập đơn vật tư', nhap_tai_chinh: 'Nhập tài chính', xem_tai_chinh: 'Xem tài chính', gan_icd: 'Gán mã ICD' };
+  lap_don_vat_tu: 'Lập đơn vật tư', nhap_tai_chinh: 'Nhập tài chính', xem_tai_chinh: 'Xem tài chính', gan_icd: 'Gán mã ICD',
+  duyet_thong_bao: 'Duyệt thông báo' };
 export const PHAN_HE_GOC = 'qlhc';
 const PHAN_HE_GOC_TEN = 'Quản lý hành chính';
 const SAO_LUU_HAN_MS = 36 * 3600e3;   // sao lưu cũ hơn 36 giờ là có vấn đề
@@ -29,9 +31,9 @@ export const khongDau = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g
 export const quyenTK = (me = toi()) => {
   const q = m => coQuyen(m, me);
   return { quanTri: q('quan_tri'), toanVien: q('toan_vien'),
-    quanLyVatTu: q('quan_tri') || q('quan_ly_vat_tu') || q('nhap_tai_chinh'),
+    quanLyVatTu: q('quan_ly_vat_tu'),
     loaiViec: q('toan_vien') || q('quan_tri'),
-    soanVanBan: q('soan_van_ban') || q('quan_tri'),
+    soanVanBan: q('soan_van_ban'),
     chamCong: ['cham_cong', 'xac_nhan_cong', 'cham_cong_toan_vien', 'ngay_le_cong'].some(q),
     vanBanDen: ['trinh_van_ban', 'phe_van_ban', 'xem_van_ban_den', 'xem_lich_cong_ty'].some(q) };
 };

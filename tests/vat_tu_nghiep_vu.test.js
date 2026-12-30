@@ -6,7 +6,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
 const ngu = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const MC = await src('chung/may_chu.js'), PH = await src('chung/phien.js'), NV = await src('vat_tu/nghiep_vu.js');
-  const TOI = { id: 'toi', vai_tro: 'nhan_vien', khoa_phong_id: 'k1', duoc_nop_don: true };
+  const TOI = { id: 'toi', khoa_phong_id: 'k1', quyen: ['lap_don_vat_tu'] };
   PH.datToi(TOI);
   const may = tl => { const sb = sbGia(tl); MC.datMayChu(sb); return sb; };
   const THIEU = { data: null, error: { code: 'PGRST202', message: 'Could not find the function public.x' } };
@@ -15,8 +15,8 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
   const lenh = (g, m) => (g.chuoi || []).find(c => c[0] === m);
 
   console.log('Quyền và trạng thái kỳ');
-  kiem(NV.duocNopDon({ duoc_nop_don: true }) && NV.duocNopDon({ la_quan_tri: true }) && !NV.duocNopDon({ vai_tro: 'truong_khoa' }) && !NV.duocNopDon({ vai_tro: 'bgd' }),
-    'nộp đơn: chỉ quản trị hoặc người được bật cờ — trưởng khoa, BGĐ không mặc nhiên (v209)');
+  kiem(NV.duocNopDon({ quyen: ['lap_don_vat_tu'] }) && NV.duocNopDon({ quyen: ['quan_ly_vat_tu'] }) && !NV.duocNopDon({ quyen: ['quan_tri'] }) && !NV.duocNopDon({ quyen: ['quan_ly_khoa'] }) && !NV.duocNopDon({ quyen: ['toan_vien', 'xem_tai_chinh', 'gan_icd'] }),
+    'nộp đơn: người quản lý vật tư hoặc có quyền lập đơn; quản trị, trưởng khoa, BGĐ không mặc nhiên (v209, 3.0.0)');
   kiem(NV.kyMo({ trang_thai: 'mo' }) && !NV.kyMo({ trang_thai: 'khoa' }) && !NV.kyMo(null), 'kỳ mở / đã chốt');
   kiem(NV.suaDuoc({ trang_thai: 'mo' }, { trang_thai: 'nhap' }) && NV.suaDuoc({ trang_thai: 'mo' }, { trang_thai: 'tra_lai' })
     && !NV.suaDuoc({ trang_thai: 'mo' }, { trang_thai: 'da_gui' }) && !NV.suaDuoc({ trang_thai: 'khoa' }, { trang_thai: 'nhap' }),
@@ -100,7 +100,7 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
   sb = may({ 'rpc:vat_tu_qt': p => ({ data: { la_tchc: true, ky_ds: [KY], ky: KY, tinh_hinh: hang }, error: null }) });
   let q = await NV.moQT('ky1');
   kiem(sb.goi.length === 1 && sb.goi[0].p.p_ky === 'ky1' && q.laTCHC && q.tomTat.cho === 1, 'mở quản lý kỳ: 1 lượt vat_tu_qt (trước: 3 đợt — quyền, kỳ, tình hình)');
-  sb = may({ 'rpc:vat_tu_qt': THIEU, 'rpc:la_tchc': { data: true, error: null }, 'from:vpp_ky': { data: [KY], error: null }, 'rpc:vpp_tinh_hinh': { data: hang, error: null } });
+  sb = may({ 'rpc:vat_tu_qt': THIEU, 'rpc:co_quyen': { data: true, error: null }, 'from:vpp_ky': { data: [KY], error: null }, 'rpc:vpp_tinh_hinh': { data: hang, error: null } });
   q = await NV.moQT();
   kiem(q.laTCHC && q.ky.id === 'ky1' && q.tinhHinh.length === 4, 'máy chủ chưa có hàm: lùi về 3 câu cũ, cùng kết quả');
   const DON = { don: { id: 'd1', trang_thai: 'da_gui', ky_id: 'ky1' }, dong: [{ ma: 'B', so_luong: 2, don_gia: '5000', ten: 'Bút', nhom: 'VPP', dvt: 'cây' }] };
@@ -169,6 +169,6 @@ const ngu = ms => new Promise(r => setTimeout(r, ms));
   kiem(NV.nhanHangDuoc({ trang_thai: 'da_duyet' }, TOI), 'đơn đã duyệt: người lên vật tư thấy nút Đã nhận hàng');
   kiem(!NV.nhanHangDuoc({ trang_thai: 'da_duyet', nhan_hang_luc: '2026-12-21T01:00:00Z' }, TOI), 'đã nhận rồi: ẩn nút');
   kiem(!NV.nhanHangDuoc({ trang_thai: 'da_gui' }, TOI) && !NV.nhanHangDuoc(null, TOI), 'chưa duyệt / chưa có đơn: không có nút');
-  kiem(!NV.nhanHangDuoc({ trang_thai: 'da_duyet' }, { vai_tro: 'truong_khoa' }), 'người không lên vật tư: không có nút');
+  kiem(!NV.nhanHangDuoc({ trang_thai: 'da_duyet' }, { quyen: ['quan_ly_khoa'] }), 'người không lên vật tư: không có nút');
   ket('vat_tu_nghiep_vu');
 })().catch(e => { console.error(e); process.exit(1); });

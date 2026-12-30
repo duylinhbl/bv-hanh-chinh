@@ -66,7 +66,7 @@ export async function moQT(kyId) {
   const r = await sb().rpc('vat_tu_qt', { p_ky: kyId || null });
   if (!r.error && r.data) return { laTCHC: !!r.data.la_tchc, kyDs: r.data.ky_ds || [], ky: r.data.ky || null, tinhHinh: r.data.tinh_hinh || [] };
   if (r.error && !thieuHam(r.error)) throw r.error;
-  const laTCHC = !!(await sb().rpc('la_tchc')).data;
+  const laTCHC = !!(await sb().rpc('co_quyen', { p_quyen: 'quan_ly_vat_tu', p_khoa: null })).data;
   const kyDs = lay(await sb().from('vpp_ky').select('*').order('thang', { ascending: false }).limit(12)) || [];
   const ky = kyDs.find(k => k.id === kyId) || kyDs[0] || null;
   return { laTCHC, kyDs, ky, tinhHinh: ky ? await tinhHinh(ky.id) : [] };

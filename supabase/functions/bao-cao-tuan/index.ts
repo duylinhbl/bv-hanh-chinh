@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { coQuyenAuth, dsCoQuyen } from '../_shared/quyen.ts';
 import { unzipSync, zipSync } from 'npm:fflate@0.8.2';
 import { dienMau, dongCongViec, dongKeHoach, ngayVN, noiDungMail, tenFile, tieuDeMail, tinhTuan } from './lib.ts';
 
@@ -21,8 +22,7 @@ Deno.serve(async (req) => {
   else {
     const uc = createClient(url, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') || '' } } });
     const { data: u } = await uc.auth.getUser();
-    const { data: nd } = u?.user ? await sv.from('nguoi_dung').select('la_quan_tri').eq('auth_id', u.user.id).maybeSingle() : { data: null };
-    if (!nd?.la_quan_tri) return out({ loi: 'Không có quyền' }, 403);
+    if (!u?.user || !(await coQuyenAuth(sv, u.user.id, 'quan_tri'))) return out({ loi: 'Không có quyền' }, 403);
     nguon = 'quan tri';
   }
 
@@ -35,8 +35,8 @@ Deno.serve(async (req) => {
   };
   const baoAdmin = async (tieu: string, noi: string) => {
     try {
-      const { data: ad } = await sv.from('nguoi_dung').select('id').eq('la_quan_tri', true).eq('hoat_dong', true);
-      await fetch(url + '/functions/v1/gui-push', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-push-key': cfg.push_key }, body: JSON.stringify({ nguoi: (ad || []).map((x: any) => x.id), tieu, noi, url: './', tag: 'bc-tuan' }) });
+      const ad = await dsCoQuyen(sv, 'quan_tri');
+      await fetch(url + '/functions/v1/gui-push', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-push-key': cfg.push_key }, body: JSON.stringify({ nguoi: ad, tieu, noi, url: './', tag: 'bc-tuan' }) });
     } catch (_) { /* bỏ qua */ }
   };
   try {

@@ -101,18 +101,7 @@
   // src/chung/phien.js
   var _toi = null;
   var toi = () => _toi || typeof window !== "undefined" && window.BVAPP && window.BVAPP.me || {};
-  var QUYEN_CU = {
-    quan_tri: (m) => m.la_quan_tri,
-    toan_vien: (m) => ["tchc", "bgd"].includes(m.vai_tro),
-    quan_ly_khoa: (m) => m.vai_tro === "truong_khoa",
-    xep_lich_truc: (m) => m.duoc_xep_lich,
-    quan_ly_vat_tu: (m) => m.vai_tro === "tchc",
-    lap_don_vat_tu: (m) => m.duoc_nop_don,
-    nhap_tai_chinh: (m) => m.nhap_tc,
-    xem_tai_chinh: (m) => ["tchc", "bgd"].includes(m.vai_tro),
-    gan_icd: (m) => m.vai_tro === "bgd"
-  };
-  var coQuyen = (ma, me2 = toi()) => !!me2 && (Array.isArray(me2.quyen) ? me2.quyen.includes(ma) : !!(QUYEN_CU[ma] && QUYEN_CU[ma](me2)));
+  var coQuyen = (ma, me2 = toi()) => !!me2 && Array.isArray(me2.quyen) && me2.quyen.includes(ma);
   var laLanhDao = (me2 = toi()) => coQuyen("toan_vien", me2) || coQuyen("quan_ly_khoa", me2);
 
   // src/viec/nghiep_vu.js
