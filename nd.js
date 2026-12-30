@@ -233,6 +233,19 @@
       quyen: [...new Set(f.quyen || [])].filter((m) => hop.has(m)).map((m) => ({ ma: m, khoa_them: (f.khoa_them || {})[m] || null }))
     };
   }
+  function formDatQuyen(n, ma, co) {
+    const q = (n.quyen || []).filter((x) => x !== ma).concat(co ? [ma] : []);
+    return {
+      ho_ten: n.ho_ten,
+      khoa_phong_id: n.khoa_phong_id,
+      chuc_vu: n.chuc_vu,
+      chuc_danh_ma: n.chuc_danh_ma,
+      nghe_nghiep_ma: null,
+      khong_truc: !!n.khong_truc,
+      quyen: q,
+      khoa_them: Object.fromEntries((n.quyen_them || []).filter((x) => q.includes(x.ma) && x.khoa_phong_id).map((x) => [x.ma, x.khoa_phong_id]))
+    };
+  }
   async function luuChucDanh2(ma, nhanTB, quyen) {
     let r;
     try {
@@ -406,7 +419,7 @@
   ${q.vanBanDen ? `<button class="sec full" id="vdds">${ic("nhan", "Văn bản đến")}</button>` : ""}
   ${q.chamCong ? `<button class="sec full" id="ccds">${ic("bang", "Chấm công")}</button>` : ""}
   ${q.loaiViec ? `<button class="sec full" id="lvds">${ic("thu-muc", "Danh mục loại việc")}</button>` : ""}
-  ${q.quanTri ? `<button class="sec full" id="ndql">${ic("nguoi", "Người dùng và phân quyền")}</button>` : ""}
+  ${q.quanTri ? `<button class="sec full chi-dien-thoai" id="ndql">${ic("nguoi", "Người dùng và phân quyền")}</button>` : ""}
   <button class="sec full" id="ra">${ic("ra", "Đăng xuất")}</button></div>`;
   function ganChucNang() {
     if ($("#kh")) $("#kh").onclick = () => app().moTep(["kh.js"], () => window.KH.ve());
@@ -422,6 +435,7 @@
   var L = { loc: "", locKhoa: "", chuaTK: false, phanHe: "", chuaNghe: false, dangMo: null };
   async function veNguoiDung() {
     if (!vaoDuoc(app().me)) return toast("Chức năng dành cho quản trị");
+    H = H0;
     khung().innerHTML = '<p class="mut">Đang tải danh sách…</p>';
     Object.assign(L, { loc: "", locKhoa: "", chuaTK: false, phanHe: "", chuaNghe: false, dangMo: null });
     try {
@@ -491,6 +505,8 @@
     $$("[data-nd]").forEach((el) => el.onclick = () => moNguoi(el.dataset.nd));
     if (L.dangMo) moNguoi(L.dangMo, true);
   }
+  var H0 = { hop: () => $("#ndkhung"), xong: () => veDS() };
+  var H = H0;
   var chonKhoa = (id, chon) => `<select id="${id}"><option value="">Chưa gắn</option>${nguoi().khoa.map((k) => `<option value="${k.id}" ${k.id === chon ? "selected" : ""}>${esc(k.ten)}</option>`).join("")}</select>`;
   var chonCD = (id, chon) => `<select id="${id}">${nguoi().chucDanh.map((c) => `<option value="${c.ma}" ${c.ma === chon ? "selected" : ""}>${esc(c.ten)}</option>`).join("")}</select>`;
   var chonNghe = (id, chon) => `<select id="${id}"><option value="">Chưa chọn</option>${ngheChon(chon).map((d) => `<option value="${d.ma}" ${d.ma === chon ? "selected" : ""}>${esc(d.ten)}${d.hoat_dong === false ? " (đã ẩn)" : ""}</option>`).join("")}</select>`;
@@ -519,7 +535,7 @@
     if (!n) return;
     L.dangMo = id;
     const minh = n.id === app().me.id;
-    $("#ndkhung").innerHTML = `<div class="card" id="ndct">
+    H.hop().innerHTML = `<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>${esc(n.ho_ten)}</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <div class="mut">${esc(n.so_dien_thoai || "chưa có số")}${n.chuc_vu ? " · " + esc(n.chuc_vu) : ""}</div>
@@ -553,7 +569,7 @@
     if (!giuChoCu) $("#ndct").scrollIntoView({ behavior: "smooth", block: "start" });
     $("#ndxong").onclick = () => {
       L.dangMo = null;
-      $("#ndkhung").innerHTML = "";
+      H.hop().innerHTML = "";
     };
     let cd = n.chuc_danh_ma;
     const veQuyen = (tick) => {
@@ -590,7 +606,7 @@
         return toast(e.message);
       }
       toast("Đã lưu");
-      veDS();
+      H.xong();
     };
     $("#ndlusdt").onclick = () => {
       const moi = ($("#ndsdt").value || "").replace(/\D/g, ""), sai = kiemSoMoi(n, moi);
@@ -598,12 +614,12 @@
       if (!confirm(n.ho_ten + " sẽ đăng nhập bằng số " + moi + " kể từ bây giờ. Đổi?")) return;
       goi("doi_sdt", { nguoi_id: n.id, so_dien_thoai: moi }, (r) => {
         toast(r.co_tk ? "Đã đổi số và tên đăng nhập" : "Đã đổi số (người này chưa có tài khoản)");
-        veDS();
+        H.xong();
       });
     };
     if ($("#ndmk")) $("#ndmk").onclick = () => goi("mat_khau", { nguoi_id: n.id }, (r) => khoeMatKhau(n.ho_ten, r.mat_khau), false);
     if ($("#ndtk")) $("#ndtk").onclick = () => goi("tao_tk", { nguoi_id: n.id }, (r) => {
-      veDS();
+      H.xong();
       khoeMatKhau(n.ho_ten, r.mat_khau);
     });
     if ($("#ndkhoa2")) $("#ndkhoa2").onclick = () => {
@@ -611,7 +627,7 @@
       if (dong && !confirm("Khoá tài khoản " + n.ho_ten + "? Người này sẽ không đăng nhập được nữa.")) return;
       goi("khoa", { nguoi_id: n.id, khoa: dong }, () => {
         toast(dong ? "Đã khoá" : "Đã mở lại");
-        veDS();
+        H.xong();
       });
     };
   }
@@ -620,7 +636,7 @@
     const ds = nguoi().chucDanh;
     if (!ds.length) return toast("Chưa có danh mục chức danh");
     const c = timChucDanh(chon) || ds[0], so = demTheoChucDanh(nguoi().ds, c.ma);
-    $("#ndkhung").innerHTML = `<div class="card" id="ndct">
+    H.hop().innerHTML = `<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>Chức danh và quyền mặc định</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <label for="cdchon">Chức danh</label>
@@ -635,7 +651,7 @@
   </div>`;
     $("#ndct").scrollIntoView({ behavior: "smooth", block: "start" });
     $("#ndxong").onclick = () => {
-      $("#ndkhung").innerHTML = "";
+      H.hop().innerHTML = "";
     };
     $("#cdchon").onchange = (e) => moChucDanh(e.target.value);
     $("#cdluu").onclick = async () => {
@@ -649,7 +665,7 @@
         return toast(e.message);
       }
       toast("Đã lưu");
-      veDS();
+      await H.xong(true);
       moChucDanh(c.ma);
     };
   }
@@ -659,7 +675,7 @@
     const ds = nguoi().ngheNghiep, moi = chon === NGHE_MOI || !ds.length;
     const d = moi ? { ma: "", ten: "", mo_ta: "", hoat_dong: true } : timNghe(chon) || ds[0];
     const so = moi ? 0 : demTheoNghe(nguoi().ds, d.ma);
-    $("#ndkhung").innerHTML = `<div class="card" id="ndct">
+    H.hop().innerHTML = `<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>Danh mục nghề nghiệp</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <label for="nnchon">Nghề nghiệp</label>
@@ -676,7 +692,7 @@
   </div>`;
     $("#ndct").scrollIntoView({ behavior: "smooth", block: "start" });
     $("#ndxong").onclick = () => {
-      $("#ndkhung").innerHTML = "";
+      H.hop().innerHTML = "";
     };
     $("#nnchon").onchange = (e) => moNgheNghiep(e.target.value);
     $("#nnluu").onclick = async () => {
@@ -690,13 +706,13 @@
         return toast(e.message);
       }
       toast("Đã lưu");
-      veDS();
+      await H.xong(true);
       moNgheNghiep(r.ma);
     };
   }
   function formThem() {
     L.dangMo = null;
-    $("#ndkhung").innerHTML = `<div class="card" id="ndct">
+    H.hop().innerHTML = `<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>Thêm người</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <label for="ndthoten">Họ tên</label>
@@ -715,7 +731,7 @@
   </div>`;
     $("#ndct").scrollIntoView({ behavior: "smooth", block: "start" });
     $("#ndxong").onclick = () => {
-      $("#ndkhung").innerHTML = "";
+      H.hop().innerHTML = "";
     };
     $("#ndtluu").onclick = () => {
       const ten = $("#ndthoten").value.trim();
@@ -729,7 +745,7 @@
           chuc_vu: $("#ndtcv").value.trim() || null
         },
         (r) => {
-          veDS();
+          H.xong();
           khoeMatKhau(ten, r.mat_khau);
         }
       );
@@ -749,7 +765,7 @@
     if (r.trungTen) {
       if (confirm(r.loi + "\n\nBấm OK nếu đây là người KHÁC trùng tên và vẫn muốn tạo mới.")) return goi(action, { ...than, van_tao: true }, xong, napLai);
       Object.assign(L, { dangMo: r.id, loc: "", locKhoa: "", chuaTK: false, phanHe: "", chuaNghe: false });
-      return veDS();
+      return H.xong();
     }
     xong(r.data);
   }
@@ -834,17 +850,43 @@
       gan(c);
     };
   }
+  async function trong(hop, xong) {
+    try {
+      await napNguoi();
+    } catch (e) {
+      toast(e.message);
+      return false;
+    }
+    H = { hop, xong };
+    L.dangMo = null;
+    return true;
+  }
+  async function datQuyen(id, ma, co) {
+    await napNguoi();
+    const n = timNguoi(id);
+    if (!n) throw new Error("Không tìm thấy người dùng");
+    return luuNguoi2(id, formDatQuyen(n, ma, co));
+  }
   window.ND = {
     ve: veNguoiDung,
     taiKhoan: veTaiKhoan,
     loaiViec: veLoaiViec,
-    sua: async (id) => {
-      await veNguoiDung();
-      if (timNguoi(id)) moNguoi(id);
+    datQuyen,
+    sua: async (hop, xong, id) => {
+      if (await trong(hop, xong) && timNguoi(id)) moNguoi(id);
     },
-    chucDanh: async () => {
-      await veNguoiDung();
-      moChucDanh();
-    }
+    them: async (hop, xong) => {
+      if (await trong(hop, xong)) formThem();
+    },
+    chucDanh: async (hop, xong) => {
+      if (await trong(hop, xong)) moChucDanh();
+    },
+    ngheNghiep: async (hop, xong) => {
+      if (await trong(hop, xong)) {
+        if (coNgheNghiep()) moNgheNghiep();
+        else hop().innerHTML = "";
+      }
+    },
+    coNgheNghiep: () => coNgheNghiep()
   };
 })();

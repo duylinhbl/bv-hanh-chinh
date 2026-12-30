@@ -128,6 +128,10 @@ export const nguoiCo = (d, ma) => d.nguoi.filter(n => dangLam(n) && (n.quyen || 
   .map(n => ({ n, nguon: nguonQuyen(d, n, ma) }))
   .sort((a, b) => tenKhoa(d, a.n.khoa_phong_id).localeCompare(tenKhoa(d, b.n.khoa_phong_id), 'vi') || a.n.ho_ten.localeCompare(b.n.ho_ten, 'vi'));
 
+// Người đang làm chưa có quyền ma (để cấp), theo khoa rồi tên.
+export const nguoiChuaCo = (d, ma) => d.nguoi.filter(n => dangLam(n) && !(n.quyen || []).includes(ma))
+  .sort((a, b) => tenKhoa(d, a.khoa_phong_id).localeCompare(tenKhoa(d, b.khoa_phong_id), 'vi') || a.ho_ten.localeCompare(b.ho_ten, 'vi'));
+
 // ===== Hệ thống =====
 export const doiByte = b => !b ? '' : b >= 1e9 ? (b / 1e9).toFixed(1) + ' GB' : b >= 1e6 ? Math.round(b / 1e6) + ' MB' : Math.round(b / 1e3) + ' KB';
 export const loiGan = d => d.loi;

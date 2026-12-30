@@ -55,7 +55,9 @@ ok(iod.ten_trong_dau(None) is None and iod.ten_trong_dau("inline") is None, "kh�
 # Lọc theo Nơi nhận (2.18.1)
 CHU = lambda nn: "CÔNG TY\nCông văn về việc thử\n" + "Nội dung dài " * 10 + "\nNơi nhận:\n" + nn + "\n- Lưu: VT.\n\n\n\nKT. TỔNG GIÁM ĐỐC"
 ok(nv.loc_van_ban([CHU("- Bệnh viện ĐK Cao su Dầu Tiếng;\n- Phòng TCKT;")])[0] == "dinh", "Nơi nhận có Bệnh viện: dính")
-ok(nv.loc_van_ban([CHU("- BV Cao su Dầu Tiếng;")])[0] == "dinh" and nv.loc_van_ban([CHU("- Các đơn vị trực thuộc;")])[0] == "dinh", "BV, các đơn vị trực thuộc (tạm tính dính)")
+ok(nv.loc_van_ban([CHU("- BV Cao su Dầu Tiếng;")])[0] == "dinh" and nv.loc_van_ban([CHU("- Các đơn vị trực thuộc;")])[0] == "chung", "BV: dính; các đơn vị trực thuộc: gửi chung (3.1.0)")
+ok(nv.loc_van_ban([CHU("- Các đơn vị trực thuộc;"), CHU("- Bệnh viện ĐK Cao su;")])[0] == "dinh", "gửi chung nhưng tệp khác ghi tên bệnh viện: dính")
+ok(nv.loc_van_ban(["Néi dung " * 10 + "\nN¬i nhËn:\n- C¸c ®¬n vÞ trùc thuéc;\n- L­u VT"])[0] == "chung", "phông TCVN3: gửi chung")
 k = nv.loc_van_ban([CHU("- Nông trường Long Hòa;\n- Phòng Kỹ thuật;")])
 ok(k[0] == "khong_dinh" and "Long Hòa" in k[1], "Nơi nhận không có bệnh viện: không liên quan, giữ đoạn Nơi nhận")
 ok(nv.loc_van_ban([None])[0] == "khong_doc" and nv.loc_van_ban(["Phụ lục không có nơi nhận " * 5])[0] == "khong_doc" and nv.loc_van_ban([])[0] == "khong_doc",

@@ -13,7 +13,7 @@ const src = f => import(path.join(R, 'src', f));
   kiem(sb.goi.length === 2 && sb.goi.every(x => x.ten === 'lich_cong_ty_xem') && sb.goi[0].p.p_tu_ngay === '2026-12-14' && sb.goi[1].p.p_tu_ngay === null, '1 lượt lich_cong_ty_xem mỗi tuần; không truyền ngày thì máy chủ chọn tuần');
   console.log('Văn bản đến: thẻ, một chạm');
   PH.datToi({ id: 'a', quyen: ['trinh_van_ban', 'xem_lich_cong_ty'] });
-  kiem(V.thayLich() && V.dsThe({ trinh: true }, {}, V.thayLich()).map(t => t.ma).join(',') === 'moi,bo_qua,khong_lq,so,lich', 'người có quyền xem lịch công ty thấy thẻ Lịch công ty, đứng cuối');
+  kiem(V.thayLich() && V.dsThe({ trinh: true }, {}, V.thayLich()).map(t => t.ma).join(',') === 'moi,cho_trinh,khac,khong_lq,so,lich', 'người có quyền xem lịch công ty thấy thẻ Lịch công ty, đứng cuối');
   PH.datToi({ id: 'b', quyen: ['trinh_van_ban'] });
   kiem(!V.thayLich() && !V.dsThe({ trinh: true }, {}, V.thayLich()).some(t => t.ma === 'lich'), 'người khác không thấy thẻ Lịch công ty');
   kiem(V.laThe('moi') && V.laThe('lich') && !V.laThe('xoa') && !V.laThe(''), 'chỉ nhận thẻ có thật khi mở từ thông báo');

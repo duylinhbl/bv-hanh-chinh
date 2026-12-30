@@ -147,6 +147,13 @@ export function thanLuu(f) {
     quyen: [...new Set(f.quyen || [])].filter(m => hop.has(m)).map(m => ({ ma: m, khoa_them: (f.khoa_them || {})[m] || null })) };
 }
 
+// 3.1.0: mẫu lưu của một người khi chỉ cấp (co) hoặc thu một quyền ma: giữ nguyên hồ sơ, nghề, các quyền khác và khoa cấp thêm.
+export function formDatQuyen(n, ma, co) {
+  const q = (n.quyen || []).filter(x => x !== ma).concat(co ? [ma] : []);
+  return { ho_ten: n.ho_ten, khoa_phong_id: n.khoa_phong_id, chuc_vu: n.chuc_vu, chuc_danh_ma: n.chuc_danh_ma, nghe_nghiep_ma: null,
+    khong_truc: !!n.khong_truc, quyen: q, khoa_them: Object.fromEntries((n.quyen_them || []).filter(x => q.includes(x.ma) && x.khoa_phong_id).map(x => [x.ma, x.khoa_phong_id])) };
+}
+
 // Quyền mặc định của chức danh: lưu xong nạp lại cả danh sách (quyền hiệu lực của nhiều người đổi theo).
 export async function luuChucDanh(ma, nhanTB, quyen) {
   let r;

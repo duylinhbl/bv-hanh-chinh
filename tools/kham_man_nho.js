@@ -4,6 +4,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const { moTab } = require('../tests/trinh_duyet_gia.js');
+const { RPC_QT } = require('../tests/quan_tri_gia.js');
 const THU_MUC = process.argv[2] || '';
 const ngay = d => new Date(Date.now() + d * 864e5).toISOString();
 const VIEC = [
@@ -123,6 +124,21 @@ const inAnh = async (p, ten) => {
         await p.waitForTimeout(900); await p.evaluate(() => scrollTo(0, 0));
         console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai, ten: t, loi: loi.splice(0), ...(await p.evaluate(kham)) }));
         await inAnh(p, `${man.width}_${vai}_${t}`);
+      }
+      await p.close();
+    }
+    // 3.1.0: bảng điều khiển quản trị (máy tính): sửa người ngay trong ô bên phải, Bảng quyền có Cấp/Thu, Danh mục chức danh.
+    if (man.width >= 1000) {
+      const { p, loi } = await moTab(b, { ...VAI.quan_tri, id: 'u1' }, 'qt', true, { man, rpc: RPC_QT });
+      await p.waitForSelector('.qt-luoi', { timeout: 8000 }).catch(() => {});
+      for (const t of ['qtnd', 'qtbq', 'qtdm']) {
+        if (t === 'qtnd') { await p.click('[data-qm="nd"]').catch(() => {}); await p.waitForTimeout(300); await p.click('[data-qn="u2"]').catch(() => {});
+          await p.waitForSelector('#qtsua', { timeout: 3000 }).catch(() => {}); await p.click('#qtsua').catch(() => {}); await p.waitForSelector('#qtct #ndct', { timeout: 8000 }).catch(() => {}); }
+        if (t === 'qtbq') { await p.click('[data-qm="bq"]').catch(() => {}); await p.waitForTimeout(300); await p.click('[data-qq="quan_ly_khoa"]').catch(() => {}); }
+        if (t === 'qtdm') { await p.click('[data-qm="dm"]').catch(() => {}); await p.waitForSelector('#qtct #cdchon', { timeout: 4000 }).catch(() => {}); }
+        await p.waitForTimeout(700); await p.evaluate(() => scrollTo(0, 0));
+        console.log('KMN_KQ ' + JSON.stringify({ man: man.width, vai: 'quan_tri', ten: t, loi: loi.splice(0), ...(await p.evaluate(kham)) }));
+        await inAnh(p, `${man.width}_quan_tri_${t}`);
       }
       await p.close();
     }

@@ -2,6 +2,21 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 3.1.0 (30/12/2026)
+
+**Văn bản đến làm theo iOffice VNPT.** Anh Linh 30/12 18:50: "trình thì phải có số đến, h số đến ở đâu cũng ko thấy? rồi lịch có rồi thì văn bản đến ko cần báo lịch nửa, các văn bản đến thì cái nào của bv thôi chứ nhỉ? … sao ko làm giống nó luôn nhỉ?"; 18:58 chốt "1. ok; 2. năm mới, theo số mới từ 01 cho dễ; 3. ok cũng đc; 4. ok".
+- **Vào sổ:** như văn thư VNPT, văn bản vào sổ trước thì có số đến ngay (nút Vào sổ ở khung xem tệp và ở mẫu trình), sang thẻ Chờ trình, trình sau. Trình văn bản chưa vào sổ thì vào sổ luôn. Quá trình xử lý ghi bước Vào sổ kèm số đến.
+- **Số đến:** app tự cấp, sổ theo năm; năm 2027 bắt đầu lại từ 1. Văn bản đã có số năm 2026 giữ nguyên.
+- **Mới chỉ văn bản của bệnh viện:** công cụ lọc tách văn bản gửi chung "các đơn vị trực thuộc" khỏi văn bản ghi tên bệnh viện ở Nơi nhận. Mới (có báo) chỉ còn văn bản ghi tên bệnh viện. Gửi chung và không đọc được Nơi nhận vào thẻ Khác, không báo, dòng ghi lý do; vẫn vào sổ, trình hoặc chuyển Không liên quan được. Văn bản đang ở Mới được xếp lại theo luật mới khi lên bản.
+- **Lịch tuần không vào Mới:** văn bản lịch làm việc, lịch công tác tuần của Công ty không vào Mới, không báo; chỉ xem ở thẻ Lịch công ty.
+- **Thẻ:** người trình có Mới, Chờ trình, Khác, Không liên quan, Sổ văn bản đến, Lịch công ty. Bỏ qua gộp vào Không liên quan (nút đổi tên thành Không liên quan). Số trên nút Văn bản đến đếm cả văn bản Chờ trình.
+
+**Phân quyền một chỗ trên máy tính.** Anh Linh 30/12: "còn về phân quyền sao ko đưa qua quản trị luôn nhỉ? để 2-3 nơi vậy?"; 18:58 "máy tính hết đi cho dễ, còn phone thì tính sau".
+- **Bảng điều khiển quản trị** là chỗ phân quyền trên máy tính: Người dùng (Thêm người; Sửa mở ngay trong ô bên phải: hồ sơ, chức danh, quyền, tài khoản), Bảng quyền (bấm một quyền: Cấp cho người chưa có, Thu từng người; thu quyền mặc định theo chức danh là thu riêng người đó), mục mới Danh mục (Chức danh và quyền mặc định, Nghề nghiệp). Cùng một đường lưu như trước (luu_nguoi_dung, luu_chuc_danh), không thêm hàm máy chủ.
+- **Màn Tài khoản:** trên máy tính không còn nút Người dùng và phân quyền. Điện thoại giữ nguyên (tính sau).
+
+**Máy chủ:** `sudo bash tools/len_310.sh` (dừng lịch lấy văn bản, sao lưu CSDL và công cụ iOffice cũ, chạy thử ROLLBACK, chạy thật 3.1.0_van_ban_den_vao_so.sql, cài công cụ iOffice mới, lấy 1 lượt, bật lại lịch, kiem_thu, ra_quyen, đối chiếu T12/T1); đẩy app (main). Quay lại: `sudo bash tools/ve_310.sh` + main về 5afb4c9.
+
 ## 3.0.2 (30/12/2026)
 
 **In bảng làm thêm giờ và bảng ABC.** Anh Linh 30/12: "còn bảng làm thêm và ABC đâu cưng?"; "sao ko in đc hả?". Nút "In / lưu PDF" trước đây ở thẻ nào cũng in bảng chấm công.

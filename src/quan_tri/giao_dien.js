@@ -1,12 +1,15 @@
 // LỚP GIAO DIỆN — Bảng điều khiển quản trị (3.0.0). Chỉ máy tính (≥ 900px), chỉ người có quyền Quản trị hệ thống.
-// 4 mục: Tổng quan, Người dùng, Bảng quyền, Hệ thống. Chỉ xem; sửa người dùng, chức danh mở màn Người dùng và phân quyền.
+// 5 mục: Tổng quan, Người dùng, Bảng quyền, Danh mục, Hệ thống.
+// 3.1.0 (anh Linh 30/12 "phân quyền sao ko đưa qua quản trị luôn… máy tính hết đi"): một chỗ phân quyền trên máy tính.
+//   Người dùng: thêm, sửa ngay trong ô bên phải; Bảng quyền: cấp, thu từng người; Danh mục: chức danh và quyền mặc định, nghề nghiệp.
+//   Khung sửa dùng chung của src/tai_khoan (nd.js), ghi cùng một đường lưu (luu_nguoi_dung, luu_chuc_danh).
 // Chỉ vẽ và bắt thao tác; dữ liệu, luật đi qua nghiep_vu.js.
 import * as NV from './nghiep_vu.js';
-import { $, $$, esc, khung, baoLoi } from '../chung/khung.js';
+import { $, $$, esc, khung, baoLoi, toast } from '../chung/khung.js';
 import { app as A } from '../chung/ung_dung.js';
 
-const MUC = [['tq', 'Tổng quan'], ['nd', 'Người dùng'], ['bq', 'Bảng quyền'], ['ht', 'Hệ thống']];
-const S = { muc: 'tq', l: { tim: '', khoa: '', chucDanh: '', quyen: '', chuaTK: false, chuaPush: false, nghi: false }, nguoi: null, quyen: null };
+const MUC = [['tq', 'Tổng quan'], ['nd', 'Người dùng'], ['bq', 'Bảng quyền'], ['dm', 'Danh mục'], ['ht', 'Hệ thống']];
+const S = { muc: 'tq', l: { tim: '', khoa: '', chucDanh: '', quyen: '', chuaTK: false, chuaPush: false, nghi: false }, nguoi: null, quyen: null, dm: 'cd' };
 
 async function ve(muc) {
   if (muc) S.muc = muc;
@@ -28,8 +31,15 @@ function veMuc() {
     <div id="qtnd"></div></div>`;
   $('#qtnap').onclick = () => ve();
   $$('[data-qm]').forEach(b => b.onclick = () => { S.muc = b.dataset.qm; veMuc(); });
-  ({ tq: veTongQuan, nd: veNguoi, bq: veBangQuyen, ht: veHeThong })[S.muc](d);
+  ({ tq: veTongQuan, nd: veNguoi, bq: veBangQuyen, dm: veDanhMuc, ht: veHeThong })[S.muc](d);
 }
+
+// ---------- Khung sửa dùng chung (nd.js) ----------
+// Nạp nd.js lần đầu (khung app xoá màn khi nạp) rồi vẽ lại bảng điều khiển trước khi mở khung sửa.
+const coND = f => { if (window.ND) return f(); A().moTep(['nd.js'], () => { veMuc(); f(); }); };
+const o = () => $('#qtct');
+// Lưu xong: nạp lại số liệu; giuKhung = khung sửa còn mở tiếp (chức danh, nghề nghiệp) nên không vẽ lại.
+const napLai = async giuKhung => { try { await NV.nap(); } catch (e) { return toast(e.message); } if (!giuKhung) veMuc(); };
 const vung = () => $('#qtnd');
 const the = (so, ten, xau) => `<div class="qt-o${xau ? ' xau' : ''}"><b>${esc(String(so))}</b><span>${esc(ten)}</span></div>`;
 const bang = (dau, dong) => `<table class="qt-bang"><thead><tr>${dau.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${dong.join('') || `<tr><td colspan="${dau.length}" class="mut">Không có.</td></tr>`}</tbody></table>`;
@@ -72,7 +82,7 @@ function veNguoi(d) {
       <label><input type="checkbox" id="qtcp"${l.chuaPush ? ' checked' : ''}> Chưa bật thông báo</label>
       <label><input type="checkbox" id="qtnghi"${l.nghi ? ' checked' : ''}> Cả người đã nghỉ</label></div>
     <div class="qt-hai rong">
-      <div class="card"><div class="muc"><b>${ds.length} người</b></div>${bang(['Họ tên', 'Khoa/phòng', 'Chức danh', 'Số quyền', 'Tài khoản', 'Thông báo'],
+      <div class="card"><div class="muc"><b>${ds.length} người</b><button class="sec" id="qtthem">Thêm người</button></div>${bang(['Họ tên', 'Khoa/phòng', 'Chức danh', 'Số quyền', 'Tài khoản', 'Thông báo'],
         ds.map(n => `<tr data-qn="${n.id}" class="${n.id === S.nguoi ? 'on' : ''}${n.hoat_dong === false ? ' nghi' : ''}">
           <td>${esc(n.ho_ten)}</td><td>${esc(NV.tenKhoa(d, n.khoa_phong_id))}</td><td>${esc(NV.tenCD(d, n.chuc_danh_ma))}</td>
           <td>${(n.quyen || []).length}</td><td>${n.auth_id ? 'Có' : '<span class="tag red">Chưa</span>'}</td>
@@ -83,6 +93,7 @@ function veNguoi(d) {
   doi('#qtctk', 'chuaTK', e => e.target.checked); doi('#qtcp', 'chuaPush', e => e.target.checked); doi('#qtnghi', 'nghi', e => e.target.checked);
   $('#qttim').oninput = e => { l.tim = e.target.value; const v = e.target.selectionStart; veNguoi(d); const o = $('#qttim'); o.focus(); o.setSelectionRange(v, v); };
   $$('[data-qn]').forEach(r => r.onclick = () => { S.nguoi = r.dataset.qn; veNguoi(d); });
+  $('#qtthem').onclick = () => coND(() => window.ND.them(o, () => napLai()));
   if (S.nguoi) veChiTietNguoi(d, S.nguoi);
 }
 
@@ -96,32 +107,57 @@ function veChiTietNguoi(d, id) {
     ${nhom.length ? nhom.map(g => `<div class="qt-nhom"><b>${esc(g.ten)}</b>${g.ds.map(q => `<div class="qt-q${q.nguon === 'thu' ? ' thu' : ''}">
       <span>${esc(q.ten)}${q.khoa.length ? ' (' + q.khoa.map(esc).join(', ') + ')' : ''}</span><span class="tag${q.nguon === 'thu' ? ' red' : q.nguon === 'cap' ? ' amb' : ''}">${NV.NHAN_NGUON[q.nguon]}</span></div>`).join('')}</div>`).join('')
       : '<p class="mut">Không có quyền.</p>'}
-    <button class="full" id="qtsua">Sửa người dùng và quyền</button>
+    <button class="full" id="qtsua">Sửa</button>
     <h3 style="margin-top:14px">Lịch sử cấp, thu quyền</h3>
     ${bang(['Lúc', 'Nội dung', 'Người làm'], ls.slice(0, 30).map(x => `<tr><td>${esc(NV.ngayGio(x.luc))}</td><td>${esc(x.viec)}${x.ghi ? `<div class="mut">${esc(x.ghi)}</div>` : ''}</td><td>${esc(x.boi)}</td></tr>`))}
   </div>`;
-  $('#qtsua').onclick = () => A().moMan(() => A().moTep(['nd.js'], () => window.ND.sua(id)));
+  $('#qtsua').onclick = () => coND(() => window.ND.sua(o, () => napLai(), id));
 }
 
 // ===== Bảng quyền =====
+// Bấm một quyền: người đang có (kèm nguồn), Thu từng người; Cấp cho người chưa có. Thu quyền mặc định theo chức danh = thu lại riêng người đó.
 function veBangQuyen(d) {
   const nhom = NV.bangQuyen(d);
   vung().innerHTML = `<div class="qt-hai rong">
     <div class="card">${bang(['Quyền', 'Mặc định theo chức danh', 'Số người'], nhom.flatMap(g => [
       `<tr class="qt-tn"><td colspan="3">${esc(g.ten)}</td></tr>`,
       ...g.ds.map(q => `<tr data-qq="${esc(q.ma)}" class="${q.ma === S.quyen ? 'on' : ''}"><td>${esc(q.ten)}${q.theoKhoa ? ' <span class="mut">(theo khoa)</span>' : ''}</td>
-        <td>${q.macDinh.map(esc).join(', ') || '<span class="mut">—</span>'}</td><td>${q.soNguoi}</td></tr>`)]))}
-      <button class="sec full" id="qtcd" style="margin-top:12px">Chức danh và quyền mặc định</button></div>
+        <td>${q.macDinh.map(esc).join(', ') || '<span class="mut">—</span>'}</td><td>${q.soNguoi}</td></tr>`)]))}</div>
     <div id="qtqn"></div></div>`;
   $$('[data-qq]').forEach(r => r.onclick = () => { S.quyen = r.dataset.qq; veBangQuyen(d); });
-  $('#qtcd').onclick = () => A().moMan(() => A().moTep(['nd.js'], () => window.ND.chucDanh()));
-  if (S.quyen) {
-    const ds = NV.nguoiCo(d, S.quyen);
-    $('#qtqn').innerHTML = `<div class="card"><h3>${esc(NV.tenQuyen(d, S.quyen))}</h3><div class="muc"><b>${ds.length} người</b></div>
-      ${bang(['Họ tên', 'Khoa/phòng', 'Nguồn'], ds.map(({ n, nguon }) => `<tr data-qn="${n.id}"><td>${esc(n.ho_ten)}</td><td>${esc(NV.tenKhoa(d, n.khoa_phong_id))}</td>
-        <td>${NV.NHAN_NGUON[nguon.loai]}${(nguon.khoa || []).length ? ' (' + nguon.khoa.map(esc).join(', ') + ')' : ''}</td></tr>`))}</div>`;
-    $$('#qtqn [data-qn]').forEach(r => r.onclick = () => { S.muc = 'nd'; S.nguoi = r.dataset.qn; veMuc(); });
-  }
+  if (!S.quyen) return;
+  const ma = S.quyen, ds = NV.nguoiCo(d, ma), chua = NV.nguoiChuaCo(d, ma);
+  $('#qtqn').innerHTML = `<div class="card"><h3>${esc(NV.tenQuyen(d, ma))}</h3>
+    <div class="row qt-cap"><select id="qtcapn" aria-label="Người được cấp"><option value="">Chọn người</option>${chua.map(n =>
+      `<option value="${n.id}">${esc(n.ho_ten)}${n.khoa_phong_id ? ' · ' + esc(NV.tenKhoa(d, n.khoa_phong_id)) : ''}</option>`).join('')}</select>
+      <button id="qtcap">Cấp</button></div>
+    <div class="muc"><b>${ds.length} người</b></div>
+    ${bang(['Họ tên', 'Khoa/phòng', 'Nguồn', ''], ds.map(({ n, nguon }) => `<tr><td data-qn="${n.id}">${esc(n.ho_ten)}</td><td>${esc(NV.tenKhoa(d, n.khoa_phong_id))}</td>
+      <td>${NV.NHAN_NGUON[nguon.loai]}${(nguon.khoa || []).length ? ' (' + nguon.khoa.map(esc).join(', ') + ')' : ''}</td>
+      <td><button class="sec qt-thu" data-thu="${n.id}">Thu</button></td></tr>`))}</div>`;
+  $$('#qtqn [data-qn]').forEach(r => r.onclick = () => { S.muc = 'nd'; S.nguoi = r.dataset.qn; veMuc(); });
+  const dat = (b, id, co) => {
+    const n = d.nguoi.find(x => x.id === id); if (!n) return;
+    if (!co && ma === 'quan_tri' && id === A().me.id && !confirm('Thu quyền Quản trị của chính mình? Sau khi lưu sẽ không vào lại màn này được.')) return;
+    if (!co && !confirm('Thu quyền ' + NV.tenQuyen(d, ma) + ' của ' + n.ho_ten + '?')) return;
+    b.disabled = true;
+    coND(async () => {
+      try { await window.ND.datQuyen(id, ma, co); } catch (e) { b.disabled = false; return toast(e.message); }
+      toast(co ? 'Đã cấp' : 'Đã thu'); napLai();
+    });
+  };
+  $('#qtcap').onclick = e => { const id = $('#qtcapn').value; if (!id) return toast('Chọn người'); dat(e.currentTarget, id, true); };
+  $$('[data-thu]').forEach(b => b.onclick = e => dat(e.currentTarget, b.dataset.thu, false));
+}
+
+// ===== Danh mục =====
+const DM = [['cd', 'Chức danh và quyền mặc định'], ['nn', 'Nghề nghiệp']];
+function veDanhMuc() {
+  vung().innerHTML = `<div class="qt-hai rong"><div><div class="chon2" role="tablist" aria-label="Danh mục" style="grid-template-columns:repeat(2,1fr)">${DM.map(([m, t]) =>
+      `<button role="tab" aria-selected="${m === S.dm}" class="${m === S.dm ? 'on' : ''}" data-dm="${m}">${t}</button>`).join('')}</div>
+    <div id="qtct" style="margin-top:12px"></div></div></div>`;
+  $$('[data-dm]').forEach(b => b.onclick = () => { S.dm = b.dataset.dm; veDanhMuc(); });
+  coND(() => S.dm === 'cd' ? window.ND.chucDanh(o, napLai) : window.ND.ngheNghiep(o, napLai));
 }
 
 // ===== Hệ thống =====

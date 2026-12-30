@@ -68,7 +68,7 @@ ok([x[2] is None for x in xong] == [False, True] and xong[0][2].startswith("LoiI
 ok(len_kho[:1] == [("vb29/2.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document")] and all(x[0].endswith(".xem.pdf") for x in len_kho[1:]), "tệp đưa vào kho theo văn bản/tệp.đuôi")
 ok(log and log[-1][:4] == ("vrg_noi_bo", 5, 3, 1), "ghi nhật ký lần lấy: đọc 5, mới 3, tải 1")
 ok(da_loc.get("vb2") == "khong_doc" and da_loc.get("vb3") == "khong_doc" and "vb1" not in da_loc,
-   "lọc văn bản đủ tệp (không đọc được chữ thì vẫn vào Mới); văn bản còn tệp lỗi chờ lần sau")
+   "lọc văn bản đủ tệp (không đọc được chữ thì vào thẻ Khác); văn bản còn tệp lỗi chờ lần sau")
 goi["ct"].clear(); lv.chay()
 ok(goi["ct"] == [], "lần sau không mở lại chi tiết đã mở")
 print("ioffice_dieu_phoi: " + ("ĐẠT" if not loi else "%d LỖI" % loi))

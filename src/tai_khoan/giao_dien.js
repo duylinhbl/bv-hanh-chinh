@@ -51,7 +51,7 @@ const nutChucNang = (q, xemTC) => `<div class="card tkn"><h3 class="chimay">Ch�
   ${q.vanBanDen ? `<button class="sec full" id="vdds">${ic('nhan', 'Văn bản đến')}</button>` : ''}
   ${q.chamCong ? `<button class="sec full" id="ccds">${ic('bang', 'Chấm công')}</button>` : ''}
   ${q.loaiViec ? `<button class="sec full" id="lvds">${ic('thu-muc', 'Danh mục loại việc')}</button>` : ''}
-  ${q.quanTri ? `<button class="sec full" id="ndql">${ic('nguoi', 'Người dùng và phân quyền')}</button>` : ''}
+  ${q.quanTri ? `<button class="sec full chi-dien-thoai" id="ndql">${ic('nguoi', 'Người dùng và phân quyền')}</button>` : ''}
   <button class="sec full" id="ra">${ic('ra', 'Đăng xuất')}</button></div>`;
 function ganChucNang() {
   if ($('#kh')) $('#kh').onclick = () => A().moTep(['kh.js'], () => window.KH.ve());
@@ -70,6 +70,7 @@ const L = { loc: '', locKhoa: '', chuaTK: false, phanHe: '', chuaNghe: false, da
 
 async function veNguoiDung() {
   if (!NV.vaoDuoc(A().me)) return toast('Chức năng dành cho quản trị');
+  H = H0;
   khung().innerHTML = '<p class="mut">Đang tải danh sách…</p>';
   Object.assign(L, { loc: '', locKhoa: '', chuaTK: false, phanHe: '', chuaNghe: false, dangMo: null });
   try { await NV.napNguoi(); } catch (e) { return khung().innerHTML = baoLoi(e); }
@@ -119,6 +120,12 @@ function veDS() {
   if (L.dangMo) moNguoi(L.dangMo, true);
 }
 
+// 3.1.0: các khung sửa (một người, thêm người, chức danh, nghề nghiệp) vẽ vào H.hop(); lưu xong gọi H.xong().
+// Màn Người dùng và phân quyền: ô #ndkhung, vẽ lại danh sách. Bảng điều khiển quản trị (máy tính) đặt ô và việc nạp lại của nó.
+// H.xong(true): khung sửa còn mở tiếp sau khi lưu (chức danh, nghề nghiệp) — chỉ nạp lại số liệu, không vẽ lại khung.
+const H0 = { hop: () => $('#ndkhung'), xong: () => veDS() };
+let H = H0;
+
 // ---------- sửa một người ----------
 const chonKhoa = (id, chon) => `<select id="${id}"><option value="">Chưa gắn</option>${NV.nguoi().khoa.map(k =>
   `<option value="${k.id}" ${k.id === chon ? 'selected' : ''}>${esc(k.ten)}</option>`).join('')}</select>`;
@@ -156,7 +163,7 @@ function moNguoi(id, giuChoCu) {
   const n = NV.timNguoi(id); if (!n) return;
   L.dangMo = id;
   const minh = n.id === A().me.id;
-  $('#ndkhung').innerHTML = `<div class="card" id="ndct">
+  H.hop().innerHTML = `<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>${esc(n.ho_ten)}</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <div class="mut">${esc(n.so_dien_thoai || 'chưa có số')}${n.chuc_vu ? ' · ' + esc(n.chuc_vu) : ''}</div>
@@ -191,7 +198,7 @@ function moNguoi(id, giuChoCu) {
   </div>`;
   if (!giuChoCu) $('#ndct').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  $('#ndxong').onclick = () => { L.dangMo = null; $('#ndkhung').innerHTML = ''; };
+  $('#ndxong').onclick = () => { L.dangMo = null; H.hop().innerHTML = ''; };
   // Đổi chức danh: tick lại quyền mặc định theo chức danh mới, giữ quyền cấp riêng. Tick quyền theo khoa thì hiện ô thêm khoa.
   let cd = n.chuc_danh_ma;
   const veQuyen = tick => { const th = docThem($('#ndq')); $('#ndq').innerHTML = oQuyen(tick, cd, th, n); ganQuyen(); };
@@ -210,22 +217,22 @@ function moNguoi(id, giuChoCu) {
       && !confirm('Bỏ quyền Quản trị của chính mình? Sau khi lưu sẽ không vào lại màn này được.')) return;
     A().ban(b, true);
     try { await NV.luuNguoi(n.id, f); } catch (e) { A().ban(b, false); return toast(e.message); }
-    toast('Đã lưu'); veDS();
+    toast('Đã lưu'); H.xong();
   };
   // Số điện thoại cũng là tên đăng nhập: đổi phải qua máy chủ, sửa mỗi hồ sơ thì người ta vẫn đăng nhập bằng số cũ.
   $('#ndlusdt').onclick = () => {
     const moi = ($('#ndsdt').value || '').replace(/\D/g, ''), sai = NV.kiemSoMoi(n, moi);
     if (sai) return toast(sai);
     if (!confirm(n.ho_ten + ' sẽ đăng nhập bằng số ' + moi + ' kể từ bây giờ. Đổi?')) return;
-    goi('doi_sdt', { nguoi_id: n.id, so_dien_thoai: moi }, r => { toast(r.co_tk ? 'Đã đổi số và tên đăng nhập' : 'Đã đổi số (người này chưa có tài khoản)'); veDS(); });
+    goi('doi_sdt', { nguoi_id: n.id, so_dien_thoai: moi }, r => { toast(r.co_tk ? 'Đã đổi số và tên đăng nhập' : 'Đã đổi số (người này chưa có tài khoản)'); H.xong(); });
   };
   if ($('#ndmk')) $('#ndmk').onclick = () => goi('mat_khau', { nguoi_id: n.id }, r => khoeMatKhau(n.ho_ten, r.mat_khau), false);
   // Hồ sơ có sẵn (nhập từ danh sách nhân sự) chưa có tài khoản đăng nhập.
-  if ($('#ndtk')) $('#ndtk').onclick = () => goi('tao_tk', { nguoi_id: n.id }, r => { veDS(); khoeMatKhau(n.ho_ten, r.mat_khau); });
+  if ($('#ndtk')) $('#ndtk').onclick = () => goi('tao_tk', { nguoi_id: n.id }, r => { H.xong(); khoeMatKhau(n.ho_ten, r.mat_khau); });
   if ($('#ndkhoa2')) $('#ndkhoa2').onclick = () => {
     const dong = n.hoat_dong;
     if (dong && !confirm('Khoá tài khoản ' + n.ho_ten + '? Người này sẽ không đăng nhập được nữa.')) return;
-    goi('khoa', { nguoi_id: n.id, khoa: dong }, () => { toast(dong ? 'Đã khoá' : 'Đã mở lại'); veDS(); });
+    goi('khoa', { nguoi_id: n.id, khoa: dong }, () => { toast(dong ? 'Đã khoá' : 'Đã mở lại'); H.xong(); });
   };
 }
 
@@ -234,7 +241,7 @@ function moChucDanh(chon) {
   L.dangMo = null;
   const ds = NV.nguoi().chucDanh; if (!ds.length) return toast('Chưa có danh mục chức danh');
   const c = NV.timChucDanh(chon) || ds[0], so = NV.demTheoChucDanh(NV.nguoi().ds, c.ma);
-  $('#ndkhung').innerHTML = `<div class="card" id="ndct">
+  H.hop().innerHTML = `<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>Chức danh và quyền mặc định</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <label for="cdchon">Chức danh</label>
@@ -248,14 +255,14 @@ function moChucDanh(chon) {
     <button class="full" id="cdluu">Lưu chức danh</button>
   </div>`;
   $('#ndct').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('#ndxong').onclick = () => { $('#ndkhung').innerHTML = ''; };
+  $('#ndxong').onclick = () => { H.hop().innerHTML = ''; };
   $('#cdchon').onchange = e => moChucDanh(e.target.value);
   $('#cdluu').onclick = async () => {
     const b = $('#cdluu'), tick = docTick($('#cdq'));
     if (!confirm('Lưu quyền mặc định của chức danh ' + c.ten + '? Áp ngay cho ' + so + ' người.')) return;
     A().ban(b, true);
     try { await NV.luuChucDanh(c.ma, $('#cdnhan').checked, tick); } catch (e) { A().ban(b, false); return toast(e.message); }
-    toast('Đã lưu'); veDS(); moChucDanh(c.ma);
+    toast('Đã lưu'); await H.xong(true); moChucDanh(c.ma);
   };
 }
 
@@ -266,7 +273,7 @@ function moNgheNghiep(chon) {
   const ds = NV.nguoi().ngheNghiep, moi = chon === NGHE_MOI || !ds.length;
   const d = moi ? { ma: '', ten: '', mo_ta: '', hoat_dong: true } : (NV.timNghe(chon) || ds[0]);
   const so = moi ? 0 : NV.demTheoNghe(NV.nguoi().ds, d.ma);
-  $('#ndkhung').innerHTML = `<div class="card" id="ndct">
+  H.hop().innerHTML = `<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>Danh mục nghề nghiệp</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <label for="nnchon">Nghề nghiệp</label>
@@ -282,7 +289,7 @@ function moNgheNghiep(chon) {
     <button class="full" id="nnluu">Lưu nghề nghiệp</button>
   </div>`;
   $('#ndct').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('#ndxong').onclick = () => { $('#ndkhung').innerHTML = ''; };
+  $('#ndxong').onclick = () => { H.hop().innerHTML = ''; };
   $('#nnchon').onchange = e => moNgheNghiep(e.target.value);
   $('#nnluu').onclick = async () => {
     const b = $('#nnluu');
@@ -290,14 +297,14 @@ function moNgheNghiep(chon) {
     let r;
     try { r = await NV.luuNghe({ ma: moi ? '' : d.ma, ten: $('#nnten').value, mo_ta: $('#nnmt').value, hoat_dong: $('#nnhd').checked }); }
     catch (e) { A().ban(b, false); return toast(e.message); }
-    toast('Đã lưu'); veDS(); moNgheNghiep(r.ma);
+    toast('Đã lưu'); await H.xong(true); moNgheNghiep(r.ma);
   };
 }
 
 // ---------- thêm người ----------
 function formThem() {
   L.dangMo = null;
-  $('#ndkhung').innerHTML = `<div class="card" id="ndct">
+  H.hop().innerHTML = `<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>Thêm người</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <label for="ndthoten">Họ tên</label>
@@ -315,12 +322,12 @@ function formThem() {
     <div id="ndbao"></div>
   </div>`;
   $('#ndct').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('#ndxong').onclick = () => { $('#ndkhung').innerHTML = ''; };
+  $('#ndxong').onclick = () => { H.hop().innerHTML = ''; };
   $('#ndtluu').onclick = () => {
     const ten = $('#ndthoten').value.trim();
     goi('them', { ho_ten: ten, so_dien_thoai: $('#ndtsdt').value.trim(), chuc_danh_ma: $('#ndtcd').value,
       khoa_phong_id: $('#ndtkp').value || null, chuc_vu: $('#ndtcv').value.trim() || null },
-    r => { veDS(); khoeMatKhau(ten, r.mat_khau); });
+    r => { H.xong(); khoeMatKhau(ten, r.mat_khau); });
   };
 }
 
@@ -333,7 +340,7 @@ async function goi(action, than, xong, napLai = true) {
   if (nut && nut.isConnected) A().ban(nut, false);
   if (r.trungTen) {
     if (confirm(r.loi + '\n\nBấm OK nếu đây là người KHÁC trùng tên và vẫn muốn tạo mới.')) return goi(action, { ...than, van_tao: true }, xong, napLai);
-    Object.assign(L, { dangMo: r.id, loc: '', locKhoa: '', chuaTK: false, phanHe: '', chuaNghe: false }); return veDS();
+    Object.assign(L, { dangMo: r.id, loc: '', locKhoa: '', chuaTK: false, phanHe: '', chuaNghe: false }); return H.xong();
   }
   xong(r.data);
 }
@@ -388,5 +395,21 @@ async function veLoaiViec() {
 }
 
 // 3.0.0: bảng điều khiển quản trị mở thẳng một người / chức danh để sửa (một đường ghi quyền).
-window.ND = { ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec,
-  sua: async id => { await veNguoiDung(); if (NV.timNguoi(id)) moNguoi(id); }, chucDanh: async () => { await veNguoiDung(); moChucDanh(); } };
+// 3.1.0: bảng điều khiển quản trị là chỗ phân quyền duy nhất trên máy tính. Các khung sửa vẽ ngay trong ô của bảng điều khiển:
+// trong(hop, xong): hop là hàm trả ô vẽ, xong(giuKhung) nạp lại bảng điều khiển. Trả false nếu không nạp được danh sách người.
+async function trong(hop, xong) {
+  try { await NV.napNguoi(); } catch (e) { toast(e.message); return false; }
+  H = { hop, xong }; L.dangMo = null; return true;
+}
+// Cấp hoặc thu một quyền của một người (bảng quyền): đi cùng đường lưu với khung sửa người (luu_nguoi_dung).
+async function datQuyen(id, ma, co) {
+  await NV.napNguoi();
+  const n = NV.timNguoi(id); if (!n) throw new Error('Không tìm thấy người dùng');
+  return NV.luuNguoi(id, NV.formDatQuyen(n, ma, co));
+}
+window.ND = { ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec, datQuyen,
+  sua: async (hop, xong, id) => { if (await trong(hop, xong) && NV.timNguoi(id)) moNguoi(id); },
+  them: async (hop, xong) => { if (await trong(hop, xong)) formThem(); },
+  chucDanh: async (hop, xong) => { if (await trong(hop, xong)) moChucDanh(); },
+  ngheNghiep: async (hop, xong) => { if (await trong(hop, xong)) { if (NV.coNgheNghiep()) moNgheNghiep(); else hop().innerHTML = ''; } },
+  coNgheNghiep: () => NV.coNgheNghiep() };

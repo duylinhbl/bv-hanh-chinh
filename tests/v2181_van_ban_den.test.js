@@ -5,7 +5,7 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
 (async () => {
   const NV = await import(path.join(R, 'src', 'van_ban_den/nghiep_vu.js'));
   console.log('Màn hình');
-  kiem(NV.dsThe({ trinh: true }, { moi: 2 }).map(t => t.ten).join(',') === 'Mới,Bỏ qua,Không liên quan,Sổ văn bản đến', 'người trình có thẻ Không liên quan');
+  kiem(NV.dsThe({ trinh: true }, { moi: 2 }).map(t => t.ten).join(',') === 'Mới,Chờ trình,Khác,Không liên quan,Sổ văn bản đến', 'người trình có thẻ Không liên quan (3.1.0: Bỏ qua gộp vào)');
   kiem(NV.TRANG_THAI.khong_lq === 'Không liên quan' && NV.TRANG_THAI.cho_loc === 'Đang lọc', 'chữ trạng thái mới');
   const gd = doc('src/van_ban_den/giao_dien.js');
   kiem(gd.includes("o('Nơi nhận'") && gd.includes('the.length > 3 ? 2'), 'chi tiết hiện Nơi nhận đọc được; 4 thẻ xếp 2 cột');

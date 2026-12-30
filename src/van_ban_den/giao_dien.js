@@ -8,7 +8,7 @@ const ic = (i, chu = '') => `<i class="ic" data-i="${i}"></i>${chu ? ' ' + chu :
 const conMoi = l => l === A().luot();
 const C = { the: null, tim: '', trang: 1, r: null };
 const tagKhan = k => NV.KHAN[k] ? `<span class="tag red">${NV.KHAN[k]}</span>` : '';
-const tagTT = s => `<span class="tag ${s === 'da_giao' || s === 'da_luu' ? 'grn' : s === 'cho_phe' ? 'amb' : ''}">${NV.TRANG_THAI[s] || s}</span>`;
+const tagTT = s => `<span class="tag ${s === 'da_giao' || s === 'da_luu' ? 'grn' : s === 'cho_phe' || s === 'cho_trinh' ? 'amb' : ''}">${NV.TRANG_THAI[s] || s}</span>`;
 const gioVN = s => s ? A().fmt(s) : '';
 
 // ---------- Màn chính ----------
@@ -53,7 +53,8 @@ function veMan() {
 const dong = v => `<div class="card vbd-dong${v.da_mo === false ? ' chua-doc' : ''}" data-vbd="${v.id}" role="button" tabindex="0">
   <div class="row" style="justify-content:space-between;gap:8px"><b>${esc(NV.kyHieu(v) || 'Văn bản')}</b><span class="mut">${NV.ngayVN(v.ngay_ban_hanh)}</span></div>
   <div>${esc(v.trich_yeu)}</div>
-  <div class="mut" style="margin-top:4px">${[v.don_vi_soan_thao && esc(v.don_vi_soan_thao), v.so_den && 'Số đến ' + NV.soDen(v), v.so_tep ? v.so_tep + ' tệp' : ''].filter(Boolean).join(' · ')}
+  <div class="mut" style="margin-top:4px">${[v.don_vi_soan_thao && esc(v.don_vi_soan_thao), v.so_den && 'Số đến ' + NV.soDen(v), v.so_tep ? v.so_tep + ' tệp' : '',
+      C.the === 'khac' && NV.LY_DO_KHAC[v.loc]].filter(Boolean).join(' · ')}
     ${tagKhan(v.do_khan)} ${C.the === 'so' || C.the === 'xem_biet' ? tagTT(v.trang_thai) : ''}</div></div>`;
 
 // ---------- Chi tiết ----------
@@ -97,6 +98,8 @@ async function veChiTiet(id, cach = {}) {
   if (t0) xemTep(t0, {
     thongTin: true,
     viec: d.trinh_duoc ? 'Trình' : d.phe_duoc ? 'Phê' : '',
+    vaoSo: d.vao_so_duoc ? () => NV.vaoSo(v.id) : null,
+    veLai: () => veChiTiet(id),
     sau: coSau(id) ? async () => { const n = await idSau(id).catch(() => null); if (n) moNhanh(n); else toast('Hết văn bản'); } : null,
     dong: () => A().veTab('vd') });
 }
@@ -128,17 +131,25 @@ async function xemTep(t, o = {}) {
   const ov = document.createElement('div');
   ov.className = 'vw vbd-xem';
   ov.innerHTML = o.thongTin
-    ? `<div class="vwh mot-cham"><b>${esc(NV.tenTep(t))}</b><span><button class="sec" id="vbdxtt">Thông tin</button>${o.viec ? `<button id="vbdxtr">${esc(o.viec)}</button>` : ''}${o.sau ? '<button class="sec" id="vbdxsa">Văn bản sau ›</button>' : ''}<button class="sec" id="vbdxd">Đóng</button><a href="#" id="vbdxtai" aria-label="Tải bản gốc" title="Tải bản gốc">${ic('tai-ve')}</a></span></div><div class="vwb" id="vbdxb">Đang mở…</div>`
+    ? `<div class="vwh mot-cham"><b>${esc(NV.tenTep(t))}</b><span><button class="sec" id="vbdxtt">Thông tin</button>${o.vaoSo ? '<button class="sec" id="vbdxvs">Vào sổ</button>' : ''}${o.viec ? `<button id="vbdxtr">${esc(o.viec)}</button>` : ''}${o.sau ? '<button class="sec" id="vbdxsa">Văn bản sau ›</button>' : ''}<button class="sec" id="vbdxd">Đóng</button><a href="#" id="vbdxtai" aria-label="Tải bản gốc" title="Tải bản gốc">${ic('tai-ve')}</a></span></div><div class="vwb" id="vbdxb">Đang mở…</div>`
     : `<div class="vwh"><b>${esc(NV.tenTep(t))}</b><span><a href="#" id="vbdxtai">${ic('tai-ve', 'Tải bản gốc')}</a> <button class="sec" id="vbdxd">Đóng</button></span></div><div class="vwb" id="vbdxb">Đang mở…</div>`;
   document.body.appendChild(ov);
-  let dong = false, tl = null;
+  let dong = false, tl = null, daDoi = false;
   const phim = e => { if (e.key === 'Escape') thoat(); };
   const thoat = () => { dong = true; if (tl) tl.disconnect(); ov.parentNode && ov.parentNode.removeChild(ov); document.removeEventListener('keydown', phim); };
   ov._dong = thoat;   // nút Quay lại của máy chỉ đóng khung xem
   document.addEventListener('keydown', phim);
   ov.querySelector('#vbdxd').onclick = () => { thoat(); if (o.dong) o.dong(); };
-  if (o.thongTin) ov.querySelector('#vbdxtt').onclick = thoat;
-  if (o.viec) ov.querySelector('#vbdxtr').onclick = () => { thoat(); const f = $('#vbdf'); if (f) f.scrollIntoView({ block: 'start' }); };
+  // Đã vào sổ trên khung xem: về chi tiết thì vẽ lại cho có số đến và mẫu trình mới.
+  const veLai = () => { if (daDoi && o.veLai) o.veLai(); };
+  if (o.thongTin) ov.querySelector('#vbdxtt').onclick = () => { thoat(); veLai(); };
+  if (o.viec) ov.querySelector('#vbdxtr').onclick = () => { thoat(); veLai(); const f = $('#vbdf'); if (f) f.scrollIntoView({ block: 'start' }); };
+  // 3.1.0: Vào sổ ngay trên khung xem; xong thì nút đổi thành số đến, khung xem giữ nguyên để đọc tiếp.
+  if (o.vaoSo) ov.querySelector('#vbdxvs').onclick = async e => {
+    const b = e.currentTarget; b.disabled = true;
+    try { const r = await o.vaoSo(); b.textContent = 'Số đến ' + NV.soDen(r); toast('Đã vào sổ, số đến ' + NV.soDen(r)); daDoi = true; }
+    catch (er) { b.disabled = false; toast(er.message); }
+  };
   if (o.sau) ov.querySelector('#vbdxsa').onclick = e => { e.currentTarget.disabled = true; thoat(); o.sau(); };
   ov.querySelector('#vbdxtai').onclick = e => { e.preventDefault(); taiGoc(t, e.currentTarget); };
   const b = ov.querySelector('#vbdxb');
@@ -165,10 +176,16 @@ function formTrinh(d) {
     <label for="vbdhan">Hạn xử lý</label><input id="vbdhan" type="date" value="${f.han}">
     <label for="vbdgc">Ghi chú</label><textarea id="vbdgc" rows="2"></textarea>
     <button class="full" id="vbdtrinh" style="margin-top:8px">${ic('gui', 'Trình')}</button>
-    ${v.trang_thai === 'moi' ? `<button class="sec full" id="vbdbo" style="margin-top:6px">Bỏ qua</button>` : `<button class="sec full" id="vbddl" style="margin-top:6px">Đưa lại Mới</button>`}</div>`;
+    ${d.vao_so_duoc ? `<button class="sec full" id="vbdvs" style="margin-top:6px">Vào sổ</button>` : ''}
+    ${(v.trang_thai === 'moi' || v.trang_thai === 'khac') && !v.so_den ? `<button class="sec full" id="vbdbo" style="margin-top:6px">Không liên quan</button>` : ''}
+    ${['bo_qua', 'khong_lq', 'khac'].includes(v.trang_thai) ? `<button class="sec full" id="vbddl" style="margin-top:6px">Đưa lại Mới</button>` : ''}</div>`;
   const chay = async (b, f2, chu) => { b.disabled = true; try { await f2(); toast(chu); A().quayLai(); } catch (e) { toast(e.message); b.disabled = false; } };
   $('#vbdtrinh').onclick = e => chay(e.currentTarget, () => NV.trinh(v.id, { xuLy: $('#vbdxl').value, xem: [...$$('[data-xem]')].filter(x => x.checked).map(x => x.dataset.xem), han: $('#vbdhan').value, ghiChu: $('#vbdgc').value }), 'Đã trình');
-  if ($('#vbdbo')) $('#vbdbo').onclick = e => chay(e.currentTarget, () => NV.boQua(v.id), 'Đã bỏ qua');
+  if ($('#vbdvs')) $('#vbdvs').onclick = async e => {
+    const b = e.currentTarget; b.disabled = true;
+    try { const r = await NV.vaoSo(v.id); toast('Đã vào sổ, số đến ' + NV.soDen(r)); veChiTiet(v.id); } catch (er) { toast(er.message); b.disabled = false; }
+  };
+  if ($('#vbdbo')) $('#vbdbo').onclick = e => chay(e.currentTarget, () => NV.boQua(v.id), 'Đã chuyển Không liên quan');
   if ($('#vbddl')) $('#vbddl').onclick = e => chay(e.currentTarget, () => NV.duaLai(v.id), 'Đã đưa lại');
 }
 

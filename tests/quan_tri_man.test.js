@@ -1,25 +1,15 @@
-// 3.0.0: màn Bảng điều khiển quản trị mở trên TRÌNH DUYỆT THẬT: máy tính, đủ 4 mục, bấm người/quyền, mở màn sửa; điện thoại và nhân viên không vào.
+// 3.0.0: màn Bảng điều khiển quản trị mở trên TRÌNH DUYỆT THẬT: máy tính, đủ mục, bấm người/quyền, sửa; điện thoại và nhân viên không vào.
+// 3.1.0: một chỗ phân quyền trên máy tính: sửa người ngay trong ô bên phải, cấp/thu từng người ở Bảng quyền, mục Danh mục.
 const { kiem, ket } = require('./lib');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('- bỏ qua quan_tri_man: chưa cài playwright'); process.exit(0); }
 const { moTab } = require('./trinh_duyet_gia.js');
-const QT = { data: { luc: new Date().toISOString(), so_bang: 89,
-  ds: { nguoi: [
-      { id: 'u1', ho_ten: 'Nguyễn Văn Thử', auth_id: 'a1', hoat_dong: true, chuc_danh_ma: 'nhan_vien', khoa_phong_id: 'k1', quyen: ['quan_tri', 'xep_lich_truc'] },
-      { id: 'u2', ho_ten: 'Trần Thị Chưa', auth_id: null, hoat_dong: true, chuc_danh_ma: 'truong_khoa', khoa_phong_id: 'k2', quyen: ['quan_ly_khoa'] }],
-    quyen: [{ ma: 'quan_tri', ten: 'Quản trị hệ thống', nhom: 'Hệ thống' }, { ma: 'quan_ly_khoa', ten: 'Điều hành khoa/phòng', nhom: 'Điều hành, thông báo', theo_khoa: true },
-      { ma: 'xep_lich_truc', ten: 'Xếp lịch trực', nhom: 'Lịch trực, nghỉ' }],
-    chuc_danh: [{ ma: 'nhan_vien', ten: 'Nhân viên', quyen: [] }, { ma: 'truong_khoa', ten: 'Trưởng khoa', quyen: ['quan_ly_khoa'] }],
-    khoa: [{ id: 'k1', ten: 'PHÒNG TCHC' }, { id: 'k2', ten: 'KHOA NỘI' }], phan_he: [], nghe_nghiep: [] },
-  cap: [{ id: 1, nguoi: 'u1', ma: 'xep_lich_truc', cap: true, cap_luc: '2026-12-30T01:00:00Z', ghi_chu: '3.0.0: cấp bù' }],
-  push: ['u1'], loi: [{ id: 1, luc: new Date().toISOString(), nguoi: 'Nguyễn Văn Thử', man: 'lt', thong_diep: 'Lỗi thử', so_lan: 2, ver: '3.0.0' }],
-  sao_luu: [{ luc: new Date().toISOString(), ok: true, so_bang: 89, so_dong: 1000, so_tep: 10, byte: 3e6 }],
-  kiem_thu: [{ luc: new Date().toISOString(), ten: 'A1 RLS', dat: true }, { luc: new Date().toISOString(), ten: 'E2 BGĐ', dat: false, chi_tiet: 'sai' }] }, error: null };
+const { QT, RPC_QT } = require('./quan_tri_gia.js');
 const MAY = { width: 1366, height: 860 };
 
 (async () => {
   const b = await chromium.launch();
   const me = { id: 'u1', ho_ten: 'Nguyễn Văn Thử', auth_id: 'a1', quyen: ['quan_tri'], hoat_dong: true, khoa_phong_id: 'k1' };
-  const { p, loi } = await moTab(b, me, 'qt', true, { man: MAY, rpc: { quan_tri_mo: QT } });
+  const { p, loi } = await moTab(b, me, 'qt', true, { man: MAY, rpc: RPC_QT });
   await p.waitForSelector('.qt-luoi', { timeout: 8000 });
   kiem(await p.$('nav button[data-t="qt"]') !== null && await p.isVisible('nav button[data-t="qt"]'), 'máy tính: thanh bên có mục Quản trị');
   const tq = await p.textContent('#qtnd');
@@ -39,8 +29,21 @@ const MAY = { width: 1366, height: 860 };
   const ht = await p.textContent('#qtnd');
   kiem(/Lỗi phần mềm 7 ngày/.test(ht) && /Lỗi thử/.test(ht) && /3 MB/.test(ht), 'Hệ thống: lỗi app, sao lưu');
   await p.click('[data-qm="nd"]'); await p.waitForTimeout(200); await p.click('[data-qn="u1"]'); await p.waitForSelector('#qtsua');
-  await p.click('#qtsua'); await p.waitForSelector('#ndct', { timeout: 8000 });
-  kiem(/Người dùng và phân quyền/.test(await p.textContent('#nd')), 'nút Sửa: mở màn Người dùng và phân quyền đúng người');
+  await p.click('#qtsua'); await p.waitForSelector('#qtct #ndct', { timeout: 8000 });
+  kiem(await p.$('.qt') !== null && /Nguyễn Văn Thử/.test(await p.textContent('#qtct #ndct')) && !/Người dùng và phân quyền/.test(await p.textContent('#nd')),
+    '3.1.0 nút Sửa: khung sửa mở ngay trong bảng điều khiển, đúng người');
+  p.on('dialog', d => d.accept());
+  await p.click('[data-qm="bq"]'); await p.waitForTimeout(200); await p.click('[data-qq="xep_lich_truc"]'); await p.waitForTimeout(200);
+  await p.selectOption('#qtcapn', 'u2'); await p.click('#qtcap'); await p.waitForTimeout(600);
+  const ts = await p.evaluate(() => (window.TS || []).filter(x => x[0] === 'luu_nguoi_dung').map(x => x[1]));
+  const q1 = ts[0] && ts[0].p_quyen.map(x => x.ma).sort().join();
+  kiem(ts.length === 1 && ts[0].p_id === 'u2' && q1 === 'quan_ly_khoa,xep_lich_truc' && ts[0].p_chuc_danh === 'truong_khoa',
+    '3.1.0 Bảng quyền, Cấp: lưu đúng người, thêm quyền, giữ quyền đang có' + (ts[0] ? ' (' + q1 + ')' : ''));
+  await p.click('[data-qq="quan_ly_khoa"]'); await p.waitForTimeout(200); await p.click('[data-thu="u2"]'); await p.waitForTimeout(600);
+  const ts2 = await p.evaluate(() => (window.TS || []).filter(x => x[0] === 'luu_nguoi_dung').map(x => x[1]));
+  kiem(ts2.length === 2 && ts2[1].p_id === 'u2' && !ts2[1].p_quyen.some(x => x.ma === 'quan_ly_khoa'), '3.1.0 Bảng quyền, Thu: bỏ quyền của đúng người');
+  await p.click('[data-qm="dm"]'); await p.waitForSelector('#qtct #cdchon', { timeout: 3000 }).catch(() => {});
+  kiem(/Quyền mặc định/.test(await p.textContent('#qtct')) && await p.$('#cdluu') !== null, '3.1.0 Danh mục: chức danh và quyền mặc định sửa ngay trong bảng điều khiển');
   const g = await p.evaluate(() => GOI);
   kiem(g.filter(x => x === 'rpc:quan_tri_mo').length >= 1 && !g.some(x => /^from:(nguoi_dung_quyen|loi_app|sao_luu_log)/.test(x)), 'mở bằng hàm gộp quan_tri_mo, không hỏi lẻ bảng');
   kiem(loi.length === 0, 'không có lỗi JS' + (loi.length ? ': ' + loi[0] : ''));

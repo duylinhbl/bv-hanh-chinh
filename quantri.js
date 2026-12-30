@@ -137,6 +137,7 @@
     return [...nhom].map(([ten, ds]) => ({ ten, ds }));
   }
   var nguoiCo = (d, ma) => d.nguoi.filter((n) => dangLam(n) && (n.quyen || []).includes(ma)).map((n) => ({ n, nguon: nguonQuyen(d, n, ma) })).sort((a, b) => tenKhoa(d, a.n.khoa_phong_id).localeCompare(tenKhoa(d, b.n.khoa_phong_id), "vi") || a.n.ho_ten.localeCompare(b.n.ho_ten, "vi"));
+  var nguoiChuaCo = (d, ma) => d.nguoi.filter((n) => dangLam(n) && !(n.quyen || []).includes(ma)).sort((a, b) => tenKhoa(d, a.khoa_phong_id).localeCompare(tenKhoa(d, b.khoa_phong_id), "vi") || a.ho_ten.localeCompare(b.ho_ten, "vi"));
   var doiByte = (b) => !b ? "" : b >= 1e9 ? (b / 1e9).toFixed(1) + " GB" : b >= 1e6 ? Math.round(b / 1e6) + " MB" : Math.round(b / 1e3) + " KB";
   var loiGan = (d) => d.loi;
 
@@ -145,6 +146,7 @@
   var $ = (s) => document.querySelector(s);
   var $$ = (s) => [...document.querySelectorAll(s)];
   var esc = (s) => B().esc(s);
+  var toast = (m) => B().toast(m);
   var khung = () => document.querySelector("#nd");
   var baoLoi = (e) => '<p class="mut">Lỗi: ' + esc(e && e.message || e) + "</p>";
 
@@ -152,8 +154,8 @@
   var app = () => window.BVAPP;
 
   // src/quan_tri/giao_dien.js
-  var MUC = [["tq", "Tổng quan"], ["nd", "Người dùng"], ["bq", "Bảng quyền"], ["ht", "Hệ thống"]];
-  var S = { muc: "tq", l: { tim: "", khoa: "", chucDanh: "", quyen: "", chuaTK: false, chuaPush: false, nghi: false }, nguoi: null, quyen: null };
+  var MUC = [["tq", "Tổng quan"], ["nd", "Người dùng"], ["bq", "Bảng quyền"], ["dm", "Danh mục"], ["ht", "Hệ thống"]];
+  var S = { muc: "tq", l: { tim: "", khoa: "", chucDanh: "", quyen: "", chuaTK: false, chuaPush: false, nghi: false }, nguoi: null, quyen: null, dm: "cd" };
   async function ve(muc) {
     if (muc) S.muc = muc;
     const k = khung();
@@ -186,8 +188,24 @@
       S.muc = b.dataset.qm;
       veMuc();
     });
-    ({ tq: veTongQuan, nd: veNguoi, bq: veBangQuyen, ht: veHeThong })[S.muc](d);
+    ({ tq: veTongQuan, nd: veNguoi, bq: veBangQuyen, dm: veDanhMuc, ht: veHeThong })[S.muc](d);
   }
+  var coND = (f) => {
+    if (window.ND) return f();
+    app().moTep(["nd.js"], () => {
+      veMuc();
+      f();
+    });
+  };
+  var o = () => $("#qtct");
+  var napLai = async (giuKhung) => {
+    try {
+      await nap();
+    } catch (e) {
+      return toast(e.message);
+    }
+    if (!giuKhung) veMuc();
+  };
   var vung = () => $("#qtnd");
   var the = (so, ten, xau) => `<div class="qt-o${xau ? " xau" : ""}"><b>${esc(String(so))}</b><span>${esc(ten)}</span></div>`;
   var bang = (dau, dong) => `<table class="qt-bang"><thead><tr>${dau.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${dong.join("") || `<tr><td colspan="${dau.length}" class="mut">Không có.</td></tr>`}</tbody></table>`;
@@ -230,7 +248,7 @@
       <label><input type="checkbox" id="qtcp"${l.chuaPush ? " checked" : ""}> Chưa bật thông báo</label>
       <label><input type="checkbox" id="qtnghi"${l.nghi ? " checked" : ""}> Cả người đã nghỉ</label></div>
     <div class="qt-hai rong">
-      <div class="card"><div class="muc"><b>${ds.length} người</b></div>${bang(
+      <div class="card"><div class="muc"><b>${ds.length} người</b><button class="sec" id="qtthem">Thêm người</button></div>${bang(
       ["Họ tên", "Khoa/phòng", "Chức danh", "Số quyền", "Tài khoản", "Thông báo"],
       ds.map((n) => `<tr data-qn="${n.id}" class="${n.id === S.nguoi ? "on" : ""}${n.hoat_dong === false ? " nghi" : ""}">
           <td>${esc(n.ho_ten)}</td><td>${esc(tenKhoa(d, n.khoa_phong_id))}</td><td>${esc(tenCD(d, n.chuc_danh_ma))}</td>
@@ -254,30 +272,31 @@
       l.tim = e.target.value;
       const v = e.target.selectionStart;
       veNguoi(d);
-      const o = $("#qttim");
-      o.focus();
-      o.setSelectionRange(v, v);
+      const o2 = $("#qttim");
+      o2.focus();
+      o2.setSelectionRange(v, v);
     };
     $$("[data-qn]").forEach((r) => r.onclick = () => {
       S.nguoi = r.dataset.qn;
       veNguoi(d);
     });
+    $("#qtthem").onclick = () => coND(() => window.ND.them(o, () => napLai()));
     if (S.nguoi) veChiTietNguoi(d, S.nguoi);
   }
   function veChiTietNguoi(d, id) {
-    const n = d.nguoi.find((x) => x.id === id), o = $("#qtct");
-    if (!n || !o) return;
+    const n = d.nguoi.find((x) => x.id === id), o2 = $("#qtct");
+    if (!n || !o2) return;
     const nhom = quyenCuaNguoi(d, n), ls = lichSu(d, id);
-    o.innerHTML = `<div class="card">
+    o2.innerHTML = `<div class="card">
     <h3>${esc(n.ho_ten)}</h3>
     <p class="mut">${esc([tenCD(d, n.chuc_danh_ma), tenKhoa(d, n.khoa_phong_id)].filter(Boolean).join(" · "))}</p>
     ${nhom.length ? nhom.map((g) => `<div class="qt-nhom"><b>${esc(g.ten)}</b>${g.ds.map((q) => `<div class="qt-q${q.nguon === "thu" ? " thu" : ""}">
       <span>${esc(q.ten)}${q.khoa.length ? " (" + q.khoa.map(esc).join(", ") + ")" : ""}</span><span class="tag${q.nguon === "thu" ? " red" : q.nguon === "cap" ? " amb" : ""}">${NHAN_NGUON[q.nguon]}</span></div>`).join("")}</div>`).join("") : '<p class="mut">Không có quyền.</p>'}
-    <button class="full" id="qtsua">Sửa người dùng và quyền</button>
+    <button class="full" id="qtsua">Sửa</button>
     <h3 style="margin-top:14px">Lịch sử cấp, thu quyền</h3>
     ${bang(["Lúc", "Nội dung", "Người làm"], ls.slice(0, 30).map((x) => `<tr><td>${esc(ngayGio(x.luc))}</td><td>${esc(x.viec)}${x.ghi ? `<div class="mut">${esc(x.ghi)}</div>` : ""}</td><td>${esc(x.boi)}</td></tr>`))}
   </div>`;
-    $("#qtsua").onclick = () => app().moMan(() => app().moTep(["nd.js"], () => window.ND.sua(id)));
+    $("#qtsua").onclick = () => coND(() => window.ND.sua(o2, () => napLai(), id));
   }
   function veBangQuyen(d) {
     const nhom = bangQuyen(d);
@@ -286,25 +305,59 @@
       `<tr class="qt-tn"><td colspan="3">${esc(g.ten)}</td></tr>`,
       ...g.ds.map((q) => `<tr data-qq="${esc(q.ma)}" class="${q.ma === S.quyen ? "on" : ""}"><td>${esc(q.ten)}${q.theoKhoa ? ' <span class="mut">(theo khoa)</span>' : ""}</td>
         <td>${q.macDinh.map(esc).join(", ") || '<span class="mut">—</span>'}</td><td>${q.soNguoi}</td></tr>`)
-    ]))}
-      <button class="sec full" id="qtcd" style="margin-top:12px">Chức danh và quyền mặc định</button></div>
+    ]))}</div>
     <div id="qtqn"></div></div>`;
     $$("[data-qq]").forEach((r) => r.onclick = () => {
       S.quyen = r.dataset.qq;
       veBangQuyen(d);
     });
-    $("#qtcd").onclick = () => app().moMan(() => app().moTep(["nd.js"], () => window.ND.chucDanh()));
-    if (S.quyen) {
-      const ds = nguoiCo(d, S.quyen);
-      $("#qtqn").innerHTML = `<div class="card"><h3>${esc(tenQuyen(d, S.quyen))}</h3><div class="muc"><b>${ds.length} người</b></div>
-      ${bang(["Họ tên", "Khoa/phòng", "Nguồn"], ds.map(({ n, nguon }) => `<tr data-qn="${n.id}"><td>${esc(n.ho_ten)}</td><td>${esc(tenKhoa(d, n.khoa_phong_id))}</td>
-        <td>${NHAN_NGUON[nguon.loai]}${(nguon.khoa || []).length ? " (" + nguon.khoa.map(esc).join(", ") + ")" : ""}</td></tr>`))}</div>`;
-      $$("#qtqn [data-qn]").forEach((r) => r.onclick = () => {
-        S.muc = "nd";
-        S.nguoi = r.dataset.qn;
-        veMuc();
+    if (!S.quyen) return;
+    const ma = S.quyen, ds = nguoiCo(d, ma), chua = nguoiChuaCo(d, ma);
+    $("#qtqn").innerHTML = `<div class="card"><h3>${esc(tenQuyen(d, ma))}</h3>
+    <div class="row qt-cap"><select id="qtcapn" aria-label="Người được cấp"><option value="">Chọn người</option>${chua.map((n) => `<option value="${n.id}">${esc(n.ho_ten)}${n.khoa_phong_id ? " · " + esc(tenKhoa(d, n.khoa_phong_id)) : ""}</option>`).join("")}</select>
+      <button id="qtcap">Cấp</button></div>
+    <div class="muc"><b>${ds.length} người</b></div>
+    ${bang(["Họ tên", "Khoa/phòng", "Nguồn", ""], ds.map(({ n, nguon }) => `<tr><td data-qn="${n.id}">${esc(n.ho_ten)}</td><td>${esc(tenKhoa(d, n.khoa_phong_id))}</td>
+      <td>${NHAN_NGUON[nguon.loai]}${(nguon.khoa || []).length ? " (" + nguon.khoa.map(esc).join(", ") + ")" : ""}</td>
+      <td><button class="sec qt-thu" data-thu="${n.id}">Thu</button></td></tr>`))}</div>`;
+    $$("#qtqn [data-qn]").forEach((r) => r.onclick = () => {
+      S.muc = "nd";
+      S.nguoi = r.dataset.qn;
+      veMuc();
+    });
+    const dat = (b, id, co) => {
+      const n = d.nguoi.find((x) => x.id === id);
+      if (!n) return;
+      if (!co && ma === "quan_tri" && id === app().me.id && !confirm("Thu quyền Quản trị của chính mình? Sau khi lưu sẽ không vào lại màn này được.")) return;
+      if (!co && !confirm("Thu quyền " + tenQuyen(d, ma) + " của " + n.ho_ten + "?")) return;
+      b.disabled = true;
+      coND(async () => {
+        try {
+          await window.ND.datQuyen(id, ma, co);
+        } catch (e) {
+          b.disabled = false;
+          return toast(e.message);
+        }
+        toast(co ? "Đã cấp" : "Đã thu");
+        napLai();
       });
-    }
+    };
+    $("#qtcap").onclick = (e) => {
+      const id = $("#qtcapn").value;
+      if (!id) return toast("Chọn người");
+      dat(e.currentTarget, id, true);
+    };
+    $$("[data-thu]").forEach((b) => b.onclick = (e) => dat(e.currentTarget, b.dataset.thu, false));
+  }
+  var DM = [["cd", "Chức danh và quyền mặc định"], ["nn", "Nghề nghiệp"]];
+  function veDanhMuc() {
+    vung().innerHTML = `<div class="qt-hai rong"><div><div class="chon2" role="tablist" aria-label="Danh mục" style="grid-template-columns:repeat(2,1fr)">${DM.map(([m, t]) => `<button role="tab" aria-selected="${m === S.dm}" class="${m === S.dm ? "on" : ""}" data-dm="${m}">${t}</button>`).join("")}</div>
+    <div id="qtct" style="margin-top:12px"></div></div></div>`;
+    $$("[data-dm]").forEach((b) => b.onclick = () => {
+      S.dm = b.dataset.dm;
+      veDanhMuc();
+    });
+    coND(() => S.dm === "cd" ? window.ND.chucDanh(o, napLai) : window.ND.ngheNghiep(o, napLai));
   }
   function veHeThong(d) {
     const kt = d.kiemThu, ktLoi = kt.filter((k) => !k.dat);

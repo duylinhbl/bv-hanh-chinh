@@ -17,7 +17,7 @@ console.log('Người dùng & phân quyền');
 
 // ---------- ai được vào ----------
 kiem(/if \(!NV\.vaoDuoc\(A\(\)\.me\)\) return toast\('Chức năng dành cho quản trị/.test(js) && /export const vaoDuoc = \(me = toi\(\)\) => coQuyen\('quan_tri', me\);/.test(js), 'không phải quản trị thì không vào được màn');
-kiem(/q\.quanTri \? `<button class="sec full" id="ndql"/.test(js) && /quanTri: q\('quan_tri'\),/.test(js),
+kiem(/q\.quanTri \? `<button class="sec full chi-dien-thoai" id="ndql"/.test(js) && /quanTri: q\('quan_tri'\),/.test(js),
   'nút chỉ hiện với quản trị');
 kiem(/if \(!toi\?\.hoat_dong\) return tra\(\{ loi: 'Chỉ quản trị/.test(fn) && /if \(laQt !== true\) return tra/.test(fn),
   'máy chủ tự kiểm người gọi là quản trị, không tin giao diện');
@@ -65,7 +65,7 @@ kiem(/ghiNhatKy\('them_nguoi'/.test(fn) && /ghiNhatKy\('dat_lai_mat_khau'/.test(
 // ---------- nạp được tệp ----------
 kiem(/mo\(\['nd\.js'\],\(\)=>window\.ND\.taiKhoan\(\)\)/.test(G('app.js')) && /\$\('#ndql'\)\.onclick = veNguoiDung/.test(js), 'app nạp nd.js khi mở tab Tài khoản; nút Người dùng mở màn quản trị');
 kiem(/'nd\.min\.js'/.test(sw), 'service worker giữ nd.js (bản thu gọn, v211) trong bộ nhớ đệm');
-kiem(/window\.ND = \{ ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec,\s+sua: async id =>[^\n]*chucDanh: async \(\) =>/.test(js) && /window\.ND/.test(G('nd.js')), 'nd.js đăng ký window.ND');
+kiem(/window\.ND = \{ ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec, datQuyen,\s+sua: async \(hop, xong, id\) =>[\s\S]*chucDanh: async \(hop, xong\) =>/.test(js) && /window\.ND/.test(G('nd.js')), 'nd.js đăng ký window.ND');
 kiem(/\.oq\{display:grid/.test(css), 'có kiểu cho ô tích quyền');
 kiem(/\.luu-mk \.mk\{/.test(css), 'có kiểu cho khung mật khẩu tạm');
 

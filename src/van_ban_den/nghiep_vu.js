@@ -5,7 +5,10 @@ import { homNay } from '../chung/ngay.js';
 import { coQuyen } from '../chung/phien.js';
 
 // ---------- Thẻ ----------
-const THE = [['moi', 'Mới', 'trinh'], ['bo_qua', 'Bỏ qua', 'trinh'], ['khong_lq', 'Không liên quan', 'trinh'], ['cho_phe', 'Chờ phê', 'phe'], ['xem_biet', 'Xem để biết', 'xem'], ['so', 'Sổ văn bản đến', '']];
+// 3.1.0 (như iOffice VNPT): Mới (chưa vào sổ) → Vào sổ cấp số đến → Chờ trình → Trình. Khác: gửi chung, không đọc được Nơi nhận.
+// Bỏ qua gộp vào Không liên quan.
+const THE = [['moi', 'Mới', 'trinh'], ['cho_trinh', 'Chờ trình', 'trinh'], ['khac', 'Khác', 'trinh'], ['khong_lq', 'Không liên quan', 'trinh'],
+  ['cho_phe', 'Chờ phê', 'phe'], ['xem_biet', 'Xem để biết', 'xem'], ['so', 'Sổ văn bản đến', '']];
 // Thẻ người này được thấy; người không có quyền nào nhưng đã được trình tới thì thấy Sổ văn bản đến.
 // 2.19.0: thẻ Lịch công ty (lịch làm việc tuần của Công ty) cho người có quyền xem_lich_cong_ty, đứng cuối.
 export const THE_LICH = 'lich';
@@ -25,9 +28,12 @@ export const soTrang = tong => Math.max(1, Math.ceil((+tong || 0) / 20));
 
 // ---------- Chữ ----------
 export const KHAN = { thuong: '', khan: 'Khẩn', hoa_toc: 'Hỏa tốc' };
-export const TRANG_THAI = { cho_loc: 'Đang lọc', khong_lq: 'Không liên quan', moi: 'Chưa trình', bo_qua: 'Bỏ qua', cho_phe: 'Chờ phê', da_giao: 'Đã giao việc', da_luu: 'Đã xem, lưu' };
+export const TRANG_THAI = { cho_loc: 'Đang lọc', khong_lq: 'Không liên quan', moi: 'Chưa vào sổ', cho_trinh: 'Chờ trình', khac: 'Khác', lich: 'Lịch công ty',
+  bo_qua: 'Không liên quan', cho_phe: 'Chờ phê', da_giao: 'Đã giao việc', da_luu: 'Đã xem, lưu' };
+// Thẻ Khác: vì sao không vào Mới.
+export const LY_DO_KHAC = { chung: 'Gửi chung các đơn vị', khong_doc: 'Không đọc được nơi nhận' };
 export const VAI = { xu_ly_chinh: 'Xử lý chính', xem_biet: 'Xem để biết', chu_tri: 'Chủ trì', phoi_hop: 'Phối hợp' };
-export const THAO_TAC = { trinh: 'Trình', giao: 'Giao việc', luu: 'Đã xem, lưu', bo_qua: 'Bỏ qua', dua_lai: 'Đưa lại' };
+export const THAO_TAC = { vao_so: 'Vào sổ', trinh: 'Trình', giao: 'Giao việc', luu: 'Đã xem, lưu', bo_qua: 'Không liên quan', dua_lai: 'Đưa lại Mới' };
 export const kyHieu = v => [v.hinh_thuc, v.so_ky_hieu].filter(Boolean).join(' ');
 export const soDen = v => v.so_den ? v.so_den + '/' + v.nam : '';
 export const ngayVN = s => s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : '';
@@ -54,6 +60,8 @@ export async function trinh(id, f) {
   const loi = kiemTrinh(f); if (loi) throw new Error(loi);
   return DL.trinh(id, f.xuLy, (f.xem || []).filter(x => x !== f.xuLy), f.han, (f.ghiChu || '').trim());
 }
+// 3.1.0: vào sổ cấp số đến (sổ theo năm). Trả { so_den, nam }.
+export const vaoSo = id => DL.vaoSo(id);
 export const boQua = id => DL.boQua(id, true);
 export const duaLai = id => DL.boQua(id, false);
 

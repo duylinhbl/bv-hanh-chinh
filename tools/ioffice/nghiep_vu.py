@@ -165,7 +165,7 @@ def che_mau(dong):
 
 
 # ---------- Lọc văn bản dính bệnh viện (2.18.1, anh Linh chọn cách 1: đọc mục "Nơi nhận" trong tệp) ----------
-# Có tên bệnh viện trong Nơi nhận → dính. "Các đơn vị (trực thuộc)" gửi chung → tạm tính dính (anh chưa chốt, 23/12).
+# Có tên bệnh viện trong Nơi nhận → dính (vào Mới). 3.1.0 (anh Linh 30/12): "Các đơn vị (trực thuộc)" gửi chung → chung (thẻ Khác, không báo).
 # Văn bản cũ hay dùng phông TCVN3 (.VnTime) hoặc VNI: chữ đọc ra là mã cũ ("N¬i nhËn", "Nôi nhaän"), nên so cả mã cũ.
 DINH_BV = re.compile(r"bệnh\s*viện|\bbv\b|\bbvđk\b|\bbvcs\b|bÖnh\s*viÖn|beänh\s*vieän", re.I)
 DINH_CHUNG = re.compile(r"các\s+đơn\s+vị|đơn\s+vị\s+trực\s+thuộc|đơn\s+vị\s+thành\s+viên"
@@ -196,12 +196,15 @@ def doan_noi_nhan(chu):
 
 def loc_van_ban(cac_chu):
     """cac_chu: chữ của từng tệp (None = không đọc được). Trả (loc, noi_nhan):
-    dinh nếu một tệp có Nơi nhận dính bệnh viện; khong_dinh nếu có Nơi nhận mà không tệp nào dính; khong_doc nếu không đọc được Nơi nhận."""
+    dinh nếu một tệp có Nơi nhận ghi tên bệnh viện; chung nếu chỉ gửi chung các đơn vị (trực thuộc, thành viên);
+    khong_dinh nếu có Nơi nhận mà không dính; khong_doc nếu không đọc được Nơi nhận."""
     doan = [d for d in (doan_noi_nhan(c) for c in cac_chu) if d]
     if not doan:
         return "khong_doc", None
     for d in doan:
-        kd = bo_dau(d)
-        if DINH_BV.search(d) or DINH_CHUNG.search(d) or DINH_BV_KD.search(kd) or DINH_CHUNG_KD.search(kd):
+        if DINH_BV.search(d) or DINH_BV_KD.search(bo_dau(d)):
             return "dinh", d
+    for d in doan:
+        if DINH_CHUNG.search(d) or DINH_CHUNG_KD.search(bo_dau(d)):
+            return "chung", d
     return "khong_dinh", doan[0]

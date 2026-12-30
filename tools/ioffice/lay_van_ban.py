@@ -147,7 +147,8 @@ def chay(thu=False, mau=False):
     da_loc = loc(qlhc, "vrg_noi_bo", nho, het_luc)
     so_lich = tach_lich(qlhc, nho)
     qlhc.ghi_log("vrg_noi_bo", doc, moi, so_tep, None)
-    print("Đọc %d, mới %d, tải %d tệp, lọc: vào Mới %d, không liên quan %d, lịch công ty %d." % (doc, moi, so_tep, da_loc["moi"], da_loc["khong_lq"], so_lich))
+    print("Đọc %d, mới %d, tải %d tệp, lọc: vào Mới %d, Khác %d, không liên quan %d, lịch %d; đọc lịch công ty %d." % (
+        doc, moi, so_tep, da_loc["moi"], da_loc.get("khac", 0), da_loc["khong_lq"], da_loc.get("lich", 0), so_lich))
 
 
 def ban_xem(qlhc, duong, b, duoi, nho):
@@ -200,7 +201,7 @@ def loc(qlhc, nguon, nho, het_luc=None):
             continue
         kq, doan = nghiep_vu.loc_van_ban(cac_chu)
         ds.append({"id": v["id"], "loc": kq, "noi_nhan": doan})
-    return qlhc.loc(nguon, ds) if ds else {"moi": 0, "khong_lq": 0}
+    return qlhc.loc(nguon, ds) if ds else {"moi": 0, "khac": 0, "khong_lq": 0, "lich": 0}
 
 
 def tach_lich(qlhc, nho, so=10):
