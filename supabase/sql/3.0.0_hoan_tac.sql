@@ -39,6 +39,7 @@ drop function public.nhom_cong_mac_dinh(uuid, uuid); drop function public.thuoc_
 drop function public.tg_dong_bo_qua_trinh(); drop function public.dong_bo_qua_trinh(uuid);
 drop table public.bang_cong_o_nhat_ky; drop table public.qua_trinh_cong_tac; drop function public.tg_qua_trinh_khong_chong(); drop function public.ngay_hieu_luc();
 delete from public.bang_cong_o o using public.bang_cong b where b.id = o.bang_cong_id and b.trang_thai = 'dang_cham' and o.nguon = 'tu_dong';
+update public.bang_cong_o set cong_rieng = null where nguon = 'tay' and cong_rieng is not null;   -- 3.0.0 đặt số công riêng cho ô tay CN, lễ, B tài xế
 insert into public.bang_cong_o select * from jsonb_populate_recordset(null::public.bang_cong_o, (select noi_dung::jsonb from public.sao_luu_cc_300 where ten = 'bang_cong_o_tu_dong'))
   on conflict (bang_cong_id, nguoi_id, ngay) do nothing;
 drop table public.sao_luu_cc_300;

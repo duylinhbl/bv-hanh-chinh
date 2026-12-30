@@ -16,6 +16,8 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
   kiem(/bool_or\(ky_hieu_ma = 'I'''\) and bool_or\(ky_hieu_ma = 'T'\) then 'I'/.test(c), "cùng ngày I' và T thì I");
   kiem(/bool_or\(phien = 'nv'\) and bool_or\(phien = '24' and ky_hieu_ma in \('T', 'I'\)\) then 'nv'/.test(c), 'ca 24 giờ kèm ngoại viện: ô I/T phiên nv (INV)');
   kiem(/o\.bu_hom_sau and \(o\.thu = 7 or o\.le\)/.test(c) && /- 1, 0\)/.test(c), 'CN, lễ có ngày bù hưởng công: chuyển 1 công sang ngày bù');
+  kiem(/ô khoa chấm tay \(vd I chọn Ngoại viện của bs Châu\) trực chủ nhật, lễ/.test(c) && /ô B khoa chấm tay của tài xế sau ngày T7, CN, lễ: không công/.test(c)
+    && /Có ô nhập tay mang số công riêng/.test(c) && /cong_rieng = null where nguon = 'tay'/.test(doc('supabase/sql/3.0.0_hoan_tac.sql')), 'ô chấm tay cũng theo luật chủ nhật, lễ, B tài xế; hoàn tác trả lại');
   kiem(/bu_ngay_nghi_khong_cong = true where ma = 'tai_xe'/.test(c) && /not coalesce\(o\.lam_truoc, true\) then 0/.test(c), 'tài xế trực T7, CN, lễ: B không công');
   kiem(/set cong_rieng_t7 = 1, cong_rieng_cn = 1 where vi_tri_id = 4 and thu_tu = 0/.test(c) && /set cong_rieng_le = 2 where vi_tri_id = 9/.test(c)
     && /set cong_le = 3 where ma = 'Tˣ'/.test(c), 'siêu âm T7, CN 1 công; Sản lễ ca 12 giờ 2 công; Tˣ ngày lễ 3 công');
@@ -46,6 +48,7 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
   S.kiem = KH.dungKiem({ kh_rieng: [], ca: [{ n: 'c', d: '2026-12-09', k: ["I'", 'T'] }], lech: [] });
   const t = NV.tongNguoi(S, S.nguoi[0]);
   kiem(NV.chuO(S.o['c|2026-12-09'], S.nguoi[0]) === 'INV' && t.p24 === 2 && t.nv === 1, 'ô I chọn Ngoại viện hiện INV, đếm cả 24/24 và NV');
+  kiem(NV.chuO({ k: "I'", p: 'nv' }, {}) === "I'NV", "ô I' kèm ngoại viện hiện I'NV");
   kiem(t.cong === 4, 'công: INV 1 + B 1 + CN 1 + B 1 = 4 (bs Châu: mỗi ngày 1 công)');
   kiem(KH.loiKyHieu(S, S.nguoi[0], '2026-12-09', 'I') === null, "lịch có I' và T cùng ngày: ô I khớp lịch");
   kiem(KH.loiChan(S, '2026-12-27', 'P') !== null && KH.loiChan(S, '2026-12-28', 'P') === null && KH.kyHieuDuoc(S, S.nguoi[0], '2026-12-09').length === kh.length, 'chỉ chặn phép ngày nghỉ; ô chọn được mọi ký hiệu');

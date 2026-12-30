@@ -61,7 +61,7 @@ export function chuO(o, nguoi) {
   if (nguoi && nguoi.cham_theo_gio && o.g != null && (!o.k || o.k === 'X')) return so(o.g);
   const k = o.k || '', p = o.p;
   if (!p) return k + (o.g != null ? ' ' + so(o.g) : '');
-  if (laINV(o)) return k + 'NV';   // 3.0.0: INV, TNV
+  if (laINV(o) || (k === "I'" && p === 'nv')) return k + 'NV';   // 3.0.0: INV, TNV; I' kèm ngoại viện: I'NV
   if (['T', 'I', 'TC', 'TP', 'Tˣ'].includes(k)) return k;
   if (k === 'X' && p === 'nv') return 'XNV';
   if (!k) return p === 'nv' ? 'NV' : 'T';

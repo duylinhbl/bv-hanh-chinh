@@ -38,6 +38,8 @@ begin
   if (select count(*) from dm_ca_cong where vi_tri_id = 9 and ky_hieu_ma = 'T' and phien = '12') <> 1
     then raise exception 'Vị trí Sản không còn là T/12. Dừng lại'; end if;
   if not exists (select 1 from dm_nhom_cong where ma = 'tai_xe') then raise exception 'Thiếu nhóm tài xế. Dừng lại'; end if;
+  -- Từ nay tinh_bang_cong tự đặt số công riêng cho ô tay trực chủ nhật, lễ: trước khi chạy chưa ô tay nào có số này.
+  if exists (select 1 from bang_cong_o where nguon = 'tay' and cong_rieng is not null) then raise exception 'Có ô nhập tay mang số công riêng. Dừng lại'; end if;
   -- Đúng bản 2.23.2 của các hàm viết lại toàn bộ hoặc thay đoạn
   select string_agg(t.ham, ', ') into v from (values
     ('tinh_bang_cong(uuid)', '2.23.2: ngày lễ tính công lễ'),
@@ -297,6 +299,33 @@ begin
    where (o.ky_hieu_ma is not null or o.phien is not null)
      and not exists (select 1 from bang_cong_o x where x.bang_cong_id = p_bang and x.nguoi_id = o.nguoi_id and x.ngay = o.ngay)
    order by o.nguoi_id, o.ngay;
+  -- 3.0.0: ô khoa chấm tay (vd I chọn Ngoại viện của bs Châu) trực chủ nhật, lễ mà hôm sau có ô B hưởng công cũng chuyển 1 công
+  -- sang ngày bù. Ô tay không mang số công riêng nào khác (bang_cong_ghi không ghi), nên tính lại từ đầu mỗi lần.
+  update bang_cong_o set cong_rieng = null where bang_cong_id = p_bang and nguon = 'tay' and cong_rieng is not null;
+  update bang_cong_o o set cong_rieng = x.c
+    from (select t.nguoi_id, t.ngay,
+                 greatest(coalesce(case when t.le then nk.cong_le else nk.cong_cn end, case when t.le then k.cong_le else k.cong_cn end) - 1, 0) c
+            from (select y.nguoi_id, y.ngay, y.ky_hieu_ma, exists (select 1 from dm_ngay_le l where l.ngay = y.ngay) le,
+                         coalesce(cc.nhom_cong_ma, nhom_cong_mac_dinh(y.nguoi_id, v_b.khoa_phong_id)) nhom
+                    from bang_cong_o y left join cham_cong_nguoi cc on cc.nguoi_id = y.nguoi_id
+                   where y.bang_cong_id = p_bang and y.nguon = 'tay') t
+            join dm_ky_hieu_cong k on k.ma = t.ky_hieu_ma and k.loai = 'truc'
+            join dm_ky_hieu_cong kb on kb.ma = 'B'
+            left join dm_nhom_cong_ky_hieu nk on nk.nhom_cong_ma = t.nhom and nk.ky_hieu_ma = t.ky_hieu_ma
+            left join dm_nhom_cong nh on nh.ma = t.nhom
+            left join dm_nhom_cong_ky_hieu nb on nb.nhom_cong_ma = t.nhom and nb.ky_hieu_ma = 'B'
+           where (extract(isodow from t.ngay) = 7 or t.le)
+             and not coalesce(nh.bu_ngay_nghi_khong_cong, false) and not khong_bu(t.nguoi_id)
+             and coalesce(nb.cong_thuong, kb.cong_thuong, 0) > 0
+             and exists (select 1 from bang_cong_o b2 where b2.bang_cong_id = p_bang and b2.nguoi_id = t.nguoi_id
+                           and b2.ngay = t.ngay + 1 and b2.ky_hieu_ma = 'B')) x
+   where o.bang_cong_id = p_bang and o.nguoi_id = x.nguoi_id and o.ngay = x.ngay;
+  -- 3.0.0: ô B khoa chấm tay của tài xế sau ngày T7, CN, lễ: không công (như ô tự động).
+  update bang_cong_o o set cong_rieng = 0
+    from cham_cong_nguoi cc right join nguoi_dung n on n.id = cc.nguoi_id
+   where o.bang_cong_id = p_bang and o.nguon = 'tay' and o.ky_hieu_ma = 'B' and n.id = o.nguoi_id
+     and exists (select 1 from dm_nhom_cong nh where nh.ma = coalesce(cc.nhom_cong_ma, nhom_cong_mac_dinh(o.nguoi_id, v_b.khoa_phong_id)) and nh.bu_ngay_nghi_khong_cong)
+     and (extract(isodow from o.ngay - 1) > 5 or exists (select 1 from dm_ngay_le l where l.ngay = o.ngay - 1));
 end $function$;
 
 -- Mở bảng: người theo quá trình công tác; "đã chuyển" = không thuộc khoa/phòng ngày nào trong tháng.
@@ -512,6 +541,7 @@ end $k$;
 -- drop function public.tg_dong_bo_qua_trinh(); drop function public.dong_bo_qua_trinh(uuid);
 -- drop table public.bang_cong_o_nhat_ky; drop table public.qua_trinh_cong_tac; drop function public.tg_qua_trinh_khong_chong(); drop function public.ngay_hieu_luc();
 -- delete from public.bang_cong_o o using public.bang_cong b where b.id = o.bang_cong_id and b.trang_thai = 'dang_cham' and o.nguon = 'tu_dong';
+-- update public.bang_cong_o set cong_rieng = null where nguon = 'tay' and cong_rieng is not null;
 -- insert into public.bang_cong_o select * from jsonb_populate_recordset(null::public.bang_cong_o, (select noi_dung::jsonb from public.sao_luu_cc_300 where ten = 'bang_cong_o_tu_dong'))
 --   on conflict (bang_cong_id, nguoi_id, ngay) do nothing;
 -- drop table public.sao_luu_cc_300;
