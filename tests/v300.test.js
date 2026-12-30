@@ -13,7 +13,7 @@ const src = f => import(path.join(R, 'src', f));
   kiem(/drop column vai_tro, drop column la_quan_tri, drop column duoc_xep_lich, drop column nhap_tc, drop column duoc_nop_don/.test(q)
     && /alter table public\.khoa_phong drop column duoc_phat_thong_bao/.test(q), 'xoá 5 cột quyền cũ trên nguoi_dung và cờ phát thông báo của khoa');
   kiem(/'duyet_thong_bao', 'Duyệt thông báo'/.test(q) && /3\.0\.0: cấp bù/.test(q) && /Năng lực đổi ngoài ý muốn/.test(q), 'quyền Duyệt thông báo; cấp bù; tự kiểm năng lực trước/sau');
-  kiem(/k\.ten in \('KHOA DƯỢC', 'PHÒNG KHTH'\) or n\.ho_ten = 'Võ Minh Hoàng'/.test(q) && /delete from public\.chuc_danh_quyen where quyen_ma = 'gan_icd'/.test(q), 'gán ICD: chỉ KHTH, Dược (anh Linh chốt 30/12)');
+  kiem(/n\.ho_ten = 'Võ Minh Hoàng' or \(k\.ten = 'KHOA DƯỢC' and exists \(select 1 from dm_chuc_danh c where c\.ma = n\.chuc_danh_ma and c\.la_truong_bo_phan\)\)/.test(q) && /delete from public\.chuc_danh_quyen where quyen_ma = 'gan_icd'/.test(q), 'gán ICD: chỉ bs Hoàng và trưởng khoa Dược (anh Linh chốt 30/12)');
   console.log('SQL dọn bảng, khoá khách');
   const ds = d.split('Phần 0')[0], bo = (ds.match(/'sao_luu_[a-z0-9_]+'/g) || []).length;
   kiem(bo === 57 && /'viec_loai_cu_v222'/.test(ds) && /'loai_cong_viec'/.test(ds) && /'vpp_cap_phat'/.test(ds), '57 bảng sao_luu_* + viec_loai_cu_v222 + 5 bảng không dùng');

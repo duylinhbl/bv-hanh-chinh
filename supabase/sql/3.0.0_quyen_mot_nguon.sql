@@ -2,7 +2,7 @@
 -- Anh Linh chốt 30/12/2026 (sau báo cáo rà soát ra-soat-csdl/bao-cao-ra-soat-csdl-30-12.md):
 --   "3. ok": Quản trị chỉ còn quản trị hệ thống (tài khoản, quyền, danh mục, xem hết, sửa xoá mục sai);
 --            quyền nghiệp vụ cấp riêng, máy cấp bù cho người đang có để không ai mất quyền.
---   "4. chỉ khth và dược": gán mã ICD chỉ người phòng KHTH và khoa Dược.
+--   "4. chỉ khth và dược", sửa 30/12: "gán ICD chỉ có KHTH là bs Hoàng, và dược là tk dược": chỉ bs Võ Minh Hoàng và trưởng khoa Dược.
 --   "6. không, cho chạy luôn bây giờ": không đợi 2.24.0.
 --
 -- Việc làm:
@@ -13,8 +13,8 @@
 --      duoc_gan_icd: bỏ "hoặc quản trị" và bỏ so tên khoa (KHOA DƯỢC, PHÒNG KHTH); chỉ còn quyền gan_icd.
 --      Duyệt thông báo (duyet_duoc_tin_cua, ds_nguoi_duyet): "quản trị" thay bằng quyền mới duyet_thong_bao.
 --   2. Cấp bù: chụp năng lực từng người trước khi đổi, ai mất thì cấp quyền thật tương ứng (ghi chú "3.0.0: cấp bù").
---   3. ICD: bỏ gan_icd khỏi quyền mặc định Giám đốc, Phó Giám đốc; cấp riêng mọi người đang ở phòng KHTH, khoa Dược,
---      và bs Võ Minh Hoàng (về phụ trách KHTH từ 01/01/2027).
+--   3. ICD: bỏ gan_icd khỏi quyền mặc định Giám đốc, Phó Giám đốc; chỉ cấp riêng bs Võ Minh Hoàng (KHTH) và
+--      trưởng khoa Dược (anh Linh 30/12). Trưởng khoa Dược đổi ngày 01/01/2027 thì tác vụ đổi nhân sự chuyển quyền.
 --   4. Xoá cột cũ: nguoi_dung.vai_tro, la_quan_tri, duoc_xep_lich, nhap_tc, duoc_nop_don; khoa_phong.duoc_phat_thong_bao;
 --      kiểu vai_tro. luu_nguoi_dung thôi ghi cột cũ; khoi_dong thôi trả cờ khoa.
 --   5. dm_quyen thêm cột nhom (xếp quyền theo chức năng trên màn hình), sửa tên hiển thị cho khớp việc.
@@ -61,7 +61,9 @@ begin
   if v_thieu is not null then raise exception 'Có hàm khác còn đọc cột cũ: %', v_thieu; end if;
   if (select count(*) from nguoi_dung where hoat_dong and auth_id is not null and ho_ten = 'Võ Minh Hoàng') <> 1
     then raise exception 'Không xác định đúng 1 tài khoản bs Võ Minh Hoàng. Dừng lại'; end if;
-  if (select count(*) from khoa_phong where ten in ('KHOA DƯỢC', 'PHÒNG KHTH')) <> 2 then raise exception 'Thiếu khoa Dược hoặc phòng KHTH'; end if;
+  if (select count(*) from nguoi_dung n join khoa_phong k on k.id = n.khoa_phong_id
+       where n.hoat_dong and n.auth_id is not null and k.ten = 'KHOA DƯỢC' and exists (select 1 from dm_chuc_danh c where c.ma = n.chuc_danh_ma and c.la_truong_bo_phan)) <> 1
+    then raise exception 'Không xác định đúng 1 trưởng khoa Dược. Dừng lại'; end if;
 end $k$;
 
 -- ===== Phần 1: sao lưu =====
@@ -260,14 +262,14 @@ insert into public.nguoi_dung_quyen(nguoi_dung_id, quyen_ma, duoc_cap, ghi_chu)
 select distinct q.nguoi, 'duyet_thong_bao', true, '3.0.0: cấp bù khi Quản trị thôi tự có quyền nghiệp vụ'
   from _nang_luc q where q.giai_doan = 'truoc' and q.ma = 'quan_tri' and q.gia_tri = 'true' and not co_quyen_cua(q.nguoi, 'toan_vien');
 
--- ICD: chỉ KHTH và Dược
+-- ICD: chỉ bs Hoàng (KHTH) và trưởng khoa Dược
 delete from public.chuc_danh_quyen where quyen_ma = 'gan_icd';
-update public.nguoi_dung_quyen set ket_thuc_luc = now(), ghi_chu = coalesce(ghi_chu || '; ', '') || '3.0.0: gán ICD chỉ KHTH và Dược'
+update public.nguoi_dung_quyen set ket_thuc_luc = now(), ghi_chu = coalesce(ghi_chu || '; ', '') || '3.0.0: gán ICD chỉ bs Hoàng và trưởng khoa Dược'
  where quyen_ma = 'gan_icd' and ket_thuc_luc is null;
 insert into public.nguoi_dung_quyen(nguoi_dung_id, quyen_ma, duoc_cap, ghi_chu)
-select n.id, 'gan_icd', true, '3.0.0: gán ICD chỉ phòng KHTH và khoa Dược (anh Linh chốt 30/12)'
+select n.id, 'gan_icd', true, '3.0.0: gán ICD chỉ bs Hoàng và trưởng khoa Dược (anh Linh chốt 30/12)'
   from nguoi_dung n left join khoa_phong k on k.id = n.khoa_phong_id
- where n.hoat_dong and n.auth_id is not null and (k.ten in ('KHOA DƯỢC', 'PHÒNG KHTH') or n.ho_ten = 'Võ Minh Hoàng');
+ where n.hoat_dong and n.auth_id is not null and (n.ho_ten = 'Võ Minh Hoàng' or (k.ten = 'KHOA DƯỢC' and exists (select 1 from dm_chuc_danh c where c.ma = n.chuc_danh_ma and c.la_truong_bo_phan)));
 
 -- Kiểm thử đêm: bỏ chỗ nhắc bảng sao lưu, hàm, cột đã xoá
 do $d$
@@ -314,10 +316,10 @@ begin
   if (select gia_tri from _nang_luc where giai_doan = 'truoc' and ma = 'nhan_tb_vat_tu')
      is distinct from (select gia_tri from _nang_luc where giai_doan = 'sau' and ma = 'nhan_tb_vat_tu')
     then raise exception 'Người nhận nhắc việc vật tư đổi'; end if;
-  -- Gán ICD: đúng người KHTH, Dược + bs Hoàng
+  -- Gán ICD: đúng bs Hoàng + trưởng khoa Dược
   select string_agg(n.ho_ten, ', ') into v_icd from nguoi_dung n left join khoa_phong k on k.id = n.khoa_phong_id
    where n.hoat_dong and n.auth_id is not null
-     and co_quyen_cua(n.id, 'gan_icd') <> (coalesce(k.ten in ('KHOA DƯỢC', 'PHÒNG KHTH'), false) or n.ho_ten = 'Võ Minh Hoàng');
+     and co_quyen_cua(n.id, 'gan_icd') <> (n.ho_ten = 'Võ Minh Hoàng' or (coalesce(k.ten = 'KHOA DƯỢC', false) and exists (select 1 from dm_chuc_danh c where c.ma = n.chuc_danh_ma and c.la_truong_bo_phan)));
   if v_icd is not null then raise exception 'Gán ICD sai người: %', v_icd; end if;
   -- Không còn quyền ngầm, cột cũ
   if exists (select 1 from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'public'
@@ -358,8 +360,8 @@ end $k$;
 -- delete from public.chuc_danh_quyen;
 -- insert into public.chuc_danh_quyen(chuc_danh_ma, quyen_ma) select split_part(ten, '|', 1), split_part(ten, '|', 2) from public.sao_luu_300 where loai = 'chuc_danh_quyen';
 -- delete from public.nguoi_dung_quyen where id > (select noi_dung::bigint from public.sao_luu_300 where loai = 'nguoi_dung_quyen' and ten = 'max_id');
--- update public.nguoi_dung_quyen set ket_thuc_luc = null, ghi_chu = nullif(replace(replace(ghi_chu, '; 3.0.0: gán ICD chỉ KHTH và Dược', ''), '3.0.0: gán ICD chỉ KHTH và Dược', ''), '')
---   where quyen_ma = 'gan_icd' and ghi_chu like '%3.0.0: gán ICD chỉ KHTH và Dược';
+-- update public.nguoi_dung_quyen set ket_thuc_luc = null, ghi_chu = nullif(replace(replace(ghi_chu, '; 3.0.0: gán ICD chỉ bs Hoàng và trưởng khoa Dược', ''), '3.0.0: gán ICD chỉ bs Hoàng và trưởng khoa Dược', ''), '')
+--   where quyen_ma = 'gan_icd' and ghi_chu like '%3.0.0: gán ICD chỉ bs Hoàng và trưởng khoa Dược';
 -- delete from public.dm_quyen where ma = 'duyet_thong_bao';
 -- update public.dm_quyen q set ten = x.j->>'ten', mo_ta = x.j->>'mo_ta' from (select jsonb_array_elements(noi_dung::jsonb) j from public.sao_luu_300 where loai = 'dm_quyen') x where x.j->>'ma' = q.ma;
 -- drop table public.sao_luu_300;
