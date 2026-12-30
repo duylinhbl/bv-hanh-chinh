@@ -8,7 +8,11 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - **In theo thẻ đang mở:** Chấm công in bảng chấm công như cũ; Làm thêm giờ in bảng chấm công làm thêm giờ; Xét ABC in bảng chấm điểm thi đua. Bản in dựng từ đúng trang Excel (src/cham_cong/giao_dien_in.js), khổ A4 ngang, tiêu đề cấp bệnh viện: dòng đầu BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG, dòng dưới khoa/phòng.
 - **Bảng ABC (in, Excel):** căn cứ "Quyết định số 813/QĐ-CSDT ngày 04/12/2025 của Tổng Giám đốc Công ty" (thay QĐ 440). Bảng làm thêm giờ của phòng ghi TRƯỞNG PHÒNG.
 
-**Máy chủ:** không có. Đẩy app (main). Quay lại: main về acfedef.
+**Ngày lễ không nhập trùng.** Anh Linh 30/12: "validate ngày lễ trong năm nhé, ai nhập rồi nhập lại báo trùng, cho tui với thảo coi với để biết đường mà nhập".
+- **Nhập trùng:** ngày đã có trong danh mục thì báo "Ngày lễ đã có", không ghi đè tên cũ (trước đây lưu đè). Muốn đổi tên thì xóa rồi thêm lại. Chặn ở màn và máy chủ (3.0.2_ngay_le_trung.sql).
+- **Danh sách ngày lễ năm:** mỗi ngày ghi thêm người nhập và lúc nhập. Người thấy danh sách vẫn như cũ: người có quyền Ngày lễ (anh Linh, Thảo, Thu Hiền) và chấm công toàn viện.
+
+**Máy chủ:** `bash tools/len_302.sh` (sao lưu CSDL, chạy thử ROLLBACK, chạy thật, kiem_thu, ra_quyen, đối chiếu T12/T1); đẩy app (main). Quay lại: `bash tools/ve_302.sh` + main về acfedef.
 
 ## 3.0.1 (30/12/2026)
 

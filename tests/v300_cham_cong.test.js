@@ -71,6 +71,11 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
     'ô gộp: đủ cột mỗi dòng');
   kiem(/C\.the === 'lt' \? inTrang\(NV\.trangLamThem\(C\.S\)\) : C\.the === 'abc' \? inTrang\(NV\.trangAbc\(C\.S\)\) : inBang\(C\.S\)/.test(g)
     && !/\bdocument\.|window\.|\.rpc\(/.test(doc('src/cham_cong/giao_dien_in.js')), 'nút In theo thẻ; bản in chỉ dựng chữ, không đụng màn hình, máy chủ');
+  // 3.0.2: ngày lễ đã nhập thì báo trùng (màn và máy chủ); danh sách có người nhập, lúc nhập.
+  let trung = ''; try { NV.luuNgayLe('2027-01-01', 'Tết Dương lịch', [{ ngay: '2027-01-01', ten: 'Tết' }]); } catch (e) { trung = e.message; }
+  const nl = doc('supabase/sql/3.0.2_ngay_le_trung.sql');
+  kiem(trung === 'Ngày lễ đã có' && /raise exception 'Ngày lễ đã có'/.test(nl) && /'nguoi', n\.ho_ten, 'luc', l\.tao_luc/.test(nl) && /NV\.luuNgayLe\(ng, t, le\.ds\)/.test(g) && /x\.nguoi/.test(g),
+    'ngày lễ nhập trùng: báo "Ngày lễ đã có", không ghi đè; danh sách ghi người nhập');
   kiem(!/Bệnh viện Đa khoa/.test(doc('src/khung/giao_dien.js') + doc('supabase/functions/soan-mau/index.ts')) && /Bệnh viện đa khoa Cao su Dầu Tiếng/.test(doc('src/khung/giao_dien.js')), '3.0.1 viết "Bệnh viện đa khoa"');
   kiem(/In \/ lưu PDF/.test(g) && /size:A4 landscape/.test(g) && /BẢNG CHẤM CÔNG/.test(g) && /TRƯỞNG KHOA/.test(g) && /NGƯỜI LẬP BẢNG/.test(g), 'bản in PDF theo mẫu giấy: tiêu đề, cột ngày, chữ ký');
   kiem(/Nhật ký sửa/.test(g) && /Ô lệch toàn viện/.test(g) && /Ô lệch lịch trực \(/.test(g), 'nút nhật ký sửa ô, danh sách ô lệch của khoa và toàn viện');

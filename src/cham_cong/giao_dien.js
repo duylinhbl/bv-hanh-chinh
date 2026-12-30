@@ -168,7 +168,7 @@ async function veDanhMuc() {
   if (!conMoi(l) || C.the !== 'dm') return;
   const so = v => `<input inputmode="decimal" style="width:54px" value="${NV.so(v)}"`;
   nd.innerHTML = `${le ? `<div class="card"><h3>Ngày lễ năm ${nam}</h3>
-      ${le.ds.map(x => `<div class="row" style="justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)"><span><b>${dm(x.ngay)}/${nam}</b> ${esc(x.ten)}</span>${le.quyen ? `<button class="dng" data-xle="${x.ngay}">${ic('xoa', 'Xóa')}</button>` : ''}</div>`).join('') || '<p class="mut">Chưa có ngày lễ.</p>'}
+      ${le.ds.map(x => `<div class="row" style="justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)"><span><b>${dm(x.ngay)}/${nam}</b> ${esc(x.ten)}${x.nguoi || x.luc ? `<br><small class="mut">${esc(x.nguoi || '')}${x.luc ? ' · ' + ngayGio(x.luc) : ''}</small>` : ''}</span>${le.quyen ? `<button class="dng" data-xle="${x.ngay}">${ic('xoa', 'Xóa')}</button>` : ''}</div>`).join('') || '<p class="mut">Chưa có ngày lễ.</p>'}
       ${le.quyen ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><input type="date" id="ccleng"><input id="cclet" placeholder="Tên ngày lễ" maxlength="80"><button id="cclel">${ic('them', 'Thêm')}</button></div>` : ''}</div>` : ''}
     ${q.toan_vien ? `<div class="card"><h3>Nhóm chấm công: ${esc(S.khoa.ten)}</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Họ tên</th><th>Nhóm</th><th>Chấm theo giờ</th><th></th></tr></thead><tbody>
       ${S.nguoi.map(n => `<tr><td class="cn">${esc(n.ho_ten)}</td><td><select data-nh="${n.id}">${S.dm.nhom.map(x => `<option value="${x.ma}"${x.ma === n.nhom_cong ? ' selected' : ''}>${esc(x.ten)}</option>`).join('')}</select></td>
@@ -190,7 +190,7 @@ async function veDanhMuc() {
     if (!await hop('Xóa ngày lễ ' + dm(b.dataset.xle) + '?', [], [['Quay lại', 'sec', false], ['Xóa', 'dng', true]])) return;
     chay(b, () => NV.xoaNgayLe(b.dataset.xle), () => napLai(false));
   });
-  if ($('#cclel')) $('#cclel').onclick = e => { const ng = $('#ccleng').value, t = $('#cclet').value; chay(e.currentTarget, () => NV.luuNgayLe(ng, t), () => napLai(false)); };
+  if ($('#cclel')) $('#cclel').onclick = e => { const ng = $('#ccleng').value, t = $('#cclet').value; chay(e.currentTarget, () => NV.luuNgayLe(ng, t, le.ds), () => napLai(false)); };
   $$('[data-ln]').forEach(b => b.onclick = () => { const id = b.dataset.ln, nh = $(`[data-nh="${id}"]`).value, tg = $(`[data-tg="${id}"]`).checked; chay(b, () => NV.luuNguoi(nguoiId(id), nh, tg), () => napLai(false)); });
   if ($('#ccdmr')) $('#ccdmr').onclick = e => {
     const ds = [...$$('[data-khr]')].filter(i => i.checked).map(i => i.dataset.khr);
@@ -238,13 +238,14 @@ async function xuatToanVien(e) {
 
 // ---------- Nhật ký sửa ô, ô lệch toàn viện (3.0.0) ----------
 const gio = s => { const d = new Date(s); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const ngayGio = s => { const d = new Date(s), p = v => String(v).padStart(2, '0'); return `${dm(`${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`)} ${gio(s)}`; };
 async function veNhatKy() {
   const l = A().luot(); $('#cco').innerHTML = '<div class="card">Đang tải…</div>';
   try {
     const ds = await NV.nhatKy(C.S); if (!conMoi(l)) return;
     $('#cco').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Nhật ký sửa ô</h3><button class="sec" id="ccod">Đóng</button></div>
       ${ds.length ? ds.map(x => `<div style="padding:4px 0;border-top:1px solid var(--line)"><b>${esc(x.ten)}</b> · ${dm(x.ngay)}: ${esc(x.cu)} → ${esc(x.moi)}
-        <br><small class="mut">${esc(x.nguoiSua)} · ${dm(x.luc.slice(0, 10))} ${gio(x.luc)}</small></div>`).join('') : '<p class="mut">Chưa có lần sửa nào.</p>'}</div>`;
+        <br><small class="mut">${esc(x.nguoiSua)} · ${ngayGio(x.luc)}</small></div>`).join('') : '<p class="mut">Chưa có lần sửa nào.</p>'}</div>`;
     $('#ccod').onclick = () => { $('#cco').innerHTML = ''; };
   } catch (e) { if (conMoi(l)) { $('#cco').innerHTML = ''; toast(e.message); } }
 }

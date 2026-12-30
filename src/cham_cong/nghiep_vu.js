@@ -183,9 +183,11 @@ export const lechToanVien = thang => DL.lechToanVien(dauThang(thang));
 export const moLai = S => DL.moLai(S.bang.id);
 export const luuNguoi = (nguoi, nhom, theoGio) => DL.luuNguoi(nguoi.id, nhom, !!theoGio);
 export const dsNgayLe = nam => DL.dsNgayLe(nam);
-export function luuNgayLe(ngay, ten) {
+// 3.0.2 (anh Linh 30/12): ngày đã nhập thì báo trùng, không ghi đè; máy chủ chặn cùng câu (ngay_le_luu).
+export function luuNgayLe(ngay, ten, daCo = []) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(ngay || '')) throw new Error('Chưa chọn ngày');
   if (!(ten || '').trim()) throw new Error('Chưa nhập tên ngày lễ');
+  if (daCo.some(x => x.ngay === ngay)) throw new Error('Ngày lễ đã có');
   return DL.luuNgayLe(ngay, ten.trim(), false);
 }
 export const xoaNgayLe = ngay => DL.luuNgayLe(ngay, null, true);
