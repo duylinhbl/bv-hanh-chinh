@@ -419,7 +419,7 @@
     });
     r.push(dc, dong());
     const ky = dong();
-    ky[1] = { v: "TRƯỞNG KHOA", s: 9 };
+    ky[1] = { v: S.khoa.loai === "khoa" ? "TRƯỞNG KHOA" : "TRƯỞNG PHÒNG", s: 9 };
     ky[cTong] = { v: "LẬP BẢNG", s: 9 };
     r.push(ky);
     const cols = [5, 26, ...S.ngay.map(() => 4.6), 8, 7, 6, 6, 6, 5, 4, 4, 4, 4];
@@ -482,13 +482,13 @@
       r.push(d);
       merges.push(`A${r.length}:${tenCot(w - 1)}${r.length}`);
     };
-    [["BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG", 4], [(S.khoa.ten_vb || S.khoa.ten).toUpperCase(), 4]].forEach(([v, s]) => {
+    [[TEN_BV, 4], [(S.khoa.ten_vb || S.khoa.ten).toUpperCase(), 4]].forEach(([v, s]) => {
       const d = dong();
       d[0] = o(v, s);
       r.push(d);
     });
     tieu(`BẢNG CHẤM ĐIỂM THI ĐUA VÀ XẾP HẠNG A, B, C, K THÁNG ${p2(t.getMonth() + 1)} NĂM ${t.getFullYear()}`, 6);
-    tieu("(Căn cứ Quyết định số 440/QĐ-CSDT ngày 04/10/2023 của Tổng Giám đốc Công ty)", 7);
+    tieu("(Căn cứ Quyết định số 813/QĐ-CSDT ngày 04/12/2025 của Tổng Giám đốc Công ty)", 7);
     const nhom = [[7, "I/", "Đối với Người lao động làm việc từ 6-7 ngày trong tuần"], [5, "II/", "Đối với Người lao động làm việc từ 5 ngày trong tuần"]];
     nhom.forEach(([sn, so_, ten]) => {
       const ds = S.nguoi.filter((n) => (S.nhomMa[n.nhom_cong] || { so_ngay_tuan: 7 }).so_ngay_tuan === sn);
@@ -716,6 +716,67 @@
     return out;
   }
 
+  // src/cham_cong/giao_dien_in.js
+  var CSS = {
+    1: "b k g",
+    2: "k g",
+    3: "k",
+    4: "b",
+    5: "k g n",
+    6: "b g to",
+    7: "i g",
+    8: "b k g n",
+    9: "b g ky"
+  };
+  var escH = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  var soCot = (chu) => [...chu].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
+  var oTen = (ten) => {
+    const m = /^([A-Z]+)(\d+)$/.exec(ten);
+    return [+m[2] - 1, soCot(m[1])];
+  };
+  var so2 = (v) => typeof v === "number" ? String(Math.round(v * 10) / 10).replace(".", ",") : v;
+  function bangHtml(trang) {
+    const gop = /* @__PURE__ */ new Map(), che = /* @__PURE__ */ new Set();
+    trang.merges.forEach((m) => {
+      const [a, b] = m.split(":").map(oTen);
+      gop.set(a[0] + "|" + a[1], [b[0] - a[0] + 1, b[1] - a[1] + 1]);
+      for (let r = a[0]; r <= b[0]; r++) for (let c = a[1]; c <= b[1]; c++) if (r !== a[0] || c !== a[1]) che.add(r + "|" + c);
+    });
+    const w = trang.cols.length, tong = trang.cols.reduce((x, y) => x + y, 0);
+    const cot = trang.cols.map((x) => `<col style="width:${(x * 100 / tong).toFixed(2)}%">`).join("");
+    const dong = trang.rows.map((row, r) => {
+      let html = "";
+      for (let c = 0; c < w; c++) {
+        if (che.has(r + "|" + c)) continue;
+        const o = row[c], g = gop.get(r + "|" + c);
+        let cs = g ? g[1] : 1, rs = g ? g[0] : 1;
+        if (!g && o && o.s === 4) {
+          while (c + cs < w && !row[c + cs] && !che.has(r + "|" + (c + cs))) cs++;
+        }
+        const lop = o ? CSS[o.s] || "" : "";
+        html += `<td${cs > 1 ? ` colspan="${cs}"` : ""}${rs > 1 ? ` rowspan="${rs}"` : ""}${lop ? ` class="${lop}"` : ""}>${o ? escH(so2(o.v)) : ""}</td>`;
+        c += cs - 1;
+      }
+      return `<tr>${html}</tr>`;
+    }).join("");
+    return `<table><colgroup>${cot}</colgroup>${dong}</table>`;
+  }
+  function tachDau(trang) {
+    let k = 0;
+    while (k < trang.rows.length && trang.rows[k].every((o, c) => c === 0 ? o && o.s === 4 : !o)) k++;
+    const doi = (m) => m.replace(/\d+/g, (d) => +d - k);
+    return { dau: trang.rows.slice(0, k).map((r) => r[0].v), than: Object.assign({}, trang, { rows: trang.rows.slice(k), merges: trang.merges.map(doi) }) };
+  }
+  function trangHtml(trang, tieuDe) {
+    const { dau, than } = tachDau(trang);
+    return `<!doctype html><meta charset="utf-8"><title>${escH(tieuDe)}</title><style>
+  @page{size:A4 landscape;margin:8mm}body{font:11px 'Times New Roman',serif;color:#000;margin:0}
+  table{border-collapse:collapse;width:100%;table-layout:fixed}td{padding:2px 2px;font-size:10px;vertical-align:middle;overflow-wrap:anywhere}
+  td.k{border:1px solid #000}td.g{text-align:center}td.b{font-weight:bold}td.i{font-style:italic}td.to{font-size:14px;padding:4px 0}
+  td.n{background:#e6e6e6;-webkit-print-color-adjust:exact;print-color-adjust:exact}td.ky{height:70px;vertical-align:top;white-space:nowrap;overflow:visible}
+  .dv{font-weight:bold;text-align:center;display:inline-block;margin-bottom:4px}</style>${dau.length ? `<div class="dv">${dau.map(escH).join("<br>")}</div>` : ""}${bangHtml(than)}<script>setTimeout(()=>print(),300)<\/script>`;
+  }
+
   // src/chung/khung.js
   var B = () => window.BVAPP;
   var $ = (s) => document.querySelector(s);
@@ -813,7 +874,7 @@
     if ($("#ccxn")) $("#ccxn").onclick = xacNhan3;
     if ($("#ccml")) $("#ccml").onclick = moLai3;
     $("#ccx").onclick = () => taiExcel([C.S], tenTep(C.S, false));
-    $("#ccin").onclick = () => inBang(C.S);
+    $("#ccin").onclick = () => C.the === "lt" ? inTrang(trangLamThem(C.S)) : C.the === "abc" ? inTrang(trangAbc(C.S)) : inBang(C.S);
     $("#ccnk").onclick = veNhatKy;
     if ($("#cclt")) $("#cclt").onclick = veLechToanVien;
     if ($("#ccxt")) $("#ccxt").onclick = xuatToanVien;
@@ -987,7 +1048,7 @@
       }
     }
     if (!conMoi(l) || C.the !== "dm") return;
-    const so2 = (v) => `<input inputmode="decimal" style="width:54px" value="${so(v)}"`;
+    const so3 = (v) => `<input inputmode="decimal" style="width:54px" value="${so(v)}"`;
     nd.innerHTML = `${le ? `<div class="card"><h3>Ngày lễ năm ${nam}</h3>
       ${le.ds.map((x) => `<div class="row" style="justify-content:space-between;padding:5px 0;border-top:1px solid var(--line)"><span><b>${dm(x.ngay)}/${nam}</b> ${esc(x.ten)}</span>${le.quyen ? `<button class="dng" data-xle="${x.ngay}">${ic("xoa", "Xóa")}</button>` : ""}</div>`).join("") || '<p class="mut">Chưa có ngày lễ.</p>'}
       ${le.quyen ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><input type="date" id="ccleng"><input id="cclet" placeholder="Tên ngày lễ" maxlength="80"><button id="cclel">${ic("them", "Thêm")}</button></div>` : ""}</div>` : ""}
@@ -998,12 +1059,12 @@
       ${kyHieuRiengChon(S).map((k) => `<label><input type="checkbox" data-khr="${esc(k.ma)}"${coRieng(S, k.ma) ? " checked" : ""}> <b>${esc(k.ma)}</b> ${esc(k.ten)}</label>`).join("")}</div>
       <button class="sec" id="ccdmr" style="margin-top:8px">${ic("luu", "Lưu ký hiệu")}</button></div>` : ""}
     <div class="card"><h3>Ký hiệu và số công</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Ký hiệu</th><th>Ngày thường</th><th>Thứ 7</th><th>Chủ nhật</th><th>Lễ</th><th>Lăn bánh</th></tr></thead><tbody>
-      ${S.dm.ky_hieu.map((k) => `<tr data-dmk="${esc(k.ma)}"><td class="cn"><b>${esc(k.ma)}</b> ${esc(k.ten)}</td>${["cong_thuong", "cong_t7", "cong_cn", "cong_le", "cong_lan_banh"].map((c) => `<td>${so2(k[c])} data-c="${c}"></td>`).join("")}</tr>`).join("")}
+      ${S.dm.ky_hieu.map((k) => `<tr data-dmk="${esc(k.ma)}"><td class="cn"><b>${esc(k.ma)}</b> ${esc(k.ten)}</td>${["cong_thuong", "cong_t7", "cong_cn", "cong_le", "cong_lan_banh"].map((c) => `<td>${so3(k[c])} data-c="${c}"></td>`).join("")}</tr>`).join("")}
       </tbody></table></div><button class="sec" id="ccdmk" style="margin-top:8px">${ic("luu", "Lưu số công")}</button></div>
     <div class="card"><h3>Ngưỡng xếp hạng ABC</h3><div class="cct"><table class="ccb"><thead><tr><th class="cn">Hạng</th><th>5 ngày/tuần</th><th>6–7 ngày/tuần</th></tr></thead><tbody>
       ${["A", "B", "C", "KK"].map((h) => `<tr><td class="cn"><b>${h}</b> từ</td>${[5, 7].map((s) => {
       const x = S.dm.hang.find((y) => y.hang === h && y.so_ngay_tuan === s);
-      return `<td>${x ? `${so2(x.diem_tu)} data-hg="${s}|${h}">` : ""}</td>`;
+      return `<td>${x ? `${so3(x.diem_tu)} data-hg="${s}|${h}">` : ""}</td>`;
     }).join("")}</tr>`).join("")}
       </tbody></table></div><button class="sec" id="ccdmh" style="margin-top:8px">${ic("luu", "Lưu ngưỡng")}</button></div>
     <div class="card"><h3>Tham số</h3>${S.dm.tham_so_ds.map((t) => `<div class="row" style="justify-content:space-between;padding:4px 0;border-top:1px solid var(--line)"><span>${esc(t.ten)}</span><input inputmode="decimal" style="width:96px" value="${so(t.gia_tri)}" data-ts="${t.ma}"></div>`).join("")}
@@ -1150,11 +1211,17 @@
       }
     }
   }
+  function inTrang(trang) {
+    const w = window.open("", "_blank");
+    if (!w) return toast("Trình duyệt chặn cửa sổ in");
+    w.document.write(trangHtml(trang, `${trang.ten} ${tenThang(C.S.bang.thang)}`));
+    w.document.close();
+  }
   function inBang(S) {
     const D = duLieuIn(S, (app().me || {}).ho_ten), w = window.open("", "_blank");
     if (!w) return toast("Trình duyệt chặn cửa sổ in");
     const nn = (x, v) => `<td${x.nghi ? ' class="n"' : ""}>${esc(v)}</td>`;
-    const truc = (so2, ky) => `${so2}${ky ? `<br><small>${esc(ky)}</small>` : ""}`;
+    const truc = (so3, ky) => `${so3}${ky ? `<br><small>${esc(ky)}</small>` : ""}`;
     const hang = (h) => D.xemHang ? ["A", "B", "C", "KK"].map((x) => `<td>${h === x ? "x" : ""}</td>`).join("") : "";
     w.document.write(`<!doctype html><meta charset="utf-8"><title>Bảng chấm công ${esc(D.khoa)} ${D.thang}-${D.nam}</title><style>
   @page{size:A4 landscape;margin:8mm}body{font:11px 'Times New Roman',serif;color:#000}table{border-collapse:collapse;width:100%}

@@ -57,6 +57,20 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
   const g = doc('src/cham_cong/giao_dien.js');
   kiem(D.benhVien === 'BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG' && !/CÔNG TY TNHH/.test(g + doc('src/cham_cong/nghiep_vu.js')) && /\$\{esc\(D\.benhVien\)\}<br>\$\{esc\(D\.khoa\)\}/.test(g),
     '3.0.1 tiêu đề bảng công cấp bệnh viện: dòng đầu tên bệnh viện, dòng dưới khoa/phòng (bản in, Excel)');
+  // 3.0.1: bản in làm thêm giờ, ABC dựng từ đúng trang Excel; nút In theo thẻ đang mở.
+  const BI = await import(path.join(R, 'src/cham_cong/giao_dien_in.js'));
+  const S2 = Object.assign({}, S, { lt: { 'c|2026-12-10': 4 }, dm: Object.assign({}, S.dm, { hang: [{ hang: 'A', diem_tu: 93, so_ngay_tuan: 7 }, { hang: 'B', diem_tu: 89, so_ngay_tuan: 7 }] }),
+    nhomMa: { truc_24: { so_ngay_tuan: 7 } }, quyen: { cham: true, xem_abc: true } });
+  const tl = NV.trangLamThem(S2), ta = NV.trangAbc(S2), hl = BI.trangHtml(tl, 'x'), ha = BI.bangHtml(ta);
+  kiem(/<div class="dv">BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG<br>KHOA NHI<\/div>/.test(hl) && /<div class="dv">BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG<br>KHOA NHI<\/div>/.test(BI.trangHtml(ta, 'x')) && /BẢNG CHẤM CÔNG LÀM THÊM GIỜ/.test(hl)
+    && /Tô Văn Châu/.test(hl) && /TRƯỞNG KHOA/.test(hl) && /size:A4 landscape/.test(hl), 'in làm thêm giờ: tiêu đề cấp bệnh viện, khoa, người có giờ, chữ ký');
+  kiem(/BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG/.test(ha) && /813\/QĐ-CSDT ngày 04\/12\/2025/.test(ha) && !/440\/QĐ/.test(ha + doc('src/cham_cong/nghiep_vu.js'))
+    && /rowspan="2"[^>]*>TT</.test(ha) && /Tô Văn Châu/.test(ha), 'in ABC: căn cứ QĐ 813, ô gộp như Excel');
+  const soO = h => (h.match(/<tr>(.*?)<\/tr>/g) || []).map(r => (r.match(/<td[^>]*>/g) || []).reduce((n, td) => n + +((/colspan="(\d+)"/.exec(td) || [0, 1])[1]), 0));
+  kiem(soO(BI.bangHtml({ rows: [[{ v: 'a', s: 1 }, null, { v: 'b', s: 2 }], [{ v: 'c', s: 2 }, { v: 'd', s: 2 }, { v: 'e', s: 2 }]], merges: ['A1:B1'], cols: [1, 1, 1] })).join() === '3,3',
+    'ô gộp: đủ cột mỗi dòng');
+  kiem(/C\.the === 'lt' \? inTrang\(NV\.trangLamThem\(C\.S\)\) : C\.the === 'abc' \? inTrang\(NV\.trangAbc\(C\.S\)\) : inBang\(C\.S\)/.test(g)
+    && !/\bdocument\.|window\.|\.rpc\(/.test(doc('src/cham_cong/giao_dien_in.js')), 'nút In theo thẻ; bản in chỉ dựng chữ, không đụng màn hình, máy chủ');
   kiem(!/Bệnh viện Đa khoa/.test(doc('src/khung/giao_dien.js') + doc('supabase/functions/soan-mau/index.ts')) && /Bệnh viện đa khoa Cao su Dầu Tiếng/.test(doc('src/khung/giao_dien.js')), '3.0.1 viết "Bệnh viện đa khoa"');
   kiem(/In \/ lưu PDF/.test(g) && /size:A4 landscape/.test(g) && /BẢNG CHẤM CÔNG/.test(g) && /TRƯỞNG KHOA/.test(g) && /NGƯỜI LẬP BẢNG/.test(g), 'bản in PDF theo mẫu giấy: tiêu đề, cột ngày, chữ ký');
   kiem(/Nhật ký sửa/.test(g) && /Ô lệch toàn viện/.test(g) && /Ô lệch lịch trực \(/.test(g), 'nút nhật ký sửa ô, danh sách ô lệch của khoa và toàn viện');

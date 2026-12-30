@@ -233,7 +233,7 @@ export function trangChamCong(S) {
   S.ngay.forEach((x, j) => { dc[COT_NGAY + j] = { v: c.ngay[x.ngay] || '', s: 1 }; });
   [c.cong, c.gio || '', c.p24 || '', c.p12 || '', c.nv || '', c.p || '', '', '', '', ''].forEach((v, k) => { dc[cTong + k] = { v, s: 1 }; });
   r.push(dc, dong());
-  const ky = dong(); ky[1] = { v: 'TRƯỞNG KHOA', s: 9 }; ky[cTong] = { v: 'LẬP BẢNG', s: 9 }; r.push(ky);
+  const ky = dong(); ky[1] = { v: S.khoa.loai === 'khoa' ? 'TRƯỞNG KHOA' : 'TRƯỞNG PHÒNG', s: 9 }; ky[cTong] = { v: 'LẬP BẢNG', s: 9 }; r.push(ky);
   const cols = [5, 26, ...S.ngay.map(() => 4.6), 8, 7, 6, 6, 6, 5, 4, 4, 4, 4];
   return { ten: S.khoa.ten, rows: r, merges, cols };
 }
@@ -265,9 +265,9 @@ export function trangAbc(S) {
   const w = 22, r = [], merges = [], dong = () => Array.from({ length: w }, () => null), t = pd(S.bang.thang), ts = S.ts;
   const o = (v, s = 2) => ({ v, s });
   const tieu = (v, s) => { const d = dong(); d[0] = o(v, s); r.push(d); merges.push(`A${r.length}:${tenCot(w - 1)}${r.length}`); };
-  [['BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG', 4], [(S.khoa.ten_vb || S.khoa.ten).toUpperCase(), 4]].forEach(([v, s]) => { const d = dong(); d[0] = o(v, s); r.push(d); });
+  [[TEN_BV, 4], [(S.khoa.ten_vb || S.khoa.ten).toUpperCase(), 4]].forEach(([v, s]) => { const d = dong(); d[0] = o(v, s); r.push(d); });
   tieu(`BẢNG CHẤM ĐIỂM THI ĐUA VÀ XẾP HẠNG A, B, C, K THÁNG ${p2(t.getMonth() + 1)} NĂM ${t.getFullYear()}`, 6);
-  tieu('(Căn cứ Quyết định số 440/QĐ-CSDT ngày 04/10/2023 của Tổng Giám đốc Công ty)', 7);
+  tieu('(Căn cứ Quyết định số 813/QĐ-CSDT ngày 04/12/2025 của Tổng Giám đốc Công ty)', 7);
   const nhom = [[7, 'I/', 'Đối với Người lao động làm việc từ 6-7 ngày trong tuần'], [5, 'II/', 'Đối với Người lao động làm việc từ 5 ngày trong tuần']];
   nhom.forEach(([sn, so_, ten]) => {
     const ds = S.nguoi.filter(n => (S.nhomMa[n.nhom_cong] || { so_ngay_tuan: 7 }).so_ngay_tuan === sn);

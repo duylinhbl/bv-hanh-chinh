@@ -13,7 +13,12 @@ for (const [m, out] of MAN) {
   const g = doc(`src/${m}/giao_dien.js`), n = doc(`src/${m}/nghiep_vu.js`), d = doc(`src/${m}/du_lieu.js`);
   const imp = t => [...t.matchAll(/from '([^']+)'/g)].map(x => x[1]);
   kiem(!goiMay.test(boChu(g)) && !/mayChu|hangDoi|\.sb\b/.test(boChu(g)), 'giao diện không gọi máy chủ trực tiếp');
-  kiem(imp(g).every(x => /nghiep_vu|chung\/(khung|ngay|ung_dung|xem_pdf)\.js/.test(x)), 'giao diện chỉ dùng nghiệp vụ + khung + ngày + dịch vụ app (' + imp(g).join(', ') + ')');
+  kiem(imp(g).every(x => /nghiep_vu|chung\/(khung|ngay|ung_dung|xem_pdf)\.js|^\.\/giao_dien_[a-z_]+\.js$/.test(x)), 'giao diện chỉ dùng nghiệp vụ + khung + ngày + dịch vụ app (+ tệp giao diện con cùng màn) (' + imp(g).join(', ') + ')');
+  // 3.0.1: giao diện tách theo việc (vd giao_dien_in.js dựng bản in); tệp con không gọi máy chủ, không dùng lớp dữ liệu.
+  for (const f of fs.readdirSync(path.join(R, 'src', m)).filter(f => /^giao_dien_[a-z_]+\.js$/.test(f))) {
+    const c = doc(`src/${m}/${f}`);
+    kiem(!goiMay.test(boChu(c)) && !/mayChu|hangDoi|\.sb\b/.test(boChu(c)) && imp(c).every(x => /nghiep_vu|chung\/(khung|ngay)\.js/.test(x)), `${f}: chỉ là giao diện (không gọi máy chủ, không dùng lớp dữ liệu)`);
+  }
   kiem(!/\bdocument\b|\bwindow\b|innerHTML|\$\(/.test(boChu(n)) && !goiMay.test(boChu(n)), 'nghiệp vụ không đụng màn hình, không gọi máy chủ');
   kiem(imp(n).every(x => /du_lieu|chung\/(ngay|phien)\.js|^\.\/nghiep_vu_[a-z_]+\.js$/.test(x)), 'nghiệp vụ chỉ dùng lớp dữ liệu + ngày + phiên (+ tệp nghiệp vụ con cùng màn)');
   // 2.21.0: nghiệp vụ tách theo việc (vd nghiep_vu_ky_hieu.js); tệp con cũng chỉ là lớp nghiệp vụ.

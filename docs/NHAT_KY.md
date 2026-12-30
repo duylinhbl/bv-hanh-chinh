@@ -2,7 +2,15 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 3.0.1 (30/12/2026, chưa lên)
+## 3.0.2 (30/12/2026)
+
+**In bảng làm thêm giờ và bảng ABC.** Anh Linh 30/12: "còn bảng làm thêm và ABC đâu cưng?"; "sao ko in đc hả?". Nút "In / lưu PDF" trước đây ở thẻ nào cũng in bảng chấm công.
+- **In theo thẻ đang mở:** Chấm công in bảng chấm công như cũ; Làm thêm giờ in bảng chấm công làm thêm giờ; Xét ABC in bảng chấm điểm thi đua. Bản in dựng từ đúng trang Excel (src/cham_cong/giao_dien_in.js), khổ A4 ngang, tiêu đề cấp bệnh viện: dòng đầu BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG, dòng dưới khoa/phòng.
+- **Bảng ABC (in, Excel):** căn cứ "Quyết định số 813/QĐ-CSDT ngày 04/12/2025 của Tổng Giám đốc Công ty" (thay QĐ 440). Bảng làm thêm giờ của phòng ghi TRƯỞNG PHÒNG.
+
+**Máy chủ:** không có. Đẩy app (main). Quay lại: main về acfedef.
+
+## 3.0.1 (30/12/2026)
 
 **Tiêu đề bảng công và tên bệnh viện.** Anh Linh 30/12: "Tiêu đề theo quy định nhé, bảng công theo cấp bv, nên trên tiêu đề dòng đầu là bệnh viện đa khoa cao su dầu tiếng, dưới là tên khoa phòng"; "Chữ đa khoa viết như này, ko phải Đa khoa".
 - **Bảng công (bản in PDF, Excel chấm công, Excel làm thêm giờ):** bỏ dòng tên công ty; dòng đầu BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG, dòng dưới tên khoa/phòng.

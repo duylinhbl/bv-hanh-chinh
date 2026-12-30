@@ -1,6 +1,7 @@
 // LỚP GIAO DIỆN — Chấm công (2.16.0). Chỉ vẽ và bắt thao tác; mọi luật, số công, dữ liệu đi qua nghiep_vu.js.
 import * as NV from './nghiep_vu.js';
 import * as KH from './nghiep_vu_ky_hieu.js';
+import { trangHtml } from './giao_dien_in.js';
 import { $, $$, esc, toast, hop, khung, baoLoi } from '../chung/khung.js';
 import { homNay, dm, TH, pd } from '../chung/ngay.js';
 import { app as A } from '../chung/ung_dung.js';
@@ -61,7 +62,7 @@ function veMan() {
   if ($('#ccxn')) $('#ccxn').onclick = xacNhan;
   if ($('#ccml')) $('#ccml').onclick = moLai;
   $('#ccx').onclick = () => taiExcel([C.S], NV.tenTep(C.S, false));
-  $('#ccin').onclick = () => inBang(C.S);
+  $('#ccin').onclick = () => C.the === 'lt' ? inTrang(NV.trangLamThem(C.S)) : C.the === 'abc' ? inTrang(NV.trangAbc(C.S)) : inBang(C.S);
   $('#ccnk').onclick = veNhatKy;
   if ($('#cclt')) $('#cclt').onclick = veLechToanVien;
   if ($('#ccxt')) $('#ccxt').onclick = xuatToanVien;
@@ -258,6 +259,11 @@ async function veLechToanVien() {
 }
 
 // ---------- In / lưu PDF theo mẫu giấy (3.0.0) ----------
+// 3.0.1: thẻ Làm thêm giờ, Xét ABC in đúng trang Excel của thẻ đó (giao_dien_in.js).
+function inTrang(trang) {
+  const w = window.open('', '_blank'); if (!w) return toast('Trình duyệt chặn cửa sổ in');
+  w.document.write(trangHtml(trang, `${trang.ten} ${NV.tenThang(C.S.bang.thang)}`)); w.document.close();
+}
 function inBang(S) {
   const D = NV.duLieuIn(S, (A().me || {}).ho_ten), w = window.open('', '_blank'); if (!w) return toast('Trình duyệt chặn cửa sổ in');
   const nn = (x, v) => `<td${x.nghi ? ' class="n"' : ''}>${esc(v)}</td>`;
