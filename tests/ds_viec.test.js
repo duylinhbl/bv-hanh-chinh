@@ -61,7 +61,7 @@ const SO_NAM = [ngay(-2), ngay(1), ngay(10), xa(40), ngay(-20), ngay(-1)].filter
 
   // Nhân viên thường không có hai mục chọn; đổi vai rồi vẽ lại để thử đường bấm.
   kiem(await p.$('[data-xem]') === null, 'nhân viên thường không thấy mục chọn Việc đã giao');
-  await p.evaluate(() => { window.BVAPP.me.vai_tro = 'truong_khoa'; window.BVAPP.veTab('toi') });
+  await p.evaluate(() => { window.BVAPP.me.vai_tro = 'truong_khoa'; window.BVAPP.me.quyen = ['quan_ly_khoa']; window.BVAPP.veTab('toi') });
   await p.waitForSelector('[data-xem="giao"]', { timeout: 5000 });
   kiem(await p.$eval('[data-xem="toi"]', e => e.classList.contains('on')), 'đang ở Việc được giao thì mục đó nổi lên');
   await p.click('[data-xem="giao"]'); await p.waitForTimeout(300);
