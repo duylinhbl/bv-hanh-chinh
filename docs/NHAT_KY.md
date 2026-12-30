@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 3.0.1 (30/12/2026, chưa lên)
+
+**Tiêu đề bảng công và tên bệnh viện.** Anh Linh 30/12: "Tiêu đề theo quy định nhé, bảng công theo cấp bv, nên trên tiêu đề dòng đầu là bệnh viện đa khoa cao su dầu tiếng, dưới là tên khoa phòng"; "Chữ đa khoa viết như này, ko phải Đa khoa".
+- **Bảng công (bản in PDF, Excel chấm công, Excel làm thêm giờ):** bỏ dòng tên công ty; dòng đầu BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG, dòng dưới tên khoa/phòng.
+- **"Bệnh viện đa khoa Cao su Dầu Tiếng":** màn đăng nhập, soạn văn bản (Kính gửi, dòng đính kèm phụ lục), lời nhắc AI đối chiếu hồ sơ và đọc tệp, Apps Script chép kho; câu mẫu soạn văn bản trong CSDL (3.0.1_ten_benh_vien.sql, chỉ bảng mau_van_ban; văn bản đã soạn và căn cứ trích văn bản cơ quan khác giữ nguyên, tệp đếm cho xem).
+
+**Máy chủ:** chạy 3.0.1_ten_benh_vien.sql; chép soan-mau, doi-chieu, ai-file, khởi động lại functions; đẩy app. Quay lại: HOÀN TÁC cuối tệp SQL, chức năng nền bản cũ, main về 3.0.0.
+
 ## 3.0.0 (30/12/2026)
 
 **Quyền một nguồn và dọn CSDL.** Anh Linh 30/12 sau báo cáo rà soát (ra-soat-csdl/bao-cao-ra-soat-csdl-30-12.md): "1. ok; 2. xóa 5 thằng ko dùng. icd10 và ai vẫn còn nhé; 3. ok; 4. chỉ khth và dược; 6. không, cho chạy luôn bây giờ".

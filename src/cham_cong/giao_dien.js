@@ -268,7 +268,7 @@ function inBang(S) {
   td,th{border:1px solid #000;padding:2px 1px;text-align:center;font-size:10px}td.t{text-align:left;padding-left:3px;white-space:nowrap}
   .n{background:#e6e6e6;-webkit-print-color-adjust:exact;print-color-adjust:exact}small{font-size:8px}h2{text-align:center;margin:6px 0 2px}.c{text-align:center;margin:0 0 6px;font-weight:bold}
   .k{display:flex;justify-content:space-between;text-align:center;font-weight:bold;margin-top:14px}.k div{min-width:200px}.k p{margin:50px 0 0}</style>
-  <div style="font-weight:bold">CÔNG TY TNHH MTV CAO SU DẦU TIẾNG<br>BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG<br>${esc(D.khoa)}</div>
+  <div style="font-weight:bold;text-align:center;display:inline-block">${esc(D.benhVien)}<br>${esc(D.khoa)}</div>
   <h2>BẢNG CHẤM CÔNG</h2><p class="c">Tháng ${D.thang} năm ${D.nam}</p>
   <table><tr><th rowspan="2">TT</th><th rowspan="2">Họ và tên</th>${D.ngay.map(x => `<th${x.nghi ? ' class="n"' : ''}>${x.so}</th>`).join('')}
     <th rowspan="2">Số<br>công</th>${D.coGio ? '<th rowspan="2">Số<br>giờ</th>' : ''}<th colspan="3">Công trực</th><th rowspan="2">P</th>${D.xemHang ? '<th colspan="4">Xét ABC</th>' : ''}</tr>

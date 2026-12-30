@@ -52,7 +52,7 @@ function chepKho() {
     dich.createFile('NGUON.txt',
       'Thư mục này được chép tự động ngày ' + new Date().toLocaleString('vi-VN') + '.\n\n' +
       'Nguồn: Google Drive "Tờ hướng dẫn sử dụng thuốc", thư mục id ' + KHO_NGUON + '\n' +
-      'Chủ sở hữu kho nguồn: truongxuanbachkddhydtphcm@gmail.com (không phải khoa Dược Bệnh viện Đa khoa Cao su Dầu Tiếng).\n' +
+      'Chủ sở hữu kho nguồn: truongxuanbachkddhydtphcm@gmail.com (không phải khoa Dược Bệnh viện đa khoa Cao su Dầu Tiếng).\n' +
       'Kho nguồn cập nhật lần cuối khoảng tháng 9/2025.\n\n' +
       'CẢNH BÁO TRƯỚC KHI DÙNG CHO LÂM SÀNG\n' +
       'Đây là danh mục thuốc của nơi khác. Cùng một hoạt chất nhưng khác nhà sản xuất thì tờ hướng dẫn\n' +

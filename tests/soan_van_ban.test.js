@@ -12,7 +12,7 @@ const src = f => import(path.join(__dirname, '..', 'src', f));
       trich_yeu: 'Luật Khám bệnh, chữa bệnh', trang_thai: 'Còn hiệu lực', da_tra: true },
     { id: 3, loai: 'Nghị định', so_hieu: '30/2020/NĐ-CP', ngay: '2020-03-05', co_quan: 'Chính phủ',
       trich_yeu: 'Về công tác văn thư', trang_thai: 'Còn hiệu lực', da_tra: true },
-    { id: 4, loai: 'Quyết định', so_hieu: '10/QĐ-BV', ngay: '2026-02-01', co_quan: 'Bệnh viện Đa khoa Cao su Dầu Tiếng',
+    { id: 4, loai: 'Quyết định', so_hieu: '10/QĐ-BV', ngay: '2026-02-01', co_quan: 'Bệnh viện đa khoa Cao su Dầu Tiếng',
       trich_yeu: 'Bảng giá dịch vụ khám bệnh, chữa bệnh của bệnh viện', trang_thai: 'Còn hiệu lực', da_tra: false },
     { id: 5, loai: 'Luật', so_hieu: '25/2008/QH12', ngay: '2008-11-14', co_quan: 'Quốc hội',
       trich_yeu: 'Luật Bảo hiểm y tế', trang_thai: 'Hết hiệu lực', thay_the_boi: '51/2024/QH15', da_tra: true },

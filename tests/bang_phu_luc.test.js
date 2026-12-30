@@ -42,7 +42,7 @@ STT | Điểm đến | Số km
 
 PHỤ LỤC 2
 DANH MỤC CÁC TUYẾN CÔNG TÁC XA - ĐỘT XUẤT
-(Đính kèm Tờ trình số [ ] ngày [ ] tháng [ ] năm [ ] của Bệnh viện Đa khoa Cao su Dầu Tiếng)
+(Đính kèm Tờ trình số [ ] ngày [ ] tháng [ ] năm [ ] của Bệnh viện đa khoa Cao su Dầu Tiếng)
 STT | Điểm xuất phát | Điểm đến | Số km | Số chuyến
 1 | Dầu Tiếng | Công ty CP Cao su Bà Rịa | 800 | 2
 2 | Dầu Tiếng | Bình Phước | 300 | 1`;
@@ -76,7 +76,7 @@ kiem(!/Kính gửi/.test(qd.noi_dung), 'quyết định không có dòng Kính g
 const i3 = src.indexOf('function trichYeu');
 const j3 = src.indexOf('\n}', i3) + 2;
 const trichYeu = new Function(src.slice(i3, j3).replace(/: string/g, '') + '; return trichYeu;')();
-const ty = trichYeu('Trình Ban Giám đốc Bệnh viện Đa khoa Cao su Dầu Tiếng phê duyệt danh mục 33 vị trí thường xuyên chuyển viện và công tác kèm theo số km thực tế và định mức mới cho các xe ô tô trực thuộc Bệnh viện.\nĐịnh mức mới = km thực tế + 20%.', 'ghi lại tất cả các vị trí thường xuyên chuyển viện và ctac');
+const ty = trichYeu('Trình Ban Giám đốc Bệnh viện đa khoa Cao su Dầu Tiếng phê duyệt danh mục 33 vị trí thường xuyên chuyển viện và công tác kèm theo số km thực tế và định mức mới cho các xe ô tô trực thuộc Bệnh viện.\nĐịnh mức mới = km thực tế + 20%.', 'ghi lại tất cả các vị trí thường xuyên chuyển viện và ctac');
 kiem(ty === 'phê duyệt danh mục 33 vị trí thường xuyên chuyển viện và công tác', 'trích yếu bắt đầu từ động từ phê duyệt, bỏ phần "Trình Ban Giám đốc..." (được: ' + ty + ')');
 kiem(!/bệnh viện đa khoa cao su dầu tiếng/i.test(ty) && ty.length <= 110, 'bỏ tên bệnh viện và không quá dài');
 kiem(trichYeu('', 'Về việc Ban hành định mức tuyến đường') === 'ban hành định mức tuyến đường', 'không có Ý chính thì dùng tên việc, bỏ chữ "Về việc"');

@@ -14,7 +14,7 @@ const b64 = (u: Uint8Array) => { let s = ''; for (let i = 0; i < u.length; i += 
 const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const sach = (s: string, n = 80) => s.replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
-const HE_THONG = `Bạn là chuyên viên soạn thảo văn bản hành chính của Phòng Tổ chức Hành chính, Bệnh viện Đa khoa Cao su Dầu Tiếng. Soạn NỘI DUNG chính của một văn bản theo thể thức Nghị định 30/2020/NĐ-CP, văn phong hành chính chuẩn, ngắn gọn, đúng mẫu tham khảo của bệnh viện.
+const HE_THONG = `Bạn là chuyên viên soạn thảo văn bản hành chính của Phòng Tổ chức Hành chính, Bệnh viện đa khoa Cao su Dầu Tiếng. Soạn NỘI DUNG chính của một văn bản theo thể thức Nghị định 30/2020/NĐ-CP, văn phong hành chính chuẩn, ngắn gọn, đúng mẫu tham khảo của bệnh viện.
 Quy tắc:
 - Chỉ soạn phần THÂN văn bản. KHÔNG viết quốc hiệu, tên cơ quan, số/ký hiệu, ngày tháng, tiêu đề, dòng "Về việc", chữ ký, "Nơi nhận" (khung mẫu đã có sẵn).
 - Tờ trình: bắt đầu bằng dòng "Kính gửi:" (các nơi nhận mỗi nơi một dòng bắt đầu bằng "- "), rồi các dòng "Căn cứ ...", nội dung trình, kết bằng "Trân trọng kính trình./." hoặc câu kết tương đương của mẫu.
@@ -27,7 +27,7 @@ Quy tắc:
 - Quyết định KHÔNG có dòng "Kính gửi".
 - KINH PHÍ: CHỈ đưa mục "Kinh phí và nguồn kinh phí" khi việc này THỰC SỰ CHI TIỀN (mua sắm, sửa chữa, thuê dịch vụ, chi hỗ trợ, thanh toán, phê duyệt dự toán) hoặc người soạn có nêu số tiền. Việc ban hành/phê duyệt định mức, danh mục, quy trình, quy chế, cơ cấu tổ chức, kế hoạch công tác, báo cáo, nhân sự thì TUYỆT ĐỐI KHÔNG có mục kinh phí và KHÔNG đưa "Phòng Tài chính Kế toán" vào phần Kính gửi. Không bao giờ bịa câu "chi từ nguồn kinh phí hoạt động thường xuyên".
 - CĂN CỨ phải nêu RÕ văn bản: số, ngày tháng năm, cơ quan ban hành, trích yếu. Căn cứ Điều lệ bệnh viện ghi nguyên văn: "Căn cứ Quyết định số 73/QĐ-HĐTV-CSDT ngày 05 tháng 5 năm 2017 của Hội đồng thành viên Công ty TNHH MTV Cao su Dầu Tiếng về việc ban hành Điều lệ tổ chức và hoạt động của Bệnh viện đa khoa Cao su Dầu Tiếng;". Cấm viết căn cứ chung chung kiểu "Căn cứ Điều lệ tổ chức và hoạt động của Bệnh viện đã được phê duyệt". Chưa biết số/ngày thì để [ ], không bỏ trống cũng không bịa.
-- PHỤ LỤC: khi người soạn yêu cầu tách phụ lục, hoặc bảng dài quá 10 hàng, thì KHÔNG để bảng trong thân văn bản. Thân văn bản chỉ dẫn chiếu "(chi tiết theo Phụ lục đính kèm)". Đặt phụ lục ở CUỐI, bắt đầu bằng một dòng chỉ có chữ "PHỤ LỤC", dòng kế là tên phụ lục, rồi dòng "(Đính kèm Tờ trình số [ ] ngày [ ] tháng [ ] năm [ ] của Bệnh viện Đa khoa Cao su Dầu Tiếng)", rồi mới đến bảng. RIÊNG trường hợp lời nhắc nói rõ hệ thống đã có sẵn các phụ lục và tự dựng file riêng thì bạn KHÔNG viết bảng và KHÔNG viết phần PHỤ LỤC, chỉ dẫn chiếu trong thân văn bản; khi đó trả thêm trường ten_phu_luc là tên danh mục viết hoa.
+- PHỤ LỤC: khi người soạn yêu cầu tách phụ lục, hoặc bảng dài quá 10 hàng, thì KHÔNG để bảng trong thân văn bản. Thân văn bản chỉ dẫn chiếu "(chi tiết theo Phụ lục đính kèm)". Đặt phụ lục ở CUỐI, bắt đầu bằng một dòng chỉ có chữ "PHỤ LỤC", dòng kế là tên phụ lục, rồi dòng "(Đính kèm Tờ trình số [ ] ngày [ ] tháng [ ] năm [ ] của Bệnh viện đa khoa Cao su Dầu Tiếng)", rồi mới đến bảng. RIÊNG trường hợp lời nhắc nói rõ hệ thống đã có sẵn các phụ lục và tự dựng file riêng thì bạn KHÔNG viết bảng và KHÔNG viết phần PHỤ LỤC, chỉ dẫn chiếu trong thân văn bản; khi đó trả thêm trường ten_phu_luc là tên danh mục viết hoa.
 - Nội dung chính (Điều 1 / phần đề nghị) phải nói ĐÚNG đối tượng của việc được giao và ý của người soạn. Chỉ dùng căn cứ liên quan trực tiếp, không chép căn cứ của việc khác.
 - ve_viec là TRÍCH YẾU của văn bản (viết sau chữ "V/v"), VD "phê duyệt định mức tuyến đường chuyển viện và công tác". Không chép lại tên việc được giao nếu tên đó là lời nhắc việc ("ghi lại tất cả các vị trí...").
 Trả về JSON: {"ve_viec": "trích yếu ngắn, viết thường, không có chữ 'Về việc', không dấu chấm cuối", "noi_dung": "thân văn bản"}.`;
@@ -232,7 +232,7 @@ function soanTheoMau(loai: string, tieuDe: string, yc: string, coBang: boolean):
   const dan = coBang ? 'Chi tiết theo Phụ lục đính kèm văn bản này.' : '';
   const d: string[] = [];
   if (loai === 'to_trinh') {
-    d.push('Kính gửi: Giám đốc Bệnh viện Đa khoa Cao su Dầu Tiếng;');
+    d.push('Kính gửi: Giám đốc Bệnh viện đa khoa Cao su Dầu Tiếng;');
     d.push(CC73);
     d.push('Căn cứ nhu cầu thực tế của công tác chuyên môn tại Bệnh viện;');
     d.push('Phòng Tổ chức Hành chính kính trình Giám đốc xem xét, phê duyệt nội dung sau:');
@@ -477,7 +477,7 @@ Deno.serve(async (req) => {
       dsPL.forEach((x, k) => {
         const so = dsPL.length > 1 ? ' ' + (k + 1) : '';
         const tieu = x.tieu.length ? x.tieu.slice() : ['PHỤ LỤC' + so, tenChung];
-        if (!tieu.some((t) => /^\(/.test(t))) tieu.push(`(Đính kèm ${loaiTen} số [    ] ngày [    ] tháng [    ] năm [    ] của Bệnh viện Đa khoa Cao su Dầu Tiếng)`);
+        if (!tieu.some((t) => /^\(/.test(t))) tieu.push(`(Đính kèm ${loaiTen} số [    ] ngày [    ] tháng [    ] năm [    ] của Bệnh viện đa khoa Cao su Dầu Tiếng)`);
         dsFile.push({ ten: sach('Phu luc' + so + ' - ' + vViec, 100) + '.docx', noi: tieu.concat(x.rows.map((r) => r.join(' | '))).join('\n') });
       });
       // thân văn bản không được chứa bảng nữa

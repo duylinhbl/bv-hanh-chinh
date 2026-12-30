@@ -96,7 +96,7 @@ const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `win
           {ma:'qd_giam_doc',ten:'Quyết định của Giám đốc',loai:'quyet_dinh',mo_ta:'Quyết định ban hành, phân công',ky_hieu:'QĐ',thu_tu:2,o_nhap:[],khung_muc:[]}],
         can_cu:[{id:1,loai:'Luật',so_hieu:'15/2023/QH15',ngay:'2023-01-09',co_quan:'Quốc hội',trich_yeu:'Luật Khám bệnh, chữa bệnh',trang_thai:'Còn hiệu lực',da_tra:true},
           {id:2,loai:'Nghị định',so_hieu:'30/2020/NĐ-CP',ngay:'2020-03-05',co_quan:'Chính phủ',trich_yeu:'Về công tác văn thư',trang_thai:'Còn hiệu lực',da_tra:true},
-          {id:3,loai:'Quyết định',so_hieu:'10/QĐ-BV',ngay:'2026-02-01',co_quan:'Bệnh viện Đa khoa Cao su Dầu Tiếng',trich_yeu:'Bảng giá dịch vụ của bệnh viện',trang_thai:'Còn hiệu lực',da_tra:true}],
+          {id:3,loai:'Quyết định',so_hieu:'10/QĐ-BV',ngay:'2026-02-01',co_quan:'Bệnh viện đa khoa Cao su Dầu Tiếng',trich_yeu:'Bảng giá dịch vụ của bệnh viện',trang_thai:'Còn hiệu lực',da_tra:true}],
         nhiem_vu:[{id:1,nhom:'03. Mua sắm, đấu thầu, sửa chữa',noi_dung:'Mua sắm ... phục vụ chuyên môn năm ...',loai_vb:'Tờ trình',thu_tu:1}],
         doi_chieu:[{nhom:'03. Mua sắm, đấu thầu, sửa chữa',linh_vuc:'Mua sắm, đấu thầu',so_hieu_ds:'30/2020/NĐ-CP'}]},error:null};
       if(GOP&&n==='van_ban_den_ds')return{data:${JSON.stringify(vbdDs(!!tuy.vbdPhe))},error:null};

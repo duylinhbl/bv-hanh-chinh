@@ -83,7 +83,7 @@ const { moTab } = require('./trinh_duyet_gia.js');
   kiem((await p.$$eval('[data-cc]', e => e.length)) === 3, 'danh mục hiện đủ 3 căn cứ');
   await p.click('[data-cc="3"]');
   await p.waitForTimeout(300);
-  kiem(/của Bệnh viện Đa khoa Cao su Dầu Tiếng bảng giá dịch vụ/.test(await p.textContent('.vbdong')), 'tích thêm căn cứ thì danh sách đã chọn cập nhật ngay');
+  kiem(/của Bệnh viện đa khoa Cao su Dầu Tiếng bảng giá dịch vụ/.test(await p.textContent('.vbdong')), 'tích thêm căn cứ thì danh sách đã chọn cập nhật ngay');
   kiem(loi.length === 0, 'tích căn cứ không văng lỗi JS' + (loi.length ? ': ' + loi[0] : ''));
 
   // Tìm trong danh mục

@@ -55,6 +55,9 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
   const D = NV.duLieuIn(S, 'Người Lập');
   kiem(D.dong[0].o[0] === 'INV' && D.dong[0].cong === '4' && D.dong[0].k24 === '2 I' && D.nguoiLap === 'Người Lập' && D.laKhoa, 'bản in: ô, số công, phiên 24/24 kèm ký hiệu, người lập');
   const g = doc('src/cham_cong/giao_dien.js');
+  kiem(D.benhVien === 'BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG' && !/CÔNG TY TNHH/.test(g + doc('src/cham_cong/nghiep_vu.js')) && /\$\{esc\(D\.benhVien\)\}<br>\$\{esc\(D\.khoa\)\}/.test(g),
+    '3.0.1 tiêu đề bảng công cấp bệnh viện: dòng đầu tên bệnh viện, dòng dưới khoa/phòng (bản in, Excel)');
+  kiem(!/Bệnh viện Đa khoa/.test(doc('src/khung/giao_dien.js') + doc('supabase/functions/soan-mau/index.ts')) && /Bệnh viện đa khoa Cao su Dầu Tiếng/.test(doc('src/khung/giao_dien.js')), '3.0.1 viết "Bệnh viện đa khoa"');
   kiem(/In \/ lưu PDF/.test(g) && /size:A4 landscape/.test(g) && /BẢNG CHẤM CÔNG/.test(g) && /TRƯỞNG KHOA/.test(g) && /NGƯỜI LẬP BẢNG/.test(g), 'bản in PDF theo mẫu giấy: tiêu đề, cột ngày, chữ ký');
   kiem(/Nhật ký sửa/.test(g) && /Ô lệch toàn viện/.test(g) && /Ô lệch lịch trực \(/.test(g), 'nút nhật ký sửa ô, danh sách ô lệch của khoa và toàn viện');
   kiem(!/mayChu|\.rpc\(/.test(doc('src/cham_cong/nghiep_vu.js')) && !/\bdocument\.|\.innerHTML/.test(doc('src/cham_cong/nghiep_vu.js')), 'nghiệp vụ không gọi máy chủ, không đụng màn hình');

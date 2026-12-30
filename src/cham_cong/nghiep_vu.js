@@ -202,11 +202,12 @@ export function trangChamCong(S) {
   const N = S.ngay.length, cTong = COT_NGAY + N, w = cTong + 10;
   const r = [], merges = [];
   const dong = () => Array.from({ length: w }, () => null);
-  const r1 = dong(); r1[0] = { v: 'CÔNG TY TNHH MTV CAO SU DẦU TIẾNG', s: 4 }; r.push(r1);
-  const r2 = dong(); r2[0] = { v: 'BỆNH VIỆN ĐA KHOA', s: 4 }; r.push(r2);
+  // 3.0.1 (anh Linh 30/12): bảng công cấp bệnh viện, tiêu đề dòng đầu tên bệnh viện, dòng dưới tên khoa/phòng.
+  const r1 = dong(); r1[0] = { v: TEN_BV, s: 4 }; r.push(r1);
+  const r2 = dong(); r2[0] = { v: S.khoa.ten, s: 4 }; r.push(r2);
   const r3 = dong(); r3[0] = { v: 'BẢNG CHẤM CÔNG', s: 6 }; r.push(r3); merges.push(`A3:${tenCot(w - 1)}3`);
   const t = pd(S.bang.thang);
-  const r4 = dong(); r4[0] = { v: `${S.khoa.ten}    Tháng ${p2(t.getMonth() + 1)} Năm ${t.getFullYear()}`, s: 7 }; r.push(r4); merges.push(`A4:${tenCot(w - 1)}4`);
+  const r4 = dong(); r4[0] = { v: `Tháng ${p2(t.getMonth() + 1)} Năm ${t.getFullYear()}`, s: 7 }; r.push(r4); merges.push(`A4:${tenCot(w - 1)}4`);
   const h1 = dong(), h2 = dong();
   h1[0] = { v: 'TT', s: 1 }; h1[1] = { v: 'HỌ TÊN', s: 1 }; h2[0] = { v: '', s: 1 }; h2[1] = { v: '', s: 1 };
   merges.push('A5:A6', 'B5:B6');
@@ -239,8 +240,8 @@ export function trangLamThem(S) {
   const N = S.ngay.length, cTong = COT_NGAY + N, w = cTong + 3, r = [], merges = [];
   const dong = () => Array.from({ length: w }, () => null);
   const t = pd(S.bang.thang);
-  [['CÔNG TY TNHH MTV CAO SU DẦU TIẾNG', 4], ['BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG', 4], ['BẢNG CHẤM CÔNG LÀM THÊM GIỜ', 6],
-    [`Tháng ${p2(t.getMonth() + 1)} Năm ${t.getFullYear()}`, 7], ['Khoa/Phòng: ' + S.khoa.ten, 4]].forEach(([v, s], i) => {
+  [[TEN_BV, 4], [S.khoa.ten, 4], ['BẢNG CHẤM CÔNG LÀM THÊM GIỜ', 6],
+    [`Tháng ${p2(t.getMonth() + 1)} Năm ${t.getFullYear()}`, 7]].forEach(([v, s], i) => {
     const d = dong(); d[0] = { v, s }; r.push(d); if (s !== 4) merges.push(`A${i + 1}:${tenCot(w - 1)}${i + 1}`);
   });
   const h = dong(); h[0] = { v: 'TT', s: 1 }; h[1] = { v: 'HỌ TÊN', s: 1 };
@@ -304,6 +305,7 @@ export function trangAbc(S) {
   return { ten: 'ABC ' + S.khoa.ten, rows: r, merges, cols: [5, 26, 10, 12, 12, 11, 11, 11, 11, 11, 9, 9, 9, 9, 11, 8, 8, 8, 8, 8, 8, 12] };
 }
 // ---------- Bản in (PDF) theo mẫu giấy của khoa (3.0.0) ----------
+export const TEN_BV = 'BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG';
 // Dữ liệu cho bản in: cột ngày kèm thứ, mỗi người một dòng (ô theo chữ hiện trên bảng), số công, số giờ, phiên trực kèm ký hiệu
 // (vd 7 T, 1 I), NV, P, hạng ABC. Giao diện chỉ dựng trang in từ đây.
 export function duLieuIn(S, nguoiLap) {
@@ -320,7 +322,7 @@ export function duLieuIn(S, nguoiLap) {
       nv: tg.nv || '', p: tg.p || '', hang: a.hang };
   });
   const c = tongKhoa(S);
-  return { khoa: S.khoa.ten, laKhoa: S.khoa.loai === 'khoa', thang: p2(t.getMonth() + 1), nam: t.getFullYear(), coGio, xemHang,
+  return { benhVien: TEN_BV, khoa: S.khoa.ten, laKhoa: S.khoa.loai === 'khoa', thang: p2(t.getMonth() + 1), nam: t.getFullYear(), coGio, xemHang,
     ngay: S.ngay.map(x => ({ so: p2(x.so), thu: x.thu, nghi: x.loai !== 'thuong' })), dong,
     cong: { cong: so(c.cong), gio: so(c.gio || ''), p24: c.p24 || '', p12: c.p12 || '', nv: c.nv || '', p: c.p || '' },
     nguoiXacNhan: daKhoa(S) ? S.bang.nguoi_xac_nhan || '' : '', nguoiLap: nguoiLap || '' };

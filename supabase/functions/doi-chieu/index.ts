@@ -216,7 +216,7 @@ Trả JSON: {"goi_y":[{"id":số,"ly_do":"1 câu ngắn tiếng Việt nêu căn
       const vb = tenVb ? await docVanBan(fp, tenVb) : { text: '', parts: [] };
       const yc = String(b.yeu_cau || '').slice(0, 3000), sua = String(b.sua || '').slice(0, 3000);
       const cu = Array.isArray(b.thay_cu) ? b.thay_cu.slice(0, 150).map((t: any) => ({ p: t.p, cu: t.cu, moi: t.moi })) : [];
-      const lenh = `Bạn là chuyên viên phòng Tổ chức Hành chính, Bệnh viện Đa khoa Cao su Dầu Tiếng. Hôm nay là ${homNay}.
+      const lenh = `Bạn là chuyên viên phòng Tổ chức Hành chính, Bệnh viện đa khoa Cao su Dầu Tiếng. Hôm nay là ${homNay}.
 Việc được giao: "${v.tieu_de}". ${v.mo_ta ? 'Mô tả: ' + String(v.mo_ta).slice(0, 600) : ''}
 Nhiệm vụ: lập văn bản KỲ MỚI bằng cách kế thừa MẪU (văn bản kỳ trước, mỗi đoạn có số [p]). Giữ nguyên bố cục và văn phong của mẫu, CHỈ thay những chỗ cần đổi:
 - kỳ/năm báo cáo, ngày tháng lập văn bản;
@@ -277,7 +277,7 @@ Trả JSON: {"ten_file":"tên file kỳ mới (không đuôi)","tom_tat":"2-3 c�
       let cat = false; if (bao.length > 60000) { bao = bao.slice(0, 60000); cat = true; }
       const { co, khong } = await layCanCu();
       if (!co.length) return out({ loi: 'Chưa có hồ sơ nào được đọc. Bấm quét và đọc hồ sơ trước.' }, 400);
-      const lenh = `Bạn là chuyên viên rà soát hồ sơ của Bệnh viện Đa khoa Cao su Dầu Tiếng. Hôm nay là ${homNay}.
+      const lenh = `Bạn là chuyên viên rà soát hồ sơ của Bệnh viện đa khoa Cao su Dầu Tiếng. Hôm nay là ${homNay}.
 Nhiệm vụ: đối chiếu BÁO CÁO với HỒ SƠ CĂN CỨ (bản tóm tắt từng file trong thư mục).
 Quy tắc:
 - Lấy từng dữ kiện cụ thể trong báo cáo (số giấy phép/chứng nhận/biên bản, ngày cấp, hiệu lực, tên người, số seri thiết bị, kết quả đo, kết quả khám) rồi dò trong hồ sơ. Ưu tiên các đoạn đánh dấu ⟦ĐỎ: …⟧ và các chỗ còn để trống dạng [ … ] hoặc [ghi nếu có].

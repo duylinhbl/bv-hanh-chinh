@@ -358,10 +358,10 @@
     const r = [], merges = [];
     const dong = () => Array.from({ length: w }, () => null);
     const r1 = dong();
-    r1[0] = { v: "CÔNG TY TNHH MTV CAO SU DẦU TIẾNG", s: 4 };
+    r1[0] = { v: TEN_BV, s: 4 };
     r.push(r1);
     const r2 = dong();
-    r2[0] = { v: "BỆNH VIỆN ĐA KHOA", s: 4 };
+    r2[0] = { v: S.khoa.ten, s: 4 };
     r.push(r2);
     const r3 = dong();
     r3[0] = { v: "BẢNG CHẤM CÔNG", s: 6 };
@@ -369,7 +369,7 @@
     merges.push(`A3:${tenCot(w - 1)}3`);
     const t = pd(S.bang.thang);
     const r4 = dong();
-    r4[0] = { v: `${S.khoa.ten}    Tháng ${p2(t.getMonth() + 1)} Năm ${t.getFullYear()}`, s: 7 };
+    r4[0] = { v: `Tháng ${p2(t.getMonth() + 1)} Năm ${t.getFullYear()}`, s: 7 };
     r.push(r4);
     merges.push(`A4:${tenCot(w - 1)}4`);
     const h1 = dong(), h2 = dong();
@@ -429,11 +429,10 @@
     const dong = () => Array.from({ length: w }, () => null);
     const t = pd(S.bang.thang);
     [
-      ["CÔNG TY TNHH MTV CAO SU DẦU TIẾNG", 4],
-      ["BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG", 4],
+      [TEN_BV, 4],
+      [S.khoa.ten, 4],
       ["BẢNG CHẤM CÔNG LÀM THÊM GIỜ", 6],
-      [`Tháng ${p2(t.getMonth() + 1)} Năm ${t.getFullYear()}`, 7],
-      ["Khoa/Phòng: " + S.khoa.ten, 4]
+      [`Tháng ${p2(t.getMonth() + 1)} Năm ${t.getFullYear()}`, 7]
     ].forEach(([v, s], i2) => {
       const d = dong();
       d[0] = { v, s };
@@ -566,6 +565,7 @@
     r.push(ky);
     return { ten: "ABC " + S.khoa.ten, rows: r, merges, cols: [5, 26, 10, 12, 12, 11, 11, 11, 11, 11, 9, 9, 9, 9, 11, 8, 8, 8, 8, 8, 8, 12] };
   }
+  var TEN_BV = "BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG";
   function duLieuIn(S, nguoiLap) {
     const t = pd(S.bang.thang), coGio = S.nguoi.some((n) => n.cham_theo_gio), xemHang = xemAbc(S);
     const kyTruc = (n, p) => {
@@ -596,6 +596,7 @@
     });
     const c = tongKhoa(S);
     return {
+      benhVien: TEN_BV,
       khoa: S.khoa.ten,
       laKhoa: S.khoa.loai === "khoa",
       thang: p2(t.getMonth() + 1),
@@ -1159,7 +1160,7 @@
   td,th{border:1px solid #000;padding:2px 1px;text-align:center;font-size:10px}td.t{text-align:left;padding-left:3px;white-space:nowrap}
   .n{background:#e6e6e6;-webkit-print-color-adjust:exact;print-color-adjust:exact}small{font-size:8px}h2{text-align:center;margin:6px 0 2px}.c{text-align:center;margin:0 0 6px;font-weight:bold}
   .k{display:flex;justify-content:space-between;text-align:center;font-weight:bold;margin-top:14px}.k div{min-width:200px}.k p{margin:50px 0 0}</style>
-  <div style="font-weight:bold">CÔNG TY TNHH MTV CAO SU DẦU TIẾNG<br>BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG<br>${esc(D.khoa)}</div>
+  <div style="font-weight:bold;text-align:center;display:inline-block">${esc(D.benhVien)}<br>${esc(D.khoa)}</div>
   <h2>BẢNG CHẤM CÔNG</h2><p class="c">Tháng ${D.thang} năm ${D.nam}</p>
   <table><tr><th rowspan="2">TT</th><th rowspan="2">Họ và tên</th>${D.ngay.map((x) => `<th${x.nghi ? ' class="n"' : ""}>${x.so}</th>`).join("")}
     <th rowspan="2">Số<br>công</th>${D.coGio ? '<th rowspan="2">Số<br>giờ</th>' : ""}<th colspan="3">Công trực</th><th rowspan="2">P</th>${D.xemHang ? '<th colspan="4">Xét ABC</th>' : ""}</tr>

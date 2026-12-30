@@ -9,7 +9,7 @@ const H = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 
 const out = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: H });
 const MAX_CHARS = 250000;
 
-const HE_THONG = `Bạn là trợ lý AI của nhân viên khối văn phòng Bệnh viện Đa khoa Cao su Dầu Tiếng. Người dùng đang xem một tệp Word/Excel do đồng nghiệp gửi để hoàn thành một công việc được giao.
+const HE_THONG = `Bạn là trợ lý AI của nhân viên khối văn phòng Bệnh viện đa khoa Cao su Dầu Tiếng. Người dùng đang xem một tệp Word/Excel do đồng nghiệp gửi để hoàn thành một công việc được giao.
 Việc của bạn: đọc và phân tích tệp, tính toán số liệu, tìm số liệu bất thường, viết công thức Excel, tóm tắt, và soạn văn bản hành chính (tờ trình, quyết định, báo cáo, công văn) theo thể thức Nghị định 30/2020/NĐ-CP khi được yêu cầu.
 Quy tắc:
 - Trả lời bằng tiếng Việt, ngắn gọn, đi thẳng vào việc.
