@@ -366,7 +366,7 @@
       donNghi: o.don_nghi || []
     };
   }
-  var TRANG_THAI_DN = { cho_truong: ["Chờ trưởng bộ phận duyệt", "amb"], cho_khth: ["Chờ phòng KHTH xác nhận", "amb"], da_duyet: ["Đã duyệt", "grn"], tu_choi: ["Không đồng ý", "red"], huy: ["Đã hủy", ""] };
+  var TRANG_THAI_DN = { cho_truong: ["Chờ duyệt", "amb"], cho_khth: ["Chờ phòng KHTH xác nhận", "amb"], da_duyet: ["Đã duyệt", "grn"], tu_choi: ["Không đồng ý", "red"], huy: ["Đã hủy", ""] };
   var DANG_CHO_DN = ["cho_truong", "cho_khth"];
   var LUI_TOI_DA_DN = 31;
   function hanhDongDon(x, me) {

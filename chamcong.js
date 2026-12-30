@@ -66,7 +66,7 @@
   }
   function loiChan(S, ngay, ma) {
     if (!ma) return null;
-    const k = S.kh[ma];
+    const k = S.kh[ma] || (S.dm.ky_hieu || []).find((x) => x.ma === ma);
     if (!k || !k.hoat_dong) return `Ký hiệu ${ma} không có trong danh mục`;
     if (k.la_phep_nam) {
       const loai = (S.ngay.find((x) => x.ngay === ngay) || {}).loai;
