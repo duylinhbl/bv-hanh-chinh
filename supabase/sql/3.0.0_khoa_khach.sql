@@ -49,7 +49,7 @@ end $k$;
 -- ===== HOÀN TÁC (bỏ "-- " đầu dòng, chạy một giao dịch) =====
 -- Chạy trước HOÀN TÁC của 3.0.0_quyen_mot_nguon.sql (tệp đó xoá bảng sao_luu_300).
 -- do $h$ declare r record; begin
---   for r in select ten from public.sao_luu_300 where loai = 'khach' loop
---     if to_regprocedure(r.ten) is not null then execute format('grant execute on function %s to anon', r.ten); end if;
+--   for r in select ten, noi_dung from public.sao_luu_300 where loai = 'khach' loop
+--     if to_regprocedure(r.ten) is not null then execute format('grant execute on function %s to %s', r.ten, case when r.noi_dung = 'true' then 'public' else 'anon' end); end if;
 --   end loop;
 --   delete from public.sao_luu_300 where loai = 'khach'; end $h$;
