@@ -834,5 +834,17 @@
       gan(c);
     };
   }
-  window.ND = { ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec };
+  window.ND = {
+    ve: veNguoiDung,
+    taiKhoan: veTaiKhoan,
+    loaiViec: veLoaiViec,
+    sua: async (id) => {
+      await veNguoiDung();
+      if (timNguoi(id)) moNguoi(id);
+    },
+    chucDanh: async () => {
+      await veNguoiDung();
+      moChucDanh();
+    }
+  };
 })();

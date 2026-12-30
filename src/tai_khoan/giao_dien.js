@@ -387,4 +387,6 @@ async function veLoaiViec() {
   $('#lvm').onclick = () => { const t = document.createElement('div'); t.innerHTML = o({}); const c = t.firstElementChild; $('#lvl').prepend(c); gan(c); };
 }
 
-window.ND = { ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec };
+// 3.0.0: bảng điều khiển quản trị mở thẳng một người / chức danh để sửa (một đường ghi quyền).
+window.ND = { ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec,
+  sua: async id => { await veNguoiDung(); if (NV.timNguoi(id)) moNguoi(id); }, chucDanh: async () => { await veNguoiDung(); moChucDanh(); } };

@@ -61,6 +61,7 @@ var BVNV = (() => {
     qDel: () => qDel,
     taiKhoiDong: () => taiKhoiDong,
     thayChamCong: () => thayChamCong,
+    thayQuanTri: () => thayQuanTri,
     thaySoanVB: () => thaySoanVB,
     thayVanBanDen: () => thayVanBanDen,
     thayVatTu: () => thayVatTu,
@@ -158,6 +159,7 @@ var BVNV = (() => {
   var thayVatTu = (m) => !!m && ["quan_tri", "quan_ly_vat_tu", "nhap_tai_chinh", "lap_don_vat_tu"].some((q) => coQuyen(q, m));
   var thaySoanVB = (m) => !!m && coQuyen("soan_van_ban", m);
   var thayChamCong = (m) => !!m && ["cham_cong", "xac_nhan_cong", "cham_cong_toan_vien", "ngay_le_cong"].some((q) => coQuyen(q, m));
+  var thayQuanTri = (m) => !!m && coQuyen("quan_tri", m);
   var thayVanBanDen = (m) => !!m && ["trinh_van_ban", "phe_van_ban", "xem_van_ban_den", "xem_lich_cong_ty"].some((q) => coQuyen(q, m));
   var ketNoi3 = ketNoi2;
   var TEP_DUOI = ["doc", "docx", "xls", "xlsx", "pdf"];
@@ -649,6 +651,8 @@ function khung(){
   // 2.20.0: nút Văn bản đến ở đầu trang (điện thoại) và mục Văn bản ở thanh bên (máy tính), chỉ người có quyền Văn bản đến.
   // Thanh dưới điện thoại giữ tối đa 7 nút (mục may-tinh ẩn dưới 900px).
   const vbd=thayVanBanDen(me);
+  // 3.0.0: mục Quản trị (bảng điều khiển) chỉ ở thanh bên máy tính, chỉ người có quyền Quản trị hệ thống.
+  const qtr=NV.thayQuanTri(me);
   // Quá 7 nút thì nhãn chữ chen nhau không đọc nổi — bỏ chữ, chỉ còn biểu tượng.
   // 2.2.1: "Tôi" chuyển lên đầu trang (bấm vào tên), thanh dưới tối đa 7 nút nên luôn có chữ, mỗi ô rộng ≥ 44px ở màn 320px.
   const soNut=5+(TRA_CUU?1:0)+(vt?1:0);
@@ -657,7 +661,7 @@ function khung(){
   // v220: bỏ tc.js (từ điển dữ liệu y tế, chưa từng gắn vào menu); các bảng tu_dien_* vẫn để nguyên trên máy chủ.
   app.innerHTML=`<header><div class="hdr-top"><img class="lg" src="logo.png" alt="" width="42" height="42"><span class="ten" id="hdtoi" data-t="tk" role="button" tabindex="0" aria-label="Tài khoản của tôi: ${esc(me.ho_ten)}">${esc(me.ho_ten)}<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><small>${esc(me.chuc_vu||'')}</small></span><small><span id="hang"></span> v${BAN}</small>${vbd?`<button class="hd-vbd" id="hdvbd" data-t="vd" aria-label="Văn bản đến"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/></svg><span id="vbddem" class="tag red" style="display:none"></span></button>`:''}</div><div class="hdr-chao" id="chao"></div></header>
   <main id="nd"></main>
-  <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button><button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}${vbd?`<button data-t="vd" class="may-tinh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/></svg><span>Văn bản</span><span id="vbddem2" class="tag red" style="display:none;padding:0 6px"></span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao<span class="vh"> việc</span></span></button></nav>`;
+  <nav${navCls}><button data-t="toi"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h9"/></svg><span>Việc</span></button><button data-t="ct"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Lịch</span></button><button data-t="lt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trực</span></button>${TRA_CUU?`<button data-t="tc"><svg viewBox="0 0 24 24"><path d="M10.5 3.5h3a4 4 0 014 4v9a4 4 0 01-4 4h-3a4 4 0 01-4-4v-9a4 4 0 014-4z"/><path d="M6.5 12h11"/></svg><span>Tra cứu</span></button>`:''}${vt?`<button data-t="vt"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Vật tư</span></button>`:''}${qtr?`<button data-t="qt" class="may-tinh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Quản trị</span></button>`:''}${vbd?`<button data-t="vd" class="may-tinh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/></svg><span>Văn bản</span><span id="vbddem2" class="tag red" style="display:none;padding:0 6px"></span></button>`:''}<button data-t="tb"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span>Tin</span><span id="dem" class="tag red" style="display:none;padding:0 6px"></span></button><button data-t="moi"><i><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6"/></svg></i><span class="l">Giao<span class="vh"> việc</span></span></button></nav>`;
   document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>doiTab(b.dataset.t));
   const hv=$('#hdvbd');if(hv)hv.onclick=()=>doiTab('vd');
   const hd=$('#hdtoi');hd.onclick=()=>doiTab('tk');hd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doiTab('tk')}};
@@ -703,7 +707,7 @@ let manCon=[];                         // chồng màn con đang mở trên tab 
 // LUOT tăng mỗi lần đổi màn. Màn nào tải xong mà LUOT đã khác (người dùng đã bấm sang chỗ khác)
 // thì bỏ, không đè lên màn mới — bấm nhanh 2 việc liền là trước v209 màn nhảy qua lại.
 let LUOT=0;
-const TABS=['toi','giao','ct','lt','tc','vt','vb','cc','vd','tb','moi','tk'];
+const TABS=['toi','giao','ct','lt','tc','vt','vb','cc','vd','tb','moi','tk','qt'];
 const BUOC=new Map();                  // n -> {tab, chong}
 let SO_BUOC=0, HIEN=0;                 // HIEN = số của mục đang đứng (0 = mục gốc)
 function ghiBuoc(){
@@ -785,9 +789,10 @@ function ve(){
   if(tab==='cc'&&!thayChamCong(me))tab='toi';
   if(tab==='vd'&&!thayVanBanDen(me))tab='toi';
   if(tab==='giao'&&!NV.laLanhDao(me))tab='toi';
+  if(tab==='qt'&&!NV.thayQuanTri(me))tab='toi';   // 3.0.0: bảng điều khiển chỉ quản trị, chỉ máy tính (màn tự báo khi màn hình hẹp)
   // Rời màn Vật tư lúc còn số lượng chờ ghi thì ghi nốt rồi hãy đi.
   if(tab!=='vt'&&window.VPP&&window.VPP.ghiNot)window.VPP.ghiNot();
-  ({toi:()=>{const s=SAN;SAN=null;return viec(V=>V.dsToi(s))},giao:()=>viec(V=>V.dsGiao()),ct:()=>window.LICHCT?LICHCT.ve():mo(['ct.js'],()=>LICHCT.ve()),lt:()=>window.LICH?LICH.ve():mo(['lich.js'],()=>LICH.ve()),tc:()=>window.TRACUU?TRACUU.ve():mo(['tracuu.js'],()=>TRACUU.ve()),vt:()=>mo(['vpp.js'],()=>window.VPP.ve()),vb:()=>mo(['vanban.js'],()=>window.VANBAN.ve()),cc:()=>mo(['chamcong.js'],()=>window.CHAMCONG.ve()),vd:()=>mo(['vanbanden.js'],()=>{const t=VD_THE;VD_THE=null;window.VANBANDEN.ve(t)}),tb:()=>thongBao(T=>T.ve()),moi:()=>viec(V=>V.formViec()),tk:taiKhoan})[tab]();
+  ({toi:()=>{const s=SAN;SAN=null;return viec(V=>V.dsToi(s))},giao:()=>viec(V=>V.dsGiao()),ct:()=>window.LICHCT?LICHCT.ve():mo(['ct.js'],()=>LICHCT.ve()),lt:()=>window.LICH?LICH.ve():mo(['lich.js'],()=>LICH.ve()),tc:()=>window.TRACUU?TRACUU.ve():mo(['tracuu.js'],()=>TRACUU.ve()),vt:()=>mo(['vpp.js'],()=>window.VPP.ve()),vb:()=>mo(['vanban.js'],()=>window.VANBAN.ve()),cc:()=>mo(['chamcong.js'],()=>window.CHAMCONG.ve()),qt:()=>mo(['quantri.js'],()=>window.QUANTRI.ve()),vd:()=>mo(['vanbanden.js'],()=>{const t=VD_THE;VD_THE=null;window.VANBANDEN.ve(t)}),tb:()=>thongBao(T=>T.ve()),moi:()=>viec(V=>V.formViec()),tk:taiKhoan})[tab]();
 }
 const qua=v=>v.han&&new Date(v.han)<new Date()&&!(['da_dong','huy'].includes(v.trang_thai));
 // Quy trình theo bước: [{ten,goi_y,nut,xong,luc,boi,ghi,bo_qua}]

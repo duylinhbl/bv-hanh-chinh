@@ -865,3 +865,20 @@ label.o-tv{margin-top:4px;font-weight:600}
 .lct-nut{display:flex;gap:8px;margin-top:8px}.lct-nut button{flex:1;padding:8px 6px;white-space:nowrap;font-size:14px}
 .lct-tep{margin-top:10px;background:var(--soft);padding:8px 0;border-radius:var(--rad-nho)}
 .vbd-xem .vwh a{min-height:44px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+/* 3.0.0: bảng điều khiển quản trị (chỉ máy tính) */
+.qt-dau{display:flex;align-items:center;gap:12px;margin:4px 0 10px}.qt-dau h2{margin:0;font-size:20px}.qt-dau .mut{flex:1}
+.qt .chon2{margin-bottom:12px}
+.qt-luoi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.qt-o{background:var(--card);border:1px solid var(--vien-trong);border-radius:12px;padding:12px 14px}
+.qt-o b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.qt-o span{font-size:12.5px;color:var(--mut)}
+.qt-o.xau b{color:#9A3324}
+.qt-hai{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.qt-hai.rong{grid-template-columns:3fr 2fr}
+.qt-loc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.qt-loc input[type=text],.qt-loc #qttim{flex:1;min-width:200px}
+.qt-loc select{width:auto}.qt-loc label{display:flex;gap:6px;align-items:center;font-size:13px}
+.qt-bang{width:100%;border-collapse:collapse;font-size:13px}.qt-bang th{text-align:left;color:var(--mut);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.qt-bang td{padding:6px 8px;border-bottom:1px solid var(--vien-trong);vertical-align:top}
+.qt-bang tr[data-qn],.qt-bang tr[data-qq],.qt-bang tr[data-qd]{cursor:pointer}.qt-bang tbody tr:hover{background:var(--soft)}
+.qt-bang tr.on{background:var(--soft)}.qt-bang tr.nghi td{color:var(--mut)}.qt-bang tr.qt-tn td{font-weight:700;padding-top:12px;background:none}
+.qt-nhom{margin:10px 0}.qt-nhom>b{display:block;font-size:12.5px;color:var(--mut);margin-bottom:4px}
+.qt-q{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--vien-trong)}.qt-q.thu span:first-child{text-decoration:line-through;color:var(--mut)}
+@media (prefers-color-scheme:dark){.qt-o.xau b{color:#E59187}}
