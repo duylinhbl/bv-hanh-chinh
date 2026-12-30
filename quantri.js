@@ -197,7 +197,7 @@
       f();
     });
   };
-  var o = () => $("#qtct");
+  var oSua = () => $("#qtct");
   var napLai = async (giuKhung) => {
     try {
       await nap();
@@ -272,22 +272,22 @@
       l.tim = e.target.value;
       const v = e.target.selectionStart;
       veNguoi(d);
-      const o2 = $("#qttim");
-      o2.focus();
-      o2.setSelectionRange(v, v);
+      const o = $("#qttim");
+      o.focus();
+      o.setSelectionRange(v, v);
     };
     $$("[data-qn]").forEach((r) => r.onclick = () => {
       S.nguoi = r.dataset.qn;
       veNguoi(d);
     });
-    $("#qtthem").onclick = () => coND(() => window.ND.them(o, () => napLai()));
+    $("#qtthem").onclick = () => coND(() => window.ND.them(oSua, () => napLai()));
     if (S.nguoi) veChiTietNguoi(d, S.nguoi);
   }
   function veChiTietNguoi(d, id) {
-    const n = d.nguoi.find((x) => x.id === id), o2 = $("#qtct");
-    if (!n || !o2) return;
+    const n = d.nguoi.find((x) => x.id === id), o = $("#qtct");
+    if (!n || !o) return;
     const nhom = quyenCuaNguoi(d, n), ls = lichSu(d, id);
-    o2.innerHTML = `<div class="card">
+    o.innerHTML = `<div class="card">
     <h3>${esc(n.ho_ten)}</h3>
     <p class="mut">${esc([tenCD(d, n.chuc_danh_ma), tenKhoa(d, n.khoa_phong_id)].filter(Boolean).join(" · "))}</p>
     ${nhom.length ? nhom.map((g) => `<div class="qt-nhom"><b>${esc(g.ten)}</b>${g.ds.map((q) => `<div class="qt-q${q.nguon === "thu" ? " thu" : ""}">
@@ -296,7 +296,7 @@
     <h3 style="margin-top:14px">Lịch sử cấp, thu quyền</h3>
     ${bang(["Lúc", "Nội dung", "Người làm"], ls.slice(0, 30).map((x) => `<tr><td>${esc(ngayGio(x.luc))}</td><td>${esc(x.viec)}${x.ghi ? `<div class="mut">${esc(x.ghi)}</div>` : ""}</td><td>${esc(x.boi)}</td></tr>`))}
   </div>`;
-    $("#qtsua").onclick = () => coND(() => window.ND.sua(o2, () => napLai(), id));
+    $("#qtsua").onclick = () => coND(() => window.ND.sua(oSua, () => napLai(), id));
   }
   function veBangQuyen(d) {
     const nhom = bangQuyen(d);
@@ -357,7 +357,7 @@
       S.dm = b.dataset.dm;
       veDanhMuc();
     });
-    coND(() => S.dm === "cd" ? window.ND.chucDanh(o, napLai) : window.ND.ngheNghiep(o, napLai));
+    coND(() => S.dm === "cd" ? window.ND.chucDanh(oSua, napLai) : window.ND.ngheNghiep(oSua, napLai));
   }
   function veHeThong(d) {
     const kt = d.kiemThu, ktLoi = kt.filter((k) => !k.dat);

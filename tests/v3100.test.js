@@ -32,7 +32,7 @@ const src = f => import(path.join(R, 'src', f));
   kiem(/sao_luu_ham_310_vbd/.test(s) && /-- HOÀN TÁC \(chạy tay/.test(s) && /'KT310'/.test(s), 'sao lưu định nghĩa hàm, chạy thử tự lùi, có HOÀN TÁC');
   console.log('Phân quyền một chỗ');
   const qt = doc('src/quan_tri/giao_dien.js'), tk = doc('src/tai_khoan/giao_dien.js'), css = doc('style.css');
-  kiem(/\['dm', 'Danh mục'\]/.test(qt) && /window\.ND\.datQuyen\(id, ma, co\)/.test(qt) && /window\.ND\.sua\(o, \(\) => napLai\(\), id\)/.test(qt) && /window\.ND\.them\(o/.test(qt),
+  kiem(/\['dm', 'Danh mục'\]/.test(qt) && /window\.ND\.datQuyen\(id, ma, co\)/.test(qt) && /window\.ND\.sua\(oSua, \(\) => napLai\(\), id\)/.test(qt) && /window\.ND\.them\(oSua/.test(qt),
     'bảng điều khiển: sửa, thêm người ngay trong ô; Cấp/Thu ở Bảng quyền; mục Danh mục');
   kiem(/class="sec full chi-dien-thoai" id="ndql"/.test(tk) && /@media \(min-width:900px\)\{\.chi-dien-thoai\{display:none!important\}\}/.test(css), 'máy tính: màn Tài khoản không còn nút Người dùng và phân quyền');
   kiem(/const H0 = \{ hop: \(\) => \$\('#ndkhung'\), xong: \(\) => veDS\(\) \};/.test(tk) && !/\$\('#ndkhung'\)\.innerHTML/.test(tk), 'khung sửa dùng chung vẽ vào ô được giao');

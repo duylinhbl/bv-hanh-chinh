@@ -37,7 +37,7 @@ function veMuc() {
 // ---------- Khung sửa dùng chung (nd.js) ----------
 // Nạp nd.js lần đầu (khung app xoá màn khi nạp) rồi vẽ lại bảng điều khiển trước khi mở khung sửa.
 const coND = f => { if (window.ND) return f(); A().moTep(['nd.js'], () => { veMuc(); f(); }); };
-const o = () => $('#qtct');
+const oSua = () => $('#qtct');
 // Lưu xong: nạp lại số liệu; giuKhung = khung sửa còn mở tiếp (chức danh, nghề nghiệp) nên không vẽ lại.
 const napLai = async giuKhung => { try { await NV.nap(); } catch (e) { return toast(e.message); } if (!giuKhung) veMuc(); };
 const vung = () => $('#qtnd');
@@ -93,7 +93,7 @@ function veNguoi(d) {
   doi('#qtctk', 'chuaTK', e => e.target.checked); doi('#qtcp', 'chuaPush', e => e.target.checked); doi('#qtnghi', 'nghi', e => e.target.checked);
   $('#qttim').oninput = e => { l.tim = e.target.value; const v = e.target.selectionStart; veNguoi(d); const o = $('#qttim'); o.focus(); o.setSelectionRange(v, v); };
   $$('[data-qn]').forEach(r => r.onclick = () => { S.nguoi = r.dataset.qn; veNguoi(d); });
-  $('#qtthem').onclick = () => coND(() => window.ND.them(o, () => napLai()));
+  $('#qtthem').onclick = () => coND(() => window.ND.them(oSua, () => napLai()));
   if (S.nguoi) veChiTietNguoi(d, S.nguoi);
 }
 
@@ -111,7 +111,7 @@ function veChiTietNguoi(d, id) {
     <h3 style="margin-top:14px">Lịch sử cấp, thu quyền</h3>
     ${bang(['Lúc', 'Nội dung', 'Người làm'], ls.slice(0, 30).map(x => `<tr><td>${esc(NV.ngayGio(x.luc))}</td><td>${esc(x.viec)}${x.ghi ? `<div class="mut">${esc(x.ghi)}</div>` : ''}</td><td>${esc(x.boi)}</td></tr>`))}
   </div>`;
-  $('#qtsua').onclick = () => coND(() => window.ND.sua(o, () => napLai(), id));
+  $('#qtsua').onclick = () => coND(() => window.ND.sua(oSua, () => napLai(), id));
 }
 
 // ===== Bảng quyền =====
@@ -157,7 +157,7 @@ function veDanhMuc() {
       `<button role="tab" aria-selected="${m === S.dm}" class="${m === S.dm ? 'on' : ''}" data-dm="${m}">${t}</button>`).join('')}</div>
     <div id="qtct" style="margin-top:12px"></div></div></div>`;
   $$('[data-dm]').forEach(b => b.onclick = () => { S.dm = b.dataset.dm; veDanhMuc(); });
-  coND(() => S.dm === 'cd' ? window.ND.chucDanh(o, napLai) : window.ND.ngheNghiep(o, napLai));
+  coND(() => S.dm === 'cd' ? window.ND.chucDanh(oSua, napLai) : window.ND.ngheNghiep(oSua, napLai));
 }
 
 // ===== Hệ thống =====
