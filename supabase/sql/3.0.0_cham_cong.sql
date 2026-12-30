@@ -61,6 +61,7 @@ end $k$;
 -- ===== Phần 1: sao lưu =====
 create table public.sao_luu_cc_300 (loai text not null, ten text not null, noi_dung text, luc timestamptz not null default now(), primary key (loai, ten));
 revoke all on public.sao_luu_cc_300 from public, anon, authenticated;
+alter table public.sao_luu_cc_300 enable row level security;   -- kiem_thu A1: mọi bảng bật RLS
 insert into public.sao_luu_cc_300(loai, ten, noi_dung)
 select 'ham', p.oid::regprocedure::text, pg_get_functiondef(p.oid)
   from pg_proc p join pg_namespace s on s.oid = p.pronamespace
@@ -71,7 +72,10 @@ insert into public.sao_luu_cc_300(loai, ten, noi_dung) values
   ('dm', 'dm_nhom_cong_ky_hieu', (select jsonb_agg(to_jsonb(x))::text from dm_nhom_cong_ky_hieu x)),
   ('dm', 'dm_ky_hieu_cong_tx', (select to_jsonb(x)::text from dm_ky_hieu_cong x where x.ma = 'Tˣ')),
   -- ô tự động các bảng đang chấm (để so trước/sau, hoàn tác thì bảng tự tính lại)
-  ('o_truoc', 'bang_cong_o', (select count(*)::text from bang_cong_o o join bang_cong b on b.id = o.bang_cong_id where b.trang_thai = 'dang_cham' and o.nguon = 'tu_dong'));
+  ('o_truoc', 'bang_cong_o', (select count(*)::text from bang_cong_o o join bang_cong b on b.id = o.bang_cong_id where b.trang_thai = 'dang_cham' and o.nguon = 'tu_dong')),
+  -- nguyên các ô tự động đó, để hoàn tác trả đúng từng ô (hàm cũ tính lại không xoá ô mà bản mới sinh thêm)
+  ('o', 'bang_cong_o_tu_dong', (select coalesce(jsonb_agg(to_jsonb(o)), '[]'::jsonb)::text from bang_cong_o o join bang_cong b on b.id = o.bang_cong_id
+     where b.trang_thai = 'dang_cham' and o.nguon = 'tu_dong'));
 
 -- ===== Phần 2: quá trình công tác =====
 create table public.qua_trinh_cong_tac (
@@ -346,6 +350,8 @@ create table public.bang_cong_o_nhat_ky (
   nguoi_sua uuid references public.nguoi_dung(id),
   sua_luc timestamptz not null default now());
 create index bang_cong_o_nhat_ky_bang on public.bang_cong_o_nhat_ky(bang_cong_id, sua_luc);
+create index bang_cong_o_nhat_ky_nguoi on public.bang_cong_o_nhat_ky(nguoi_id);    -- kiem_thu A7: khoá ngoại có index
+create index bang_cong_o_nhat_ky_nguoi_sua on public.bang_cong_o_nhat_ky(nguoi_sua);
 alter table public.bang_cong_o_nhat_ky enable row level security;
 revoke all on public.bang_cong_o_nhat_ky from public, anon, authenticated;
 comment on table public.bang_cong_o_nhat_ky is '3.0.0: nhật ký sửa ô bảng công (người sửa, lúc, ô cũ, ô mới). moi null = trả về tự động theo lịch.';
@@ -505,6 +511,8 @@ end $k$;
 -- drop function public.nhom_cong_mac_dinh(uuid, uuid); drop function public.thuoc_bang_cong(uuid, uuid, date); drop function public.khoa_cham_cong_ngay(uuid, date);
 -- drop function public.tg_dong_bo_qua_trinh(); drop function public.dong_bo_qua_trinh(uuid);
 -- drop table public.bang_cong_o_nhat_ky; drop table public.qua_trinh_cong_tac; drop function public.tg_qua_trinh_khong_chong(); drop function public.ngay_hieu_luc();
--- select count(*) from public.bang_cong b where b.trang_thai = 'dang_cham' and public.tinh_bang_cong(b.id) is null;
+-- delete from public.bang_cong_o o using public.bang_cong b where b.id = o.bang_cong_id and b.trang_thai = 'dang_cham' and o.nguon = 'tu_dong';
+-- insert into public.bang_cong_o select * from jsonb_populate_recordset(null::public.bang_cong_o, (select noi_dung::jsonb from public.sao_luu_cc_300 where ten = 'bang_cong_o_tu_dong'))
+--   on conflict (bang_cong_id, nguoi_id, ngay) do nothing;
 -- drop table public.sao_luu_cc_300;
 -- notify pgrst, 'reload schema';

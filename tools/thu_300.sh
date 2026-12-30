@@ -9,6 +9,8 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 S=supabase/sql
 read -ra PSQL <<< "${PSQL_LENH:-docker exec -i qlhc-db-1 psql -U postgres -d postgres} -X -v ON_ERROR_STOP=1 -P pager=off"
+# Bảng tạm của công cụ đối chiếu (và _khoa của 3.0.0_khoa_khach.sql, còn sống tới hết giao dịch chạy thử): xoá trước mỗi lần đối chiếu.
+XOA='drop table if exists _th, _khoa, _ngay, _ca, _ca_ngay, _nghi, _mong, _so;'
 bo() { sed '/^begin;$/d;/^rollback;$/d;/^\\echo Đã hoàn tác/d' "$1"; }   # bỏ BEGIN/ROLLBACK riêng của công cụ chỉ đọc
 chup() { cat <<SQL
 insert into _chup select '$1', x.ten, x.ma from (
@@ -48,8 +50,8 @@ echo; echo "===== LƯỢT 2: chạy đủ 7 tệp, kiểm, đối chiếu (rồi
   echo '\echo ===== kiem_thu: mục chưa đạt'
   echo "select x.t_ten, left(x.t_ct, 200) chi_tiet from public.kiem_thu() x where not x.t_dat;"
   echo '\echo ===== ra_quyen (phải 0 dòng)'; cat tools/ra_quyen.sql; echo
-  echo '\echo ===== ĐỐI CHIẾU THÁNG 12'; echo "\\set thang '2026-12-01'"; bo tools/doi_chieu_cong_lich.sql; echo
-  echo '\echo ===== ĐỐI CHIẾU THÁNG 1'; echo "\\set thang '2027-01-01'"; bo tools/doi_chieu_cong_lich.sql; echo
+  echo '\echo ===== ĐỐI CHIẾU THÁNG 12'; echo "\\set thang '2026-12-01'"; echo "$XOA"; bo tools/doi_chieu_cong_lich.sql; echo
+  echo '\echo ===== ĐỐI CHIẾU THÁNG 1'; echo "\\set thang '2027-01-01'"; echo "$XOA"; bo tools/doi_chieu_cong_lich.sql; echo
   for k in 'KHOA NHI' 'KHOA HSCC' 'KHOA SẢN' 'PHÒNG TCHC'; do
     echo "\\echo ===== TỔNG CÔNG THÁNG 12: $k"; echo "\\set thang '2026-12-01'"; echo "\\set khoa '$k'"; bo tools/tong_cong_thang.sql; echo; done
   echo 'rollback;'; } | "${PSQL[@]}" 2>&1 | grep -v '^\(CREATE\|ALTER\|DROP\|GRANT\|REVOKE\|INSERT\|UPDATE\|DELETE\|DO\|SET\|COMMENT\|NOTIFY\|SELECT [0-9]\)'

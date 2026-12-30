@@ -60,6 +60,10 @@ create table public.nhan_su_hen (
   da_chay_luc timestamptz,
   ket_qua text,
   tao_luc timestamptz not null default now());
+create index nhan_su_hen_nguoi on public.nhan_su_hen(nguoi_id);                  -- kiem_thu A7: khoá ngoại có index
+create index nhan_su_hen_khoa on public.nhan_su_hen(khoa_phong_id);
+create index nhan_su_hen_chuc_danh on public.nhan_su_hen(chuc_danh_ma);
+create index nhan_su_hen_khoa_cc on public.nhan_su_hen(khoa_cham_cong_id);
 alter table public.nhan_su_hen enable row level security;
 revoke all on public.nhan_su_hen from public, anon, authenticated;
 comment on table public.nhan_su_hen is '3.0.0: đổi nhân sự hẹn giờ (khoa, chức danh, nghỉ việc, quyền). pg_cron doi-nhan-su-hen 5 phút một lần.';
