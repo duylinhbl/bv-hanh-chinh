@@ -12,7 +12,7 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - **Chuyên cần (Điều 6):** tài xế, người có ca trực trong tháng 30. Hành chính = số ngày đi làm, tối đa 30; ngày phép, lễ, việc riêng tính như ngày đi làm; ngày nghỉ ốm, thai sản, không lương không tính (danh mục ký hiệu, cột trừ chuyên cần > 0). Trước đây hành chính tính theo số công nên ngày phép bị trừ.
 - **Điều 4 thực hiện nhiệm vụ:** chỉ nhận số nguyên 0–20 (trừ 01–04 điểm mỗi nhiệm vụ), chặn ở màn và máy chủ (3.0.1_abc_chuyen_can.sql). Chuyên môn giữ 5 mức 50, 40, 30, 20, 0.
 
-**Máy chủ:** chạy 3.0.1_ten_benh_vien.sql, 3.0.1_abc_chuyen_can.sql; chép soan-mau, doi-chieu, ai-file, khởi động lại functions; đẩy app. Quay lại: HOÀN TÁC cuối 2 tệp SQL, chức năng nền bản cũ, main về 3.0.0.
+**Máy chủ:** `bash tools/len_301.sh` (sao lưu CSDL + 3 chức năng nền, chạy thử ROLLBACK, chạy thật 2 tệp SQL, thay chữ trong soan-mau, doi-chieu, ai-file đang chạy, khởi động lại functions, kiem_thu, ra_quyen, đối chiếu T12/T1); đẩy app. Quay lại: `bash tools/ve_301.sh` + main về 2b970ca. Apps Script chép kho (ChepKho.gs) chỉ sửa trong mã.
 
 ## 3.0.0 (30/12/2026)
 
