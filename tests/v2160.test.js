@@ -59,19 +59,24 @@ const BANG = () => ({ bang: { id: 'b1', thang: '2026-10-01', den: '2026-10-31', 
   kiem(S2.ngay[4].loai === 'le' && S2.ngay[2].loai === 't7' && S2.ngay[3].loai === 'cn' && S2.ngay[0].loai === 'thuong', 'loại ngày: thường, T7, CN tự tính; lễ theo danh mục');
   kiem(NV.tongNguoi(S2, S2.nguoi.find(x => x.id === 'tx')).cong === 2 + 2 + 1 + 1, 'trực phụ tài xế ngày lễ: 1 công, lăn bánh +1 (ngày 6 vẫn ngày thường)');
   console.log('Xét ABC');
-  // 2.17.0: chuyên cần = số công tháng, tối đa 30 (QĐ 440, "23 công là 23 điểm"); tài xế luôn 30; tổng tối đa 100.
-  const a1 = NV.abcNguoi(S, n('loc')), c1 = NV.tongNguoi(S, n('loc')).cong;
-  // 2.23.1: người có ca trực trong tháng thì chuyên cần luôn 30 (Lộc, Diệu Anh trực 24 giờ).
-  kiem(a1.chuyenCan === 30 && a1.tong === 100 && a1.hang === 'A', 'người có ca trực: chuyên cần 30 (số công ' + c1 + '), 20 + 50 + 30, hạng A');
+  // 3.0.1: có ca trực (hoặc tài xế) chuyên cần 30; hành chính = số ngày đi làm, ngày phép tính như đi làm, ngày ốm không tính; tổng tối đa 100.
+  const a1 = NV.abcNguoi(S, n('loc'));
+  kiem(a1.chuyenCan === 30 && a1.tong === 100 && a1.hang === 'A', 'người có ca trực: chuyên cần 30, 20 + 50 + 30, hạng A');
   const a2 = NV.abcNguoi(S, n('anh')), c2 = NV.tongNguoi(S, n('anh')).cong;
   kiem(a2.tong === 58 + 30 && a2.hang === (a2.tong >= 93 ? 'A' : a2.tong >= 89 ? 'B' : a2.tong >= 85 ? 'C' : a2.tong >= 81 ? 'KK' : 'Không xét'), 'khoa có trực: hạng theo ngưỡng 6–7 ngày (A 93, B 89, C 85, KK 81)');
   const a3 = NV.abcNguoi(S, n('om'));
-  kiem(a3.chuyenCan === 0 && a3.hang === 'Không xét', 'nghỉ ốm 14 ngày: không công thì chuyên cần 0, không xét');
-  kiem(NV.abcNguoi(S, n('tx')).chuyenCan === 30, 'tài xế: chuyên cần luôn 30');
-  const Sx = NV.dungBang(Object.assign(BANG(), { o: Array.from({ length: 31 }, (_, i) => ({ n: 'om', d: ngay(i + 1), k: 'X' })), abc: [] }));
-  kiem(NV.abcNguoi(Sx, Sx.nguoi.find(x => x.id === 'om')).chuyenCan === 30, 'quá 30 công: chuyên cần tối đa 30');
+  kiem(a3.chuyenCan === 1 && a3.hang === 'Không xét', 'hành chính nghỉ ốm 14 ngày, 1 ngày phép: chuyên cần 1 (ngày phép), không xét');
+  kiem(NV.abcNguoi(S, n('tx')).chuyenCan === 30, 'tài xế: chuyên cần 30');
+  const Sx = NV.dungBang(Object.assign(BANG(), { o: [{ n: 'tx', d: ngay(9), k: 'Ô' }, { n: 'tx', d: ngay(10), k: 'P' }, { n: 'tx', d: ngay(11), k: 'KL' },
+    ...Array.from({ length: 31 }, (_, i) => ({ n: 'om', d: ngay(i + 1), k: 'X' }))], abc: [] }));
+  kiem(NV.abcNguoi(Sx, Sx.nguoi.find(x => x.id === 'om')).chuyenCan === 30, 'hành chính đi làm 31 ngày: chuyên cần tối đa 30');
+  kiem(NV.abcNguoi(Sx, Sx.nguoi.find(x => x.id === 'tx')).chuyenCan === 30, 'tài xế có ngày ốm, không lương: vẫn 30');
+  const Sh = NV.dungBang(Object.assign(BANG(), { o: [...Array.from({ length: 20 }, (_, i) => ({ n: 'om', d: ngay(i + 1), k: 'X' })),
+    { n: 'om', d: ngay(21), k: 'P' }, { n: 'om', d: ngay(22), k: 'P' }, { n: 'om', d: ngay(23), k: 'Ô' }], abc: [] }));
+  kiem(NV.abcNguoi(Sh, Sh.nguoi.find(x => x.id === 'om')).chuyenCan === 22, 'hành chính 20 ngày làm + 2 ngày phép + 1 ngày ốm: chuyên cần 22');
   kiem(NV.abcNguoi(S, n('tx')).tong === 100 && NV.abcNguoi(S, n('tx')).chapHanh === 20 && NV.abcNguoi(S, n('tx')).chuyenMon === 50, 'chưa chấm điểm: để sẵn 20 và 50 (từ 2.17.0), chuyên cần vẫn tính');
-  kiem(NV.kiemDiem(S, 25, 10) && NV.kiemDiem(S, 10, 60) && !NV.kiemDiem(S, '19,5', '50'), 'điểm chấp hành tối đa 20, chuyên môn 50 (đọc dấu phẩy)');
+  kiem(NV.kiemDiem(S, 25, 10) && NV.kiemDiem(S, 10, 60) && NV.kiemDiem(S, '19,5', '50') && !NV.kiemDiem(S, '19', '50') && !NV.kiemDiem(S, '0', '0'),
+    'điểm Điều 4 số nguyên 0–20 (3.0.1), chuyên môn 50/40/30/20/0');
   console.log('Quyền sửa');
   kiem(NV.suaDuoc(S) && !NV.chamAbcDuoc(S), 'người chấm: sửa ô, không chấm ABC');
   const S3 = NV.dungBang(Object.assign(BANG(), { bang: { id: 'b1', thang: '2026-10-01', den: '2026-10-31', trang_thai: 'da_xac_nhan' }, quyen: { cham: true, xac_nhan: true } }));
@@ -89,7 +94,7 @@ const BANG = () => ({ bang: { id: 'b1', thang: '2026-10-01', den: '2026-10-31', 
   kiem(/Ký hiệu/.test(await loi(() => NV.ghiO(S4, S4.nguoi[0], ngay(8), { ky_hieu: 'Z' }))), 'ký hiệu ngoài danh mục: báo lỗi');
   await NV.ghiLamThem(S4, S4.nguoi[0], ngay(8), '3,5');
   kiem(sb.goi[2].ten === 'bang_cong_ghi_lam_them' && sb.goi[2].p.p_o[0].so_gio === 3.5, 'làm thêm: đọc 3,5 giờ');
-  kiem(/chấp hành/.test(await loi(() => NV.ghiAbc(S4, [{ nguoi_id: 'loc', chap_hanh: 30 }]))) && sb.goi.length === 3, 'ABC sai điểm: không gọi máy chủ');
+  kiem(/Điều 4/.test(await loi(() => NV.ghiAbc(S4, [{ nguoi_id: 'loc', chap_hanh: 30 }]))) && sb.goi.length === 3, 'ABC sai điểm: không gọi máy chủ');
   console.log('Xuất Excel');
   const xl = NV.xuatExcel([S]), ch = String.fromCharCode(...xl.slice(0, 4));
   kiem(ch === 'PK\u0003\u0004' && xl[xl.length - 22] === 0x50 && xl[xl.length - 21] === 0x4b, 'tệp .xlsx đúng khung zip');

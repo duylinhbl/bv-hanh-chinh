@@ -8,7 +8,11 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - **Bảng công (bản in PDF, Excel chấm công, Excel làm thêm giờ):** bỏ dòng tên công ty; dòng đầu BỆNH VIỆN ĐA KHOA CAO SU DẦU TIẾNG, dòng dưới tên khoa/phòng.
 - **"Bệnh viện đa khoa Cao su Dầu Tiếng":** màn đăng nhập, soạn văn bản (Kính gửi, dòng đính kèm phụ lục), lời nhắc AI đối chiếu hồ sơ và đọc tệp, Apps Script chép kho; câu mẫu soạn văn bản trong CSDL (3.0.1_ten_benh_vien.sql, chỉ bảng mau_van_ban; văn bản đã soạn và căn cứ trích văn bản cơ quan khác giữ nguyên, tệp đếm cho xem).
 
-**Máy chủ:** chạy 3.0.1_ten_benh_vien.sql; chép soan-mau, doi-chieu, ai-file, khởi động lại functions; đẩy app. Quay lại: HOÀN TÁC cuối tệp SQL, chức năng nền bản cũ, main về 3.0.0.
+**Xét ABC theo QĐ 813/QĐ-CSDT.** Anh Linh 30/12: "Nghỉ phép đâu có trừ, nghỉ ốm có trừ"; "Ông nào có trực chuyên cần cho 30 hết đi, còn hành chính vẫn đếm ngày đi làm"; "Ok" với cách hiểu: hành chính đếm ngày đi làm, nghỉ phép vẫn tính đủ, nghỉ ốm trừ, tối đa 30.
+- **Chuyên cần (Điều 6):** tài xế, người có ca trực trong tháng 30. Hành chính = số ngày đi làm, tối đa 30; ngày phép, lễ, việc riêng tính như ngày đi làm; ngày nghỉ ốm, thai sản, không lương không tính (danh mục ký hiệu, cột trừ chuyên cần > 0). Trước đây hành chính tính theo số công nên ngày phép bị trừ.
+- **Điều 4 thực hiện nhiệm vụ:** chỉ nhận số nguyên 0–20 (trừ 01–04 điểm mỗi nhiệm vụ), chặn ở màn và máy chủ (3.0.1_abc_chuyen_can.sql). Chuyên môn giữ 5 mức 50, 40, 30, 20, 0.
+
+**Máy chủ:** chạy 3.0.1_ten_benh_vien.sql, 3.0.1_abc_chuyen_can.sql; chép soan-mau, doi-chieu, ai-file, khởi động lại functions; đẩy app. Quay lại: HOÀN TÁC cuối 2 tệp SQL, chức năng nền bản cũ, main về 3.0.0.
 
 ## 3.0.0 (30/12/2026)
 

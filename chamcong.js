@@ -210,7 +210,7 @@
     return k + "T";
   }
   function tongNguoi(S, nguoi) {
-    const t = { cong: 0, gio: 0, p24: 0, p12: 0, nv: 0, p: 0, lanBanh: 0, vang: 0, tru: 0, dem: {} };
+    const t = { cong: 0, gio: 0, p24: 0, p12: 0, nv: 0, p: 0, lanBanh: 0, vang: 0, tru: 0, ngayCC: 0, dem: {} };
     S.ngay.forEach((n) => {
       const o = S.o[nguoi.id + "|" + n.ngay];
       if (!o) return;
@@ -227,6 +227,7 @@
           if (k.la_phep_nam) t.p++;
           if (k.tinh_vang) t.vang++;
           t.tru += +k.tru_chuyen_can;
+          if (!(+k.tru_chuyen_can > 0)) t.ngayCC++;
         }
       }
     });
@@ -249,8 +250,8 @@
   }
   function abcNguoi(S, nguoi, t = tongNguoi(S, nguoi)) {
     const a = S.abc[nguoi.id] || {}, ch = a.ch == null ? +S.ts.diem_chap_hanh : +a.ch, cm = a.cm == null ? +S.ts.diem_chuyen_mon : +a.cm;
-    const maxCC = +S.ts.diem_chuyen_can, coTruc = t.p24 + t.p12 + t.nv > 0;
-    const chuyenCan = nguoi.nhom_cong === "tai_xe" || coTruc ? maxCC : Math.min(maxCC, Math.round(t.cong * 10) / 10);
+    const maxCC = +S.ts.diem_chuyen_can, coTruc = nguoi.nhom_cong === "tai_xe" || t.p24 + t.p12 + t.nv > 0;
+    const chuyenCan = coTruc ? maxCC : Math.min(maxCC, t.ngayCC);
     const nhom = S.nhomMa[nguoi.nhom_cong] || { so_ngay_tuan: 7 };
     const khongXep = t.vang >= +S.ts.ngay_vang_khong_xep_loai;
     const tong = ch == null || cm == null ? null : Math.min(100, Math.round((ch + cm + chuyenCan) * 10) / 10);
@@ -267,7 +268,7 @@
   function kiemDiem(S, ch, cm) {
     const n = (v) => v === "" || v == null ? null : Number(String(v).replace(",", "."));
     const a = n(ch), b = n(cm);
-    if (a != null && (isNaN(a) || a < 0 || a > +S.ts.diem_chap_hanh)) return "Điểm chấp hành từ 0 đến " + so(+S.ts.diem_chap_hanh);
+    if (a != null && (isNaN(a) || a < 0 || a > +S.ts.diem_chap_hanh || !Number.isInteger(a))) return "Điểm Điều 4 là số nguyên từ 0 đến " + so(+S.ts.diem_chap_hanh);
     if (b != null && !MUC_CM.includes(b)) return "Điểm chuyên môn chỉ 50, 40, 30, 20 hoặc 0";
     return null;
   }

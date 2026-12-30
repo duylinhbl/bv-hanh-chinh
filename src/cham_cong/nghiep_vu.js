@@ -70,7 +70,7 @@ export function chuO(o, nguoi) {
 
 // ---------- Tổng một người ----------
 export function tongNguoi(S, nguoi) {
-  const t = { cong: 0, gio: 0, p24: 0, p12: 0, nv: 0, p: 0, lanBanh: 0, vang: 0, tru: 0, dem: {} };
+  const t = { cong: 0, gio: 0, p24: 0, p12: 0, nv: 0, p: 0, lanBanh: 0, vang: 0, tru: 0, ngayCC: 0, dem: {} };
   S.ngay.forEach(n => {
     const o = S.o[nguoi.id + '|' + n.ngay]; if (!o) return;
     t.cong += congO(S, o, nguoi, n.loai);
@@ -81,7 +81,7 @@ export function tongNguoi(S, nguoi) {
     if (o.k) {
       t.dem[o.k] = (t.dem[o.k] || 0) + 1;
       const k = S.kh[o.k];
-      if (k) { if (k.la_phep_nam) t.p++; if (k.tinh_vang) t.vang++; t.tru += +k.tru_chuyen_can; }
+      if (k) { if (k.la_phep_nam) t.p++; if (k.tinh_vang) t.vang++; t.tru += +k.tru_chuyen_can; if (!(+k.tru_chuyen_can > 0)) t.ngayCC++; }
     }
   });
   t.cong = Math.round(t.cong * 10) / 10; t.gio = Math.round(t.gio * 10) / 10;
@@ -98,15 +98,15 @@ export function lamThemNguoi(S, nguoi) {
   return { gio: Math.round(gio * 10) / 10, cong: lam1(quyDoi / +S.ts.gio_mot_cong) };
 }
 
-// ---------- Xét ABC tháng (QĐ 440) ----------
-// Chuyên cần = số công tháng (tối đa 30); tài xế và người có ca trực trong tháng luôn 30; vắng chế độ/không lương từ ngưỡng thì không xét; tổng tối đa 100.
+// ---------- Xét ABC tháng (QĐ 813/QĐ-CSDT) ----------
+// Chuyên cần (Điều 6): tài xế, người có ca trực trong tháng 30; hành chính = số ngày đi làm, tối đa 30 (ngày phép, lễ, việc riêng tính như đi làm;
+// ngày ký hiệu có điểm trừ chuyên cần như ốm, thai sản, không lương không tính); vắng chế độ/không lương từ ngưỡng thì không xét; tổng tối đa 100.
 export function abcNguoi(S, nguoi, t = tongNguoi(S, nguoi)) {
   // 2.17.0: chưa chấm thì để sẵn điểm tối đa (thực hiện nhiệm vụ 20, hoàn thành nhiệm vụ 50); người chấm sửa tay để trừ.
   const a = S.abc[nguoi.id] || {}, ch = a.ch == null ? +S.ts.diem_chap_hanh : +a.ch, cm = a.cm == null ? +S.ts.diem_chuyen_mon : +a.cm;
-  // Điều 6 (QĐ 440, anh Linh 23/12): chuyên cần = số công tháng, tối đa 30; tài xế luôn 30.
-  // 2.23.1 (anh Linh 29/12): ai có ca trực trong tháng (phiên 24 giờ, 12 giờ hoặc ngoại viện theo lịch trực) cũng luôn 30.
-  const maxCC = +S.ts.diem_chuyen_can, coTruc = t.p24 + t.p12 + t.nv > 0;
-  const chuyenCan = nguoi.nhom_cong === 'tai_xe' || coTruc ? maxCC : Math.min(maxCC, Math.round(t.cong * 10) / 10);
+  // 3.0.1 (anh Linh 30/12): "Nghỉ phép đâu có trừ, nghỉ ốm có trừ"; "Ông nào có trực chuyên cần cho 30 hết đi, còn hành chính vẫn đếm ngày đi làm".
+  const maxCC = +S.ts.diem_chuyen_can, coTruc = nguoi.nhom_cong === 'tai_xe' || t.p24 + t.p12 + t.nv > 0;
+  const chuyenCan = coTruc ? maxCC : Math.min(maxCC, t.ngayCC);
   const nhom = S.nhomMa[nguoi.nhom_cong] || { so_ngay_tuan: 7 };
   const khongXep = t.vang >= +S.ts.ngay_vang_khong_xep_loai;
   const tong = ch == null || cm == null ? null : Math.min(100, Math.round((ch + cm + chuyenCan) * 10) / 10);
@@ -118,13 +118,14 @@ export function abcNguoi(S, nguoi, t = tongNguoi(S, nguoi)) {
   }
   return { chapHanh: ch, chuyenMon: cm, chuyenCan, tong, hang, soNgayTuan: nhom.so_ngay_tuan, ghiChu: a.gc || '' };
 }
-// Điều 5 QĐ 440: hoàn thành 100% = 50; 95–99% = 40; 90–94% = 30; 85–89% = 20; dưới 85% = 0.
+// Điều 5 QĐ 813: hoàn thành 100% = 50; 95–99% = 40; 90–94% = 30; 85–89% = 20; dưới 85% = 0.
 export const MUC_CM = [50, 40, 30, 20, 0];
 export const TEN_MUC_CM = ['Hoàn thành nhiệm vụ 100%', 'Hoàn thành nhiệm vụ từ 95 - 99%', 'Hoàn thành nhiệm vụ từ 90 - 94%', 'Hoàn thành nhiệm vụ từ 85 - 89%', 'Hoàn thành nhiệm vụ dưới 85%'];
 export function kiemDiem(S, ch, cm) {
   const n = v => v === '' || v == null ? null : Number(String(v).replace(',', '.'));
   const a = n(ch), b = n(cm);
-  if (a != null && (isNaN(a) || a < 0 || a > +S.ts.diem_chap_hanh)) return 'Điểm chấp hành từ 0 đến ' + so(+S.ts.diem_chap_hanh);
+  // Điều 4 QĐ 813: trừ từ 01 đến 04 điểm mỗi nhiệm vụ, nên điểm là số nguyên.
+  if (a != null && (isNaN(a) || a < 0 || a > +S.ts.diem_chap_hanh || !Number.isInteger(a))) return 'Điểm Điều 4 là số nguyên từ 0 đến ' + so(+S.ts.diem_chap_hanh);
   if (b != null && !MUC_CM.includes(b)) return 'Điểm chuyên môn chỉ 50, 40, 30, 20 hoặc 0';
   return null;
 }
