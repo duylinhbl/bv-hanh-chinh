@@ -195,7 +195,7 @@ export async function moManHinh() {
    Anh Duy Linh 21/12: nghỉ ghi cho mọi nhân viên (bảng công đọc sau), có ca trực thì xếp người thay;
    ai lập cũng chỉ thấy người khoa/phòng mình; chọn người thay đúng nghề của vị trí.
    Máy chủ quyết định quyền, người duyệt và các ô phải xếp lại (tao_don_nghi…); ở đây chỉ dựng bảng, kiểm form, chọn nút. */
-export const TRANG_THAI_DN = { cho_truong: ['Chờ trưởng bộ phận duyệt', 'amb'], cho_khth: ['Chờ phòng KHTH xác nhận', 'amb'], da_duyet: ['Đã duyệt', 'grn'], tu_choi: ['Không đồng ý', 'red'], huy: ['Đã hủy', ''] };
+export const TRANG_THAI_DN = { cho_truong: ['Chờ duyệt', 'amb'], cho_khth: ['Chờ phòng KHTH xác nhận', 'amb'], da_duyet: ['Đã duyệt', 'grn'], tu_choi: ['Không đồng ý', 'red'], huy: ['Đã hủy', ''] };
 export const DANG_CHO_DN = ['cho_truong', 'cho_khth'];
 export const LUI_TOI_DA_DN = 31;   // ghi bù đơn nghỉ tối đa 31 ngày đã qua (máy chủ kiểm lại)
 // Nút trên 1 đơn: [mã, nhãn, kiểu]. Mã: d1/d0 trưởng bộ phận, x1/x0 phòng KHTH, h người lập hủy.
