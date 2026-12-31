@@ -125,6 +125,9 @@ function veDS() {
 // H.xong(true): khung sửa còn mở tiếp sau khi lưu (chức danh, nghề nghiệp) — chỉ nạp lại số liệu, không vẽ lại khung.
 const H0 = { hop: () => $('#ndkhung'), xong: () => veDS() };
 let H = H0;
+// 3.1.1: vẽ khung sửa vào ô được giao. Người dùng đã rời màn trong lúc chờ nạp (ô không còn) thì bỏ qua, không báo lỗi.
+const veVao = html => { const o = H.hop(); if (!o) return false; o.innerHTML = html; return true; };
+const dongKhung = () => { const o = H.hop(); if (o) o.innerHTML = ''; };
 
 // ---------- sửa một người ----------
 const chonKhoa = (id, chon) => `<select id="${id}"><option value="">Chưa gắn</option>${NV.nguoi().khoa.map(k =>
@@ -163,7 +166,7 @@ function moNguoi(id, giuChoCu) {
   const n = NV.timNguoi(id); if (!n) return;
   L.dangMo = id;
   const minh = n.id === A().me.id;
-  H.hop().innerHTML = `<div class="card" id="ndct">
+  if (!veVao(`<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>${esc(n.ho_ten)}</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <div class="mut">${esc(n.so_dien_thoai || 'chưa có số')}${n.chuc_vu ? ' · ' + esc(n.chuc_vu) : ''}</div>
@@ -195,10 +198,10 @@ function moNguoi(id, giuChoCu) {
     ${minh ? '<p class="mut">Không khoá được tài khoản của chính mình.</p>'
       : `<button class="sec full" id="ndkhoa2">${n.hoat_dong ? 'Khoá tài khoản' : 'Mở lại tài khoản'}</button>`}
     <div id="ndbao"></div>
-  </div>`;
+  </div>`)) return;
   if (!giuChoCu) $('#ndct').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  $('#ndxong').onclick = () => { L.dangMo = null; H.hop().innerHTML = ''; };
+  $('#ndxong').onclick = () => { L.dangMo = null; dongKhung(); };
   // Đổi chức danh: tick lại quyền mặc định theo chức danh mới, giữ quyền cấp riêng. Tick quyền theo khoa thì hiện ô thêm khoa.
   let cd = n.chuc_danh_ma;
   const veQuyen = tick => { const th = docThem($('#ndq')); $('#ndq').innerHTML = oQuyen(tick, cd, th, n); ganQuyen(); };
@@ -241,7 +244,7 @@ function moChucDanh(chon) {
   L.dangMo = null;
   const ds = NV.nguoi().chucDanh; if (!ds.length) return toast('Chưa có danh mục chức danh');
   const c = NV.timChucDanh(chon) || ds[0], so = NV.demTheoChucDanh(NV.nguoi().ds, c.ma);
-  H.hop().innerHTML = `<div class="card" id="ndct">
+  if (!veVao(`<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>Chức danh và quyền mặc định</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <label for="cdchon">Chức danh</label>
@@ -253,9 +256,9 @@ function moChucDanh(chon) {
     <div id="cdq">${NV.quyenChucDanh().map(q => `<label class="oq"><input type="checkbox" data-q="${q.ma}" ${c.quyen.includes(q.ma) ? 'checked' : ''}>
       <span><b>${esc(q.ten)}</b><em>${esc(q.mo_ta || '')}</em></span></label>`).join('')}</div>
     <button class="full" id="cdluu">Lưu chức danh</button>
-  </div>`;
+  </div>`)) return;
   $('#ndct').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('#ndxong').onclick = () => { H.hop().innerHTML = ''; };
+  $('#ndxong').onclick = dongKhung;
   $('#cdchon').onchange = e => moChucDanh(e.target.value);
   $('#cdluu').onclick = async () => {
     const b = $('#cdluu'), tick = docTick($('#cdq'));
@@ -273,7 +276,7 @@ function moNgheNghiep(chon) {
   const ds = NV.nguoi().ngheNghiep, moi = chon === NGHE_MOI || !ds.length;
   const d = moi ? { ma: '', ten: '', mo_ta: '', hoat_dong: true } : (NV.timNghe(chon) || ds[0]);
   const so = moi ? 0 : NV.demTheoNghe(NV.nguoi().ds, d.ma);
-  H.hop().innerHTML = `<div class="card" id="ndct">
+  if (!veVao(`<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>Danh mục nghề nghiệp</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <label for="nnchon">Nghề nghiệp</label>
@@ -287,9 +290,9 @@ function moNgheNghiep(chon) {
     <label class="oq"><input type="checkbox" id="nnhd" ${d.hoat_dong === false ? '' : 'checked'}>
       <span><b>Đang dùng</b><em>Bỏ tick thì nghề này không còn trong ô chọn. Người đang làm nghề này vẫn giữ nguyên.</em></span></label>
     <button class="full" id="nnluu">Lưu nghề nghiệp</button>
-  </div>`;
+  </div>`)) return;
   $('#ndct').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('#ndxong').onclick = () => { H.hop().innerHTML = ''; };
+  $('#ndxong').onclick = dongKhung;
   $('#nnchon').onchange = e => moNgheNghiep(e.target.value);
   $('#nnluu').onclick = async () => {
     const b = $('#nnluu');
@@ -304,7 +307,7 @@ function moNgheNghiep(chon) {
 // ---------- thêm người ----------
 function formThem() {
   L.dangMo = null;
-  H.hop().innerHTML = `<div class="card" id="ndct">
+  if (!veVao(`<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>Thêm người</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <label for="ndthoten">Họ tên</label>
@@ -320,9 +323,9 @@ function formThem() {
     <button class="full" id="ndtluu">Tạo tài khoản</button>
     <p class="mut">Mật khẩu tạm chỉ hiện một lần. Người dùng đổi mật khẩu khi đăng nhập. Quyền mặc định theo chức danh; nghề nghiệp và quyền riêng chọn sau khi tạo.</p>
     <div id="ndbao"></div>
-  </div>`;
+  </div>`)) return;
   $('#ndct').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('#ndxong').onclick = () => { H.hop().innerHTML = ''; };
+  $('#ndxong').onclick = dongKhung;
   $('#ndtluu').onclick = () => {
     const ten = $('#ndthoten').value.trim();
     goi('them', { ho_ten: ten, so_dien_thoai: $('#ndtsdt').value.trim(), chuc_danh_ma: $('#ndtcd').value,
@@ -411,5 +414,5 @@ window.ND = { ve: veNguoiDung, taiKhoan: veTaiKhoan, loaiViec: veLoaiViec, datQu
   sua: async (hop, xong, id) => { if (await trong(hop, xong) && NV.timNguoi(id)) moNguoi(id); },
   them: async (hop, xong) => { if (await trong(hop, xong)) formThem(); },
   chucDanh: async (hop, xong) => { if (await trong(hop, xong)) moChucDanh(); },
-  ngheNghiep: async (hop, xong) => { if (await trong(hop, xong)) { if (NV.coNgheNghiep()) moNgheNghiep(); else hop().innerHTML = ''; } },
+  ngheNghiep: async (hop, xong) => { if (await trong(hop, xong)) { if (NV.coNgheNghiep()) moNgheNghiep(); else dongKhung(); } },
   coNgheNghiep: () => NV.coNgheNghiep() };

@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 3.1.2 (31/12/2026, chỉ app)
+
+**Vá bảng điều khiển quản trị.** Anh Linh 31/12: "lỗi phần quản trị" (máy tính, màn chỉ hiện "Lỗi: Cannot set properties of null (setting 'innerHTML')").
+- **Nguyên nhân (3.1.0):** khung sửa dùng chung (sửa người, chức danh, nghề nghiệp, thêm người) nạp danh sách người rồi mới vẽ. Bấm sang mục khác hoặc rời màn trong lúc chờ thì ô vẽ không còn; lỗi đó rơi vào bộ báo lỗi chung của app, vẽ đè lên màn đang xem.
+- **Sửa:** ô vẽ không còn thì khung sửa bỏ qua. Bảng điều khiển nạp sẵn khung sửa khi mở (trước đây nạp giữa chừng làm xoá màn rồi vẽ lại hai lần). Lưu, cấp, thu xong mà đã rời màn thì không vẽ lại đè màn khác.
+- Không đổi máy chủ, dữ liệu.
+
+**Đưa lên:** đẩy app (main); canh loi_app 10 phút. Quay lại: main về 0bb787a (app 3.1.0).
+
 ## 3.1.1 (31/12/2026, chỉ dữ liệu, app giữ 3.1.0)
 
 **Thêm 1 người ở ĐD Cấp cứu và Phát thuốc.** Anh Linh 31/12: "bv có sự thay đổi, chỗ phát thuốc và chỗ cấp cứu tăng thêm 1 người nhé"; "áp dụng 1/1 đúng nhưng phải mở chức năng trong hôm nay để set lịch".

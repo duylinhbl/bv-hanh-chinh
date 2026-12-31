@@ -42,6 +42,6 @@ const src = f => import(path.join(R, 'src', f));
   kiem(f1.quyen.join() === 'quan_ly_khoa,xep_lich_truc,trinh_van_ban' && f1.khoa_them.quan_ly_khoa === 'k9' && f1.nghe_nghiep_ma === null, 'Cấp: thêm quyền, giữ quyền và khoa cấp thêm, không đụng nghề');
   kiem(f2.quyen.join() === 'xep_lich_truc' && !('quan_ly_khoa' in f2.khoa_them), 'Thu: bỏ quyền và khoa cấp thêm của quyền đó');
   console.log('Phiên bản');
-  kiem(/const VS='3\.1\.0'/.test(doc('sw.js')) && /3\.1\.0/.test(doc('docs/NHAT_KY.md')), 'phiên bản 3.1.0, có nhật ký');
+  kiem(/const VS='3\.1\.\d+'/.test(doc('sw.js')) && /## 3\.1\.0/.test(doc('docs/NHAT_KY.md')), 'phiên bản 3.1.x, có nhật ký 3.1.0');
   ket('v3100 Văn bản đến vào sổ, phân quyền một chỗ');
 })().catch(e => { console.error(e); process.exit(1); });
