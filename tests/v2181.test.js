@@ -25,6 +25,6 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
       'sếp Quốc trực T7: 0 công hành chính (khoa trực vẫn 2), ngày thường 1');
   }
   kiem((doc('tools/doi_chieu_cong_lich.sql').match(/khong_bu\(/g) || []).length === 2, 'đối chiếu công với lịch theo cùng luật');
-  { const [x, y, z] = (doc('sw.js').match(/const VS='(\d+)\.(\d+)\.(\d+)'/) || []).slice(1).map(Number); kiem(x > 2 || (x === 2 && (y > 18 || (y === 18 && z >= 1))), 'phiên bản từ 2.18.1'); }
+  { const [x, y, z] = require('./lib.js').banHienTai(); kiem(x > 2 || (x === 2 && (y > 18 || (y === 18 && z >= 1))), 'phiên bản từ 2.18.1'); }
   ket('v2181 người duyệt đơn nghỉ');
 })().catch(e => { console.error(e); process.exit(1); });

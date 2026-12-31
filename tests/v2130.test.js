@@ -41,6 +41,6 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   kiem(/revoke all on public\.nghi_phep_truc from public, anon, authenticated/.test(sql) && /grant select on public\.nghi_phep_truc to authenticated/.test(sql), 'bảng nghỉ phép chỉ đọc qua RLS, ghi qua hàm');
   kiem(/v_me in \(v_t\.nguoi_xep, v_t\.nguoi_duyet\)/.test(sql), 'người lập, người duyệt không tự xác nhận thay phòng KHTH');
   kiem(/la_nhan_tb_khoa\(n\.id\)/.test(sql.split('nguoi_nhan_thong_bao')[1] || ''), 'không tick: người nhận là lãnh đạo khoa/phòng (cùng nhóm Lịch công tác)');
-  kiem(/const VS='(2\.(1[3-9]|[2-9]\d)|[3-9]\.\d+)\.\d+'/.test(doc('sw.js')), 'phiên bản từ 2.13');
+  { const [a, b] = require('./lib.js').banHienTai(); kiem(a > 2 || (a === 2 && b >= 13), 'phiên bản từ 2.13'); }
   ket('v2130 nghỉ phép, điều chỉnh ca trực');
 })();
