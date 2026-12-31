@@ -2,6 +2,15 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 1.0.0 (bản gom đầu năm 2027, chưa lên)
+
+**Đơn nghỉ ở màn Trực: khoa/phòng nào thấy đơn khoa/phòng đó.** Anh Linh 31/12: "đoạn này của khoa nào khoa đó thấy, tui thấy làm gì chời, với Hiền thấy. nhìn rối mắt lắm, 2 sếp quản lý trưởng khoa/phòng còn tui chỉ thấy phòng tui là đc rồi".
+- **Mỗi người thấy:** đơn của mình và đơn mình lập; trưởng khoa/phòng và người có quyền Điều chỉnh ca trực thấy đơn khoa/phòng mình; người duyệt thấy đơn mình duyệt (BGĐ thấy đơn của trưởng, phụ trách khoa/phòng); phòng KHTH (quyền Xếp lịch trực) thấy đơn có ca như cũ.
+- **Quyền mới "Xem đơn nghỉ toàn viện"** (nhóm Lịch trực, nghỉ), cấp chị Đinh Thị Thu Hiền (PHÒNG TCKT).
+- **Bỏ:** Quản trị xem mọi đơn. Anh Linh, chị Thảo chỉ còn thấy đơn PHÒNG TCHC (và đơn của khoa chưa có trưởng, vì Quản trị là người duyệt dự phòng).
+
+**CSDL** (`supabase/sql/1.0.0_don_nghi_pham_vi.sql`): sửa `xem_don_nghi` (quy tắc RLS của `don_nghi`); định nghĩa cũ ở `sao_luu_100_dn`; tự kiểm bằng vai anh Linh, chị Hiền, BGĐ, trưởng khoa, nhân viên; HOÀN TÁC ở cuối tệp.
+
 ## 3.1.1 (31/12/2026, chỉ dữ liệu, app giữ 3.1.0)
 
 **Thêm 1 người ở ĐD Cấp cứu và Phát thuốc.** Anh Linh 31/12: "bv có sự thay đổi, chỗ phát thuốc và chỗ cấp cứu tăng thêm 1 người nhé"; "áp dụng 1/1 đúng nhưng phải mở chức năng trong hôm nay để set lịch".
