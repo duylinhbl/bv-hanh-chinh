@@ -158,9 +158,15 @@ const nhanO = (vtId, i) => { const t = NV.tenO(vtId, i); return t ? `<div class=
 
 // ---------- Đơn nghỉ (2.14.0) ----------
 function donNghiHtml(s) {
-  if (!s.donNghi.length) return '';
+  if (!s.coDonNghi) return '';
+  const chon = s.dsThangDon.map(t => `<option value="${t}"${t === s.thangDon ? ' selected' : ''}>${NV.tenThang(t)}</option>`).join('');
+  return `<div class="card" style="padding:10px 12px 2px"><div class="row" style="justify-content:space-between"><h3>Đơn nghỉ</h3>
+    <select id="dnthang" style="width:auto">${chon}</select></div><div id="dnds">${dsDonHtml(s)}</div></div>`;
+}
+function dsDonHtml(s) {
   const ht = id => esc(NV.hoTen(id));
-  const cards = s.donNghi.map(x => {
+  if (!s.donNghi.length) return '<p class="mut">Không có đơn.</p>';
+  return s.donNghi.map(x => {
     const t = NV.TRANG_THAI_DN[x.trang_thai] || [x.trang_thai, ''], act = NV.hanhDongDon(x, s.toiId);
     const dong = [...NV.dongCaDon(x).map(esc), x.ly_do ? 'Lý do: ' + esc(x.ly_do) : '', 'Người lập: ' + ht(x.nguoi_lap),
       x.y_kien_tu_choi ? '<span style="color:var(--red)">' + esc(x.y_kien_tu_choi) + '</span>' : ''].filter(Boolean);
@@ -168,9 +174,15 @@ function donNghiHtml(s) {
       <div class="mut">${dong.join('<br>')}</div>
       ${act.length ? `<div class="row" style="margin-top:8px">${act.map(a => `<button class="${a[2]}" data-np="${a[0]}|${x.id}">${a[1]}</button>`).join('')}</div>` : ''}</div>`;
   }).join('');
-  return `<div class="card" style="padding:10px 12px 2px"><h3>Đơn nghỉ</h3>${cards}</div>`;
+}
+// 1.0.0: đổi tháng thì chỉ vẽ lại danh sách đơn.
+async function veDon(thang) {
+  try { Object.assign(S, await NV.donNghiThang(thang)); } catch (e) { return toast('Lỗi: ' + e.message); }
+  if (!$('#dnds')) return;
+  $('#dnds').innerHTML = dsDonHtml(S); ganDonNghi();
 }
 function ganDonNghi() {
+  if ($('#dnthang')) $('#dnthang').onchange = e => veDon(e.target.value);
   $$('[data-np]').forEach(b => b.onclick = async () => {
     const [ma, id] = b.dataset.np.split('|');
     let yKien = null;
@@ -179,7 +191,8 @@ function ganDonNghi() {
     if (ma === 'h' && !confirm('Hủy đơn này?')) return;
     b.disabled = true;
     try { await NV.xuLyDon(ma, id, yKien); } catch (e) { b.disabled = false; return toast('Lỗi: ' + e.message); }
-    toast(ma === 'x1' ? 'Đã đổi lịch' : 'Đã ghi nhận'); ve();
+    toast(ma === 'x1' ? 'Đã đổi lịch' : 'Đã ghi nhận');
+    if (S && S.thangDon !== NV.dauThang(S.hom)) veDon(S.thangDon); else ve();
   });
 }
 function formDonNghi(s) {

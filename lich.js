@@ -45,7 +45,7 @@
       sb().from("lich_truc_ky").select("*").order("tu_ngay", { ascending: false }).limit(12)
     ]);
     const doi = lay(await sb().from("doi_truc").select("*").gte("tao_luc", new Date(Date.now() - 45 * 864e5).toISOString()).order("tao_luc", { ascending: false }).limit(40)) || [];
-    return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi, lap_nghi: false, loai_nghi: [], don_nghi: [] };
+    return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi, lap_nghi: false, loai_nghi: [], don_nghi: [], don_nghi_ds_thang: [] };
   }
   async function caTrongKy(tu, den) {
     return lay(await sb().from("lich_truc").select("ngay,vi_tri_id,thu_tu,nguoi_id").gte("ngay", tu).lte("ngay", den).limit(5e3)) || [];
@@ -107,6 +107,9 @@
     const p = { p_id: id, p_dong_y: dongY };
     if (!dongY) p.p_y_kien = yKien;
     return lay(await sb().rpc(goi, p));
+  }
+  async function donNghiThang(thang) {
+    return lay(await sb().rpc("don_nghi_ds", { p_thang: thang })) || { don: [], ds_thang: [] };
   }
   async function taoDonNghi(p) {
     return lay(await sb().rpc("tao_don_nghi", p));
@@ -363,7 +366,7 @@
       toiId: t.id,
       lapNghi: !!o.lap_nghi,
       loaiNghi: o.loai_nghi || [],
-      donNghi: o.don_nghi || []
+      ...dongThangDon(o.don_nghi, o.don_nghi_ds_thang, dauThang(hom), hom)
     };
   }
   var TRANG_THAI_DN = { cho_truong: ["Chờ duyệt", "amb"], cho_khth: ["Chờ phòng KHTH xác nhận", "amb"], da_duyet: ["Đã duyệt", "grn"], tu_choi: ["Không đồng ý", "red"], huy: ["Đã hủy", ""] };
@@ -485,6 +488,16 @@
       p_ly_do: String(f.lyDo || "").trim() || null,
       p_ca: thanhCaDon(f.m || {})
     });
+  }
+  var dauThang = (n) => n.slice(0, 8) + "01";
+  var tenThang = (t) => `Tháng ${+t.slice(5, 7)}/${t.slice(0, 4)}`;
+  var dsThangDon = (ds, hom) => [.../* @__PURE__ */ new Set([...ds || [], dauThang(hom)])].sort().reverse();
+  function dongThangDon(don, ds, thang, hom) {
+    return { donNghi: don || [], thangDon: thang, dsThangDon: dsThangDon(ds, hom), coDonNghi: !!(ds && ds.length || don && don.length) };
+  }
+  async function donNghiThang2(thang) {
+    const o = await donNghiThang(thang);
+    return dongThangDon(o.don, o.ds_thang, o.thang || dauThang(thang), homNay());
   }
   var xuLyDon = (ma, id, yKien) => xuLyDonNghi(ma[0], id, ma[1] === "1", yKien);
   function viTriSuaDuoc(c = C, me = toi()) {
@@ -848,9 +861,15 @@
     return t ? `<div class="mut" style="font-size:13px;margin-top:4px">${esc(t)}</div>` : "";
   };
   function donNghiHtml(s) {
-    if (!s.donNghi.length) return "";
+    if (!s.coDonNghi) return "";
+    const chon = s.dsThangDon.map((t) => `<option value="${t}"${t === s.thangDon ? " selected" : ""}>${tenThang(t)}</option>`).join("");
+    return `<div class="card" style="padding:10px 12px 2px"><div class="row" style="justify-content:space-between"><h3>Đơn nghỉ</h3>
+    <select id="dnthang" style="width:auto">${chon}</select></div><div id="dnds">${dsDonHtml(s)}</div></div>`;
+  }
+  function dsDonHtml(s) {
     const ht = (id) => esc(hoTen(id));
-    const cards = s.donNghi.map((x) => {
+    if (!s.donNghi.length) return '<p class="mut">Không có đơn.</p>';
+    return s.donNghi.map((x) => {
       const t = TRANG_THAI_DN[x.trang_thai] || [x.trang_thai, ""], act = hanhDongDon(x, s.toiId);
       const dong = [
         ...dongCaDon(x).map(esc),
@@ -862,9 +881,19 @@
       <div class="mut">${dong.join("<br>")}</div>
       ${act.length ? `<div class="row" style="margin-top:8px">${act.map((a) => `<button class="${a[2]}" data-np="${a[0]}|${x.id}">${a[1]}</button>`).join("")}</div>` : ""}</div>`;
     }).join("");
-    return `<div class="card" style="padding:10px 12px 2px"><h3>Đơn nghỉ</h3>${cards}</div>`;
+  }
+  async function veDon(thang) {
+    try {
+      Object.assign(S, await donNghiThang2(thang));
+    } catch (e) {
+      return toast("Lỗi: " + e.message);
+    }
+    if (!$("#dnds")) return;
+    $("#dnds").innerHTML = dsDonHtml(S);
+    ganDonNghi();
   }
   function ganDonNghi() {
+    if ($("#dnthang")) $("#dnthang").onchange = (e) => veDon(e.target.value);
     $$("[data-np]").forEach((b) => b.onclick = async () => {
       const [ma, id] = b.dataset.np.split("|");
       let yKien = null;
@@ -879,7 +908,8 @@
         return toast("Lỗi: " + e.message);
       }
       toast(ma === "x1" ? "Đã đổi lịch" : "Đã ghi nhận");
-      ve();
+      if (S && S.thangDon !== dauThang(S.hom)) veDon(S.thangDon);
+      else ve();
     });
   }
   function formDonNghi(s) {

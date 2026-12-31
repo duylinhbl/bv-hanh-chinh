@@ -20,7 +20,7 @@ export async function moManHinh(hom, toiId) {
   const doi = lay(await sb().from('doi_truc').select('*')
     .gte('tao_luc', new Date(Date.now() - 45 * 864e5).toISOString()).order('tao_luc', { ascending: false }).limit(40)) || [];
   // Đường lùi không có đơn nghỉ: không hiện nút, không hiện danh sách.
-  return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi, lap_nghi: false, loai_nghi: [], don_nghi: [] };
+  return { nguoi: lay(a), vi_tri: lay(b), cam: lay(c), duoc_xep: lay(d), nhom: lay(e), mine: lay(mine), ky: lay(ky), doi, lap_nghi: false, loai_nghi: [], don_nghi: [], don_nghi_ds_thang: [] };
 }
 
 // Các ca trong 1 kỳ.
@@ -88,6 +88,8 @@ export async function xuLyDoi(buoc, id, dongY, yKien) {
 
 // ---------- Đơn nghỉ (2.14.0) ----------
 // Lập: máy chủ kiểm quyền, chụp lịch các ô phải xếp lại, gửi trưởng bộ phận (hoặc thẳng phòng KHTH / xong ngay nếu người lập là trưởng bộ phận).
+// 1.0.0: đơn nghỉ của 1 tháng { thang, don, ds_thang } (RLS lọc người được xem).
+export async function donNghiThang(thang) { return lay(await sb().rpc('don_nghi_ds', { p_thang: thang })) || { don: [], ds_thang: [] }; }
 export async function taoDonNghi(p) { return lay(await sb().rpc('tao_don_nghi', p)); }
 // buoc: d (trưởng bộ phận duyệt), x (phòng KHTH xác nhận, lịch đổi ngay), h (người lập hủy).
 export async function xuLyDonNghi(buoc, id, dongY, yKien) {

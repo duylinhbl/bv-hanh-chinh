@@ -9,7 +9,12 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - **Quyền mới "Xem đơn nghỉ toàn viện"** (nhóm Lịch trực, nghỉ), cấp chị Đinh Thị Thu Hiền (PHÒNG TCKT).
 - **Bỏ:** Quản trị xem mọi đơn. Anh Linh, chị Thảo chỉ còn thấy đơn PHÒNG TCHC (và đơn của khoa chưa có trưởng, vì Quản trị là người duyệt dự phòng).
 
-**CSDL** (`supabase/sql/1.0.0_don_nghi_pham_vi.sql`): sửa `xem_don_nghi` (quy tắc RLS của `don_nghi`); định nghĩa cũ ở `sao_luu_100_dn`; tự kiểm bằng vai anh Linh, chị Hiền, BGĐ, trưởng khoa, nhân viên; HOÀN TÁC ở cuối tệp.
+**Đơn nghỉ xem theo tháng.** Anh Linh 31/12: "đơn đó lưu ý là theo tháng nha cha nội, chỉ hiện trong tháng thôi, qua tháng là thành tháng 1-2-3-4-5 ...".
+- Mở màn Trực chỉ hiện đơn có ngày nghỉ trong tháng hiện tại; ô chọn tháng cạnh tiêu đề Đơn nghỉ để xem lại tháng trước. Đơn nghỉ qua 2 tháng hiện ở cả 2 tháng.
+- Đơn đang chờ chính mình duyệt hoặc xác nhận luôn hiện ở đầu danh sách, dù ngày nghỉ thuộc tháng khác.
+- Thay cách cũ: đơn đang chờ và đơn lập trong 45 ngày, tối đa 40 đơn.
+
+**CSDL** (chạy theo thứ tự): `supabase/sql/1.0.0_don_nghi_pham_vi.sql` sửa `xem_don_nghi` (quy tắc RLS của `don_nghi`), định nghĩa cũ ở `sao_luu_100_dn`, tự kiểm bằng vai anh Linh, chị Hiền, BGĐ, trưởng khoa, nhân viên; `supabase/sql/1.0.0_don_nghi_theo_thang.sql` thêm `don_nghi_ds(p_thang)`, `lich_truc_mo` lấy đơn tháng hiện tại, định nghĩa cũ ở `sao_luu_100_dnt`. HOÀN TÁC ở cuối mỗi tệp.
 
 ## 3.1.1 (31/12/2026, chỉ dữ liệu, app giữ 3.1.0)
 

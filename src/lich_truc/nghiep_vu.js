@@ -187,7 +187,7 @@ export async function moManHinh() {
   return {
     hom, laQT: coQuyen('quan_tri', t), duocXep: C.duocXep, caCuaToi: o.mine || [], ky: o.ky || [],
     doi: doiDuocThay(o.doi || [], t.id, C.duocXep, coQuyen('quan_tri', t)), toiId: t.id,
-    lapNghi: !!o.lap_nghi, loaiNghi: o.loai_nghi || [], donNghi: o.don_nghi || [],
+    lapNghi: !!o.lap_nghi, loaiNghi: o.loai_nghi || [], ...dongThangDon(o.don_nghi, o.don_nghi_ds_thang, dauThang(hom), hom),
   };
 }
 
@@ -315,6 +315,19 @@ export function guiDon(f) {
     p_ly_do: String(f.lyDo || '').trim() || null, p_ca: thanhCaDon(f.m || {}) });
 }
 // ma: d1/d0 x1/x0 h (xem hanhDongDon).
+/* 1.0.0: đơn nghỉ xem theo tháng (anh Linh 31/12 "chỉ hiện trong tháng thôi, qua tháng là thành tháng 1-2-3-4-5").
+   Tháng của đơn = các tháng có ngày nghỉ; đơn đang chờ chính mình duyệt/xác nhận luôn hiện (máy chủ lọc, don_nghi_ds). */
+export const dauThang = n => n.slice(0, 8) + '01';
+export const tenThang = t => `Tháng ${+t.slice(5, 7)}/${t.slice(0, 4)}`;
+// Các tháng để chọn: tháng có đơn (máy chủ) và tháng hiện tại, mới nhất trên.
+export const dsThangDon = (ds, hom) => [...new Set([...(ds || []), dauThang(hom)])].sort().reverse();
+function dongThangDon(don, ds, thang, hom) {
+  return { donNghi: don || [], thangDon: thang, dsThangDon: dsThangDon(ds, hom), coDonNghi: !!((ds && ds.length) || (don && don.length)) };
+}
+export async function donNghiThang(thang) {
+  const o = await DL.donNghiThang(thang);
+  return dongThangDon(o.don, o.ds_thang, o.thang || dauThang(thang), homNay());
+}
 export const xuLyDon = (ma, id, yKien) => DL.xuLyDonNghi(ma[0], id, ma[1] === '1', yKien);
 /* ---------- Nhóm tua trực (2.4.0) ----------
    Anh Duy Linh 14/12: khoa sắp xếp lại nhân sự tua thì tự điều chỉnh, không báo lại KHTH.
