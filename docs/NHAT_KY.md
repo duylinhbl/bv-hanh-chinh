@@ -2,6 +2,14 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 3.1.1 (31/12/2026, chỉ dữ liệu, app giữ 3.1.0)
+
+**Thêm 1 người ở ĐD Cấp cứu và Phát thuốc.** Anh Linh 31/12: "bv có sự thay đổi, chỗ phát thuốc và chỗ cấp cứu tăng thêm 1 người nhé"; "áp dụng 1/1 đúng nhưng phải mở chức năng trong hôm nay để set lịch".
+- **Lịch trực:** ĐD Cấp cứu mỗi ca thêm 1 ô; Phát thuốc (CBVC làm ngày thứ 7, chủ nhật, lễ, Tết) thêm 1 ô. Ô mới để trống cho KHTH xếp, công như các ô cũ của vị trí. Lịch đã xếp giữ nguyên.
+- **Từ 01/01/2027:** ô mới chỉ nhận ca từ 01/01/2027, ngày trước báo "Ô này áp dụng từ 01/01/2027" (3.1.1_them_o_truc.sql).
+
+**Máy chủ:** `bash tools/len_311.sh` (sao lưu CSDL, chạy thử ROLLBACK, chạy thật, kiem_thu, ra_quyen, đối chiếu T12/T1). Không đẩy app. Quay lại: `bash tools/ve_311.sh` (dừng nếu ô mới đã có người).
+
 ## 3.1.0 (30/12/2026)
 
 **Văn bản đến làm theo iOffice VNPT.** Anh Linh 30/12 18:50: "trình thì phải có số đến, h số đến ở đâu cũng ko thấy? rồi lịch có rồi thì văn bản đến ko cần báo lịch nửa, các văn bản đến thì cái nào của bv thôi chứ nhỉ? … sao ko làm giống nó luôn nhỉ?"; 18:58 chốt "1. ok; 2. năm mới, theo số mới từ 01 cho dễ; 3. ok cũng đc; 4. ok".

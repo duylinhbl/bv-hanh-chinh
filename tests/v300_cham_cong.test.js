@@ -76,6 +76,9 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
   const nl = doc('supabase/sql/3.0.2_ngay_le_trung.sql');
   kiem(trung === 'Ngày lễ đã có' && /raise exception 'Ngày lễ đã có'/.test(nl) && /'nguoi', n\.ho_ten, 'luc', l\.tao_luc/.test(nl) && /NV\.luuNgayLe\(ng, t, le\.ds\)/.test(g) && /x\.nguoi/.test(g),
     'ngày lễ nhập trùng: báo "Ngày lễ đã có", không ghi đè; danh sách ghi người nhập');
+  const ot = doc('supabase/sql/3.1.1_them_o_truc.sql');
+  kiem(/set so_nguoi = so_nguoi \+ 1 where ma in \('dd_cap_cuu', 'phat_thuoc'\)/.test(ot) && /new\.ngay < date '2027-01-01'/.test(ot) && /'Ô này áp dụng từ 01\/01\/2027'/.test(ot)
+    && /drop trigger lich_truc_o_moi_311/.test(ot), '3.1.1: ĐD Cấp cứu, Phát thuốc thêm 1 ô, ô mới nhận ca từ 01/01/2027, có hoàn tác');
   kiem(!/Bệnh viện Đa khoa/.test(doc('src/khung/giao_dien.js') + doc('supabase/functions/soan-mau/index.ts')) && /Bệnh viện đa khoa Cao su Dầu Tiếng/.test(doc('src/khung/giao_dien.js')), '3.0.1 viết "Bệnh viện đa khoa"');
   kiem(/In \/ lưu PDF/.test(g) && /size:A4 landscape/.test(g) && /BẢNG CHẤM CÔNG/.test(g) && /TRƯỞNG KHOA/.test(g) && /NGƯỜI LẬP BẢNG/.test(g), 'bản in PDF theo mẫu giấy: tiêu đề, cột ngày, chữ ký');
   kiem(/Nhật ký sửa/.test(g) && /Ô lệch toàn viện/.test(g) && /Ô lệch lịch trực \(/.test(g), 'nút nhật ký sửa ô, danh sách ô lệch của khoa và toàn viện');
