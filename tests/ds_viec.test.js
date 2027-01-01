@@ -7,8 +7,11 @@ const ngay = d => new Date(Date.now() + d * 864e5).toISOString();
 // và bài kiểm thử sẽ đỏ oan mỗi khi chạy gần cuối năm.
 const cuoiNam = new Date(new Date().getFullYear(), 11, 31, 12).getTime();
 const xa = n => new Date(Math.min(Date.now() + n * 864e5, cuoiNam)).toISOString();
+// 1.0.0: đầu tháng 01 việc "đã xong 20 ngày trước" và việc tạo hôm qua rơi sang năm trước, bảng năm thiếu chúng (đỏ oan 01/01/2027).
+const dauNam = new Date(new Date().getFullYear(), 0, 1, 0, 5).getTime();
+const gan = n => new Date(Math.max(Date.now() + n * 864e5, dauNam)).toISOString();
 // Số việc giả có năm (theo hạn, chưa có hạn thì ngày tạo) trùng năm nay: cuối năm, việc hạn 10 ngày nữa sang năm sau.
-const SO_NAM = [ngay(-2), ngay(1), ngay(10), xa(40), ngay(-20), ngay(-1)].filter(x => new Date(x).getFullYear() === new Date().getFullYear()).length;
+const SO_NAM = [ngay(-2), ngay(1), ngay(10), xa(40), gan(-20), gan(-1)].filter(x => new Date(x).getFullYear() === new Date().getFullYear()).length;
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 400, height: 800 } });
   const errs = []; p.on('pageerror', e => { if (!/ServiceWorker|sw\.js/i.test(e.message)) errs.push(e.message); });
@@ -21,8 +24,8 @@ const SO_NAM = [ngay(-2), ngay(1), ngay(10), xa(40), ngay(-20), ngay(-1)].filter
       {id:'b',tieu_de:'Hạn ngày mai',han:${JSON.stringify(ngay(1))},trang_thai:'moi',nguoi_nhan:'u1',nguoi_giao:'u2'},
       {id:'c',tieu_de:'Hạn 10 ngày nữa',han:${JSON.stringify(ngay(10))},trang_thai:'moi',nguoi_nhan:'u1',nguoi_giao:'u2'},
       {id:'d',tieu_de:'Hạn 40 ngày nữa',han:${JSON.stringify(xa(40))},trang_thai:'moi',nguoi_nhan:'u1',nguoi_giao:'u2'},
-      {id:'f',tieu_de:'Việc đã xong',han:${JSON.stringify(ngay(-20))},trang_thai:'da_dong',nguoi_nhan:'u1',nguoi_giao:'u2'},
-      {id:'e',tieu_de:'Việc chưa có hạn',han:null,tao_luc:${JSON.stringify(ngay(-1))},trang_thai:'moi',nguoi_nhan:'u1',nguoi_giao:'u2'}];
+      {id:'f',tieu_de:'Việc đã xong',han:${JSON.stringify(gan(-20))},trang_thai:'da_dong',nguoi_nhan:'u1',nguoi_giao:'u2'},
+      {id:'e',tieu_de:'Việc chưa có hạn',han:null,tao_luc:${JSON.stringify(gan(-1))},trang_thai:'moi',nguoi_nhan:'u1',nguoi_giao:'u2'}];
     const T={viec:V,nguoi_dung:[{id:'u1',ho_ten:'Nhân Viên',auth_id:'a',vai_tro:'nhan_vien'},{id:'u2',ho_ten:'Sếp'}],danh_ba:[],khoa_phong:[]};
     const q=t=>{const st={};const p=new Proxy(function(){},{get(_,k){
       if(k==='then')return res=>res({data:st.single?(T[t]||[])[0]:(T[t]||[]),error:null});
