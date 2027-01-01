@@ -3,7 +3,8 @@
 --   1. bc_thang_log: nhật ký mỗi lần gửi (kỳ = ngày 01 của tháng báo cáo), lưu các dòng công tác, kế hoạch đã gửi
 --      để tháng sau mang sang những việc kế hoạch chưa làm (luật anh Linh 04/12/2026).
 --   2. bc_thang_bo: dòng chuyển tiếp quản trị đã bỏ cho một kỳ (Quản trị > Báo cáo).
---   3. Ghi sẵn kỳ 11/2026 (anh Linh gửi tay 04/12/2026) để kỳ 12/2026 mang sang kế hoạch chưa làm.
+--   3. Ghi sẵn kỳ 11/2026 (anh Linh gửi tay 04/12/2026) để kỳ 12/2026 mang sang kế hoạch chưa làm;
+--      kỳ 12/2026 bỏ sẵn dòng KSK DN tư nhân (anh Linh 01/01/2027), chỉ mang sang dòng đổi giấy phép.
 --   4. Lịch chạy 08:45 và 09:15 giờ VN mỗi ngày (01:45, 02:15 GMT); chức năng nền tự xét ngày gửi.
 --   5. quan_tri_mo(): thêm lần gửi báo cáo tháng gần nhất.
 -- Chạy: psql -1 -v ON_ERROR_STOP=1 -f 1.1.0_bao_cao_thang.sql. HOÀN TÁC ở cuối tệp.
@@ -79,6 +80,13 @@ values ('2026-11-01', '2026-12-04 15:00:12+07', 'gui tay', true, false, false, 1
   '- Thực hiện KSK cho các DN tư nhân trên địa bàn xã Dầu Tiếng.',
   '- Thực hiện khám sức khỏe định kỳ lần 2 Công ty Cổ phần Cao su Bà Rịa.'), 'Báo cáo công tác tháng 11 - BVĐK.docx');
 
+-- Kỳ 12/2026 chỉ mang sang dòng đổi giấy phép; bỏ dòng KSK DN tư nhân (anh Linh 01/01/2027: "mang cái dòng đổi gphđ thôi, ksk từ từ đi, mùa này hết khám rồi").
+do $b$ declare v_id uuid; v_n int; begin
+  select count(*), min(id::text)::uuid into v_n, v_id from nguoi_dung where ho_ten = 'Bùi Lê Duy Linh' and hoat_dong;
+  if v_n <> 1 then raise exception 'Không thấy đúng 1 người Bùi Lê Duy Linh (%). Dừng lại', v_n; end if;
+  insert into public.bc_thang_bo(ky, dong, nguoi_bo, bo_luc) values ('2026-12-01', '- Thực hiện KSK cho các DN tư nhân trên địa bàn xã Dầu Tiếng.', v_id, '2027-01-01 21:43:47+07');
+end $b$;
+
 -- ===== Phần 3: lịch chạy =====
 select cron.schedule('bao-cao-thang', '45 1 * * *', $c$select net.http_post(url:='http://api-gw:8000/functions/v1/bao-cao-thang', headers:=jsonb_build_object('Content-Type','application/json','x-push-key',(select v from public.bi_mat where k='push_key')), body:='{}'::jsonb, timeout_milliseconds:=120000)$c$);
 select cron.schedule('bao-cao-thang-thu-lai', '15 2 * * *', $c$select net.http_post(url:='http://api-gw:8000/functions/v1/bao-cao-thang', headers:=jsonb_build_object('Content-Type','application/json','x-push-key',(select v from public.bi_mat where k='push_key')), body:='{}'::jsonb, timeout_milliseconds:=120000)$c$);
@@ -101,6 +109,7 @@ do $t$ declare v_n int; begin
   if v_n <> 2 then raise exception 'Tự kiểm: thiếu lịch chạy bao-cao-thang (%)', v_n; end if;
   if position('bao_cao_thang' in pg_get_functiondef('public.quan_tri_mo()'::regprocedure)) = 0 then raise exception 'Tự kiểm: quan_tri_mo chưa có bao_cao_thang'; end if;
   if (select jsonb_array_length(ke_hoach) from bc_thang_log where ky = '2026-11-01') <> 4 then raise exception 'Tự kiểm: kỳ 11/2026 chưa ghi đủ kế hoạch'; end if;
+  if (select count(*) from bc_thang_bo where ky = '2026-12-01') <> 1 then raise exception 'Tự kiểm: chưa bỏ dòng KSK DN tư nhân kỳ 12/2026'; end if;
 end $t$;
 
 -- ===== HOÀN TÁC (bỏ "-- " đầu dòng, chạy một giao dịch) =====

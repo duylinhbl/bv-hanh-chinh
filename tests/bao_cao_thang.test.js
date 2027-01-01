@@ -81,6 +81,9 @@ kiem(/da gui|đã gửi rồi/.test(fn) && /denNgayGui/.test(fn) && /bc_thang_ta
 const sql = doc('supabase/sql/1.1.0_bao_cao_thang.sql');
 kiem(/HOÀN TÁC/.test(sql) && /cron\.schedule\('bao-cao-thang', '45 1 \* \* \*'/.test(sql) && /'bao-cao-thang-thu-lai', '15 2 \* \* \*'/.test(sql), 'lịch chạy 08:45 và 09:15 giờ VN, có HOÀN TÁC');
 kiem(/enable row level security/.test(sql) && /revoke all on public\.bc_thang_bo from public, anon, authenticated/.test(sql), 'bảng mới bật RLS, bc_thang_bo chỉ ghi qua hàm');
+kiem(/insert into public\.bc_thang_bo\(ky, dong, nguoi_bo, bo_luc\) values \('2026-12-01', '- Thực hiện KSK cho các DN tư nhân trên địa bàn xã Dầu Tiếng\.'/.test(sql), 'kỳ 12/2026 bỏ sẵn dòng KSK DN tư nhân (anh Linh 01/01/2027)');
+const bc12 = T.lapBaoCao({ lichThang: lichT12, lichSau: [], keHoachTruoc: keHoachT11, daBo: ['- Thực hiện KSK cho các DN tư nhân trên địa bàn xã Dầu Tiếng.'] });
+kiem(bc12.chuyen_tiep.length === 1 && /100 giường sang 60 giường/.test(bc12.chuyen_tiep[0]), 'kỳ 12/2026 chỉ mang sang dòng đổi giấy phép');
 kiem(/co_quyen\('quan_tri'\)/.test(sql.split('create function public.bc_thang_bo_dong')[1]), 'hàm bỏ dòng tự kiểm quyền quản trị');
 kiem(/\['bc', 'Báo cáo'\]/.test(doc('src/quan_tri/giao_dien.js')) && /'baocao\.js'/.test(doc('src/quan_tri/giao_dien.js')), 'Quản trị có mục Báo cáo, nạp sẵn baocao.js');
 kiem(/'baocao\.min\.js'/.test(doc('sw.js')) && /bao_cao:baocao/.test(doc('tools/thu_gon.sh')), 'baocao.js có trong gói đưa lên và bộ nhớ đệm');
