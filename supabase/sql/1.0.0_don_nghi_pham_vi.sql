@@ -45,7 +45,7 @@ $f$;
 do $t$
 declare
   v_linh uuid; v_tchc uuid; v_tk record; v_nv uuid; v_bgd uuid; v_hien uuid := '4f89a978-87f3-490b-9f42-0c858e2e3626';
-  d_tchc uuid; d_nv uuid; d_tk uuid;
+  d_tchc uuid; d_nv uuid; d_tk uuid; a_linh uuid; a_hien uuid; a_bgd uuid; a_tk uuid; a_nv uuid;
 begin
   if not co_quyen_cua(v_hien, 'xem_don_nghi_toan_vien') then raise exception '1.0.0 lỗi: chưa cấp quyền chị Thu Hiền'; end if;
   if pg_get_functiondef('public.xem_don_nghi(uuid)'::regprocedure) ~ 'quan_tri|duoc_xep' then raise exception '1.0.0 lỗi: xem_don_nghi còn Quản trị'; end if;
@@ -62,6 +62,11 @@ begin
   select n.id into v_bgd from nguoi_dung n join dm_chuc_danh c on c.ma = n.chuc_danh_ma
    where n.hoat_dong and n.auth_id is not null and c.la_ban_giam_doc order by n.ho_ten limit 1;
   if v_tk.id is null or v_nv is null or v_bgd is null then raise exception '1.0.0 lỗi: thiếu người để thử'; end if;
+  -- Lấy mã đăng nhập trước khi đổi vai: sau set local role, RLS nguoi_dung chặn nên câu hỏi trả rỗng (lần chạy thử 01/01/2027).
+  select auth_id into a_linh from nguoi_dung where id = v_linh; select auth_id into a_hien from nguoi_dung where id = v_hien;
+  select auth_id into a_bgd from nguoi_dung where id = v_bgd; select auth_id into a_tk from nguoi_dung where id = v_tk.id;
+  select auth_id into a_nv from nguoi_dung where id = v_nv;
+  if a_linh is null or a_hien is null or a_bgd is null or a_tk is null or a_nv is null then raise exception '1.0.0 lỗi: thiếu mã đăng nhập người thử'; end if;
   begin
     insert into don_nghi(nguoi_nghi, khoa_phong_id, loai_nghi_ma, tu_ngay, den_ngay, nguoi_lap)
       values (v_linh, v_tchc, 'phep_nam', current_date, current_date, v_linh) returning id into d_tchc;
@@ -71,22 +76,22 @@ begin
       values (v_tk.id, v_tk.khoa_phong_id, 'phep_nam', current_date, current_date, v_tk.id) returning id into d_tk;
     set local role authenticated;
     -- anh Linh: phòng mình, không thấy khoa khác
-    perform set_config('request.jwt.claims', jsonb_build_object('sub', (select auth_id from nguoi_dung where id = v_linh), 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', a_linh, 'role', 'authenticated')::text, true);
     if not exists (select 1 from don_nghi where id = d_tchc) or exists (select 1 from don_nghi where id in (d_nv, d_tk)) then
       raise exception '1.0.0 lỗi: anh Linh thấy sai phạm vi'; end if;
     -- chị Thu Hiền: toàn viện
-    perform set_config('request.jwt.claims', jsonb_build_object('sub', (select auth_id from nguoi_dung where id = v_hien), 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', a_hien, 'role', 'authenticated')::text, true);
     if (select count(*) from don_nghi where id in (d_tchc, d_nv, d_tk)) <> 3 then raise exception '1.0.0 lỗi: chị Thu Hiền không thấy toàn viện'; end if;
     -- BGĐ: đơn của trưởng khoa, không thấy đơn nhân viên khoa đó, không thấy phòng TCHC của nhân viên
-    perform set_config('request.jwt.claims', jsonb_build_object('sub', (select auth_id from nguoi_dung where id = v_bgd), 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', a_bgd, 'role', 'authenticated')::text, true);
     if not exists (select 1 from don_nghi where id = d_tk) or exists (select 1 from don_nghi where id = d_nv) then
       raise exception '1.0.0 lỗi: BGĐ thấy sai phạm vi'; end if;
     -- trưởng khoa: đơn khoa mình, không thấy phòng khác
-    perform set_config('request.jwt.claims', jsonb_build_object('sub', (select auth_id from nguoi_dung where id = v_tk.id), 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', a_tk, 'role', 'authenticated')::text, true);
     if not exists (select 1 from don_nghi where id = d_nv) or exists (select 1 from don_nghi where id = d_tchc) then
       raise exception '1.0.0 lỗi: trưởng khoa thấy sai phạm vi'; end if;
     -- nhân viên: chỉ đơn của mình
-    perform set_config('request.jwt.claims', jsonb_build_object('sub', (select auth_id from nguoi_dung where id = v_nv), 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', a_nv, 'role', 'authenticated')::text, true);
     if not exists (select 1 from don_nghi where id = d_nv) or exists (select 1 from don_nghi where id in (d_tk, d_tchc)) then
       raise exception '1.0.0 lỗi: nhân viên thấy sai phạm vi'; end if;
     if lich_truc_mo(current_date) is null then raise exception '1.0.0 lỗi: lich_truc_mo không chạy'; end if;

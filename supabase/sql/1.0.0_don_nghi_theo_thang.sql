@@ -63,7 +63,7 @@ end $d$;
 
 -- ===== Phần 4: kiểm (đơn thử tạo rồi lùi lại) =====
 do $t$
-declare v_tk record; v_nv uuid; v_j jsonb; d_t12 uuid; d_t1 uuid; d_qua uuid; d_cho uuid;
+declare v_tk record; v_nv uuid; a_nv uuid; v_j jsonb; d_t12 uuid; d_t1 uuid; d_qua uuid; d_cho uuid;
 begin
   select n.id, n.khoa_phong_id, n.auth_id into v_tk from nguoi_dung n
    where n.hoat_dong and n.auth_id is not null and la_truong_bo_phan(n.id, n.khoa_phong_id)
@@ -73,6 +73,7 @@ begin
   select m.id into v_nv from nguoi_dung m where m.khoa_phong_id = v_tk.khoa_phong_id and m.hoat_dong and m.auth_id is not null
      and not la_truong_bo_phan(m.id, m.khoa_phong_id) order by m.ho_ten limit 1;
   if v_tk.id is null or v_nv is null then raise exception '1.0.0 lỗi: thiếu người để thử'; end if;
+  select auth_id into a_nv from nguoi_dung where id = v_nv;   -- trước khi đổi vai (sau đó RLS chặn)
   begin
     -- đơn tháng 3/2026 đã duyệt, đơn 30/03–02/04/2026 đã duyệt, đơn tháng 5/2026 đã duyệt, đơn tháng 8/2026 đang chờ trưởng khoa
     insert into don_nghi(nguoi_nghi, khoa_phong_id, loai_nghi_ma, tu_ngay, den_ngay, nguoi_lap, trang_thai)
@@ -100,7 +101,7 @@ begin
     if not (v_j->'ds_thang' @> '["2026-03-01", "2026-04-01", "2026-05-01", "2026-08-01"]'::jsonb) then
       raise exception '1.0.0 lỗi: thiếu tháng trong danh sách chọn'; end if;
     -- nhân viên: đơn chờ của mình chỉ hiện ở tháng của đơn (nhân viên không duyệt)
-    perform set_config('request.jwt.claims', jsonb_build_object('sub', (select auth_id from nguoi_dung where id = v_nv), 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claims', jsonb_build_object('sub', a_nv, 'role', 'authenticated')::text, true);
     v_j := don_nghi_ds('2026-03-15');
     if exists (select 1 from jsonb_array_elements(v_j->'don') e where e->>'id' = d_cho::text) then
       raise exception '1.0.0 lỗi: đơn tháng khác hiện cho người không duyệt'; end if;
