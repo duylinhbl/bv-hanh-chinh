@@ -133,6 +133,6 @@ const BANG = () => ({ bang: { id: 'b1', thang: '2026-10-01', den: '2026-10-31', 
   kiem(/'Chấm công'/.test(tk) && /veTab\('cc'\)/.test(tk) && /cc:\(\)=>mo\(\['chamcong\.js'\]/.test(kg) && /tab==='cc'&&!thayChamCong\(me\)/.test(kg), 'mở từ Chức năng, chặn người không có quyền');
   kiem(!/hướng dẫn|Bấm vào|Chạm vào|Mẹo/i.test(g), 'không có dòng hướng dẫn trên màn');
   kiem(/'chamcong\.min\.js'/.test(doc('sw.js')), 'service worker giữ chamcong.min.js');
-  { const [a, b] = (doc('sw.js').match(/const VS='(\d+)\.(\d+)\.\d+'/) || []).slice(1).map(Number); kiem(a > 2 || (a === 2 && b >= 16), 'phiên bản từ 2.16.0'); }
+  { const [a, b] = require('./lib.js').banHienTai(); kiem(a > 2 || (a === 2 && b >= 16), 'phiên bản từ 2.16.0'); }
   ket('v2160 phân hệ Chấm công');
 })().catch(e => { console.error(e); process.exit(1); });

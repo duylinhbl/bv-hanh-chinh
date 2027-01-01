@@ -49,6 +49,20 @@ const MAY = { width: 1366, height: 860 };
   kiem(loi.length === 0, 'không có lỗi JS' + (loi.length ? ': ' + loi[0] : ''));
   await p.close();
 
+  // 3.1.1 (lỗi anh Linh 31/12 "Cannot set properties of null (setting 'innerHTML')"): khung sửa đang nạp mà rời mục, rời màn
+  // thì khung sửa bỏ qua, không vẽ lỗi đè lên màn đang xem.
+  const cham = { ...RPC_QT, nguoi_dung_ds: { ...RPC_QT.nguoi_dung_ds, tre: 800 } };
+  const r4 = await moTab(b, me, 'qt', true, { man: MAY, rpc: cham });
+  await r4.p.waitForSelector('.qt-luoi', { timeout: 8000 });
+  await r4.p.click('[data-qm="dm"]'); await r4.p.waitForTimeout(50); await r4.p.click('[data-qm="ht"]'); await r4.p.waitForTimeout(1500);
+  const ht4 = await r4.p.textContent('#nd');
+  kiem(/Lỗi phần mềm 7 ngày/.test(ht4) && !/Cannot set properties|Lỗi:/.test(ht4), 'rời mục Danh mục khi khung sửa đang nạp: mục Hệ thống vẫn hiện đúng');
+  await r4.p.click('[data-qm="nd"]'); await r4.p.click('[data-qn="u2"]'); await r4.p.click('#qtsua'); await r4.p.waitForTimeout(50);
+  await r4.p.evaluate(() => window.BVAPP.veTab('tb')); await r4.p.waitForTimeout(1500);
+  kiem(!/Cannot set properties|Bảng điều khiển/.test(await r4.p.textContent('#nd')), 'rời bảng điều khiển khi khung sửa đang nạp: màn khác không bị vẽ đè, không báo lỗi');
+  kiem(r4.loi.length === 0, 'không có lỗi JS khi rời giữa chừng' + (r4.loi.length ? ': ' + r4.loi[0] : ''));
+  await r4.p.close();
+
   // Điện thoại: không có mục, mở thẳng thì báo chỉ dùng trên máy tính
   const r2 = await moTab(b, me, 'qt', true, { rpc: { quan_tri_mo: QT } });
   await r2.p.waitForSelector('#nd .card', { timeout: 8000 });

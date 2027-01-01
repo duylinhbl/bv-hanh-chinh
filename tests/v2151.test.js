@@ -12,5 +12,5 @@ kiem(/'Đổi trực đã được duyệt'/.test(sql) && /'Đề nghị đổi 
 kiem(/update public\.thong_bao set khan = false where id in \(select id from public\.sao_luu_tb_khan_2151\)/.test(sql) && /'Lịch trực đã điều chỉnh: % nghỉ'/.test(sql), 'thông báo đơn nghỉ đã gửi bỏ Khẩn, lưu id để hoàn tác');
 kiem(/<> 6 then raise exception 'sai: sao lưu không đủ 6 hàm'/.test(sql), 'sao lưu đủ 6 hàm');
 kiem(/-- HOÀN TÁC/.test(sql) && /sao_luu_ham_2151/.test(sql) && /set khan = true where id in \(select id from public\.sao_luu_tb_khan_2151\)/.test(sql), 'có sao lưu và HOÀN TÁC');
-{ const [a, b, c] = (doc('sw.js').match(/const VS='(\d+)\.(\d+)\.(\d+)'/) || []).slice(1).map(Number); kiem(a > 2 || (a === 2 && (b > 15 || (b === 15 && c >= 1))), 'phiên bản từ 2.15.1'); }
+{ const [a, b, c] = require('./lib.js').banHienTai(); kiem(a > 2 || (a === 2 && (b > 15 || (b === 15 && c >= 1))), 'phiên bản từ 2.15.1'); }
 ket('v2151 thông báo đơn nghỉ, đổi trực không Khẩn');

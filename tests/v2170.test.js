@@ -97,6 +97,6 @@ const BANG = () => ({ bang: { id: 'b1', thang: '2026-10-01', den: '2026-10-31', 
     .every(f => b.includes("'public." + f + "'")), 'tính, mở, ghi ô, ghi làm thêm, ghi ABC, danh sách bảng đều theo khoa chấm công');
   kiem(/lịch trực T12 có ca của Bùi Minh Quốc mà bảng KHTH không có ô/.test(b) && /-- HOÀN TÁC/.test(b), 'tự kiểm ca trực lãnh đạo lên công ở bảng KHTH; HOÀN TÁC');
   kiem(/public\.khoa_cham_cong(_ngay)?\(n\.id/.test(doc('tools/doi_chieu_cong_lich.sql')), 'đối chiếu công với lịch theo khoa chấm công (3.0.0: theo quá trình công tác ngày đó)');
-  { const [x, y] = (doc('sw.js').match(/const VS='(\d+)\.(\d+)\.\d+'/) || []).slice(1).map(Number); kiem(x > 2 || (x === 2 && y >= 17), 'phiên bản từ 2.17.0'); }
+  { const [x, y] = require('./lib.js').banHienTai(); kiem(x > 2 || (x === 2 && y >= 17), 'phiên bản từ 2.17.0'); }
   ket('v2170 tách hộ lý, quyền ABC');
 })().catch(e => { console.error(e); process.exit(1); });

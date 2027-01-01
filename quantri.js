@@ -167,6 +167,7 @@
       k.innerHTML = '<div class="card"><h3>Bảng điều khiển</h3><p class="mut">Chỉ dùng trên máy tính.</p></div>';
       return;
     }
+    if (!window.ND) return app().moTep(["nd.js"], () => ve());
     const l = app().luot();
     k.innerHTML = '<div class="card"><p class="mut">Đang tải…</p></div>';
     try {
@@ -190,21 +191,16 @@
     });
     ({ tq: veTongQuan, nd: veNguoi, bq: veBangQuyen, dm: veDanhMuc, ht: veHeThong })[S.muc](d);
   }
-  var coND = (f) => {
-    if (window.ND) return f();
-    app().moTep(["nd.js"], () => {
-      veMuc();
-      f();
-    });
-  };
   var oSua = () => $("#qtct");
+  var conBang = () => !!$(".qt");
   var napLai = async (giuKhung) => {
+    const l = app().luot();
     try {
       await nap();
     } catch (e) {
       return toast(e.message);
     }
-    if (!giuKhung) veMuc();
+    if (!giuKhung && l === app().luot() && conBang()) veMuc();
   };
   var vung = () => $("#qtnd");
   var the = (so, ten, xau) => `<div class="qt-o${xau ? " xau" : ""}"><b>${esc(String(so))}</b><span>${esc(ten)}</span></div>`;
@@ -280,7 +276,7 @@
       S.nguoi = r.dataset.qn;
       veNguoi(d);
     });
-    $("#qtthem").onclick = () => coND(() => window.ND.them(oSua, () => napLai()));
+    $("#qtthem").onclick = () => window.ND.them(oSua, () => napLai());
     if (S.nguoi) veChiTietNguoi(d, S.nguoi);
   }
   function veChiTietNguoi(d, id) {
@@ -296,7 +292,7 @@
     <h3 style="margin-top:14px">Lịch sử cấp, thu quyền</h3>
     ${bang(["Lúc", "Nội dung", "Người làm"], ls.slice(0, 30).map((x) => `<tr><td>${esc(ngayGio(x.luc))}</td><td>${esc(x.viec)}${x.ghi ? `<div class="mut">${esc(x.ghi)}</div>` : ""}</td><td>${esc(x.boi)}</td></tr>`))}
   </div>`;
-    $("#qtsua").onclick = () => coND(() => window.ND.sua(oSua, () => napLai(), id));
+    $("#qtsua").onclick = () => window.ND.sua(oSua, () => napLai(), id);
   }
   function veBangQuyen(d) {
     const nhom = bangQuyen(d);
@@ -331,15 +327,12 @@
       if (!co && ma === "quan_tri" && id === app().me.id && !confirm("Thu quyền Quản trị của chính mình? Sau khi lưu sẽ không vào lại màn này được.")) return;
       if (!co && !confirm("Thu quyền " + tenQuyen(d, ma) + " của " + n.ho_ten + "?")) return;
       b.disabled = true;
-      coND(async () => {
-        try {
-          await window.ND.datQuyen(id, ma, co);
-        } catch (e) {
-          b.disabled = false;
-          return toast(e.message);
-        }
+      window.ND.datQuyen(id, ma, co).then(() => {
         toast(co ? "Đã cấp" : "Đã thu");
         napLai();
+      }, (e) => {
+        b.disabled = false;
+        toast(e.message);
       });
     };
     $("#qtcap").onclick = (e) => {
@@ -357,7 +350,8 @@
       S.dm = b.dataset.dm;
       veDanhMuc();
     });
-    coND(() => S.dm === "cd" ? window.ND.chucDanh(oSua, napLai) : window.ND.ngheNghiep(oSua, napLai));
+    if (S.dm === "cd") window.ND.chucDanh(oSua, napLai);
+    else window.ND.ngheNghiep(oSua, napLai);
   }
   function veHeThong(d) {
     const kt = d.kiemThu, ktLoi = kt.filter((k) => !k.dat);

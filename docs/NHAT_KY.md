@@ -2,7 +2,15 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 1.0.0 (bản gom đầu năm 2027, chưa lên)
+## 1.0.0 (01/01/2027; bản gom đầu tiên năm 2027)
+
+**Đánh số lại phiên bản cho năm 2027.** Anh Linh 31/12: "tui đang muốn điều chỉnh ver về số đầu tiên cho năm 2027"; "1.0.0". Bản 1.0.0 nối tiếp 3.1.0 (app) và 3.1.1 (dữ liệu) của năm 2026; từ đây đánh tiếp theo quy ước chính.phụ.vá. Anh dặn gom phản hồi rồi lên một lần ("lên như này tốn ver quá").
+
+**Vá bảng điều khiển quản trị** (anh Linh 31/12: "lỗi phần quản trị", màn chỉ hiện "Lỗi: Cannot set properties of null (setting 'innerHTML')"):
+
+- **Nguyên nhân (3.1.0):** khung sửa dùng chung (sửa người, chức danh, nghề nghiệp, thêm người) nạp danh sách người rồi mới vẽ. Bấm sang mục khác hoặc rời màn trong lúc chờ thì ô vẽ không còn; lỗi đó rơi vào bộ báo lỗi chung của app, vẽ đè lên màn đang xem.
+- **Sửa:** ô vẽ không còn thì khung sửa bỏ qua. Bảng điều khiển nạp sẵn khung sửa khi mở (trước đây nạp giữa chừng làm xoá màn rồi vẽ lại hai lần). Lưu, cấp, thu xong mà đã rời màn thì không vẽ lại đè màn khác.
+- Không đổi máy chủ, dữ liệu.
 
 **Đơn nghỉ ở màn Trực: khoa/phòng nào thấy đơn khoa/phòng đó.** Anh Linh 31/12: "đoạn này của khoa nào khoa đó thấy, tui thấy làm gì chời, với Hiền thấy. nhìn rối mắt lắm, 2 sếp quản lý trưởng khoa/phòng còn tui chỉ thấy phòng tui là đc rồi".
 - **Mỗi người thấy:** đơn của mình và đơn mình lập; trưởng khoa/phòng và người có quyền Điều chỉnh ca trực thấy đơn khoa/phòng mình; người duyệt thấy đơn mình duyệt (BGĐ thấy đơn của trưởng, phụ trách khoa/phòng); phòng KHTH (quyền Xếp lịch trực) thấy đơn có ca như cũ.
@@ -22,6 +30,10 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - **CSDL:** `supabase/sql/1.0.0_vat_tu_theo_thang.sql` thêm `thang_nay()`, `vpp_tao_ky`, `vpp_tu_mo_ky`, lịch `vat-tu-mo-ky-thang`; sửa `vat_tu_mo`, `vat_tu_qt`, `vat_tu_gia`, `vpp_mo_ky` (định nghĩa cũ ở `sao_luu_100_vt`); tự kiểm K1–K8 rồi lùi. HOÀN TÁC ở cuối tệp.
 
 **CSDL đơn nghỉ** (chạy theo thứ tự): `supabase/sql/1.0.0_don_nghi_pham_vi.sql` sửa `xem_don_nghi` (quy tắc RLS của `don_nghi`), định nghĩa cũ ở `sao_luu_100_dn`, tự kiểm bằng vai anh Linh, chị Hiền, BGĐ, trưởng khoa, nhân viên; `supabase/sql/1.0.0_don_nghi_theo_thang.sql` thêm `don_nghi_ds(p_thang)`, `lich_truc_mo` lấy đơn tháng hiện tại, định nghĩa cũ ở `sao_luu_100_dnt`. HOÀN TÁC ở cuối mỗi tệp.
+
+**Kiểm thử:** `tests/ds_viec.test.js` không đỏ oan đầu tháng 01 (việc đã xong 20 ngày trước, việc tạo hôm qua rơi sang năm trước).
+
+**Đưa lên:** `bash tools/len_100.sh` trên máy chủ (sao lưu CSDL, chạy thử ROLLBACK, chạy thật 3 tệp SQL theo thứ tự đơn nghỉ phạm vi → đơn nghỉ theo tháng → vật tư theo tháng, kiem_thu, ra_quyen, đối chiếu bảng công T12/T1), rồi đẩy app (main); canh loi_app 10 phút. Quay lại: `bash tools/ve_100.sh` (HOÀN TÁC 3 tệp theo thứ tự ngược) và main về 0bb787a (app 3.1.0).
 
 ## 3.1.1 (31/12/2026, chỉ dữ liệu, app giữ 3.1.0)
 

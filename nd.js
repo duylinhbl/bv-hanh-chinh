@@ -507,6 +507,16 @@
   }
   var H0 = { hop: () => $("#ndkhung"), xong: () => veDS() };
   var H = H0;
+  var veVao = (html) => {
+    const o = H.hop();
+    if (!o) return false;
+    o.innerHTML = html;
+    return true;
+  };
+  var dongKhung = () => {
+    const o = H.hop();
+    if (o) o.innerHTML = "";
+  };
   var chonKhoa = (id, chon) => `<select id="${id}"><option value="">Chưa gắn</option>${nguoi().khoa.map((k) => `<option value="${k.id}" ${k.id === chon ? "selected" : ""}>${esc(k.ten)}</option>`).join("")}</select>`;
   var chonCD = (id, chon) => `<select id="${id}">${nguoi().chucDanh.map((c) => `<option value="${c.ma}" ${c.ma === chon ? "selected" : ""}>${esc(c.ten)}</option>`).join("")}</select>`;
   var chonNghe = (id, chon) => `<select id="${id}"><option value="">Chưa chọn</option>${ngheChon(chon).map((d) => `<option value="${d.ma}" ${d.ma === chon ? "selected" : ""}>${esc(d.ten)}${d.hoat_dong === false ? " (đã ẩn)" : ""}</option>`).join("")}</select>`;
@@ -535,7 +545,7 @@
     if (!n) return;
     L.dangMo = id;
     const minh = n.id === app().me.id;
-    H.hop().innerHTML = `<div class="card" id="ndct">
+    if (!veVao(`<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>${esc(n.ho_ten)}</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <div class="mut">${esc(n.so_dien_thoai || "chưa có số")}${n.chuc_vu ? " · " + esc(n.chuc_vu) : ""}</div>
@@ -565,11 +575,11 @@
     ${n.auth_id ? '<button class="sec full" id="ndmk">Đặt lại mật khẩu</button>' : `<button class="full" id="ndtk">Tạo tài khoản đăng nhập</button><p class="mut">${n.so_dien_thoai ? "Đăng nhập bằng số " + esc(n.so_dien_thoai) + ". Mật khẩu tạm hiện một lần." : "Nhập số điện thoại ở trên và bấm Đổi số trước."}</p>`}
     ${minh ? '<p class="mut">Không khoá được tài khoản của chính mình.</p>' : `<button class="sec full" id="ndkhoa2">${n.hoat_dong ? "Khoá tài khoản" : "Mở lại tài khoản"}</button>`}
     <div id="ndbao"></div>
-  </div>`;
+  </div>`)) return;
     if (!giuChoCu) $("#ndct").scrollIntoView({ behavior: "smooth", block: "start" });
     $("#ndxong").onclick = () => {
       L.dangMo = null;
-      H.hop().innerHTML = "";
+      dongKhung();
     };
     let cd = n.chuc_danh_ma;
     const veQuyen = (tick) => {
@@ -636,7 +646,7 @@
     const ds = nguoi().chucDanh;
     if (!ds.length) return toast("Chưa có danh mục chức danh");
     const c = timChucDanh(chon) || ds[0], so = demTheoChucDanh(nguoi().ds, c.ma);
-    H.hop().innerHTML = `<div class="card" id="ndct">
+    if (!veVao(`<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>Chức danh và quyền mặc định</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <label for="cdchon">Chức danh</label>
@@ -648,11 +658,9 @@
     <div id="cdq">${quyenChucDanh().map((q) => `<label class="oq"><input type="checkbox" data-q="${q.ma}" ${c.quyen.includes(q.ma) ? "checked" : ""}>
       <span><b>${esc(q.ten)}</b><em>${esc(q.mo_ta || "")}</em></span></label>`).join("")}</div>
     <button class="full" id="cdluu">Lưu chức danh</button>
-  </div>`;
+  </div>`)) return;
     $("#ndct").scrollIntoView({ behavior: "smooth", block: "start" });
-    $("#ndxong").onclick = () => {
-      H.hop().innerHTML = "";
-    };
+    $("#ndxong").onclick = dongKhung;
     $("#cdchon").onchange = (e) => moChucDanh(e.target.value);
     $("#cdluu").onclick = async () => {
       const b = $("#cdluu"), tick = docTick($("#cdq"));
@@ -675,7 +683,7 @@
     const ds = nguoi().ngheNghiep, moi = chon === NGHE_MOI || !ds.length;
     const d = moi ? { ma: "", ten: "", mo_ta: "", hoat_dong: true } : timNghe(chon) || ds[0];
     const so = moi ? 0 : demTheoNghe(nguoi().ds, d.ma);
-    H.hop().innerHTML = `<div class="card" id="ndct">
+    if (!veVao(`<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>Danh mục nghề nghiệp</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <label for="nnchon">Nghề nghiệp</label>
@@ -689,11 +697,9 @@
     <label class="oq"><input type="checkbox" id="nnhd" ${d.hoat_dong === false ? "" : "checked"}>
       <span><b>Đang dùng</b><em>Bỏ tick thì nghề này không còn trong ô chọn. Người đang làm nghề này vẫn giữ nguyên.</em></span></label>
     <button class="full" id="nnluu">Lưu nghề nghiệp</button>
-  </div>`;
+  </div>`)) return;
     $("#ndct").scrollIntoView({ behavior: "smooth", block: "start" });
-    $("#ndxong").onclick = () => {
-      H.hop().innerHTML = "";
-    };
+    $("#ndxong").onclick = dongKhung;
     $("#nnchon").onchange = (e) => moNgheNghiep(e.target.value);
     $("#nnluu").onclick = async () => {
       const b = $("#nnluu");
@@ -712,7 +718,7 @@
   }
   function formThem() {
     L.dangMo = null;
-    H.hop().innerHTML = `<div class="card" id="ndct">
+    if (!veVao(`<div class="card" id="ndct">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <h3>Thêm người</h3><button class="sec" id="ndxong" aria-label="Đóng">✕</button></div>
     <label for="ndthoten">Họ tên</label>
@@ -728,11 +734,9 @@
     <button class="full" id="ndtluu">Tạo tài khoản</button>
     <p class="mut">Mật khẩu tạm chỉ hiện một lần. Người dùng đổi mật khẩu khi đăng nhập. Quyền mặc định theo chức danh; nghề nghiệp và quyền riêng chọn sau khi tạo.</p>
     <div id="ndbao"></div>
-  </div>`;
+  </div>`)) return;
     $("#ndct").scrollIntoView({ behavior: "smooth", block: "start" });
-    $("#ndxong").onclick = () => {
-      H.hop().innerHTML = "";
-    };
+    $("#ndxong").onclick = dongKhung;
     $("#ndtluu").onclick = () => {
       const ten = $("#ndthoten").value.trim();
       goi(
@@ -884,7 +888,7 @@
     ngheNghiep: async (hop, xong) => {
       if (await trong(hop, xong)) {
         if (coNgheNghiep()) moNgheNghiep();
-        else hop().innerHTML = "";
+        else dongKhung();
       }
     },
     coNgheNghiep: () => coNgheNghiep()

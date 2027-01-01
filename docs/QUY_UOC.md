@@ -89,6 +89,7 @@ giao_dien.js  → nghiep_vu.js → du_lieu.js → Supabase (RLS + hàm SQL)
 
 Từ 13/12/2026 app đánh số dạng **chính.phụ.vá**, bắt đầu từ **2.1.0** (anh Duy Linh chốt 12/12; các bản v208–v226 trước đó tính là đời 1 và 2.0).
 
+- **Năm 2027 đánh lại từ 1.0.0** (anh Duy Linh chốt 31/12/2026): bản gom đầu tiên năm 2027 là 1.0.0, nối tiếp 3.1.x năm 2026; nhật ký ghi rõ năm để không lẫn số cũ.
 - **Vá (số cuối):** đợt chỉ sửa lỗi, không thêm gì người dùng phải học. 2.1.0 → 2.1.1.
 - **Phụ (số giữa):** đợt có tính năng mới hoặc đổi cách làm việc. 2.1.3 → 2.2.0.
 - **Chính (số đầu):** đổi lớn (cấu trúc dữ liệu, cách đăng nhập, bỏ chức năng). 2.4.1 → 3.0.0.

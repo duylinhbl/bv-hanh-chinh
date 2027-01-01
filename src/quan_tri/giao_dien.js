@@ -16,6 +16,8 @@ async function ve(muc) {
   const k = khung();
   if (!NV.vaoDuoc(A().me)) { k.innerHTML = '<div class="card"><p class="mut">Chức năng dành cho quản trị.</p></div>'; return; }
   if (!NV.laMayTinh(window.innerWidth)) { k.innerHTML = '<div class="card"><h3>Bảng điều khiển</h3><p class="mut">Chỉ dùng trên máy tính.</p></div>'; return; }
+  // 3.1.1: nạp sẵn khung sửa dùng chung (nd.js) cùng lúc mở, để các mục không phải nạp giữa chừng (nạp giữa chừng xoá màn).
+  if (!window.ND) return A().moTep(['nd.js'], () => ve());
   const l = A().luot();
   k.innerHTML = '<div class="card"><p class="mut">Đang tải…</p></div>';
   try { await NV.nap(); } catch (e) { if (l === A().luot()) k.innerHTML = baoLoi(e); return; }
@@ -34,12 +36,17 @@ function veMuc() {
   ({ tq: veTongQuan, nd: veNguoi, bq: veBangQuyen, dm: veDanhMuc, ht: veHeThong })[S.muc](d);
 }
 
-// ---------- Khung sửa dùng chung (nd.js) ----------
-// Nạp nd.js lần đầu (khung app xoá màn khi nạp) rồi vẽ lại bảng điều khiển trước khi mở khung sửa.
-const coND = f => { if (window.ND) return f(); A().moTep(['nd.js'], () => { veMuc(); f(); }); };
+// ---------- Khung sửa dùng chung (nd.js, nạp sẵn khi mở bảng điều khiển) ----------
+// Ô vẽ khung sửa: không còn (đã rời màn, đổi mục) thì nd.js tự bỏ qua.
 const oSua = () => $('#qtct');
 // Lưu xong: nạp lại số liệu; giuKhung = khung sửa còn mở tiếp (chức danh, nghề nghiệp) nên không vẽ lại.
-const napLai = async giuKhung => { try { await NV.nap(); } catch (e) { return toast(e.message); } if (!giuKhung) veMuc(); };
+// 3.1.1: đã rời bảng điều khiển trong lúc chờ thì không vẽ đè màn khác.
+const conBang = () => !!$('.qt');
+const napLai = async giuKhung => {
+  const l = A().luot();
+  try { await NV.nap(); } catch (e) { return toast(e.message); }
+  if (!giuKhung && l === A().luot() && conBang()) veMuc();
+};
 const vung = () => $('#qtnd');
 const the = (so, ten, xau) => `<div class="qt-o${xau ? ' xau' : ''}"><b>${esc(String(so))}</b><span>${esc(ten)}</span></div>`;
 const bang = (dau, dong) => `<table class="qt-bang"><thead><tr>${dau.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${dong.join('') || `<tr><td colspan="${dau.length}" class="mut">Không có.</td></tr>`}</tbody></table>`;
@@ -93,7 +100,7 @@ function veNguoi(d) {
   doi('#qtctk', 'chuaTK', e => e.target.checked); doi('#qtcp', 'chuaPush', e => e.target.checked); doi('#qtnghi', 'nghi', e => e.target.checked);
   $('#qttim').oninput = e => { l.tim = e.target.value; const v = e.target.selectionStart; veNguoi(d); const o = $('#qttim'); o.focus(); o.setSelectionRange(v, v); };
   $$('[data-qn]').forEach(r => r.onclick = () => { S.nguoi = r.dataset.qn; veNguoi(d); });
-  $('#qtthem').onclick = () => coND(() => window.ND.them(oSua, () => napLai()));
+  $('#qtthem').onclick = () => window.ND.them(oSua, () => napLai());
   if (S.nguoi) veChiTietNguoi(d, S.nguoi);
 }
 
@@ -111,7 +118,7 @@ function veChiTietNguoi(d, id) {
     <h3 style="margin-top:14px">Lịch sử cấp, thu quyền</h3>
     ${bang(['Lúc', 'Nội dung', 'Người làm'], ls.slice(0, 30).map(x => `<tr><td>${esc(NV.ngayGio(x.luc))}</td><td>${esc(x.viec)}${x.ghi ? `<div class="mut">${esc(x.ghi)}</div>` : ''}</td><td>${esc(x.boi)}</td></tr>`))}
   </div>`;
-  $('#qtsua').onclick = () => coND(() => window.ND.sua(oSua, () => napLai(), id));
+  $('#qtsua').onclick = () => window.ND.sua(oSua, () => napLai(), id);
 }
 
 // ===== Bảng quyền =====
@@ -141,10 +148,7 @@ function veBangQuyen(d) {
     if (!co && ma === 'quan_tri' && id === A().me.id && !confirm('Thu quyền Quản trị của chính mình? Sau khi lưu sẽ không vào lại màn này được.')) return;
     if (!co && !confirm('Thu quyền ' + NV.tenQuyen(d, ma) + ' của ' + n.ho_ten + '?')) return;
     b.disabled = true;
-    coND(async () => {
-      try { await window.ND.datQuyen(id, ma, co); } catch (e) { b.disabled = false; return toast(e.message); }
-      toast(co ? 'Đã cấp' : 'Đã thu'); napLai();
-    });
+    window.ND.datQuyen(id, ma, co).then(() => { toast(co ? 'Đã cấp' : 'Đã thu'); napLai(); }, e => { b.disabled = false; toast(e.message); });
   };
   $('#qtcap').onclick = e => { const id = $('#qtcapn').value; if (!id) return toast('Chọn người'); dat(e.currentTarget, id, true); };
   $$('[data-thu]').forEach(b => b.onclick = e => dat(e.currentTarget, b.dataset.thu, false));
@@ -157,7 +161,7 @@ function veDanhMuc() {
       `<button role="tab" aria-selected="${m === S.dm}" class="${m === S.dm ? 'on' : ''}" data-dm="${m}">${t}</button>`).join('')}</div>
     <div id="qtct" style="margin-top:12px"></div></div>`;
   $$('[data-dm]').forEach(b => b.onclick = () => { S.dm = b.dataset.dm; veDanhMuc(); });
-  coND(() => S.dm === 'cd' ? window.ND.chucDanh(oSua, napLai) : window.ND.ngheNghiep(oSua, napLai));
+  if (S.dm === 'cd') window.ND.chucDanh(oSua, napLai); else window.ND.ngheNghiep(oSua, napLai);
 }
 
 // ===== Hệ thống =====

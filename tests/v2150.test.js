@@ -32,7 +32,7 @@ global.localStorage = { _: {}, getItem(k) { return this._[k] || null; }, setItem
   kiem(/rpc\('nghi_phep_tren_lich'/.test(dl) && !/rpc\(/.test(doc('src/lich_truc/nghiep_vu.js')), 'chỉ lớp dữ liệu gọi máy chủ');
   kiem(/d\.trang_thai = 'da_duyet'/.test(sql) && /not n\.khong_truc/.test(sql) && /v\.nhom = 'truc'/.test(sql) && /-- HOÀN TÁC/.test(sql), 'SQL: chỉ đơn đã duyệt, chỉ người có trực, có HOÀN TÁC');
   kiem(!/ly_do|loai_nghi_ma\b.*returns/.test(sql.split('-- ===== Phần 2')[0].split('-- ===== Phần 1')[1]), 'hàm không trả lý do nghỉ');
-  { const [a, b] = (doc('sw.js').match(/const VS='(\d+)\.(\d+)\.\d+'/) || []).slice(1).map(Number); kiem(a > 2 || (a === 2 && b >= 15), 'phiên bản từ 2.15.0'); }
+  { const [a, b] = require('./lib.js').banHienTai(); kiem(a > 2 || (a === 2 && b >= 15), 'phiên bản từ 2.15.0'); }
 
   console.log('Soạn văn bản: tìm căn cứ, tìm loại văn bản');
   const VB = await import(path.join(root, 'src', 'van_ban/nghiep_vu.js'));

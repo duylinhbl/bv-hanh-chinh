@@ -55,6 +55,6 @@ const R = path.join(__dirname, '..'), doc = f => fs.readFileSync(path.join(R, f)
   kiem(/KH\.kyHieuDuoc\(S, n, ngay\)/.test(g) && /' lech'/.test(g) && /KH\.soLech\(S\)/.test(g) && /KH\.dsLech\(S\)/.test(g), 'màn hình: nút chọn, ô lệch đỏ, danh sách ô lệch, xác nhận nêu số ô lệch');
   kiem(!/mayChu|\.rpc\(|document|innerHTML/.test(k), 'module kiểm không gọi máy chủ trực tiếp, không đụng màn hình');
   kiem(/KH\.dungKiem\(r\)/.test(doc('src/cham_cong/nghiep_vu.js')), 'mở bảng dựng dữ liệu kiểm');
-  { const [x, y] = (doc('sw.js').match(/const VS='(\d+)\.(\d+)\.(\d+)'/) || []).slice(1).map(Number); kiem(x > 2 || (x === 2 && y >= 21), 'phiên bản từ 2.21.0'); }
+  { const [x, y] = require('./lib.js').banHienTai(); kiem(x > 2 || (x === 2 && y >= 21), 'phiên bản từ 2.21.0'); }
   ket('v2210 kiểm ký hiệu chấm công');
 })().catch(e => { console.error(e); process.exit(1); });
