@@ -169,11 +169,11 @@ begin
   raise notice '1.0.0 vật tư theo tháng: tự kiểm K1–K8 đạt (đã lùi dữ liệu thử)';
 end $t$;
 
--- ===== HOÀN TÁC (chạy tay bằng psql -1 nếu cần quay lại) =====
+-- Quay lại: kỳ do lịch tự tạo (nếu có) vẫn giữ; chưa có đơn thì xoá tay "delete from vpp_ky where id = …" (giá kỳ xoá theo).
+-- ===== HOÀN TÁC (bỏ "-- " đầu dòng, chạy một giao dịch) =====
 -- do $h$ declare r record; begin
 --   for r in select noi_dung from public.sao_luu_100_vt loop execute r.noi_dung; end loop;
 --   perform cron.unschedule('vat-tu-mo-ky-thang');
 -- end $h$;
 -- drop function public.vpp_tu_mo_ky(); drop function public.vpp_tao_ky(date, date); drop function public.thang_nay();
 -- drop table public.sao_luu_100_vt;
--- Kỳ do lịch tự tạo (nếu có) vẫn giữ: chưa có đơn thì xoá bằng tay "delete from vpp_ky where id = …" (giá kỳ xoá theo).
