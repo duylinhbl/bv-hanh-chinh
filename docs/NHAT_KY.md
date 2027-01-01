@@ -11,7 +11,7 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - **Báo cáo tuần cũng đổi động từ theo nơi diễn ra:** họp, hội nghị tại Bệnh viện "Tổ chức …"; tập huấn tại Bệnh viện "Thực hiện …"; nơi khác hoặc trực tuyến "Tham dự …"; không rõ nơi thì "Tham dự" như trước. Lịch gõ toàn chữ hoa viết lại chữ thường. Phần rút lịch thành dòng dùng chung `supabase/functions/_shared/dong_bao_cao.mjs`.
 - **CSDL:** `supabase/sql/1.1.0_bao_cao_thang.sql` thêm `bc_thang_log`, `bc_thang_bo`, `bc_thang_bo_dong`, lịch `bao-cao-thang`, `bao-cao-thang-thu-lai`, sửa `quan_tri_mo`. HOÀN TÁC ở cuối tệp.
 - **Mẫu Word:** `mau/bao_cao_thang.docx` (ô {{…}}), tạo bằng `tools/tao_mau_thang.py`; sửa mẫu bằng Word rồi chạy `python3 -I tools/tao_mau_thang.py --ts`.
-- **Quay lại:** HOÀN TÁC SQL; chép lại `bao-cao-tuan/lib.ts` cũ, xoá `bao-cao-thang/`; main về `db074e0`.
+- **Lên:** `bash tools/len_110.sh` (sao lưu, chạy thử, SQL, chép chức năng nền, kiểm sau, xem trước không gửi). **Quay lại:** `bash tools/ve_110.sh` (HOÀN TÁC SQL, chép lại `bao-cao-tuan/lib.ts` cũ, bỏ `bao-cao-thang/`) + main về `db074e0`.
 
 ## 1.0.0 (01/01/2027; bản gom đầu tiên năm 2027)
 
