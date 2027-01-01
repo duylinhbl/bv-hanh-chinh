@@ -45,7 +45,7 @@ $f$;
 do $t$
 declare
   v_linh uuid; v_tchc uuid; v_tk record; v_nv uuid; v_bgd uuid; v_hien uuid := '4f89a978-87f3-490b-9f42-0c858e2e3626';
-  d_tchc uuid; d_nv uuid; d_tk uuid; a_linh uuid; a_hien uuid; a_bgd uuid; a_tk uuid; a_nv uuid;
+  d_tchc uuid; d_nv uuid; d_tk uuid; a_linh uuid; a_hien uuid; a_bgd uuid; a_tk uuid; a_nv uuid; v_ct text;
 begin
   if not co_quyen_cua(v_hien, 'xem_don_nghi_toan_vien') then raise exception '1.0.0 lỗi: chưa cấp quyền chị Thu Hiền'; end if;
   if pg_get_functiondef('public.xem_don_nghi(uuid)'::regprocedure) ~ 'quan_tri|duoc_xep' then raise exception '1.0.0 lỗi: xem_don_nghi còn Quản trị'; end if;
@@ -55,10 +55,13 @@ begin
   select n.id, n.khoa_phong_id into v_tk from nguoi_dung n
    where n.hoat_dong and n.auth_id is not null and n.khoa_phong_id is distinct from v_tchc and la_truong_bo_phan(n.id, n.khoa_phong_id)
      and exists (select 1 from nguoi_dung m where m.khoa_phong_id = n.khoa_phong_id and m.hoat_dong and m.auth_id is not null
-                  and not la_truong_bo_phan(m.id, m.khoa_phong_id) and not co_quyen_cua(m.id, 'xem_don_nghi_toan_vien'))
+                  and not la_truong_bo_phan(m.id, m.khoa_phong_id) and not co_quyen_cua(m.id, 'xem_don_nghi_toan_vien')
+                  and not co_quyen_cua(m.id, 'dieu_chinh_truc', m.khoa_phong_id) and not co_quyen_cua(m.id, 'xep_lich_truc'))
    order by n.ho_ten limit 1;
   select m.id into v_nv from nguoi_dung m where m.khoa_phong_id = v_tk.khoa_phong_id and m.hoat_dong and m.auth_id is not null
-     and not la_truong_bo_phan(m.id, m.khoa_phong_id) and not co_quyen_cua(m.id, 'xem_don_nghi_toan_vien') order by m.ho_ten limit 1;
+     and not la_truong_bo_phan(m.id, m.khoa_phong_id) and not co_quyen_cua(m.id, 'xem_don_nghi_toan_vien')
+     -- nhân viên thường: người có quyền Điều chỉnh ca trực của khoa thấy đơn cả khoa theo luật, không dùng để thử (chạy thử 01/01/2027)
+     and not co_quyen_cua(m.id, 'dieu_chinh_truc', m.khoa_phong_id) and not co_quyen_cua(m.id, 'xep_lich_truc') order by m.ho_ten limit 1;
   select n.id into v_bgd from nguoi_dung n join dm_chuc_danh c on c.ma = n.chuc_danh_ma
    where n.hoat_dong and n.auth_id is not null and c.la_ban_giam_doc order by n.ho_ten limit 1;
   if v_tk.id is null or v_nv is null or v_bgd is null then raise exception '1.0.0 lỗi: thiếu người để thử'; end if;
@@ -74,26 +77,37 @@ begin
       values (v_nv, v_tk.khoa_phong_id, 'phep_nam', current_date, current_date, v_tk.id) returning id into d_nv;
     insert into don_nghi(nguoi_nghi, khoa_phong_id, loai_nghi_ma, tu_ngay, den_ngay, nguoi_lap)
       values (v_tk.id, v_tk.khoa_phong_id, 'phep_nam', current_date, current_date, v_tk.id) returning id into d_tk;
+    -- Từng vế của xem_don_nghi cho 5 người thử × 3 đơn thử (tính trước khi đổi vai), ghi kèm câu báo lỗi để biết vì sao.
+    select string_agg(format('%s/%s: nghi_lap=%s khoa=%s duyet=%s xep_ca=%s toan_vien=%s', p.ten, d.ten,
+             p.id in (x.nguoi_nghi, x.nguoi_lap),
+             (x.khoa_phong_id = p.khoa and (la_truong_bo_phan(p.id, x.khoa_phong_id) or co_quyen_cua(p.id, 'dieu_chinh_truc', x.khoa_phong_id))),
+             p.id = any(ds_duyet_don_nghi(x.khoa_phong_id, x.nguoi_nghi)),
+             (co_quyen_cua(p.id, 'xep_lich_truc') and exists (select 1 from don_nghi_ca c where c.don_nghi_id = x.id)),
+             co_quyen_cua(p.id, 'xem_don_nghi_toan_vien')), '; ' order by p.ten, d.ten) into v_ct
+      from (select n.id, n.khoa_phong_id khoa, v.ten from (values (v_linh, 'linh'), (v_hien, 'hien'), (v_bgd, 'bgd'), (v_tk.id, 'tk'), (v_nv, 'nv')) v(id, ten)
+              join nguoi_dung n on n.id = v.id) p
+      cross join (values (d_tchc, 'd_tchc'), (d_nv, 'd_nv'), (d_tk, 'd_tk')) d(id, ten) join don_nghi x on x.id = d.id;
+    raise notice '1.0.0 đơn nghỉ người thử: tk % nv %', v_tk.id, v_nv;
     set local role authenticated;
     -- anh Linh: phòng mình, không thấy khoa khác
     perform set_config('request.jwt.claims', jsonb_build_object('sub', a_linh, 'role', 'authenticated')::text, true);
     if not exists (select 1 from don_nghi where id = d_tchc) or exists (select 1 from don_nghi where id in (d_nv, d_tk)) then
-      raise exception '1.0.0 lỗi: anh Linh thấy sai phạm vi'; end if;
+      raise exception '1.0.0 lỗi: anh Linh thấy sai phạm vi. %', v_ct; end if;
     -- chị Thu Hiền: toàn viện
     perform set_config('request.jwt.claims', jsonb_build_object('sub', a_hien, 'role', 'authenticated')::text, true);
-    if (select count(*) from don_nghi where id in (d_tchc, d_nv, d_tk)) <> 3 then raise exception '1.0.0 lỗi: chị Thu Hiền không thấy toàn viện'; end if;
+    if (select count(*) from don_nghi where id in (d_tchc, d_nv, d_tk)) <> 3 then raise exception '1.0.0 lỗi: chị Thu Hiền không thấy toàn viện. %', v_ct; end if;
     -- BGĐ: đơn của trưởng khoa, không thấy đơn nhân viên khoa đó, không thấy phòng TCHC của nhân viên
     perform set_config('request.jwt.claims', jsonb_build_object('sub', a_bgd, 'role', 'authenticated')::text, true);
     if not exists (select 1 from don_nghi where id = d_tk) or exists (select 1 from don_nghi where id = d_nv) then
-      raise exception '1.0.0 lỗi: BGĐ thấy sai phạm vi'; end if;
+      raise exception '1.0.0 lỗi: BGĐ thấy sai phạm vi. %', v_ct; end if;
     -- trưởng khoa: đơn khoa mình, không thấy phòng khác
     perform set_config('request.jwt.claims', jsonb_build_object('sub', a_tk, 'role', 'authenticated')::text, true);
     if not exists (select 1 from don_nghi where id = d_nv) or exists (select 1 from don_nghi where id = d_tchc) then
-      raise exception '1.0.0 lỗi: trưởng khoa thấy sai phạm vi'; end if;
+      raise exception '1.0.0 lỗi: trưởng khoa thấy sai phạm vi. %', v_ct; end if;
     -- nhân viên: chỉ đơn của mình
     perform set_config('request.jwt.claims', jsonb_build_object('sub', a_nv, 'role', 'authenticated')::text, true);
     if not exists (select 1 from don_nghi where id = d_nv) or exists (select 1 from don_nghi where id in (d_tk, d_tchc)) then
-      raise exception '1.0.0 lỗi: nhân viên thấy sai phạm vi'; end if;
+      raise exception '1.0.0 lỗi: nhân viên thấy sai phạm vi. %', v_ct; end if;
     if lich_truc_mo(current_date) is null then raise exception '1.0.0 lỗi: lich_truc_mo không chạy'; end if;
     raise exception using errcode = 'KT001', message = 'OK';
   exception when sqlstate 'KT001' then null;

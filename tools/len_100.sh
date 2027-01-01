@@ -4,7 +4,7 @@
 # Thứ tự (docs/NHAT_KY.md mục 1.0.0):
 #   0. Kiểm: 3.1.1 đã lên, 1.0.0 chưa lên, kỳ vật tư 01/2027 đang mở (đã mở tay 01/01 11:24), tệp đủ.
 #   1. Sao lưu toàn CSDL vào /srv/qlhc/chuyen/100/.
-#   2. Chạy thử 3 tệp SQL + kiem_thu trong một giao dịch rồi ROLLBACK (phải thấy 3 dòng tự kiểm đạt).
+#   2. Chạy thử từng tệp SQL riêng (ROLLBACK, báo hết lỗi một lần), rồi cả 3 tệp + kiem_thu trong một giao dịch (ROLLBACK).
 #   3. Chạy thật từng tệp (psql -1): đơn nghỉ phạm vi → đơn nghỉ theo tháng → vật tư theo tháng. Lỗi thì dừng; quay lại bằng tools/ve_100.sh.
 #   4. Kiểm sau: kiem_thu, ra_quyen (0 dòng), thử bằng vai trưởng khoa (Hà Huy Thành, Dược) và nhân viên (Hoài Phương, TCHC),
 #      lịch tự mở kỳ vật tư, đối chiếu bảng công với lịch trực T12 và T1, lịch trực không đổi.
@@ -33,12 +33,23 @@ ls -l "$D/truoc_100.dump"; sha256sum "$D/truoc_100.dump"
 L0=$(lich); echo "lịch trực trước: $L0"
 
 echo; echo "===== 2. Chạy thử (ROLLBACK)"
+# 2a. Từng tệp riêng một giao dịch, chạy hết cả 3 rồi mới kết luận, để ra mọi lỗi trong một lần.
+DAT=(); HONG=()
+dat_tep() { case $1 in don_nghi_pham_vi) echo '1.0.0 đơn nghỉ Phần 4: đạt';; don_nghi_theo_thang) echo '1.0.0 đơn nghỉ theo tháng Phần 4: đạt';;
+  vat_tu_theo_thang) echo '1.0.0 vật tư theo tháng: tự kiểm K1–K8 đạt';; esac; }
+for f in "${TEP[@]}"; do
+  { echo 'begin;'; cat "$S/1.0.0_$f.sql"; echo; echo 'rollback;'; } | "${PSQL[@]}" 2>&1 | loc > "$D/thu_$f.txt"
+  if grep -q 'ERROR' "$D/thu_$f.txt" || ! grep -q "$(dat_tep "$f")" "$D/thu_$f.txt"; then HONG+=("$f"); echo "--- $f: KHÔNG ĐẠT"; grep -A3 'ERROR' "$D/thu_$f.txt" | cut -c1-3000
+  else DAT+=("$f"); echo "--- $f: đạt"; grep 'NOTICE' "$D/thu_$f.txt" | cut -c1-300; fi
+done
+[ ${#HONG[@]} -eq 0 ] || dung "chạy thử không đạt: ${HONG[*]} (chi tiết ở $D/thu_<tệp>.txt)"
+# 2b. Cả 3 tệp nối nhau + kiem_thu trong một giao dịch.
 { echo 'begin;'; for f in "${TEP[@]}"; do echo "\\echo -- $f"; cat "$S/1.0.0_$f.sql"; echo; done
-  echo "select x.t_ten, left(x.t_ct, 200) from public.kiem_thu() x where not x.t_dat;"; echo 'rollback;'; } | "${PSQL[@]}" 2>&1 | loc | tee "$D/len_thu.txt"
-grep -q '^ERROR\|^psql:.*ERROR' "$D/len_thu.txt" && dung "chạy thử có lỗi"
+  echo "select x.t_ten, left(x.t_ct, 200) from public.kiem_thu() x where not x.t_dat;"; echo 'rollback;'; } | "${PSQL[@]}" 2>&1 | loc > "$D/len_thu.txt"
+grep -q 'ERROR' "$D/len_thu.txt" && { grep -A3 'ERROR' "$D/len_thu.txt" | cut -c1-3000; dung "chạy thử 3 tệp nối nhau có lỗi"; }
 grep -q 'ROLLBACK' "$D/len_thu.txt" || dung "chạy thử không tới ROLLBACK"
-grep -q '1.0.0 đơn nghỉ Phần 4: đạt' "$D/len_thu.txt" && grep -q '1.0.0 đơn nghỉ theo tháng Phần 4: đạt' "$D/len_thu.txt" \
-  && grep -q '1.0.0 vật tư theo tháng: tự kiểm K1–K8 đạt' "$D/len_thu.txt" || dung "chạy thử thiếu dòng tự kiểm đạt"
+for f in "${TEP[@]}"; do grep -q "$(dat_tep "$f")" "$D/len_thu.txt" || dung "chạy thử nối nhau thiếu dòng đạt của $f"; done
+echo "kiem_thu trong chạy thử (mục không đạt):"; sed -n '/t_ten/,/rows\?)/p' "$D/len_thu.txt"
 
 echo; echo "===== 3. Chạy thật"
 chay() { echo "--- $1 ($(date '+%H:%M:%S'))"; "${PSQL[@]}" -1 -f - < "$S/1.0.0_$1.sql" 2>&1 | loc; return "${PIPESTATUS[0]}"; }
