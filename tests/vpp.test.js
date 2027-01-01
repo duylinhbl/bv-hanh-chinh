@@ -17,9 +17,10 @@ const css = G('style.css');
 
 // Kỳ đã chốt: màn Vật tư vẫn phải hiện, chỉ là chỉ xem (08/12 — chốt kỳ 01/2027 xong
 // thì cả màn trắng trơn, khoa tưởng app hỏng).
-kiem(/order by \(trang_thai = 'mo'\) desc, thang desc limit 1/.test(G('supabase/sql/v217_vat_tu_3_lop.sql')) && /ks\.find\(x => x\.trang_thai === 'mo'\) \|\| ks\[0\] \|\| null/.test(js)
-  && !/eq\('trang_thai','mo'\)/.test(js),
-  'ưu tiên kỳ đang mở, không có thì lấy kỳ mới nhất — lọc sẵn "mo" là vừa chốt kỳ màn hình trắng, mà chỉ lấy kỳ mới nhất theo tháng thì mở kỳ cũ hơn sẽ không ai thấy');
+// 1.0.0 (01/01/2027): kỳ 01/2027 tạo sẵn rồi khoá tay để khoa thấy kỳ 12, sang tháng khoa vẫn thấy kỳ khoá. Nay lấy kỳ theo tháng.
+kiem(/\(ks\.thang = tn\.thang and ks\.trang_thai = 'mo'\) desc, \(ks\.trang_thai = 'mo'\) desc, \(ks\.thang = tn\.thang\) desc, ks\.thang desc/.test(G('supabase/sql/1.0.0_vat_tu_theo_thang.sql'))
+  && /const ky = kyKhoa\(ks\);/.test(js) && !/eq\('trang_thai','mo'\)/.test(js),
+  'màn khoa lấy kỳ tháng này (mở → tháng trước phòng mở lại → tháng này đã khoá); kỳ tháng sau không hiện — lọc sẵn "mo" là vừa chốt kỳ màn hình trắng');
 kiem(/export const kyMo = ky => !!ky && ky\.trang_thai === 'mo';/.test(js)
   && /export const suaDuoc = \(ky, don\) => kyMo\(ky\) && !!don && \['nhap', 'tra_lai'\]\.includes\(don\.trang_thai\);/.test(js),
   'kỳ đã chốt thì không sửa được đơn, kể cả đơn còn đang nhập dở');

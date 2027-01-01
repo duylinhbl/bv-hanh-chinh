@@ -8,6 +8,15 @@ const dongDon = x => ({ ma: x.ma, so_luong: Number(x.so_luong),
   so_luong_khoa: x.so_luong_khoa == null ? null : Number(x.so_luong_khoa), ghi_chu: x.ghi_chu || '',
   ten: x.ten || x.ma, nhom: x.nhom || '', dvt: x.dvt || '' });
 const dmPhang = x => ({ ...x, ten: x.vpp_danh_muc?.ten, nhom: x.vpp_danh_muc?.nhom, dvt: x.vpp_danh_muc?.dvt });
+// 1.0.0: cách hỏi cũ chọn kỳ giống máy chủ (thang_nay, vat_tu_mo/vat_tu_qt/vat_tu_gia): tháng hiện tại theo giờ Việt Nam.
+const thangNay = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit' }).format(new Date());
+const thangKy = ky => String(ky.thang).slice(0, 7);
+// Màn khoa: kỳ tháng này đang mở → kỳ tháng trước phòng mở lại → kỳ tháng này (chỉ xem) → kỳ gần nhất; kỳ tháng sau không hiện.
+const kyKhoa = ks => { const tn = thangNay(), dc = ks.filter(x => thangKy(x) <= tn), mo = x => x.trang_thai === 'mo';
+  return dc.find(x => thangKy(x) === tn && mo(x)) || dc.find(mo) || dc.find(x => thangKy(x) === tn) || dc[0] || null; };
+// Màn phòng, màn giá: kỳ đang chọn, không chọn thì kỳ tháng này, không có thì kỳ gần nhất.
+const kyPhong = (ks, kyId) => { const tn = thangNay();
+  return ks.find(k => k.id === kyId) || ks.find(k => thangKy(k) === tn) || ks.find(k => thangKy(k) <= tn) || ks[0] || null; };
 
 // Màn khoa: kỳ (ưu tiên kỳ mở) + đơn của khoa + dòng đơn + giá kỳ + tổ/khối + định mức. 1 lượt (lùi: 3 đợt).
 export async function moVatTu(khoaId) {
@@ -20,7 +29,7 @@ export async function moVatTu(khoaId) {
   }
   if (r.error && !thieuHam(r.error)) throw r.error;
   const ks = lay(await sb().from('vpp_ky').select('*').order('thang', { ascending: false }).limit(24)) || [];
-  const ky = ks.find(x => x.trang_thai === 'mo') || ks[0] || null;
+  const ky = kyKhoa(ks);
   const kq = { khoaId: khoaId || null, ky, don: null, dong: [], gia: {}, toKhoa: null, hanMuc: {} };
   if (!ky || !khoaId) return kq;
   const nam = new Date(ky.thang).getFullYear();
@@ -68,7 +77,7 @@ export async function moQT(kyId) {
   if (r.error && !thieuHam(r.error)) throw r.error;
   const laTCHC = !!(await sb().rpc('co_quyen', { p_quyen: 'quan_ly_vat_tu', p_khoa: null })).data;
   const kyDs = lay(await sb().from('vpp_ky').select('*').order('thang', { ascending: false }).limit(12)) || [];
-  const ky = kyDs.find(k => k.id === kyId) || kyDs[0] || null;
+  const ky = kyPhong(kyDs, kyId);
   return { laTCHC, kyDs, ky, tinhHinh: ky ? await tinhHinh(ky.id) : [] };
 }
 export const tinhHinh = async kyId => lay(await sb().rpc('vpp_tinh_hinh', { p_ky: kyId })) || [];
@@ -98,7 +107,7 @@ export async function moGia(kyId, caNgung) {
   if (!r.error && r.data) return { kyDs: r.data.ky_ds || [], ky: r.data.ky || null, dvt: r.data.dvt || [], bangGia: r.data.bang_gia || [] };
   if (r.error && !thieuHam(r.error)) throw r.error;
   const kyDs = lay(await sb().from('vpp_ky').select('*').order('thang', { ascending: false }).limit(12)) || [];
-  const ky = kyDs.find(k => k.id === kyId) || kyDs[0] || null;
+  const ky = kyPhong(kyDs, kyId);
   const [dv, bg] = await Promise.all([sb().from('vpp_dvt').select('dvt').order('dvt'),
     ky ? sb().rpc('vpp_bang_gia', { p_ky: ky.id, p_ca: !!caNgung }) : { data: [] }]);
   return { kyDs, ky, dvt: (dv.data || []).map(x => x.dvt), bangGia: lay(bg) || [] };

@@ -14,7 +14,14 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - Đơn đang chờ chính mình duyệt hoặc xác nhận luôn hiện ở đầu danh sách, dù ngày nghỉ thuộc tháng khác.
 - Thay cách cũ: đơn đang chờ và đơn lập trong 45 ngày, tối đa 40 đơn.
 
-**CSDL** (chạy theo thứ tự): `supabase/sql/1.0.0_don_nghi_pham_vi.sql` sửa `xem_don_nghi` (quy tắc RLS của `don_nghi`), định nghĩa cũ ở `sao_luu_100_dn`, tự kiểm bằng vai anh Linh, chị Hiền, BGĐ, trưởng khoa, nhân viên; `supabase/sql/1.0.0_don_nghi_theo_thang.sql` thêm `don_nghi_ds(p_thang)`, `lich_truc_mo` lấy đơn tháng hiện tại, định nghĩa cũ ở `sao_luu_100_dnt`. HOÀN TÁC ở cuối mỗi tệp.
+**Vật tư: mỗi tháng một kỳ, tự mở, khoá kỳ nào chỉ kỳ đó.** Anh Linh 01/01/2027 11:18: "Ụa vật tư tháng 01 sao ko mở ra vậy? Mở cho ng ta lên vật tư chứ"; 11:24: "khóa tháng trước ko dính đến tháng sau".
+- **Nguyên nhân:** kỳ 01/2027 tạo sẵn từ 06/12 (kỳ đầu chạy app), 07/12 bị khoá tay để khoa thấy kỳ 12/2026, vì màn khoa lấy kỳ đang mở mới nhất. Sang tháng 01 không ai mở lại, app cũng không tự tạo kỳ mới, nên khoa chỉ thấy kỳ đã khoá. Đã mở lại bằng dữ liệu 01/01/2027 11:24, hạn 20/01 (sao lưu `/srv/qlhc/chuyen/vt_0101/truoc.dump`).
+- **Màn khoa lấy kỳ theo tháng hiện tại:** kỳ tháng này đang mở; tháng này đã khoá mà phòng mở lại kỳ tháng trước thì hiện kỳ đó để bổ sung; không thì hiện kỳ tháng này ở dạng chỉ xem. Kỳ tháng sau tạo sẵn không hiện cho khoa.
+- **Tự mở kỳ:** 00:05 mỗi ngày, tháng hiện tại chưa có kỳ thì tạo kỳ đang mở, hạn đăng ký ngày 20, chép giá kỳ trước (và định mức khi sang năm). Có kỳ rồi thì không làm gì, không mở lại kỳ đã khoá.
+- **Màn phòng, màn giá:** mở ra là kỳ tháng hiện tại (trước: kỳ mới nhất), chọn kỳ khác như cũ.
+- **CSDL:** `supabase/sql/1.0.0_vat_tu_theo_thang.sql` thêm `thang_nay()`, `vpp_tao_ky`, `vpp_tu_mo_ky`, lịch `vat-tu-mo-ky-thang`; sửa `vat_tu_mo`, `vat_tu_qt`, `vat_tu_gia`, `vpp_mo_ky` (định nghĩa cũ ở `sao_luu_100_vt`); tự kiểm K1–K8 rồi lùi. HOÀN TÁC ở cuối tệp.
+
+**CSDL đơn nghỉ** (chạy theo thứ tự): `supabase/sql/1.0.0_don_nghi_pham_vi.sql` sửa `xem_don_nghi` (quy tắc RLS của `don_nghi`), định nghĩa cũ ở `sao_luu_100_dn`, tự kiểm bằng vai anh Linh, chị Hiền, BGĐ, trưởng khoa, nhân viên; `supabase/sql/1.0.0_don_nghi_theo_thang.sql` thêm `don_nghi_ds(p_thang)`, `lich_truc_mo` lấy đơn tháng hiện tại, định nghĩa cũ ở `sao_luu_100_dnt`. HOÀN TÁC ở cuối mỗi tệp.
 
 ## 3.1.1 (31/12/2026, chỉ dữ liệu, app giữ 3.1.0)
 

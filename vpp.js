@@ -90,6 +90,16 @@
     dvt: x.dvt || ""
   });
   var dmPhang = (x) => ({ ...x, ten: x.vpp_danh_muc?.ten, nhom: x.vpp_danh_muc?.nhom, dvt: x.vpp_danh_muc?.dvt });
+  var thangNay = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh", year: "numeric", month: "2-digit" }).format(/* @__PURE__ */ new Date());
+  var thangKy = (ky) => String(ky.thang).slice(0, 7);
+  var kyKhoa = (ks) => {
+    const tn = thangNay(), dc = ks.filter((x) => thangKy(x) <= tn), mo = (x) => x.trang_thai === "mo";
+    return dc.find((x) => thangKy(x) === tn && mo(x)) || dc.find(mo) || dc.find((x) => thangKy(x) === tn) || dc[0] || null;
+  };
+  var kyPhong = (ks, kyId) => {
+    const tn = thangNay();
+    return ks.find((k) => k.id === kyId) || ks.find((k) => thangKy(k) === tn) || ks.find((k) => thangKy(k) <= tn) || ks[0] || null;
+  };
   async function moVatTu(khoaId) {
     const r = await mayChu().rpc("vat_tu_mo");
     if (!r.error && r.data) {
@@ -106,7 +116,7 @@
     }
     if (r.error && !thieuHam(r.error)) throw r.error;
     const ks = lay(await mayChu().from("vpp_ky").select("*").order("thang", { ascending: false }).limit(24)) || [];
-    const ky = ks.find((x) => x.trang_thai === "mo") || ks[0] || null;
+    const ky = kyKhoa(ks);
     const kq = { khoaId: khoaId || null, ky, don: null, dong: [], gia: {}, toKhoa: null, hanMuc: {} };
     if (!ky || !khoaId) return kq;
     const nam = new Date(ky.thang).getFullYear();
@@ -148,7 +158,7 @@
     if (r.error && !thieuHam(r.error)) throw r.error;
     const laTCHC = !!(await mayChu().rpc("co_quyen", { p_quyen: "quan_ly_vat_tu", p_khoa: null })).data;
     const kyDs = lay(await mayChu().from("vpp_ky").select("*").order("thang", { ascending: false }).limit(12)) || [];
-    const ky = kyDs.find((k) => k.id === kyId) || kyDs[0] || null;
+    const ky = kyPhong(kyDs, kyId);
     return { laTCHC, kyDs, ky, tinhHinh: ky ? await tinhHinh(ky.id) : [] };
   }
   var tinhHinh = async (kyId) => lay(await mayChu().rpc("vpp_tinh_hinh", { p_ky: kyId })) || [];
@@ -175,7 +185,7 @@
     if (!r.error && r.data) return { kyDs: r.data.ky_ds || [], ky: r.data.ky || null, dvt: r.data.dvt || [], bangGia: r.data.bang_gia || [] };
     if (r.error && !thieuHam(r.error)) throw r.error;
     const kyDs = lay(await mayChu().from("vpp_ky").select("*").order("thang", { ascending: false }).limit(12)) || [];
-    const ky = kyDs.find((k) => k.id === kyId) || kyDs[0] || null;
+    const ky = kyPhong(kyDs, kyId);
     const [dv, bg2] = await Promise.all([
       mayChu().from("vpp_dvt").select("dvt").order("dvt"),
       ky ? mayChu().rpc("vpp_bang_gia", { p_ky: ky.id, p_ca: !!caNgung }) : { data: [] }
