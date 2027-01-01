@@ -21,7 +21,7 @@ export function chuanHoa(r) {
     nguoi, quyen, chucDanh, khoa, phanHe: ds.phan_he || [],
     q: new Map(quyen.map(x => [x.ma, x])), cd: new Map(chucDanh.map(x => [x.ma, x])), kp: new Map(khoa.map(x => [x.id, x.ten])),
     cap: (r && r.cap) || [], push: new Set((r && r.push) || []), loi: (r && r.loi) || [],
-    saoLuu: (r && r.sao_luu) || [], kiemThu: (r && r.kiem_thu) || [], baoCao: (r && r.bao_cao) || null, soBang: (r && r.so_bang) || 0,
+    saoLuu: (r && r.sao_luu) || [], kiemThu: (r && r.kiem_thu) || [], baoCao: (r && r.bao_cao) || null, baoCaoThang: (r && r.bao_cao_thang) || null, soBang: (r && r.so_bang) || 0,
   };
 }
 
@@ -50,7 +50,7 @@ export function tongQuan(d) {
     loi24: loi24.reduce((s, l) => s + (l.so_lan || 1), 0), loiChuaXuLy: loi24.filter(l => !l.xong).length,
     saoLuu: sl, saoLuuOn: !!(sl && sl.ok && new Date(sl.luc).getTime() >= moc36),
     kiemThu: { luc: kt.length ? kt[0].luc : null, tong: kt.length, dat: kt.length - ktLoi.length, loi: ktLoi.map(k => k.ten) },
-    baoCao: d.baoCao, soBang: d.soBang,
+    baoCao: d.baoCao, baoCaoThang: d.baoCaoThang, soBang: d.soBang,
   };
 }
 

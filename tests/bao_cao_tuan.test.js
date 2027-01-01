@@ -1,15 +1,12 @@
 // Kiểm thử: dòng báo cáo tuần phải GIỮ ĐỦ nội dung lịch công tác
 // (lấy thẳng các hàm trong supabase/functions/bao-cao-tuan/lib.ts, bỏ phần khai báo kiểu của TypeScript)
 const { kiem, ket } = require('./lib');
-const fs = require('fs'), path = require('path');
-
-const src = fs.readFileSync(path.join(__dirname, '..', 'supabase/functions/bao-cao-tuan/lib.ts'), 'utf8');
-const ts = src.slice(src.indexOf('const NN ='), src.indexOf('export const tenFile'))
-  .replace(/export /g, '')
-  .replace(/: Lich\[\]/g, '').replace(/: string\[\]/g, '').replace(/: Set<string>/g, '')
-  .replace(/<string>/g, '').replace(/\(s: string\)/g, '(s)').replace(/\(c: string\)/g, '(c)')
-  .replace(/noiDung: string/g, 'noiDung').replace(/\): string/g, ')');
-const { motDong, dongCongViec, dongKeHoach, DONG_DUY_TRI } = new Function(ts + '; return {motDong,dongCongViec,dongKeHoach,DONG_DUY_TRI};')();
+// 1.1.0: phần rút lịch thành dòng nằm ở supabase/functions/_shared/dong_bao_cao.mjs (dùng chung với báo cáo tháng).
+const path = require('path'), fs = require('fs');
+(async () => {
+const { motDong, dongCongViec, dongKeHoach, DONG_DUY_TRI } = await import(path.join(__dirname, '..', 'supabase/functions/_shared/dong_bao_cao.mjs'));
+const lib = fs.readFileSync(path.join(__dirname, '..', 'supabase/functions/bao-cao-tuan/lib.ts'), 'utf8');
+kiem(/from '\.\.\/_shared\/dong_bao_cao\.mjs'/.test(lib) && !/function motDong/.test(lib), 'báo cáo tuần dùng chung phần rút dòng, không giữ bản riêng');
 
 // ---- lỗi đã gặp thật 19/11/2026: lịch có 3 thiết bị nhưng báo cáo gửi Công ty chỉ ghi 1 dòng cụt ----
 const tb = motDong('Nhận trang thiết bị y tế:\n1. Máy siêu âm màu xách tay 03 đầu dò\n2. Máy rửa dạ dày\n3. Máy điện tim 3 kênh');
@@ -40,3 +37,4 @@ kiem(dongCongViec([]).length === 1 && dongCongViec([])[0] === DONG_DUY_TRI, 'tu�
 kiem(dongKeHoach([]).pop() === DONG_DUY_TRI, 'kế hoạch luôn kết bằng dòng duy trì');
 
 ket('bao_cao_tuan');
+})();

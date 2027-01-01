@@ -25,6 +25,15 @@ const MAY = { width: 1366, height: 860 };
   kiem(/Mặc định theo chức danh/.test(await p.textContent('#qtnd')) && /Trưởng khoa/.test(await p.textContent('#qtnd')), 'Bảng quyền: nhóm, chức danh mặc định');
   await p.click('[data-qq="quan_ly_khoa"]'); await p.waitForTimeout(200);
   kiem(/Trần Thị Chưa/.test(await p.textContent('#qtqn')) && /Mặc định/.test(await p.textContent('#qtqn')), 'bấm quyền: ai đang có và nguồn');
+  // 1.1.0: mục Báo cáo (báo cáo tháng gửi Công ty): xem trước, dòng chuyển tiếp có nút Bỏ, dòng đã bỏ có nút Lấy lại.
+  await p.click('[data-qm="bc"]'); await p.waitForSelector('#qtbc [data-bo]', { timeout: 5000 }).catch(() => {});
+  const bc = await p.textContent('#qtnd');
+  kiem(/Báo cáo tháng 12\/2026/.test(bc) && /Ngày gửi 04\/01\/2027/.test(bc) && /Tổ chức hội nghị Người lao động/.test(bc) && /Kế hoạch tháng 01\/2027/.test(bc), 'Báo cáo: xem trước kỳ, ngày gửi, công tác, kế hoạch');
+  kiem((await p.$$('#qtbc [data-bo]')).length === 1 && (await p.$$('#qtbc [data-ll]')).length === 1 && /Chuyển tiếp/.test(bc) && /Đã bỏ/.test(bc), 'Báo cáo: dòng chuyển tiếp có Bỏ, dòng đã bỏ có Lấy lại');
+  await p.click('#qtbc [data-bo]'); await p.waitForTimeout(400);
+  const tb = await p.evaluate(() => (window.TS || []).filter(x => x[0] === 'bc_thang_bo_dong').map(x => x[1]));
+  kiem(tb.length === 1 && tb[0].p_ky === '2026-12-01' && tb[0].p_bo === true && /100 giường/.test(tb[0].p_dong), 'Bỏ: ghi đúng kỳ, đúng dòng');
+  kiem((await p.evaluate(() => (window.FN || []).every(x => x && x.dry === true))), 'mở mục Báo cáo chỉ xem trước, không gửi');
   await p.click('[data-qm="ht"]'); await p.waitForTimeout(200);
   const ht = await p.textContent('#qtnd');
   kiem(/Lỗi phần mềm 7 ngày/.test(ht) && /Lỗi thử/.test(ht) && /3 MB/.test(ht), 'Hệ thống: lỗi app, sao lưu');

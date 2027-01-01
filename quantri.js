@@ -45,6 +45,7 @@
       saoLuu: r && r.sao_luu || [],
       kiemThu: r && r.kiem_thu || [],
       baoCao: r && r.bao_cao || null,
+      baoCaoThang: r && r.bao_cao_thang || null,
       soBang: r && r.so_bang || 0
     };
   }
@@ -82,6 +83,7 @@
       saoLuuOn: !!(sl && sl.ok && new Date(sl.luc).getTime() >= moc36),
       kiemThu: { luc: kt.length ? kt[0].luc : null, tong: kt.length, dat: kt.length - ktLoi.length, loi: ktLoi.map((k) => k.ten) },
       baoCao: d.baoCao,
+      baoCaoThang: d.baoCaoThang,
       soBang: d.soBang
     };
   }
@@ -154,7 +156,7 @@
   var app = () => window.BVAPP;
 
   // src/quan_tri/giao_dien.js
-  var MUC = [["tq", "Tổng quan"], ["nd", "Người dùng"], ["bq", "Bảng quyền"], ["dm", "Danh mục"], ["ht", "Hệ thống"]];
+  var MUC = [["tq", "Tổng quan"], ["nd", "Người dùng"], ["bq", "Bảng quyền"], ["dm", "Danh mục"], ["bc", "Báo cáo"], ["ht", "Hệ thống"]];
   var S = { muc: "tq", l: { tim: "", khoa: "", chucDanh: "", quyen: "", chuaTK: false, chuaPush: false, nghi: false }, nguoi: null, quyen: null, dm: "cd" };
   async function ve(muc) {
     if (muc) S.muc = muc;
@@ -167,7 +169,7 @@
       k.innerHTML = '<div class="card"><h3>Bảng điều khiển</h3><p class="mut">Chỉ dùng trên máy tính.</p></div>';
       return;
     }
-    if (!window.ND) return app().moTep(["nd.js"], () => ve());
+    if (!window.ND || !window.BAOCAO) return app().moTep(["nd.js", "baocao.js"], () => ve());
     const l = app().luot();
     k.innerHTML = '<div class="card"><p class="mut">Đang tải…</p></div>';
     try {
@@ -189,7 +191,7 @@
       S.muc = b.dataset.qm;
       veMuc();
     });
-    ({ tq: veTongQuan, nd: veNguoi, bq: veBangQuyen, dm: veDanhMuc, ht: veHeThong })[S.muc](d);
+    ({ tq: veTongQuan, nd: veNguoi, bq: veBangQuyen, dm: veDanhMuc, bc: veBaoCao, ht: veHeThong })[S.muc](d);
   }
   var oSua = () => $("#qtct");
   var conBang = () => !!$(".qt");
@@ -220,7 +222,8 @@
       t.loiChuaXuLy ? `<tr data-qd="ht"><td>Lỗi phần mềm chưa xử lý (24 giờ)</td><td>${t.loiChuaXuLy}</td></tr>` : ""
     ].filter(Boolean))}</div>
       <div class="card"><h3>Quản trị hệ thống</h3><p>${t.quanTri.map(esc).join("<br>") || "—"}</p>
-        ${t.baoCao ? `<p class="mut">Báo cáo tuần gửi công ty: ${esc(ngayGio(t.baoCao.luc))}${t.baoCao.ok ? "" : " · lỗi"}</p>` : ""}</div>
+        ${t.baoCao ? `<p class="mut">Báo cáo tuần gửi công ty: ${esc(ngayGio(t.baoCao.luc))}${t.baoCao.ok ? "" : " · lỗi"}</p>` : ""}
+        ${t.baoCaoThang ? `<p class="mut">Báo cáo tháng gửi công ty: ${esc(ngayGio(t.baoCaoThang.luc))}${t.baoCaoThang.ok ? "" : " · lỗi"}</p>` : ""}</div>
     </div>`;
     $$("[data-qd]").forEach((r) => r.onclick = () => {
       const k = r.dataset.qd;
@@ -352,6 +355,10 @@
     });
     if (S.dm === "cd") window.ND.chucDanh(oSua, napLai);
     else window.ND.ngheNghiep(oSua, napLai);
+  }
+  function veBaoCao() {
+    vung().innerHTML = '<div id="qtbc"></div>';
+    window.BAOCAO.ve($("#qtbc"));
   }
   function veHeThong(d) {
     const kt = d.kiemThu, ktLoi = kt.filter((k) => !k.dat);

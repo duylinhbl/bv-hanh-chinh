@@ -113,6 +113,9 @@ const gia = (me, gop, tuy = {}) => { const ds = tuy.viec || [vt(1)]; return `win
       if(!GOP&&/_mo$/.test(n))return{data:null,error:{code:'PGRST202',message:'Could not find the function (chưa có hàm)'}};
       return{data:n==='ds_nguoi_truc'?[]:null,error:null}},
     functions:{invoke:async(ten,o)=>{GOI.push('fn:'+ten+':'+((o&&o.body&&o.body.action)||''));
+      if(ten==='bao-cao-thang'){(window.FN=window.FN||[]).push(o&&o.body);return{data:{ok:true,dry:true,ky:{ky:'2026-12-01',tu:'2026-12-01',den:'2026-12-31',kh_tu:'2027-01-01',kh_den:'2027-01-31'},ngay_gui:'2027-01-04',da_gui_luc:null,ten_file:'Báo cáo công tác tháng 12 - BVĐK.docx',
+        cong_viec:['- Tổ chức hội nghị Người lao động năm 2027.'],ke_hoach:['- Tiếp tục thực hiện thay đổi giấy phép hoạt động chuyển đổi mô hình 100 giường sang 60 giường.','- Duy trì công tác tiếp nhận cấp cứu, khám chữa bệnh.'],
+        chuyen_tiep:['- Tiếp tục thực hiện thay đổi giấy phép hoạt động chuyển đổi mô hình 100 giường sang 60 giường.'],da_bo:['- Thực hiện KSK cho các DN tư nhân trên địa bàn xã Dầu Tiếng.']},error:null}}
       return{data:{ok:true,ten:'To trinh - Sua chua may X-quang.docx',url:'about:blank',text:'Căn cứ ...'},error:null}}},channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){},
     auth:{getSession:async()=>{await new Promise(r=>setTimeout(r,${tuy.khach?0:800}));return{data:{session:${tuy.khach?'null':"{user:{id:'a1'}}"}},error:null}},signOut:async()=>{},onAuthStateChange(){return{data:{subscription:{unsubscribe(){}}}}}},
     storage:{from:()=>({createSignedUrl:async()=>({data:{signedUrl:'about:blank'}}),createSignedUrls:async()=>({data:[]}),upload:async()=>({}),

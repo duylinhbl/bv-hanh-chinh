@@ -1,5 +1,6 @@
 // LỚP GIAO DIỆN — Bảng điều khiển quản trị (3.0.0). Chỉ máy tính (≥ 900px), chỉ người có quyền Quản trị hệ thống.
-// 5 mục: Tổng quan, Người dùng, Bảng quyền, Danh mục, Hệ thống.
+// 6 mục: Tổng quan, Người dùng, Bảng quyền, Danh mục, Báo cáo, Hệ thống.
+// 1.1.0: mục Báo cáo (báo cáo tháng gửi Công ty) là màn riêng src/bao_cao (baocao.js, nạp khi mở mục).
 // 3.1.0 (anh Linh 30/12 "phân quyền sao ko đưa qua quản trị luôn… máy tính hết đi"): một chỗ phân quyền trên máy tính.
 //   Người dùng: thêm, sửa ngay trong ô bên phải; Bảng quyền: cấp, thu từng người; Danh mục: chức danh và quyền mặc định, nghề nghiệp.
 //   Khung sửa dùng chung của src/tai_khoan (nd.js), ghi cùng một đường lưu (luu_nguoi_dung, luu_chuc_danh).
@@ -8,7 +9,7 @@ import * as NV from './nghiep_vu.js';
 import { $, $$, esc, khung, baoLoi, toast } from '../chung/khung.js';
 import { app as A } from '../chung/ung_dung.js';
 
-const MUC = [['tq', 'Tổng quan'], ['nd', 'Người dùng'], ['bq', 'Bảng quyền'], ['dm', 'Danh mục'], ['ht', 'Hệ thống']];
+const MUC = [['tq', 'Tổng quan'], ['nd', 'Người dùng'], ['bq', 'Bảng quyền'], ['dm', 'Danh mục'], ['bc', 'Báo cáo'], ['ht', 'Hệ thống']];
 const S = { muc: 'tq', l: { tim: '', khoa: '', chucDanh: '', quyen: '', chuaTK: false, chuaPush: false, nghi: false }, nguoi: null, quyen: null, dm: 'cd' };
 
 async function ve(muc) {
@@ -17,7 +18,8 @@ async function ve(muc) {
   if (!NV.vaoDuoc(A().me)) { k.innerHTML = '<div class="card"><p class="mut">Chức năng dành cho quản trị.</p></div>'; return; }
   if (!NV.laMayTinh(window.innerWidth)) { k.innerHTML = '<div class="card"><h3>Bảng điều khiển</h3><p class="mut">Chỉ dùng trên máy tính.</p></div>'; return; }
   // 3.1.1: nạp sẵn khung sửa dùng chung (nd.js) cùng lúc mở, để các mục không phải nạp giữa chừng (nạp giữa chừng xoá màn).
-  if (!window.ND) return A().moTep(['nd.js'], () => ve());
+  // 1.1.0: nạp sẵn cả màn Báo cáo (baocao.js) vì lý do trên.
+  if (!window.ND || !window.BAOCAO) return A().moTep(['nd.js', 'baocao.js'], () => ve());
   const l = A().luot();
   k.innerHTML = '<div class="card"><p class="mut">Đang tải…</p></div>';
   try { await NV.nap(); } catch (e) { if (l === A().luot()) k.innerHTML = baoLoi(e); return; }
@@ -33,7 +35,7 @@ function veMuc() {
     <div id="qtnd"></div></div>`;
   $('#qtnap').onclick = () => ve();
   $$('[data-qm]').forEach(b => b.onclick = () => { S.muc = b.dataset.qm; veMuc(); });
-  ({ tq: veTongQuan, nd: veNguoi, bq: veBangQuyen, dm: veDanhMuc, ht: veHeThong })[S.muc](d);
+  ({ tq: veTongQuan, nd: veNguoi, bq: veBangQuyen, dm: veDanhMuc, bc: veBaoCao, ht: veHeThong })[S.muc](d);
 }
 
 // ---------- Khung sửa dùng chung (nd.js, nạp sẵn khi mở bảng điều khiển) ----------
@@ -66,7 +68,8 @@ function veTongQuan(d) {
         !t.saoLuuOn ? `<tr data-qd="ht"><td>Sao lưu</td><td>${sl ? (sl.ok ? 'Quá 36 giờ chưa sao lưu' : 'Lỗi: ' + esc(sl.loi || '')) : 'Chưa có bản sao lưu'}</td></tr>` : '',
         t.loiChuaXuLy ? `<tr data-qd="ht"><td>Lỗi phần mềm chưa xử lý (24 giờ)</td><td>${t.loiChuaXuLy}</td></tr>` : ''].filter(Boolean))}</div>
       <div class="card"><h3>Quản trị hệ thống</h3><p>${t.quanTri.map(esc).join('<br>') || '—'}</p>
-        ${t.baoCao ? `<p class="mut">Báo cáo tuần gửi công ty: ${esc(NV.ngayGio(t.baoCao.luc))}${t.baoCao.ok ? '' : ' · lỗi'}</p>` : ''}</div>
+        ${t.baoCao ? `<p class="mut">Báo cáo tuần gửi công ty: ${esc(NV.ngayGio(t.baoCao.luc))}${t.baoCao.ok ? '' : ' · lỗi'}</p>` : ''}
+        ${t.baoCaoThang ? `<p class="mut">Báo cáo tháng gửi công ty: ${esc(NV.ngayGio(t.baoCaoThang.luc))}${t.baoCaoThang.ok ? '' : ' · lỗi'}</p>` : ''}</div>
     </div>`;
   $$('[data-qd]').forEach(r => r.onclick = () => {
     const k = r.dataset.qd;
@@ -162,6 +165,12 @@ function veDanhMuc() {
     <div id="qtct" style="margin-top:12px"></div></div>`;
   $$('[data-dm]').forEach(b => b.onclick = () => { S.dm = b.dataset.dm; veDanhMuc(); });
   if (S.dm === 'cd') window.ND.chucDanh(oSua, napLai); else window.ND.ngheNghiep(oSua, napLai);
+}
+
+// ===== Báo cáo (màn riêng src/bao_cao, nạp khi mở) =====
+function veBaoCao() {
+  vung().innerHTML = '<div id="qtbc"></div>';
+  window.BAOCAO.ve($('#qtbc'));
 }
 
 // ===== Hệ thống =====

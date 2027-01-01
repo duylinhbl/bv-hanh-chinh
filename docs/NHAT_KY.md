@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 1.1.0 (01/01/2027; chưa lên)
+
+**Báo cáo công tác tháng gửi Công ty làm trong app.** Anh Linh 01/01/2027: "đưa báo cáo tháng vào app qlhc luôn". Thay lịch chạy ngoài app (đọc bản cloud cũ, thiếu lịch sau 17/12). Anh chốt cùng ngày: kỳ 02/01 của lịch chạy cũ tắt, tháng 12 gửi từ app; tự gửi như báo cáo tuần; mẫu Word lấy bản tháng 11 anh gửi 04/12; ngày 2 rơi thứ 7, chủ nhật, lễ thì dời sang ngày làm việc kế tiếp; việc kế hoạch tháng trước chưa làm tự mang sang; lịch họp, tập huấn tại Bệnh viện vẫn vào báo cáo nhưng ghi "Tổ chức/Thực hiện", không ghi "Tham dự". Thư Tổng hợp gửi KHĐT chưa làm (anh chỉ cách lấy số liệu sau).
+- **Chức năng nền `bao-cao-thang`:** lịch chạy 08:45 và 09:15 mỗi sáng; tới ngày gửi (ngày 2, dời qua thứ 7, chủ nhật, ngày lễ trong danh mục) thì soạn Word từ Lịch công tác (công tác = lịch tháng trước; kế hoạch = lịch tháng này + việc chuyển tiếp + dòng Duy trì) và gửi qua Apps Script tới ông Hồng Chí Bình và Phòng KHĐT, bcc anh Linh, lưu bản vào thư mục Báo cáo trên Drive. Kỳ đã gửi thì bỏ qua; lỗi thì thử lại 09:15 và các sáng sau tới ngày 15; thành công, lỗi đều báo đẩy cho quản trị. Tắt: `bi_mat.bc_thang_tat='1'`.
+- **Chuyển tiếp:** dòng kế hoạch của lần gửi tháng trước mà trong tháng không có lịch công tác tương ứng (trùng từ 60% từ khoá) thì mang sang kế hoạch. Kỳ 11/2026 ghi sẵn theo bản anh gửi 04/12 (mang sang: đổi giấy phép 100 giường sang 60 giường, KSK DN tư nhân xã Dầu Tiếng).
+- **Quản trị > Báo cáo** (máy tính, quyền Quản trị hệ thống): xem trước bản sắp gửi, bỏ / lấy lại dòng chuyển tiếp, Gửi thử (riêng duylinhbl@gmail.com), lịch sử gửi. Tổng quan có dòng báo cáo tháng gửi gần nhất.
+- **Báo cáo tuần cũng đổi động từ theo nơi diễn ra:** họp, hội nghị tại Bệnh viện "Tổ chức …"; tập huấn tại Bệnh viện "Thực hiện …"; nơi khác hoặc trực tuyến "Tham dự …"; không rõ nơi thì "Tham dự" như trước. Lịch gõ toàn chữ hoa viết lại chữ thường. Phần rút lịch thành dòng dùng chung `supabase/functions/_shared/dong_bao_cao.mjs`.
+- **CSDL:** `supabase/sql/1.1.0_bao_cao_thang.sql` thêm `bc_thang_log`, `bc_thang_bo`, `bc_thang_bo_dong`, lịch `bao-cao-thang`, `bao-cao-thang-thu-lai`, sửa `quan_tri_mo`. HOÀN TÁC ở cuối tệp.
+- **Mẫu Word:** `mau/bao_cao_thang.docx` (ô {{…}}), tạo bằng `tools/tao_mau_thang.py`; sửa mẫu bằng Word rồi chạy `python3 -I tools/tao_mau_thang.py --ts`.
+- **Quay lại:** HOÀN TÁC SQL; chép lại `bao-cao-tuan/lib.ts` cũ, xoá `bao-cao-thang/`; main về `db074e0`.
+
 ## 1.0.0 (01/01/2027; bản gom đầu tiên năm 2027)
 
 **Đánh số lại phiên bản cho năm 2027.** Anh Linh 31/12: "tui đang muốn điều chỉnh ver về số đầu tiên cho năm 2027"; "1.0.0". Bản 1.0.0 nối tiếp 3.1.0 (app) và 3.1.1 (dữ liệu) của năm 2026; từ đây đánh tiếp theo quy ước chính.phụ.vá. Anh dặn gom phản hồi rồi lên một lần ("lên như này tốn ver quá").
