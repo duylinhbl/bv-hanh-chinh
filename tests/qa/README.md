@@ -38,7 +38,8 @@ Tên mỗi ca ghi điều kiện → kết quả mong đợi. Tên nhóm ghi lu�
 | khung | Đăng nhập, tệp, hàng đợi, ghi lỗi, nút theo quyền | 25 | 5 | 3 | 13 | 4 |
 | phan_he_khac | Lịch công tác, Tài khoản, Soạn VB, Kế hoạch, Tra cứu, Quản trị, Lịch công ty | 32 | 7 | 11 | 14 | 0 |
 | sql_vai | Phân quyền máy chủ (RLS, quyền gọi hàm, chấm công ghi ô) bằng vai đã đăng nhập | 42 | 16 | 16 | 8 | 2 |
-| **Cộng** | | **296** | **91** | **107** | **77** | **21** |
+| web | Giao diện trên VNETWORK: đủ tệp, luật nội dung (CSP), Caddy (1.0.2) | 6 | 3 | 0 | 3 | 0 |
+| **Cộng** | | **302** | **94** | **107** | **80** | **21** |
 
 Số theo nhóm đếm theo nội dung từng ca; một ca có thể chạm hai nhóm, được tính vào nhóm chính.
 

@@ -45,7 +45,8 @@ kiem(/\(\\\.min\)\?\\\.js/.test(app),'ghi lỗi giữ dòng:cột của tệp .m
 let tuoi=true;
 try{const tmp=fs.mkdtempSync(require('os').tmpdir()+'/tg-');const esb=process.env.ESBUILD||'npx --yes esbuild@0.24.0';
   for(const f of ['app','lich','ct','kh','tracuu','vpp','nd']){
-    cp.execSync(`${esb} ${d}${f}.js --minify-whitespace --minify-syntax --legal-comments=none --charset=utf8 --log-level=error --outfile=${tmp}/${f}.min.js`);
+    const co=f==='app'?'--minify-whitespace --minify-syntax':'--minify';   // 1.0.2: màn đóng gói thu gọn hết (tools/thu_gon.sh)
+    cp.execSync(`${esb} ${d}${f}.js ${co} --legal-comments=none --charset=utf8 --log-level=error --outfile=${tmp}/${f}.min.js`);
     const a=fs.readFileSync(tmp+'/'+f+'.min.js','utf8').replace(/\/\/# sourceMappingURL.*\s*$/,''),b=R(f+'.min.js').replace(/\/\/# sourceMappingURL.*\s*$/,'');
     if(a.trim()!==b.trim()){tuoi=false;console.log('   lệch: '+f)}}
 }catch(e){console.log('   - không chạy được esbuild để so: '+e.message.split('\n')[0]);tuoi=null}
