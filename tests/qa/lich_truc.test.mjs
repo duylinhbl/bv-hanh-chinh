@@ -60,7 +60,7 @@ describe('Đơn nghỉ — rỗng, biên', () => {
 });
 
 describe('Đơn nghỉ — dữ liệu hỏng, treo', () => {
-  it('ngày đến sai dạng ("x") → phải báo lỗi trong 3 giây, không treo', { todo: 'Lỗi thật: kiemDon gọi days(tu, den) trước khi kiểm dạng ngày; den không phải ngày thì vòng lặp không dừng' }, () => {
+  it('ngày đến sai dạng ("x") → phải báo lỗi trong 3 giây, không treo', () => {
     const r = chayRieng(`const NV = await import('./src/lich_truc/nghiep_vu.js'); console.log(NV.kiemDon({ nguoiNghi: 'a', loai: 'p', tu: '2027-01-12', den: 'x' }, '2027-01-10'));`);
     assert.equal(r.treo, false, 'bị treo'); assert.equal(r.xong, true);
   });

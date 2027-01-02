@@ -40,10 +40,10 @@ describe('Định mức, số — biên, rỗng, dữ liệu hỏng (định m�
     assert.equal(NV.docSo(0), 'Không đồng'); assert.equal(NV.docSo(''), 'Không đồng'); assert.equal(NV.docSo('abc'), 'Không đồng');
     assert.match(NV.docSo(-5000), /^Âm năm nghìn/);
   });
-  it('số thành chữ 1.000 tỷ → có chữ "nghìn tỷ"', { todo: 'Lỗi nhỏ: đơn vị lặp theo DON[i % 4] nên nhóm thứ 5 mất chữ "nghìn tỷ" (1.000.000.000.000 đọc thành "Một đồng chẵn")' }, () => {
+  it('số thành chữ 1.000 tỷ → có chữ "nghìn tỷ"', () => {
     assert.match(NV.docSo(1e12), /nghìn tỷ/);
   });
-  it('số thành chữ của Infinity → phải xong trong 3 giây, không treo', { todo: 'Lỗi nhỏ: docSo(Infinity) lặp vô tận (x % 1000 = NaN, x / 1000 vẫn là Infinity)' }, () => {
+  it('số thành chữ của Infinity → phải xong trong 3 giây, không treo', () => {
     const r = chayRieng(`const NV = await import('./src/vat_tu/nghiep_vu.js'); console.log(NV.docSo(Infinity));`);
     assert.equal(r.treo, false);
   });
@@ -111,8 +111,7 @@ describe('Đồng thời, quá giờ — ghi số lượng, thêm món', () => {
     await NV.napDon(); await assert.rejects(NV.themMon('A1', {}), { message: /permission denied/ });
     assert.equal(NV.don().dong.length, 0);
   });
-  it('kỳ mới chưa có đơn, bấm thêm 2 món liền: tạo đơn 1 lần, giữ đủ 2 món',
-    { todo: 'Lỗi thật: bacDon không giữ lời hứa tạo đơn, hai lượt thêm song song đều tạo đơn; máy chủ có unique (ky_id, khoa_phong_id) nên lượt thứ hai báo lỗi trùng và món thứ hai bị gỡ khỏi màn' }, async () => {
+  it('kỳ mới chưa có đơn, bấm thêm 2 món liền: tạo đơn 1 lần, giữ đủ 2 món', async () => {
       let tao = 0;
       moMan(null, undefined, {
         'from:vpp_dang_ky': () => { tao++; return cho(50).then(() => tao === 1 ? OK({ id: 'dMoi', trang_thai: 'nhap' })

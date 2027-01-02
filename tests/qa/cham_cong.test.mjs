@@ -103,7 +103,7 @@ describe('Số giờ, làm thêm giờ — biên, dữ liệu hỏng (luật 23/
   const S = bang(), G = { id: 'g', cham_theo_gio: true };
   it('số giờ 0,5 và 24 → được', () => { assert.equal(NV.kiemO(S, G, { so_gio: '0,5' }), null); assert.equal(NV.kiemO(S, G, { so_gio: '24' }), null); });
   it('số giờ 0, 24,5, âm, chữ → báo "Số giờ từ 0,5 đến 24"', () => ['0', '24,5', '-2', 'abc'].forEach(v => assert.equal(NV.kiemO(S, G, { so_gio: v }), 'Số giờ từ 0,5 đến 24', v)));
-  it('số giờ 0,2 (nhỏ hơn 0,5) → phải bị từ chối như câu báo nói', { todo: 'Lỗi thật: kiemO chỉ chặn ≤ 0, nên 0,1–0,4 giờ lọt qua dù câu báo ghi "từ 0,5"' }, () => {
+  it('số giờ 0,2 (nhỏ hơn 0,5) → phải bị từ chối như câu báo nói', () => {
     assert.equal(NV.kiemO(S, G, { so_gio: '0,2' }), 'Số giờ từ 0,5 đến 24');
   });
   it('ghi số giờ cho người không chấm theo giờ → chặn', () => assert.equal(NV.kiemO(S, A, { so_gio: '4' }), 'Người này không chấm theo giờ'));

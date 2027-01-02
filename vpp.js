@@ -249,6 +249,7 @@
   async function napDon() {
     const me = toi();
     const r = await moVatTu(me.khoa_phong_id);
+    dangTaoDon = null;
     Object.assign(S, r);
     S.dong = sapXep(r.dong.map((d) => ({ ...d, don_gia: r.gia[d.ma] || 0 })));
     return S;
@@ -256,10 +257,16 @@
   var suaDuocDon = () => suaDuoc(S.ky, S.don);
   var tongNhomDon = (n) => tongNhom(S.dong, n);
   var tongCaDon = () => tongDon(S.dong);
-  async function bacDon() {
-    if (S.don) return S.don;
-    S.don = await taoDon(S.ky.id, S.khoaId || toi().khoa_phong_id);
-    return S.don;
+  var dangTaoDon = null;
+  function bacDon() {
+    if (S.don) return Promise.resolve(S.don);
+    if (!dangTaoDon) dangTaoDon = taoDon(S.ky.id, S.khoaId || toi().khoa_phong_id).then((d) => {
+      S.don = d;
+      return d;
+    }).finally(() => {
+      dangTaoDon = null;
+    });
+    return dangTaoDon;
   }
   var dangThem = {};
   var choGhi = {};
@@ -491,9 +498,9 @@
   }
   function docSo(n) {
     n = Math.round(Number(n) || 0);
-    if (n === 0) return "Không đồng";
+    if (n === 0 || !Number.isFinite(n)) return "Không đồng";
     if (n < 0) return "Âm " + docSo(-n).toLowerCase();
-    const DON = ["", " nghìn", " triệu", " tỷ"];
+    const DON = ["", " nghìn", " triệu", " tỷ", " nghìn tỷ", " triệu tỷ"];
     const nhom = [];
     let x = n;
     while (x > 0) {
@@ -503,7 +510,7 @@
     const r = [];
     for (let i = nhom.length - 1; i >= 0; i--) {
       if (nhom[i] === 0) continue;
-      r.push(baSo(nhom[i], i < nhom.length - 1) + DON[i % 4]);
+      r.push(baSo(nhom[i], i < nhom.length - 1) + DON[i]);
     }
     const s = r.join(" ").replace(/\s+/g, " ").trim();
     return s.charAt(0).toUpperCase() + s.slice(1) + " đồng chẵn";

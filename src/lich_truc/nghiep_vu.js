@@ -2,7 +2,7 @@
 // Không đụng DOM, không gọi thẳng máy chủ (chỉ qua du_lieu.js) → kiểm thử được bằng node.
 import * as DL from './du_lieu.js';
 import { toi, coQuyen } from '../chung/phien.js';
-import { add, pd, dm, days, homNay } from '../chung/ngay.js';
+import { add, pd, dm, days, homNay, laNgay } from '../chung/ngay.js';
 
 // ---------- Danh bạ trực (giữ trong lớp này suốt phiên mở màn) ----------
 export const BS3 = ['Nguyễn Đắc Lộc', 'Nguyễn Hữu Danh', 'Tô Văn Châu'];   // trực lãnh đạo thì kiêm trực viện
@@ -282,7 +282,7 @@ export const thanhCaDon = m => Object.keys(m).sort().map(k => { const [ngay, vt,
 export function kiemDon(f, hom = homNay(), c = C) {
   if (!f.nguoiNghi) return 'Chọn người nghỉ';
   if (!f.loai) return 'Chọn loại nghỉ';
-  if (!f.tu || !f.den) return 'Chọn ngày';
+  if (!laNgay(f.tu) || !laNgay(f.den)) return 'Chọn ngày';
   if (f.den < f.tu) return 'Đến ngày phải sau từ ngày';
   if (f.tu < add(hom, -LUI_TOI_DA_DN)) return `Chỉ ghi đơn nghỉ trong vòng ${LUI_TOI_DA_DN} ngày đã qua`;
   if (days(f.tu, f.den).length > 366) return 'Mỗi đơn tối đa 366 ngày';

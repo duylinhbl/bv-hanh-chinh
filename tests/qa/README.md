@@ -16,7 +16,7 @@ Mỗi tệp chạy ở một tiến trình riêng, nên trạng thái màn (vậ
 
 - **Đạt** (`ok`): mọi `assert` trong ca đúng với kỳ vọng ghi ở tên ca, và ca xong trong giới hạn thời gian (ca có `timeout` 2 giây; ca kiểm treo chạy ở tiến trình riêng, tối đa 3 giây).
 - **Không đạt** (`not ok`): một `assert` sai (số công, điểm, câu báo, tham số gửi máy chủ, số lượt gửi khác kỳ vọng), hàm ném lỗi ở ca không được ném, hoặc quá giới hạn thời gian.
-- **Lỗi đã biết** (`# TODO`): ca viết theo kỳ vọng đúng, hiện đang không đạt vì lỗi thật trong app. Không làm đỏ cả bộ. Sửa lỗi xong thì bỏ `todo` để ca thành ca thường.
+- **Lỗi đã biết** (`# TODO`): ca viết theo kỳ vọng đúng, hiện đang không đạt vì lỗi thật trong app. Không làm đỏ cả bộ. Sửa lỗi xong thì bỏ `todo` để ca thành ca thường. 6 lỗi tìm ra ngày 02/01/2027 đã sửa ở nhánh ban-1.2.0.
 - Cả bộ đạt khi `# fail 0`. Có `# fail` > 0 thì không lên bản.
 
 Tên mỗi ca ghi điều kiện → kết quả mong đợi. Tên nhóm ghi luật anh Linh đã chốt (ngày chốt) mà nhóm đó kiểm.
@@ -37,8 +37,8 @@ Tên mỗi ca ghi điều kiện → kết quả mong đợi. Tên nhóm ghi lu�
 | thong_bao_viec_vbd | Thông báo, Việc, Văn bản đến | 44 | 16 | 17 | 7 | 4 |
 | khung | Đăng nhập, tệp, hàng đợi, ghi lỗi, nút theo quyền | 25 | 5 | 3 | 13 | 4 |
 | phan_he_khac | Lịch công tác, Tài khoản, Soạn VB, Kế hoạch, Tra cứu, Quản trị, Lịch công ty | 32 | 7 | 11 | 14 | 0 |
-| sql_vai | Phân quyền máy chủ (RLS, quyền gọi hàm) bằng vai đã đăng nhập | 37 | 15 | 13 | 7 | 2 |
-| **Cộng** | | **291** | **90** | **104** | **76** | **21** |
+| sql_vai | Phân quyền máy chủ (RLS, quyền gọi hàm, chấm công ghi ô) bằng vai đã đăng nhập | 42 | 16 | 16 | 8 | 2 |
+| **Cộng** | | **296** | **91** | **107** | **77** | **21** |
 
 Số theo nhóm đếm theo nội dung từng ca; một ca có thể chạm hai nhóm, được tính vào nhóm chính.
 
@@ -56,7 +56,7 @@ CSDL thử gồm:
 Dựng và chạy trên PostgreSQL 16 trống (máy chủ thật là 17.6):
 
 ```
-PSQL="psql -h localhost -U postgres -d thu" tests/qa/sql/dung_csdl_thu.sh cau-truc-qlhc.sql
+PSQL="psql -h localhost -U postgres -d thu" tests/qa/sql/dung_csdl_thu.sh cau-truc-qlhc.sql supabase/sql/<bản sắp lên>_*.sql
 QA_PSQL="psql -h localhost -U postgres -d thu" node --test tests/qa/sql_vai.test.mjs
 ```
 

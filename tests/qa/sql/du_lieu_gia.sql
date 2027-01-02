@@ -48,4 +48,10 @@ insert into thong_bao(id, tieu_de, noi_dung, nguoi_phat, trang_thai) values ('00
 insert into thong_bao_nguoi_nhan(thong_bao_id, nguoi_id) values ('00000000-0000-4000-e000-000000000002', '00000000-0000-4000-b000-000000000002');
 insert into viec(id, tieu_de, nguoi_giao, nguoi_nhan, han) values ('00000000-0000-4000-e000-000000000003', 'Việc thử', '00000000-0000-4000-b000-000000000001',
   '00000000-0000-4000-b000-000000000002', now() + interval '3 days');
+-- chấm công: ký hiệu tối thiểu để tính bảng công thử (X đi làm, B bù, P phép), nhóm hành chính, BS hợp đồng Nhi chấm theo giờ
+insert into dm_nhom_cong(ma, ten, so_ngay_tuan, thu_tu) values ('hanh_chinh', 'Hành chính', 5, 1);
+insert into dm_ky_hieu_cong(ma, ten, loai, cong_thuong, cong_t7, cong_cn, cong_le, la_phep_nam, tru_chuyen_can, thu_tu, hoat_dong, dung_chung) values
+  ('X', 'Đi làm', 'lam', 1, 0, 0, 0, false, 0, 1, true, true), ('B', 'Bù', 'bu', 1, 0, 0, 0, false, 0, 2, true, true),
+  ('P', 'Phép năm', 'nghi', 1, 0, 0, 0, true, 0, 3, true, true);
+insert into cham_cong_nguoi(nguoi_id, nhom_cong_ma, cham_theo_gio) values ('00000000-0000-4000-b000-000000000002', 'hanh_chinh', true);
 commit;

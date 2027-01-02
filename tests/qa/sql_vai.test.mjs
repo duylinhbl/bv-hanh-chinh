@@ -101,6 +101,24 @@ describe('Ghi bị chặn đúng chỗ (RLS, hàm kiểm quyền)', { skip: BO }
     biChan(N.nvNgoai, `select tao_don_nghi('${id(N.nvNhi)}', 'phep_nam', current_date + 40, current_date + 40, null, '[]'::jsonb)`));
 });
 
+describe('Chấm công ghi ô (luật 23/12: khoa chấm khoa mình; 1.2.0: số giờ từ 0,5 đến 24)', { skip: BO }, () => {
+  const BANG = '00000000-0000-4000-d000-0000000000b1';
+  const TAO = `insert into bang_cong(id, khoa_phong_id, thang) values ('${BANG}', '${K.nhi}', date_trunc('month', current_date)::date);`;
+  // Ghi bằng vai, rồi đọc lại bằng postgres (vai đăng nhập không đọc thẳng bảng ô, chỉ qua bang_cong_mo).
+  const ghi = g => `select bang_cong_ghi('${BANG}', jsonb_build_array(jsonb_build_object('nguoi_id', '${id(N.nvNhi)}', 'ngay', current_date, 'so_gio', '${g}'))) \\g /dev/null
+reset role;
+select so_gio::float8::text from bang_cong_o where bang_cong_id = '${BANG}' and nguoi_id = '${id(N.nvNhi)}' and ngay = current_date and nguon = 'tay'`;
+  it('trưởng khoa Nhi ghi 4 giờ cho người chấm theo giờ của khoa mình → lưu đúng 4', () => assert.equal(mot(N.tkNhi, ghi(4), TAO), '4'));
+  it('0,5 giờ và 24 giờ → được (biên)', () => { assert.equal(mot(N.tkNhi, ghi(0.5), TAO), '0.5'); assert.equal(mot(N.tkNhi, ghi(24), TAO), '24'); });
+  it('0,2 giờ, 24,5 giờ, 0 giờ → "Số giờ phải từ 0,5 đến 24"', () => {
+    for (const g of [0.2, 24.5, 0]) { const r = chay(N.tkNhi, ghi(g), TAO); assert.equal(r.ok, false, 'ghi được ' + g); assert.match(r.loi, /Số giờ phải từ 0,5 đến 24/); }
+  });
+  it('số giờ là chữ → lỗi, không ghi', () => { const r = chay(N.tkNhi, ghi('abc'), TAO); assert.equal(r.ok, false); });
+  it('nhân viên Nhi ghi ô → bị chặn; trưởng khoa Ngoại ghi bảng khoa Nhi → bị chặn', () => {
+    for (const n of [N.nvNhi, N.tkNgoai]) { const r = chay(n, ghi(4), TAO); assert.equal(r.ok, false, 'ghi được: ' + n); }
+  });
+});
+
 describe('Dữ liệu đăng nhập hỏng, khách chưa đăng nhập', { skip: BO }, () => {
   it('khách (anon): không đọc được người dùng, thông báo, việc, đơn nghỉ, giá vật tư', () =>
     ['nguoi_dung', 'thong_bao', 'viec', 'don_nghi', 'vpp_bao_gia', 'nguoi_dung_quyen'].forEach(b => assert.equal(demHoacChan('anon', b), 0, b)));

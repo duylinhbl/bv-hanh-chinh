@@ -14,7 +14,7 @@ describe('Tệp đính kèm — biên, dữ liệu hỏng (chỉ Word, Excel, PD
   });
   it('đuôi viết hoa .DOCX, .Xls → được', () => { assert.equal(K.kiemTep({ name: 'A.DOCX', size: 1 }), null); assert.equal(K.kiemTep({ name: 'b.Xls', size: 1 }), null); });
   it('đuôi lạ (.exe, .pdf.exe, .jpg), không đuôi → chặn', () => ['a.exe', 'a.pdf.exe', 'a.jpg', 'a.'].forEach(n => assert.match(K.kiemTep({ name: n, size: 1 }) || '', /Chỉ nhận file/, n)));
-  it('tên tệp đúng chữ "pdf" mà không có dấu chấm → phải chặn', { todo: 'Lỗi nhỏ: duoiTep("pdf") trả "pdf" (split(".").pop() của chuỗi không có dấu chấm), tệp tên "pdf" không đuôi lọt qua' }, () => {
+  it('tên tệp đúng chữ "pdf" mà không có dấu chấm → phải chặn', () => {
     assert.match(K.kiemTep({ name: 'pdf', size: 1 }) || '', /Chỉ nhận file/);
   });
   it('không có tệp (null) → không báo lỗi; tên null → chặn', () => { assert.equal(K.kiemTep(null), null); assert.match(K.kiemTep({ name: null, size: 1 }), /Chỉ nhận file/); });

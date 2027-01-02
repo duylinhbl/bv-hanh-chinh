@@ -2,6 +2,19 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 1.2.0 (đang làm, chưa lên; lên sau 1.1.0)
+
+**Sửa 6 lỗi bộ kiểm thử QA tìm ra** (bộ kiểm thử 02/01/2027, `tests/qa/`):
+
+- **Vật tư mất món khi bấm thêm 2 món liền** (đầu kỳ, khoa chưa có đơn): app tạo đơn 2 lần, lần sau dính khoá trùng kỳ + khoa, món thứ hai bị gỡ và báo "duplicate key". Sửa: hai lượt thêm dùng chung một lượt tạo đơn.
+- **Đơn nghỉ treo màn khi ngày sai dạng:** kiểm dạng ngày trước; hàm chung `days()` trả rỗng với ngày sai dạng thay vì lặp mãi.
+- **Chấm công theo giờ nhận 0,1–0,4 giờ** dù câu báo ghi "từ 0,5": app và máy chủ (`bang_cong_ghi`) cùng chặn dưới 0,5. Tệp `supabase/sql/1.2.0_so_gio_toi_thieu.sql` (sao lưu hàm, tự kiểm, HOÀN TÁC).
+- **Số thành chữ trên phiếu cấp phát:** thêm "nghìn tỷ", "triệu tỷ"; số không hữu hạn không làm treo.
+- **Tệp đính kèm tên "pdf" không có đuôi** không còn lọt qua.
+
+**Bộ kiểm thử:** 254 ca lớp nghiệp vụ + 42 ca phân quyền máy chủ theo vai trên CSDL thử (cách dựng: `tests/qa/README.md`).
+- Quay lại: chạy HOÀN TÁC cuối tệp SQL, app về commit trước đợt.
+
 ## 1.0.0 (01/01/2027; bản gom đầu tiên năm 2027)
 
 **Đánh số lại phiên bản cho năm 2027.** Anh Linh 31/12: "tui đang muốn điều chỉnh ver về số đầu tiên cho năm 2027"; "1.0.0". Bản 1.0.0 nối tiếp 3.1.0 (app) và 3.1.1 (dữ liệu) của năm 2026; từ đây đánh tiếp theo quy ước chính.phụ.vá. Anh dặn gom phản hồi rồi lên một lần ("lên như này tốn ver quá").
