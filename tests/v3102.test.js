@@ -10,5 +10,5 @@ kiem((tk.match(/if \(!veVao\(`<div class="card" id="ndct">/g) || []).length === 
 console.log('Bảng điều khiển');
 kiem(/if \(!window\.ND\) return A\(\)\.moTep\(\['nd\.js'\], \(\) => ve\(\)\);/.test(qt) && !/coND/.test(qt), 'nạp sẵn nd.js khi mở, không nạp giữa chừng (nạp giữa chừng xoá màn)');
 kiem(/const l = A\(\)\.luot\(\);\n  try \{ await NV\.nap\(\); \} catch \(e\) \{ return toast\(e\.message\); \}\n  if \(!giuKhung && l === A\(\)\.luot\(\) && conBang\(\)\) veMuc\(\);/.test(qt), 'lưu xong mà đã rời màn thì không vẽ lại đè màn khác');
-kiem(/const VS='1\.0\.0'/.test(doc('sw.js')) && /## 1\.0\.0/.test(doc('docs/NHAT_KY.md')) && /Năm 2027 đánh lại từ 1\.0\.0/.test(doc('docs/QUY_UOC.md')), 'phiên bản 1.0.0 (năm 2027 đánh lại), có nhật ký');
+kiem(/const VS='\d+\.\d+\.\d+'/.test(doc('sw.js')) && /## 1\.0\.0/.test(doc('docs/NHAT_KY.md')) && /Năm 2027 đánh lại từ 1\.0\.0/.test(doc('docs/QUY_UOC.md')), 'phiên bản đúng dạng, có nhật ký 1.0.0 (năm 2027 đánh lại)');
 ket('v3102 Vá bảng điều khiển quản trị (bản 1.0.0)');
