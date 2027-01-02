@@ -37,11 +37,34 @@ Tên mỗi ca ghi điều kiện → kết quả mong đợi. Tên nhóm ghi lu�
 | thong_bao_viec_vbd | Thông báo, Việc, Văn bản đến | 44 | 16 | 17 | 7 | 4 |
 | khung | Đăng nhập, tệp, hàng đợi, ghi lỗi, nút theo quyền | 25 | 5 | 3 | 13 | 4 |
 | phan_he_khac | Lịch công tác, Tài khoản, Soạn VB, Kế hoạch, Tra cứu, Quản trị, Lịch công ty | 32 | 7 | 11 | 14 | 0 |
-| **Cộng** | | **254** | **75** | **91** | **69** | **19** |
+| sql_vai | Phân quyền máy chủ (RLS, quyền gọi hàm) bằng vai đã đăng nhập | 37 | 15 | 13 | 7 | 2 |
+| **Cộng** | | **291** | **90** | **104** | **76** | **21** |
 
 Số theo nhóm đếm theo nội dung từng ca; một ca có thể chạm hai nhóm, được tính vào nhóm chính.
 
+## Phân quyền máy chủ theo vai (sql_vai.test.mjs)
+
+Chạy bằng vai `authenticated` với mã đăng nhập của từng người giả (trưởng khoa Nhi, nhân viên Nhi, trưởng khoa Ngoại, nhân viên Ngoại,
+giám đốc, quản trị, TCHC vật tư, người phát tin ĐD trưởng, người thêm lịch công tác) và vai `anon`. Mỗi ca một giao dịch, xong ROLLBACK.
+Ca cuối chạy `tools/ra_quyen.sql`: đạt khi ra 0 dòng.
+
+CSDL thử gồm:
+1. `sql/nen_supabase.sql`: vai anon/authenticated/service_role, `auth.uid()` đọc `request.jwt.claims`, hàm giả thay pg_cron, pg_net, vault.
+2. Cấu trúc thật của máy chủ: `pg_dump --schema-only` (không dữ liệu), lọc phần nền Supabase bằng `sql/loc_cau_truc.py`.
+3. `sql/du_lieu_gia.sql`: khoa, người, quyền, đơn, tin, việc đều là dữ liệu giả.
+
+Dựng và chạy trên PostgreSQL 16 trống (máy chủ thật là 17.6):
+
+```
+PSQL="psql -h localhost -U postgres -d thu" tests/qa/sql/dung_csdl_thu.sh cau-truc-qlhc.sql
+QA_PSQL="psql -h localhost -U postgres -d thu" node --test tests/qa/sql_vai.test.mjs
+```
+
+`dung_csdl_thu.sh` dừng nếu CSDL đã có bảng, nên không chạy nhầm lên CSDL thật. Tệp cấu trúc không đưa lên repo (`.gitignore`).
+Không có `QA_PSQL` thì tệp này bỏ qua (CI hiện chưa có tệp cấu trúc).
+
+Danh mục quyền, chức danh trong dữ liệu giả dựng theo các tệp nâng cấp; danh mục thật khác thì kết quả có thể khác.
+
 ## Chưa phủ
 
-- Phân quyền phía máy chủ (RLS, hàm SQL) chạy bằng vai đã đăng nhập: cần CSDL thử có đủ cấu trúc bảng. Repo chỉ có các tệp nâng cấp từ v209, không có cấu trúc gốc, nên chưa dựng được CSDL thử ở CI.
 - Giao diện (`giao_dien.js`): đã có các bài kiểm trình duyệt cũ trong `tests/` (Playwright, chạy ở CI).
