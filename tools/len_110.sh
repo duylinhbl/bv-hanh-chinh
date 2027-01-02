@@ -66,4 +66,6 @@ echo '===== xem trước báo cáo tuần (dry, không gửi)'; xem bao-cao-tuan
 grep -q '"ok":true' "$D/xem_tuan.json" || dung "bao-cao-tuan xem trước lỗi"
 echo '===== lịch chạy trước ngày gửi phải bỏ qua (giả ngày 02/01, không gửi)'; xem bao-cao-thang '{"ngay":"2027-01-02"}' | tee "$D/xem_cho.json"
 grep -q 'Chưa tới ngày gửi' "$D/xem_cho.json" || dung "lịch chạy không bỏ qua trước ngày gửi"
+# 1.0.2: giao diện đã chạy trên VNETWORK thì chép bản 1.1.0 vào luôn (đẩy main chỉ đổi GitHub Pages).
+if [ -f /srv/nen/caddy/app/01-qlhc-web.caddy ]; then echo '===== giao diện VNETWORK'; WEB=/srv/nen/caddy/app/web bash tools/dua_web.sh || dung "chép giao diện lỗi"; fi
 echo; echo "===== XONG máy chủ lúc $(date '+%H:%M:%S'). Còn: đẩy app (main), canh loi_app 10 phút."

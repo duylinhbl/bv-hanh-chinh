@@ -21,4 +21,5 @@ rm -f "$FN/_shared/dong_bao_cao.mjs"; rm -rf "${FN:?}/bao-cao-thang"; echo "đã
 ( cd /srv/qlhc && docker compose restart functions )
 echo "select jobname from cron.job where jobname like 'bao-cao-%';" | "${PSQL[@]}"
 echo "select x.t_ten, left(x.t_ct, 200) from public.kiem_thu() x where not x.t_dat;" | "${PSQL[@]}"
+[ -f /srv/nen/caddy/app/web/truoc ] && [ "$(readlink /srv/nen/caddy/app/web/hien)" = "$(cat .commit 2>/dev/null)" ] && WEB=/srv/nen/caddy/app/web bash tools/ve_web.sh
 echo "===== XONG quay lại máy chủ. Còn: đưa main về 00f0409 (1.0.2)."
