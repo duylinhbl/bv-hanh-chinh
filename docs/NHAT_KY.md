@@ -2,6 +2,17 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
+## 1.0.2 (02/01/2027; tối ưu và rà bảo mật)
+
+**Tối ưu CSDL, tối ưu mã, giao diện chuyển về máy chủ VNETWORK.** Anh Linh 02/01/2027: "test, xong tối ưu code, tối ưu db và mã hóa code, tránh bị hack vào csdl", "về phần github chuyển về vnetwork đi", "xử xong cục này lên luôn đi". Số liệu đo trên máy chủ bằng `tools/doc_102.sh`, `tools/doc_102b.sh`, `tools/do_toc_102.sql`.
+- **Luật quyền tính một lần cho cả câu hỏi** (`supabase/sql/1.0.2_rls_nhanh.sql`): 60/136 luật xem/ghi gọi `co_quyen('…')`, `duoc_xep()`, `khoa_vat_tu()`… cho từng dòng; bọc thành `( SELECT … )` để tính 1 lần. Quyền thấy của từng người không đổi (so số dòng thấy được của 9 người × mọi bảng trên CSDL thử: giống hệt). Trên máy chủ trước khi sửa (ms/lần): vật tư của nhân viên 1.111, bảng giá 2.027, lịch trực 2 tháng 790, thông báo 155. Trên CSDL thử: vật tư 212 → 1,5, nhân viên 720 → 2,6, bảng giá 171 → 0,4.
+- **Tác vụ định kỳ lệch phút:** nhắc lịch công tác phút 1, 6, 11…; nhắc hạn việc phút 2, 12…; đồng bộ kế hoạch phút 7, 22… (02/01 14:30 cả 4 tác vụ cùng lỗi "job startup timeout" vì khởi động cùng lúc).
+- **PostgREST kiểm sức khỏe 60 giây/lần** (trước 5 giây; mỗi lần CSDL nạp lại toàn bộ cấu trúc, khoảng 17.000 lần/ngày). Sửa ở `/srv/qlhc/docker-compose.override.yml` trên máy chủ.
+- **Mã app:** các màn đóng gói thu gọn hết, đổi cả tên biến bên trong (13 màn nén gzip 135.296 → 127.894 byte); `app.js` giữ tên vì có hàm gọi chéo. Xuất Excel chấm công toàn viện hỏi 4 khoa cùng lúc (trước lần lượt từng khoa).
+- **Giao diện trên VNETWORK:** `tools/dua_web.sh` chép đúng các tệp app tải (danh sách trong `sw.js`) vào `/srv/nen/caddy/app/web/<commit>`; Caddy phục vụ kèm HSTS, nosniff, chặn nhúng khung, nén, giữ tệp có `?v=` 1 năm, không đưa `.map` ra ngoài. Luật nội dung (CSP) lúc này chỉ báo, app ghi vi phạm vào `loi_app` ("csp: …"); rà vài ngày không có thì siết. Tên miền bật bằng `tools/bat_web.sh` sau khi đổi DNS ở P.A Việt Nam (bản ghi `hanhchinh`: CNAME `duylinhbl.github.io` → A `103.151.241.245`). GitHub Pages chạy song song tới khi ổn, rồi chuyển repo sang riêng tư.
+- **Rà bảo mật máy chủ** (02/01, chỉ đọc): SSH chỉ khóa, không root, fail2ban, tường lửa chỉ mở 22/80/443; CSDL, Studio không ra ngoài; kho tệp đều riêng tư; tệp bí mật 600 root; không có gói bảo mật chờ cập nhật; lịch sử repo không có khóa hay mật khẩu (chỉ khóa công khai anon).
+- **Lên:** `sudo bash tools/len_102.sh` (sao lưu, đo trước, chạy thử, SQL, kiểm, đo sau, PostgREST, giao diện + trang thử). **Quay lại:** `sudo bash tools/ve_102.sh` + main về `c9236e4`.
+
 ## 1.0.1 (02/01/2027; vá lỗi bộ kiểm thử QA tìm ra)
 
 **Sửa 6 lỗi bộ kiểm thử QA tìm ra** (bộ kiểm thử 02/01/2027, `tests/qa/`):

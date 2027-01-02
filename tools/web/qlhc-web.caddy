@@ -1,0 +1,5 @@
+# 1.0.2: tên miền giao diện app QLHC về máy chủ VNETWORK. Chỉ chép vào /srv/nen/caddy/app/ khi DNS đã trỏ về 103.151.241.245
+# (tools/bat_web.sh kiểm rồi mới chép). Bỏ tệp này rồi nạp lại Caddy là thôi phục vụ (GitHub Pages vẫn còn nếu DNS trỏ về đó).
+hanhchinh.benhviencaosudautieng.vn {
+	import qlhc_web
+}

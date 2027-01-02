@@ -1,6 +1,6 @@
 (()=>{
 const $=s=>document.querySelector(s), app=$('#app');
-const BAN='1.0.1';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
+const BAN='1.0.2';window.APPV=BAN;   // index.html so khớp số này để biết máy có đang chạy mã cũ không (v211)
 // v221: khung app tách 3 lớp. Tệp này là GIAO DIỆN khung; luật + máy chủ ở src/khung/nghiep_vu.js → du_lieu.js,
 // đóng gói thành biến BVNV ngay trước tệp này trong app.js (tools/thu_gon.sh). Ở đây không có kết nối máy chủ.
 const NV=BVNV;NV.ketNoi(BV);
@@ -194,6 +194,8 @@ const PHIEN_BAN=BAN;
 const ghiLoi=(m,ct)=>NV.ghiLoi({m,ct,ver:PHIEN_BAN,man:(typeof tab!=='undefined'?tab:'')||'',thaoTac:thaoTacCuoi,ua:navigator.userAgent});
 window.addEventListener('unhandledrejection',e=>{const n=$('#nd');const m=e.reason&&e.reason.message||e.reason;if(n)n.innerHTML='<p class="mut">Lỗi: '+esc(m)+'</p>';ghiLoi('promise: '+m,e.reason&&e.reason.stack)});
 window.addEventListener('error',e=>ghiLoi('js: '+e.message,(e.error&&e.error.stack)||((e.filename||'')+':'+e.lineno)));
+// 1.0.2: luật an toàn nội dung (CSP) của máy chủ web chặn hoặc báo chặn thứ gì thì ghi vào loi_app để rà trước khi siết.
+window.addEventListener('securitypolicyviolation',e=>ghiLoi('csp: '+e.effectiveDirective+' '+String(e.blockedURI||'').replace(/[?#].*$/,''),(e.sourceFile||'')+':'+(e.lineNumber||'')+(e.disposition==='report'?' (chỉ báo)':'')));
 /* v224: LỊCH SỬ ĐIỀU HƯỚNG (nút Back điện thoại, vuốt lùi, nút "← Quay lại").
    Lỗi cũ (anh Linh 12/12: "back không về trang trước, nó về đâu ấy"):
    - nhiều màn con (Đổi trực, Tạo/Sửa/Xem kỳ trực, form Lịch công tác, Phân tích kế hoạch, các màn Vật tư…)

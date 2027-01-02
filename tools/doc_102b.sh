@@ -3,7 +3,7 @@
 #   sudo bash tools/doc_102b.sh > /srv/qlhc/chuyen/102/doc_102b.txt 2>&1
 set -uo pipefail
 cd "$(dirname "$0")/.."
-an() { grep -viE 'key|secret|pass|token|jwt|pwd|salt|private|authorization' ; }
+an() { grep -viE 'key|secret|pass|token|jwt|pwd|salt|private|authorization|://[^ /]*:[^ @]*@|_URI=' ; }
 h() { echo; echo "===== $*"; }
 P() { docker exec -i qlhc-db-1 psql -U postgres -d postgres -X -P pager=off "$@"; }
 h "1. Caddy: thư mục gắn vào, tệp cấu hình"; docker inspect nen-caddy --format '{{range .Mounts}}{{.Source}} -> {{.Destination}} ({{.Mode}}){{"\n"}}{{end}}'

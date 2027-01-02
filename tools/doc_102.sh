@@ -4,7 +4,7 @@
 # Không in mật khẩu, khóa: tệp .env chỉ in TÊN biến; cấu hình chỉ in dòng không chứa key/secret/password/token.
 set -uo pipefail
 P() { docker exec -i -e PGOPTIONS=-cdefault_transaction_read_only=on qlhc-db-1 psql -U postgres -d postgres -X -P pager=off "$@"; }
-an() { grep -viE 'key|secret|pass|token|jwt|pwd|salt|private' ; }
+an() { grep -viE 'key|secret|pass|token|jwt|pwd|salt|private|://[^ /]*:[^ @]*@' ; }
 h() { echo; echo "===== $*"; }
 h "0. Thời điểm $(date '+%F %T %Z'), máy $(hostname), $(. /etc/os-release; echo $PRETTY_NAME), nhân $(uname -r), chạy $(uptime -p)"
 h "1. Cổng đang nghe"; ss -tlnpH | awk '{print $4, $6}' | sort -u
