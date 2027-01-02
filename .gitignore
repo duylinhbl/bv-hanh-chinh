@@ -1,2 +1,6 @@
 .khung_nv.tmp.js
 __pycache__/
+
+# Cấu trúc CSDL thật (pg_dump --schema-only) cho CSDL thử: không đưa lên repo
+tests/qa/sql/cau-truc*.sql
+node_modules/

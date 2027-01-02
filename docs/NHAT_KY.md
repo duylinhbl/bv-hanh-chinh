@@ -11,7 +11,19 @@ Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 - **Báo cáo tuần cũng đổi động từ theo nơi diễn ra:** họp, hội nghị tại Bệnh viện "Tổ chức …"; tập huấn tại Bệnh viện "Thực hiện …"; nơi khác hoặc trực tuyến "Tham dự …"; không rõ nơi thì "Tham dự" như trước. Lịch gõ toàn chữ hoa viết lại chữ thường. Phần rút lịch thành dòng dùng chung `supabase/functions/_shared/dong_bao_cao.mjs`.
 - **CSDL:** `supabase/sql/1.1.0_bao_cao_thang.sql` thêm `bc_thang_log`, `bc_thang_bo`, `bc_thang_bo_dong`, lịch `bao-cao-thang`, `bao-cao-thang-thu-lai`, sửa `quan_tri_mo`. HOÀN TÁC ở cuối tệp.
 - **Mẫu Word:** `mau/bao_cao_thang.docx` (ô {{…}}), tạo bằng `tools/tao_mau_thang.py`; sửa mẫu bằng Word rồi chạy `python3 -I tools/tao_mau_thang.py --ts`.
-- **Lên:** `bash tools/len_110.sh` (sao lưu, chạy thử, SQL, chép chức năng nền, kiểm sau, xem trước không gửi). **Quay lại:** `bash tools/ve_110.sh` (HOÀN TÁC SQL, chép lại `bao-cao-tuan/lib.ts` cũ, bỏ `bao-cao-thang/`) + main về `db074e0`.
+- **Lên:** `bash tools/len_110.sh` (sao lưu, chạy thử, SQL, chép chức năng nền, kiểm sau, xem trước không gửi). **Quay lại:** `bash tools/ve_110.sh` (HOÀN TÁC SQL, chép lại `bao-cao-tuan/lib.ts` cũ, bỏ `bao-cao-thang/`) + main về `c9236e4` (1.0.1).
+## 1.0.1 (02/01/2027; vá lỗi bộ kiểm thử QA tìm ra)
+
+**Sửa 6 lỗi bộ kiểm thử QA tìm ra** (bộ kiểm thử 02/01/2027, `tests/qa/`):
+
+- **Vật tư mất món khi bấm thêm 2 món liền** (đầu kỳ, khoa chưa có đơn): app tạo đơn 2 lần, lần sau dính khoá trùng kỳ + khoa, món thứ hai bị gỡ và báo "duplicate key". Sửa: hai lượt thêm dùng chung một lượt tạo đơn.
+- **Đơn nghỉ treo màn khi ngày sai dạng:** kiểm dạng ngày trước; hàm chung `days()` trả rỗng với ngày sai dạng thay vì lặp mãi.
+- **Chấm công theo giờ nhận 0,1–0,4 giờ** dù câu báo ghi "từ 0,5": app và máy chủ (`bang_cong_ghi`) cùng chặn dưới 0,5. Tệp `supabase/sql/1.0.1_so_gio_toi_thieu.sql` (sao lưu hàm, tự kiểm, HOÀN TÁC).
+- **Số thành chữ trên phiếu cấp phát:** thêm "nghìn tỷ", "triệu tỷ"; số không hữu hạn không làm treo.
+- **Tệp đính kèm tên "pdf" không có đuôi** không còn lọt qua.
+
+**Bộ kiểm thử:** 254 ca lớp nghiệp vụ + 42 ca phân quyền máy chủ theo vai trên CSDL thử (cách dựng: `tests/qa/README.md`).
+- Quay lại: chạy HOÀN TÁC cuối tệp SQL, app về commit trước đợt.
 
 ## 1.0.0 (01/01/2027; bản gom đầu tiên năm 2027)
 

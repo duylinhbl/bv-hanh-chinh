@@ -2,7 +2,7 @@
 # 1.1.0: QUAY LẠI bản 1.0.0 trên máy chủ. Chạy ở thư mục gốc mã nguồn 1.1.0:
 #   bash tools/ve_110.sh > /srv/qlhc/chuyen/110/ve_110.txt 2>&1
 # Chạy HOÀN TÁC cuối tệp 1.1.0_bao_cao_thang.sql, chép lại functions cũ (bao-cao-tuan, bỏ bao-cao-thang), khởi động lại functions.
-# App: đưa main về db074e0 (1.0.0) — thread làm.
+# App: đưa main về c9236e4 (1.0.1) — thread làm.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 D=${D110:-/srv/qlhc/chuyen/110}
@@ -21,4 +21,4 @@ rm -f "$FN/_shared/dong_bao_cao.mjs"; rm -rf "${FN:?}/bao-cao-thang"; echo "đã
 ( cd /srv/qlhc && docker compose restart functions )
 echo "select jobname from cron.job where jobname like 'bao-cao-%';" | "${PSQL[@]}"
 echo "select x.t_ten, left(x.t_ct, 200) from public.kiem_thu() x where not x.t_dat;" | "${PSQL[@]}"
-echo "===== XONG quay lại máy chủ. Còn: đưa main về db074e0."
+echo "===== XONG quay lại máy chủ. Còn: đưa main về c9236e4 (1.0.1)."

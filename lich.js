@@ -145,8 +145,11 @@
     const d = pd(s);
     return p2(d.getDate()) + "/" + p2(d.getMonth() + 1);
   };
+  var LA_NGAY = /^\d{4}-\d{2}-\d{2}$/;
+  var laNgay = (s) => typeof s === "string" && LA_NGAY.test(s);
   var days = (a, b) => {
     const r = [];
+    if (!laNgay(a) || !laNgay(b)) return r;
     for (let d = a; d <= b; d = add(d, 1)) r.push(d);
     return r;
   };
@@ -453,7 +456,7 @@
   function kiemDon(f, hom = homNay(), c = C) {
     if (!f.nguoiNghi) return "Chọn người nghỉ";
     if (!f.loai) return "Chọn loại nghỉ";
-    if (!f.tu || !f.den) return "Chọn ngày";
+    if (!laNgay(f.tu) || !laNgay(f.den)) return "Chọn ngày";
     if (f.den < f.tu) return "Đến ngày phải sau từ ngày";
     if (f.tu < add(hom, -LUI_TOI_DA_DN)) return `Chỉ ghi đơn nghỉ trong vòng ${LUI_TOI_DA_DN} ngày đã qua`;
     if (days(f.tu, f.den).length > 366) return "Mỗi đơn tối đa 366 ngày";

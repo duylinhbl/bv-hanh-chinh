@@ -165,7 +165,10 @@ var BVNV = (() => {
   var TEP_DUOI = ["doc", "docx", "xls", "xlsx", "pdf"];
   var TEP_MAX = 25 * 1024 * 1024;
   var TEP_MIME = { doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xls: "application/vnd.ms-excel", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", pdf: "application/pdf" };
-  var duoiTep = (n) => ((n || "").split(".").pop() || "").toLowerCase();
+  var duoiTep = (n) => {
+    const s = String(n || "");
+    return s.includes(".") ? s.split(".").pop().toLowerCase() : "";
+  };
   var kiemTep = (f) => !f ? null : !TEP_DUOI.includes(duoiTep(f.name)) ? "Chỉ nhận file Word (.doc, .docx), Excel (.xls, .xlsx) hoặc PDF" : f.size > TEP_MAX ? "File quá 25 MB" : null;
   var linkTep2 = linkTep;
   var linkXem2 = linkXem;
