@@ -101,7 +101,7 @@ describe('Ghi bị chặn đúng chỗ (RLS, hàm kiểm quyền)', { skip: BO }
     biChan(N.nvNgoai, `select tao_don_nghi('${id(N.nvNhi)}', 'phep_nam', current_date + 40, current_date + 40, null, '[]'::jsonb)`));
 });
 
-describe('Chấm công ghi ô (luật 23/12: khoa chấm khoa mình; 1.2.0: số giờ từ 0,5 đến 24)', { skip: BO }, () => {
+describe('Chấm công ghi ô (luật 23/12: khoa chấm khoa mình; 1.0.1: số giờ từ 0,5 đến 24)', { skip: BO }, () => {
   const BANG = '00000000-0000-4000-d000-0000000000b1';
   const TAO = `insert into bang_cong(id, khoa_phong_id, thang) values ('${BANG}', '${K.nhi}', date_trunc('month', current_date)::date);`;
   // Ghi bằng vai, rồi đọc lại bằng postgres (vai đăng nhập không đọc thẳng bảng ô, chỉ qua bang_cong_mo).

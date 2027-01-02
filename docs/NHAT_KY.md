@@ -2,13 +2,13 @@
 
 Quy ước số phiên bản: docs/QUY_UOC.md mục 7. Mới nhất ở trên.
 
-## 1.2.0 (đang làm, chưa lên; lên sau 1.1.0)
+## 1.0.1 (02/01/2027; vá lỗi bộ kiểm thử QA tìm ra)
 
 **Sửa 6 lỗi bộ kiểm thử QA tìm ra** (bộ kiểm thử 02/01/2027, `tests/qa/`):
 
 - **Vật tư mất món khi bấm thêm 2 món liền** (đầu kỳ, khoa chưa có đơn): app tạo đơn 2 lần, lần sau dính khoá trùng kỳ + khoa, món thứ hai bị gỡ và báo "duplicate key". Sửa: hai lượt thêm dùng chung một lượt tạo đơn.
 - **Đơn nghỉ treo màn khi ngày sai dạng:** kiểm dạng ngày trước; hàm chung `days()` trả rỗng với ngày sai dạng thay vì lặp mãi.
-- **Chấm công theo giờ nhận 0,1–0,4 giờ** dù câu báo ghi "từ 0,5": app và máy chủ (`bang_cong_ghi`) cùng chặn dưới 0,5. Tệp `supabase/sql/1.2.0_so_gio_toi_thieu.sql` (sao lưu hàm, tự kiểm, HOÀN TÁC).
+- **Chấm công theo giờ nhận 0,1–0,4 giờ** dù câu báo ghi "từ 0,5": app và máy chủ (`bang_cong_ghi`) cùng chặn dưới 0,5. Tệp `supabase/sql/1.0.1_so_gio_toi_thieu.sql` (sao lưu hàm, tự kiểm, HOÀN TÁC).
 - **Số thành chữ trên phiếu cấp phát:** thêm "nghìn tỷ", "triệu tỷ"; số không hữu hạn không làm treo.
 - **Tệp đính kèm tên "pdf" không có đuôi** không còn lọt qua.
 

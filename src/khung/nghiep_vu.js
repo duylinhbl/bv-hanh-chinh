@@ -19,7 +19,7 @@ export const ketNoi = DL.ketNoi;
 // ---- tệp đính kèm ----
 export const TEP_DUOI = ['doc', 'docx', 'xls', 'xlsx', 'pdf'], TEP_MAX = 25 * 1024 * 1024;
 export const TEP_MIME = { doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', pdf: 'application/pdf' };
-export const duoiTep = n => { const s = String(n || ''); return s.includes('.') ? s.split('.').pop().toLowerCase() : ''; };   // 1.2.0: tên "pdf" không đuôi
+export const duoiTep = n => { const s = String(n || ''); return s.includes('.') ? s.split('.').pop().toLowerCase() : ''; };   // 1.0.1: tên "pdf" không đuôi
 export const kiemTep = f => !f ? null : !TEP_DUOI.includes(duoiTep(f.name)) ? 'Chỉ nhận file Word (.doc, .docx), Excel (.xls, .xlsx) hoặc PDF' : f.size > TEP_MAX ? 'File quá 25 MB' : null;
 export const linkTep = DL.linkTep, linkXem = DL.linkXem;
 

@@ -147,7 +147,7 @@ export function tongKhoa(S) {
 export function kiemO(S, nguoi, v) {
   if (v.ky_hieu && !S.kh[v.ky_hieu]) return 'Ký hiệu không có trong danh mục';
   const g = docSo(v.so_gio);
-  if (g != null && (isNaN(g) || g < 0.5 || g > 24)) return 'Số giờ từ 0,5 đến 24';   // 1.2.0: trước chỉ chặn ≤ 0, lọt 0,1–0,4
+  if (g != null && (isNaN(g) || g < 0.5 || g > 24)) return 'Số giờ từ 0,5 đến 24';   // 1.0.1: trước chỉ chặn ≤ 0, lọt 0,1–0,4
   if (g != null && !nguoi.cham_theo_gio) return 'Người này không chấm theo giờ';
   return null;
 }

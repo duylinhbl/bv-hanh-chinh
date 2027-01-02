@@ -70,7 +70,7 @@ export const suaDuocDon = () => suaDuoc(S.ky, S.don);
 export const tongNhomDon = n => tongNhom(S.dong, n);
 export const tongCaDon = () => tongDon(S.dong);
 
-// 1.2.0: hai lượt thêm món liền nhau lúc chưa có đơn dùng chung một lượt tạo đơn (trước đây tạo 2 lần, lượt sau dính khoá trùng kỳ + khoa, mất món).
+// 1.0.1: hai lượt thêm món liền nhau lúc chưa có đơn dùng chung một lượt tạo đơn (trước đây tạo 2 lần, lượt sau dính khoá trùng kỳ + khoa, mất món).
 let dangTaoDon = null;
 function bacDon() {                     // tạo đơn nếu chưa có
   if (S.don) return Promise.resolve(S.don);
@@ -263,9 +263,9 @@ function baSo(n, daiHon) {             // 0..999, daiHon = có nhóm lớn hơn 
 }
 export function docSo(n) {
   n = Math.round(Number(n) || 0);
-  if (n === 0 || !Number.isFinite(n)) return 'Không đồng';   // 1.2.0: Infinity làm vòng chia nhóm không dừng
+  if (n === 0 || !Number.isFinite(n)) return 'Không đồng';   // 1.0.1: Infinity làm vòng chia nhóm không dừng
   if (n < 0) return 'Âm ' + docSo(-n).toLowerCase();
-  const DON = ['', ' nghìn', ' triệu', ' tỷ', ' nghìn tỷ', ' triệu tỷ'];   // 1.2.0: đủ tới triệu tỷ (số lớn nhất JS giữ đúng ~9 nghìn triệu tỷ)
+  const DON = ['', ' nghìn', ' triệu', ' tỷ', ' nghìn tỷ', ' triệu tỷ'];   // 1.0.1: đủ tới triệu tỷ (số lớn nhất JS giữ đúng ~9 nghìn triệu tỷ)
   const nhom = []; let x = n;
   while (x > 0) { nhom.push(x % 1000); x = Math.floor(x / 1000); }
   const r = [];
