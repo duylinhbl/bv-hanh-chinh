@@ -341,10 +341,11 @@ export function xuatExcel(dsS) {
   });
   return dungXlsx(trang);
 }
-// Toàn viện: mở lần lượt từng khoa (mỗi khoa 1 lượt hỏi) rồi dựng 1 tệp.
-export async function moToanVien(dsKhoa, thang) {
-  const kq = [];
-  for (const k of dsKhoa) kq.push(await moBang(k.id, thang));
+// Toàn viện: mở các khoa, mỗi lúc 4 khoa cùng hỏi (1.0.2; trước hỏi lần lượt), giữ đúng thứ tự khoa, rồi dựng 1 tệp.
+export async function moToanVien(dsKhoa, thang, cungLuc = 4) {
+  const kq = new Array(dsKhoa.length); let i = 0;
+  const chay = async () => { while (i < dsKhoa.length) { const j = i++; kq[j] = await moBang(dsKhoa[j].id, thang); } };
+  await Promise.all(Array.from({ length: Math.min(cungLuc, dsKhoa.length) }, chay));
   return kq;
 }
 

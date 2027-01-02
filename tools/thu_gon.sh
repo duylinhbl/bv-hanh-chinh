@@ -18,7 +18,10 @@ done
 $ESB src/khung/nghiep_vu.js --bundle --format=iife --global-name=BVNV --charset=utf8 --legal-comments=none --log-level=warning --outfile=.khung_nv.tmp.js
 { echo "// TỰ SINH từ src/khung/ bằng tools/thu_gon.sh — ĐỪNG SỬA TỆP NÀY, sửa trong src/khung/"; cat .khung_nv.tmp.js src/khung/hieu_ung.js src/khung/giao_dien.js; } > app.js
 rm -f .khung_nv.tmp.js
-for f in app lich ct viec thongbao kh tracuu vpp nd vanban chamcong vanbanden lichcongty quantri; do
-  $ESB "$f.js" --minify-whitespace --minify-syntax --legal-comments=none --charset=utf8 --sourcemap --log-level=warning --outfile="$f.min.js"
+# 1.0.2: các màn đóng gói (iife, chỉ lộ ra ngoài qua window.X) thu gọn hết, đổi cả tên biến bên trong (nhỏ hơn ~7% sau nén).
+# app.js có script thường ở ngoài cùng (hàm gọi chéo giữa các tệp) nên chỉ bỏ khoảng trắng, giữ tên.
+$ESB app.js --minify-whitespace --minify-syntax --legal-comments=none --charset=utf8 --sourcemap --log-level=warning --outfile=app.min.js
+for f in lich ct viec thongbao kh tracuu vpp nd vanban chamcong vanbanden lichcongty quantri; do
+  $ESB "$f.js" --minify --legal-comments=none --charset=utf8 --sourcemap --log-level=warning --outfile="$f.min.js"
 done
 $ESB style.css --minify --charset=utf8 --log-level=warning --outfile=style.min.css

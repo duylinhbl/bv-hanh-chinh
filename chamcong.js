@@ -622,9 +622,16 @@
     });
     return dungXlsx(trang);
   }
-  async function moToanVien(dsKhoa, thang) {
-    const kq = [];
-    for (const k of dsKhoa) kq.push(await moBang2(k.id, thang));
+  async function moToanVien(dsKhoa, thang, cungLuc = 4) {
+    const kq = new Array(dsKhoa.length);
+    let i = 0;
+    const chay = async () => {
+      while (i < dsKhoa.length) {
+        const j = i++;
+        kq[j] = await moBang2(dsKhoa[j].id, thang);
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(cungLuc, dsKhoa.length) }, chay));
     return kq;
   }
   var STYLE = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
